@@ -7,27 +7,142 @@
    كل الألوان قنوات RGB في متغيّرات، فيعمل أي تظليل شفافية (bg-ink-900/70)
    في الثيمين معًا. تبديل الصنف على <html> يكفي لتبديل الواجهة كلها.
    ================================================================== */
+/* ==================================================================
+   هويّة «تحقيق» البصريّة — الأخضر القرآنيّ، والعاجيّ، والذهبيّ
+   ------------------------------------------------------------------
+   كل الألوان قنوات RGB في متغيّرات، فيعمل أي تظليل شفافية
+   (bg-ink-900/70) في الثيمين معًا، وتبديلُ صنفٍ على <html> يكفي
+   لتبديل الواجهة كلّها.
+
+   العائلات:
+     brand   الأخضر القرآنيّ — اللون الأساس: الأزرار والعناوين والمختار
+     gold    الذهبيّ الفاتح — التفاصيل والزخارف والإطارات، لا الأزرار
+     ink     العاجيّ — أرضيّة الصفحة والبطاقات (وفي الليلي: الحبر الداكن)
+     mint    الإتقان والنجاح · warn التنبيه · danger اللحن الجليّ
+     slate   النصوص
+
+   والنهاريُّ العاجيُّ هو الأصل (:root) كالتصميم المعتمد، والليليُّ خيارٌ
+   (html.theme-night) لمن يقرأ بالليل — ولم يُحذف.
+   ================================================================== */
 :root {
+  color-scheme: light;
+
+  /* العاجيّ — أرضيّة الصفحة والبطاقات */
+  --c-ink-950: 245 241 232; /* أرضيّة الصفحة */
+  --c-ink-900: 255 254 250; /* البطاقات (أبيضُ عاجيّ) */
+  --c-ink-850: 250 246 237; /* البطاقات الفرعية */
+  --c-ink-800: 243 238 227; /* التحويم */
+  --c-ink-750: 236 230 216;
+  --c-ink-700: 226 219 202; /* مسارات أشرطة التقدّم */
+  --c-ink-600: 205 196 174;
+  --c-line: 226 219 202;
+
+  /* الأخضر القرآنيّ — اللون الأساس.
+     ١٠٠–٣٠٠ فاتحةٌ للخلفيات الخفيفة، و٤٠٠–٦٠٠ للنصوص والأزرار على العاجيّ. */
+  --c-brand-50: 240 247 243; /* أفتحُ تعبئة */
+  --c-brand-100: 4 32 23; /* النصوص: الأدكن */
+  --c-brand-200: 6 48 34;
+  --c-brand-300: 9 67 48;
+  --c-brand-400: 13 88 62; /* أوّل تدرّج الأزرار */
+  --c-brand-500: 15 95 67; /* اللون الأساس */
+  --c-brand-600: 10 77 55; /* آخر التدرّج والتحويم */
+  --c-brand-700: 7 59 42; /* أرضيّة الترويسة */
+  --c-brand-800: 5 44 31;
+  --c-brand-900: 4 32 23;
+
+  /* الذهبيّ الفاتح — زخرفةٌ وإطاراتٌ وتفاصيل */
+  --c-gold-100: 124 94 24;
+  --c-gold-200: 146 111 28;
+  --c-gold-300: 166 128 36;
+  --c-gold-400: 186 148 54;
+  --c-gold-500: 201 169 87;
+  --c-gold-600: 214 190 134;
+  --c-gold-700: 232 216 182;
+
+  --c-mint-100: 214 240 228;
+  --c-mint-200: 17 122 90;
+  --c-mint-300: 18 133 99;
+  --c-mint-400: 20 148 110;
+  --c-mint-500: 22 155 116;
+  --c-mint-600: 15 133 99;
+
+  --c-warn-300: 150 86 10;
+  --c-warn-400: 173 101 12;
+  --c-warn-500: 196 118 18;
+
+  --c-danger-300: 163 32 50;
+  --c-danger-400: 184 40 60;
+  --c-danger-500: 198 48 68;
+  --c-danger-600: 168 32 52;
+
+  /* النصوص: الداكن على العاجيّ */
+  --c-slate-50: 20 32 27;
+  --c-slate-100: 28 42 36;
+  --c-slate-200: 45 62 54;
+  --c-slate-300: 66 86 76;
+  --c-slate-400: 101 120 110;
+  --c-slate-500: 124 141 132;
+  --c-slate-600: 152 166 157;
+
+  /* النصُّ على الأخضر الداكن: ذهبيٌّ عاجيٌّ فاتح — واحدٌ في الثيمين، فالترويسةُ
+     والشاشةُ الأولى خضراوان في كليهما */
+  --c-sand: 240 228 198;
+  --c-sand-dim: 214 196 158;
+
+  --page-bg: #f5f1e8;
+  --glow-gold: rgba(201, 169, 87, 0.16);
+  --glow-mint: rgba(15, 95, 67, 0.08);
+
+  /* ألوان الرسم على اللوحات (الموجات الصوتية) */
+  --wave-center: rgba(10, 77, 55, 0.14);
+  --wave-idle: rgba(104, 165, 136, 0.45);
+  --wave-playhead: rgba(186, 148, 54, 0.95);
+  --wave-done: rgba(15, 95, 67, 0.92);
+  --wave-todo: rgba(152, 166, 157, 0.38);
+
+  /* ظلالٌ خفيفة وحوافُّ ناعمة */
+  --shadow-panel: 0 8px 28px rgba(10, 60, 44, 0.08), 0 1px 2px rgba(10, 60, 44, 0.05);
+  --shadow-dock: 0 -8px 30px rgba(10, 60, 44, 0.1);
+  --shadow-raise: 0 10px 30px rgba(10, 60, 44, 0.12);
+
+  --sb-track: #efe9dc;
+  --sb-thumb: #cdc4ae;
+  --sb-thumb-hover: #b6ab8f;
+
+  --chrome: #0a4d37;
+}
+
+/* ---------- الثيم الليليّ: الأخضر الداكن والحبر ---------- */
+html.theme-night {
   color-scheme: dark;
 
-  /* الحبر (الخلفيات) — ليلي */
-  --c-ink-950: 7 11 16;
-  --c-ink-900: 11 16 23;
-  --c-ink-850: 14 20 29;
-  --c-ink-800: 18 26 37;
-  --c-ink-750: 22 32 46;
-  --c-ink-700: 27 38 55;
-  --c-ink-600: 36 48 74;
-  --c-line: 32 48 74;
+  --c-ink-950: 6 14 11;
+  --c-ink-900: 10 21 17;
+  --c-ink-850: 13 27 22;
+  --c-ink-800: 17 34 27;
+  --c-ink-750: 21 42 34;
+  --c-ink-700: 26 51 41;
+  --c-ink-600: 35 66 54;
+  --c-line: 30 58 47;
 
-  /* الذهب — ليلي: الدرجات الفاتحة للنصوص */
-  --c-gold-100: 251 243 220;
-  --c-gold-200: 247 235 196;
-  --c-gold-300: 241 220 155;
-  --c-gold-400: 232 199 102;
-  --c-gold-500: 212 175 55;
-  --c-gold-600: 176 141 31;
-  --c-gold-700: 138 109 20;
+  --c-brand-50: 4 32 23;
+  --c-brand-100: 222 240 231; /* النصوص: الأفتح (عكسُ النهاريّ) */
+  --c-brand-200: 196 227 212;
+  --c-brand-300: 150 209 180;
+  --c-brand-400: 112 185 151;
+  --c-brand-500: 92 172 139;
+  --c-brand-600: 58 136 107;
+  --c-brand-700: 28 92 70;
+  --c-brand-800: 18 68 51;
+  --c-brand-900: 11 48 36;
+
+  --c-gold-100: 250 243 226;
+  --c-gold-200: 245 233 204;
+  --c-gold-300: 236 217 170;
+  --c-gold-400: 222 196 133;
+  --c-gold-500: 201 169 87;
+  --c-gold-600: 163 134 62;
+  --c-gold-700: 124 100 42;
 
   --c-mint-100: 209 250 229;
   --c-mint-200: 167 243 208;
@@ -45,105 +160,36 @@
   --c-danger-500: 244 63 94;
   --c-danger-600: 225 29 72;
 
-  /* الرمادي — ليلي: الفاتح للنصوص */
-  --c-slate-50: 248 250 252;
-  --c-slate-100: 241 245 249;
-  --c-slate-200: 226 232 240;
-  --c-slate-300: 203 213 225;
-  --c-slate-400: 148 163 184;
-  --c-slate-500: 100 116 139;
-  --c-slate-600: 71 85 105;
+  --c-slate-50: 246 250 248;
+  --c-slate-100: 236 243 240;
+  --c-slate-200: 216 228 222;
+  --c-slate-300: 188 205 197;
+  --c-slate-400: 140 162 152;
+  --c-slate-500: 108 130 121;
+  --c-slate-600: 82 102 94;
 
-  /* خلفية الصفحة وأثرها وتوهّجها */
-  --page-bg: #070b10;
-  --glow-gold: rgba(212, 175, 55, 0.09);
-  --glow-mint: rgba(16, 185, 129, 0.06);
+  --c-sand: 240 228 198;
+  --c-sand-dim: 206 188 150;
 
-  /* ألوان الرسم على اللوحات (canvas) */
+  --page-bg: #060e0b;
+  --glow-gold: rgba(201, 169, 87, 0.1);
+  --glow-mint: rgba(16, 185, 129, 0.07);
+
   --wave-center: rgba(255, 255, 255, 0.05);
-  --wave-idle: rgba(139, 150, 169, 0.28);
-  --wave-playhead: rgba(241, 220, 155, 0.9);
-  --wave-done: rgba(212, 175, 55, 0.9);
-  --wave-todo: rgba(100, 116, 139, 0.28);
+  --wave-idle: rgba(140, 162, 152, 0.3);
+  --wave-playhead: rgba(236, 217, 170, 0.9);
+  --wave-done: rgba(140, 206, 174, 0.9);
+  --wave-todo: rgba(108, 130, 121, 0.3);
 
-  /* الظلال */
-  --shadow-panel: 0 0 30px rgba(0, 0, 0, 0.35);
-  --shadow-dock: 0 -8px 30px rgba(0, 0, 0, 0.45);
+  --shadow-panel: 0 0 30px rgba(0, 0, 0, 0.4);
+  --shadow-dock: 0 -8px 30px rgba(0, 0, 0, 0.5);
+  --shadow-raise: 0 12px 34px rgba(0, 0, 0, 0.5);
 
-  /* أشرطة التمرير */
-  --sb-track: #0b1017;
-  --sb-thumb: #24304a;
-  --sb-thumb-hover: #31415f;
+  --sb-track: #0a1511;
+  --sb-thumb: #234236;
+  --sb-thumb-hover: #2f5747;
 
-  /* لون شريط المتصفح (PWA) */
-  --chrome: #070b10;
-}
-
-/* ---------- الثيم النهاري: ورقية دافئة بلمسة ذهبية ---------- */
-html.theme-day {
-  color-scheme: light;
-
-  --c-ink-950: 244 240 231; /* أرضية الصفحة (عاجي دافئ) */
-  --c-ink-900: 255 253 247; /* البطاقات */
-  --c-ink-850: 247 243 234; /* البطاقات الفرعية */
-  --c-ink-800: 240 235 223; /* التحويم */
-  --c-ink-750: 233 227 212;
-  --c-ink-700: 221 214 196; /* مسار أشرطة التقدم */
-  --c-ink-600: 201 193 170;
-  --c-line: 214 206 187;
-
-  /* الذهب — نهاري: الدرجات الداكنة للنصوص (تُقرأ على الفاتح) */
-  --c-gold-100: 62 47 10;
-  --c-gold-200: 92 70 14;
-  --c-gold-300: 122 93 17;
-  --c-gold-400: 148 113 20;
-  --c-gold-500: 200 155 42;
-  --c-gold-600: 176 141 31;
-  --c-gold-700: 122 93 17;
-
-  --c-mint-100: 209 250 229;
-  --c-mint-200: 11 115 90;
-  --c-mint-300: 12 127 100;
-  --c-mint-400: 13 148 115;
-  --c-mint-500: 16 152 119;
-  --c-mint-600: 5 138 108;
-
-  --c-warn-300: 156 74 6;
-  --c-warn-400: 180 87 8;
-  --c-warn-500: 202 106 12;
-
-  --c-danger-300: 176 22 57;
-  --c-danger-400: 200 30 68;
-  --c-danger-500: 219 44 79;
-  --c-danger-600: 190 18 55;
-
-  /* الرمادي — نهاري: الداكن للنصوص (عكس الليلي) */
-  --c-slate-50: 21 30 44;
-  --c-slate-100: 28 38 54;
-  --c-slate-200: 47 59 79;
-  --c-slate-300: 68 82 104;
-  --c-slate-400: 96 111 134;
-  --c-slate-500: 118 133 157;
-  --c-slate-600: 146 159 181;
-
-  --page-bg: #f4f0e7;
-  --glow-gold: rgba(200, 155, 42, 0.14);
-  --glow-mint: rgba(16, 152, 119, 0.09);
-
-  --wave-center: rgba(100, 116, 139, 0.16);
-  --wave-idle: rgba(139, 150, 169, 0.4);
-  --wave-playhead: rgba(122, 93, 17, 0.9);
-  --wave-done: rgba(176, 141, 31, 0.9);
-  --wave-todo: rgba(100, 116, 139, 0.3);
-
-  --shadow-panel: 0 6px 26px rgba(93, 78, 38, 0.12);
-  --shadow-dock: 0 -10px 32px rgba(93, 78, 38, 0.16);
-
-  --sb-track: #ece7db;
-  --sb-thumb: #c9bfa6;
-  --sb-thumb-hover: #b3a787;
-
-  --chrome: #f4f0e7;
+  --chrome: #060e0b;
 }
 
 html {
@@ -196,11 +242,51 @@ body {
   }
 }
 
-/* ---------- الخطوط: محلية بالكامل ----------
-   لا تُحمَّل أي خطوط من الإنترنت (لا Google Fonts ولا غيرها)، بل يُستعمل ما في
-   جهاز المستخدم من خطوط المصحف (كفهد، أميري قرآن، شهرزاد) وخطوط النظام العربية،
-   مع بدائل مرتبة في tailwind.config.ts — وبذلك لا يخرج أي طلب شبكي عند فتح
-   التطبيق، ويعمل بخطوطه كاملةً دون إنترنت. */
+/* ---------- الخطوط: مرفقةٌ بالتطبيق، لا من الإنترنت ----------
+   تُخدَم من /fonts في المشروع نفسه (انظر public/fonts/README.md)، فلا يخرج أيُّ
+   طلبٍ إلى الإنترنت عند فتح التطبيق ويعمل بخطوطه كاملةً دون اتصال. وتبقى خطوطُ
+   المصحف المثبَّتة على الجهاز أوّلَ المفضَّل في tailwind.config.ts، وهذه تُستعمل
+   حين لا يكون في الجهاز خطُّ مصحف — فيرى كلُّ قارئٍ الرسمَ العثمانيَّ صحيحًا.
+   وخطُّ المصحف هنا «شهرزاد» لا «أميري قرآن»: فالثاني خطٌّ **ملوَّن** (COLR) يرسم
+   علاماتِ الضبط بالأحمر دائمًا، فكان يُلغي تلوينَ الكلمات بحسب حالتها في
+   المرافقة الحيّة وفي جدول النتيجة — وهو أصلُ التشخيص في التطبيق.
+   كلُّها برخصة SIL OFL 1.1. */
+@font-face {
+  font-family: 'TahqiqQuran';
+  src: url('/fonts/scheherazade.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'TahqiqNaskh';
+  src: url('/fonts/amiri.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'TahqiqUI';
+  src: url('/fonts/cairo-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'TahqiqUI';
+  src: url('/fonts/cairo-600.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'TahqiqUI';
+  src: url('/fonts/cairo-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 .font-quran {
   font-feature-settings: 'liga' 1, 'calt' 1;
   text-rendering: optimizeLegibility;
@@ -271,7 +357,7 @@ body {
   }
 }
 .shimmer {
-  background: linear-gradient(90deg, rgba(212, 175, 55, 0.08) 25%, rgba(212, 175, 55, 0.28) 50%, rgba(212, 175, 55, 0.08) 75%);
+  background: linear-gradient(90deg, rgba(201, 169, 87, 0.1) 25%, rgba(201, 169, 87, 0.32) 50%, rgba(201, 169, 87, 0.1) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.8s linear infinite;
 }
@@ -327,10 +413,10 @@ body {
 @keyframes liveWord {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.35);
+    box-shadow: 0 0 0 0 rgba(15, 95, 67, 0.3);
   }
   50% {
-    box-shadow: 0 0 0 9px rgba(212, 175, 55, 0);
+    box-shadow: 0 0 0 9px rgba(15, 95, 67, 0);
   }
 }
 .live-word {
@@ -359,7 +445,7 @@ input[type='range'] {
   appearance: none;
   height: 6px;
   border-radius: 999px;
-  background: linear-gradient(90deg, #d4af37, #10b981);
+  background: linear-gradient(90deg, rgb(var(--c-gold-500)), rgb(var(--c-brand-500)));
   outline: none;
 }
 input[type='range']::-webkit-slider-thumb {
@@ -368,22 +454,27 @@ input[type='range']::-webkit-slider-thumb {
   width: 18px;
   height: 18px;
   border-radius: 999px;
-  background: #f5e9c9;
-  border: 3px solid #d4af37;
-  box-shadow: 0 0 12px rgba(212, 175, 55, 0.6);
+  background: rgb(var(--c-ink-900));
+  border: 3px solid rgb(var(--c-brand-500));
+  box-shadow: 0 2px 8px rgba(10, 60, 44, 0.25);
   cursor: pointer;
 }
 input[type='range']::-moz-range-thumb {
   width: 18px;
   height: 18px;
   border-radius: 999px;
-  background: #f5e9c9;
-  border: 3px solid #d4af37;
+  background: rgb(var(--c-ink-900));
+  border: 3px solid rgb(var(--c-brand-500));
   cursor: pointer;
 }
 
 @layer components {
+  /* أزرارُ التطبيق في <Button> (ui.tsx)؛ وهذا للأزرار النصّية داخل اللوحات */
   .btn-secondary {
-    @apply flex items-center justify-center gap-2 rounded-lg border border-line bg-ink-800/80 px-3 py-2.5 text-xs font-medium text-slate-200 transition hover:border-gold-600/50 hover:bg-ink-750;
+    @apply flex items-center justify-center gap-2 rounded-xl border border-line bg-ink-850 px-3 py-2.5 text-xs font-medium text-slate-200 transition hover:border-brand-500/45 hover:bg-brand-500/[0.06];
+  }
+  /* زخرفةٌ إسلاميّةٌ خفيفة: شريطٌ ذهبيٌّ متقطّع يفصل الأقسام */
+  .rule-gold {
+    @apply h-px w-full bg-gradient-to-l from-transparent via-gold-500/45 to-transparent;
   }
 }

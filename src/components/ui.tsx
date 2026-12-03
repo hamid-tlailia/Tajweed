@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from 'react';
 import type { WordStatus } from '@/lib/types';
 
 /* ---------------- Panel ---------------- */
@@ -15,9 +15,11 @@ export function Panel({
   className?: string;
 }) {
   return (
-    <section className={`min-w-0 rounded-2xl border border-line/80 bg-ink-900/70 shadow-panel backdrop-blur-sm ${className}`}>
-      <header className="border-b border-line/60 px-5 py-4">
-        <h2 className="font-quran text-xl leading-none text-gold-200">{title}</h2>
+    <section className={`min-w-0 overflow-hidden rounded-3xl border border-line bg-ink-900 shadow-panel ${className}`}>
+      <header className="relative border-b border-line bg-brand-500/[0.05] px-5 py-4">
+        {/* شريطٌ ذهبيٌّ رفيع: زخرفةٌ بلا مبالغة */}
+        <span aria-hidden className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-l from-transparent via-gold-500/60 to-transparent" />
+        <h2 className="font-quran text-[21px] leading-none text-brand-500">{title}</h2>
         {subtitle ? <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400">{subtitle}</p> : null}
       </header>
       <div className="p-5">{children}</div>
@@ -28,7 +30,8 @@ export function Panel({
 /* ---------------- Badge ---------------- */
 
 const badgeTones: Record<string, string> = {
-  gold: 'border-gold-500/50 bg-gold-500/10 text-gold-300',
+  brand: 'border-brand-500/45 bg-brand-500/10 text-brand-500',
+  gold: 'border-gold-500/55 bg-gold-500/12 text-gold-200',
   mint: 'border-mint-500/50 bg-mint-500/10 text-mint-300',
   warn: 'border-warn-500/50 bg-warn-500/10 text-warn-300',
   danger: 'border-danger-500/50 bg-danger-500/10 text-danger-300',
@@ -54,20 +57,209 @@ export function Stat({
   label: string;
   value: ReactNode;
   sub?: string;
-  tone?: 'gold' | 'mint' | 'warn' | 'danger' | 'slate';
+  tone?: 'brand' | 'gold' | 'mint' | 'warn' | 'danger' | 'slate';
 }) {
   const tones: Record<string, string> = {
-    gold: 'text-gold-300',
+    brand: 'text-brand-500',
+    gold: 'text-gold-200',
     mint: 'text-mint-300',
     warn: 'text-warn-300',
     danger: 'text-danger-300',
     slate: 'text-slate-100',
   };
   return (
-    <div className="rounded-xl border border-line bg-ink-850/70 p-3.5">
+    <div className="rounded-2xl border border-line bg-ink-850 p-3.5">
       <div className="text-[10px] text-slate-400">{label}</div>
       <div className={`mt-1 font-brand text-lg font-semibold leading-none ${tones[tone]}`}>{value}</div>
       {sub ? <div className="mt-1.5 text-[10px] leading-snug text-slate-500">{sub}</div> : null}
+    </div>
+  );
+}
+
+
+
+/* ================================================================
+   نظام التصميم المشترك — أزرارٌ وبطاقاتٌ وحلقةُ إتقانٍ وصفوف.
+   تُستعمل في كل الصفحات فلا يتكرّر تعريفُ شكلٍ في مكانين.
+   ================================================================ */
+
+type BtnVariant = 'primary' | 'ghost' | 'quiet' | 'danger';
+const btnBase =
+  'inline-flex items-center justify-center gap-2 rounded-2xl font-semibold transition active:scale-[0.985] disabled:opacity-45 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950';
+const btnVariants: Record<BtnVariant, string> = {
+  primary: 'bg-gradient-to-b from-brand-400 to-brand-600 text-ink-900 shadow-raise hover:from-brand-500 hover:to-brand-700',
+  ghost: 'border border-brand-500/45 bg-brand-500/[0.07] text-brand-500 hover:bg-brand-500/[0.13]',
+  quiet: 'border border-line bg-ink-850 text-slate-200 hover:bg-ink-800',
+  danger: 'border border-danger-500/50 bg-danger-500/10 text-danger-400 hover:bg-danger-500/[0.18]',
+};
+const btnSizes = { sm: 'h-9 px-3.5 text-[11.5px]', md: 'h-11 px-5 text-[13px]', lg: 'h-14 px-6 text-[15px]' };
+
+/** زرُّ التطبيق الموحَّد — بتدرّجٍ أخضر في الأساسيّ */
+export function Button({
+  variant = 'primary',
+  size = 'md',
+  className = '',
+  children,
+  ...rest
+}: {
+  variant?: BtnVariant;
+  size?: keyof typeof btnSizes;
+  className?: string;
+  children: ReactNode;
+} & ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button {...rest} className={`${btnBase} ${btnVariants[variant]} ${btnSizes[size]} ${className}`}>
+      {children}
+    </button>
+  );
+}
+
+/** بطاقةٌ بحوافَّ ناعمةٍ وظلٍّ خفيف — وحدةُ البناء في كل الصفحات */
+export function Card({
+  children,
+  className = '',
+  tone = 'plain',
+  as: As = 'div',
+  ...rest
+}: {
+  children: ReactNode;
+  className?: string;
+  /** plain عاجيّة · brand خضراء خفيفة · gold ذهبيّة · حالات الحكم */
+  tone?: 'plain' | 'brand' | 'gold' | 'mint' | 'warn' | 'danger';
+  as?: 'div' | 'li' | 'section' | 'article';
+} & HTMLAttributes<HTMLElement>) {
+  const tones: Record<string, string> = {
+    plain: 'border-line bg-ink-900',
+    brand: 'border-brand-500/35 bg-brand-500/[0.06]',
+    gold: 'border-gold-500/45 bg-gold-500/[0.08]',
+    mint: 'border-mint-500/40 bg-mint-500/[0.08]',
+    warn: 'border-warn-500/40 bg-warn-500/[0.08]',
+    danger: 'border-danger-500/45 bg-danger-500/[0.08]',
+  };
+  return (
+    <As {...(rest as any)} className={`rounded-2xl border p-4 shadow-panel ${tones[tone]} ${className}`}>
+      {children}
+    </As>
+  );
+}
+
+/** عنوانُ قسمٍ داخل صفحة، بزخرفةٍ ذهبيّة خفيفة */
+export function SectionTitle({ children, hint, action }: { children: ReactNode; hint?: string; action?: ReactNode }) {
+  return (
+    <div className="mb-3 flex items-end justify-between gap-3">
+      <div className="min-w-0">
+        <h3 className="flex items-center gap-2 font-quran text-[19px] leading-none text-brand-500">
+          <span aria-hidden className="inline-block h-4 w-[3px] rounded-full bg-gold-500" />
+          {children}
+        </h3>
+        {hint ? <p className="mt-1.5 text-[10.5px] leading-relaxed text-slate-400">{hint}</p> : null}
+      </div>
+      {action}
+    </div>
+  );
+}
+
+/**
+ * حلقةُ النسبة — كحلقة «٩٨٪» في التصميم المعتمد.
+ * تُرسم بـSVG فتبقى حادّةً على كل كثافةِ شاشة، وتُقرأ بنصِّها لا بلونها وحده.
+ */
+export function Ring({
+  value,
+  size = 128,
+  label,
+  tone = 'brand',
+}: {
+  /** ٠–١٠٠ */
+  value: number;
+  size?: number;
+  label?: ReactNode;
+  tone?: 'brand' | 'mint' | 'warn' | 'danger';
+}) {
+  const v = Math.max(0, Math.min(100, Math.round(value)));
+  const stroke = Math.max(7, Math.round(size * 0.075));
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const colors: Record<string, string> = {
+    brand: 'rgb(var(--c-brand-500))',
+    mint: 'rgb(var(--c-mint-500))',
+    warn: 'rgb(var(--c-warn-500))',
+    danger: 'rgb(var(--c-danger-500))',
+  };
+  return (
+    <div className="relative inline-flex shrink-0 items-center justify-center" style={{ width: size, height: size }}>
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden className="-rotate-90">
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgb(var(--c-ink-700))" strokeWidth={stroke} />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          fill="none"
+          stroke={colors[tone]}
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          strokeDasharray={`${(c * v) / 100} ${c}`}
+          style={{ transition: 'stroke-dasharray 700ms cubic-bezier(0.22,1,0.36,1)' }}
+        />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className="font-brand text-[clamp(18px,7vw,28px)] font-bold leading-none text-slate-100" dir="ltr">
+          {v}%
+        </span>
+        {label ? <span className="mt-1 text-[10px] leading-none text-slate-400">{label}</span> : null}
+      </div>
+    </div>
+  );
+}
+
+/** صفٌّ في قائمة (درسٌ، سورة…): أيقونةٌ ونصٌّ وسهم */
+export function ListRow({
+  icon,
+  title,
+  sub,
+  left,
+  onClick,
+  className = '',
+}: {
+  icon?: ReactNode;
+  title: ReactNode;
+  sub?: ReactNode;
+  left?: ReactNode;
+  onClick?: () => void;
+  className?: string;
+}) {
+  const inner = (
+    <>
+      {icon ? (
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-gold-500/40 bg-gold-500/10 font-quran text-[19px] leading-none text-brand-500">
+          {icon}
+        </span>
+      ) : null}
+      <span className="min-w-0 flex-1 text-start">
+        <span className="block truncate text-[13px] font-semibold text-slate-100">{title}</span>
+        {sub ? <span className="mt-0.5 block truncate text-[10.5px] leading-snug text-slate-400">{sub}</span> : null}
+      </span>
+      {left ?? <IconChevron className="h-4 w-4 shrink-0 text-slate-400" />}
+    </>
+  );
+  const cls = `flex w-full items-center gap-3 rounded-2xl border border-line bg-ink-900 p-3 text-start shadow-panel transition ${
+    onClick ? 'hover:border-brand-500/45 hover:bg-brand-500/[0.05] active:scale-[0.995]' : ''
+  } ${className}`;
+  return onClick ? (
+    <button type="button" onClick={onClick} className={cls}>
+      {inner}
+    </button>
+  ) : (
+    <div className={cls}>{inner}</div>
+  );
+}
+
+/** شريطُ تقدّمٍ أفقيّ بنصٍّ مقروء */
+export function Bar({ value, tone = 'brand', className = '' }: { value: number; tone?: 'brand' | 'mint' | 'warn' | 'danger'; className?: string }) {
+  const v = Math.max(0, Math.min(100, value));
+  const tones: Record<string, string> = { brand: 'bg-brand-500', mint: 'bg-mint-500', warn: 'bg-warn-500', danger: 'bg-danger-500' };
+  return (
+    <div className={`h-2 overflow-hidden rounded-full bg-ink-700 ${className}`} role="presentation">
+      <div className={`h-full rounded-full ${tones[tone]} transition-[width] duration-700`} style={{ width: `${v}%` }} />
     </div>
   );
 }
@@ -130,11 +322,11 @@ export function Medallion({ n, size = 'sm', active = false }: { n: number; size?
   return (
     <span className={`relative inline-flex shrink-0 items-center justify-center ${box}`}>
       <span
-        className={`absolute inset-0 ${active ? 'bg-gold-500' : 'bg-gradient-to-b from-gold-500/30 to-gold-500/10'}`}
+        className={`absolute inset-0 ${active ? 'bg-brand-500' : 'bg-gradient-to-b from-brand-500/30 to-brand-500/10'}`}
         style={{ clipPath: clip }}
       />
-      <span className={`absolute inset-[3px] ${active ? 'bg-gold-400' : 'bg-ink-900'}`} style={{ clipPath: clip }} />
-      <span className={`relative font-brand font-semibold ${txt} ${active ? 'text-ink-950' : 'text-gold-400'}`}>{n}</span>
+      <span className={`absolute inset-[3px] ${active ? 'bg-brand-400' : 'bg-ink-900'}`} style={{ clipPath: clip }} />
+      <span className={`relative font-brand font-semibold ${txt} ${active ? 'text-ink-950' : 'text-brand-400'}`}>{n}</span>
     </span>
   );
 }
@@ -251,5 +443,45 @@ export const IconShieldCheck = ({ className = 'h-5 w-5' }: IconProps) => (
 export const IconBolt = ({ className = 'h-5 w-5' }: IconProps) => (
   <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
     <path d="M13 2 4.5 13.5H10L9 22l8.5-11.5H12L13 2Z" />
+  </svg>
+);
+
+export const IconChevron = ({ className = 'h-5 w-5' }: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
+    <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+export const IconArrowBack = ({ className = 'h-5 w-5' }: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
+    <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+export const IconHelp = ({ className = 'h-5 w-5' }: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
+    <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.6" />
+    <path d="M9.6 9.3a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.8-.9 1.4v.4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    <circle cx="12" cy="16.6" r="1" fill="currentColor" />
+  </svg>
+);
+
+export const IconChart = ({ className = 'h-5 w-5' }: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
+    <path d="M4 20V10M10 20V5M16 20v-7M22 20H2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+  </svg>
+);
+
+export const IconLessons = ({ className = 'h-5 w-5' }: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
+    <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H5.5A1.5 1.5 0 0 1 4 15.5v-10Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+    <path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H14a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h4.5a1.5 1.5 0 0 0 1.5-1.5v-10Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+  </svg>
+);
+
+export const IconHome = ({ className = 'h-5 w-5' }: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
+    <path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-8.5Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+    <path d="M9.5 20.5v-5.2a2.5 2.5 0 0 1 5 0v5.2" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
   </svg>
 );

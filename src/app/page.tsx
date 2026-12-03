@@ -3,12 +3,16 @@
 import { useEffect } from 'react';
 import AlignmentConsole from '@/components/AlignmentConsole';
 import Header from '@/components/Header';
+import HelpPanel from '@/components/HelpPanel';
+import HomePanel from '@/components/HomePanel';
+import LessonsPanel from '@/components/LessonsPanel';
 import ModelPanel from '@/components/ModelPanel';
-import ProgressPanel from '@/components/ProgressPanel';
 import ReciterGate from '@/components/ReciterGate';
 import RecorderPanel from '@/components/RecorderPanel';
+import ReportsPanel from '@/components/ReportsPanel';
 import RiwayahPanel from '@/components/RiwayahPanel';
 import SurahBrowser from '@/components/SurahBrowser';
+import Splash from '@/components/Splash';
 import TabBar from '@/components/TabBar';
 import { useTahqiq } from '@/store';
 
@@ -22,11 +26,12 @@ export default function Home() {
   }, [init]);
 
   return (
-    <div className="min-h-screen overflow-x-clip">
+    <div className="flex min-h-screen flex-col overflow-x-clip">
+      <Splash />
       <div className="sticky top-0 z-40">
         <Header />
       </div>
-      <main className="mx-auto max-w-[1500px] px-4 py-6 sm:px-5">
+      <main className="mx-auto w-full max-w-[1500px] flex-1 px-4 py-6 sm:px-5">
         {surahsStatus === 'error' ? (
           <div className="rounded-2xl border border-danger-500/40 bg-danger-500/10 p-8 text-center">
             <p className="font-quran text-xl text-danger-300">
@@ -35,11 +40,26 @@ export default function Home() {
           </div>
         ) : (
           <>
+            {activeTab === 'home' ? (
+              <div className="mx-auto max-w-2xl">
+                <HomePanel />
+              </div>
+            ) : null}
             {activeTab === 'practice' ? (
               <div className="space-y-5">
                 <SurahBrowser />
                 <ReciterGate />
                 <RecorderPanel />
+              </div>
+            ) : null}
+            {activeTab === 'lessons' ? (
+              <div className="mx-auto max-w-2xl">
+                <LessonsPanel />
+              </div>
+            ) : null}
+            {activeTab === 'reports' || activeTab === 'progress' ? (
+              <div className="mx-auto max-w-2xl">
+                <ReportsPanel />
               </div>
             ) : null}
             {activeTab === 'settings' ? (
@@ -48,18 +68,26 @@ export default function Home() {
                 <ModelPanel />
               </div>
             ) : null}
+            {activeTab === 'help' ? (
+              <div className="mx-auto max-w-2xl">
+                <HelpPanel />
+              </div>
+            ) : null}
             {activeTab === 'result' ? <AlignmentConsole /> : null}
-            {activeTab === 'progress' ? <ProgressPanel /> : null}
           </>
         )}
       </main>
       <footer
-        className="border-t border-line/60 py-5 text-center text-[11px] leading-relaxed text-slate-500"
+        className="mt-auto border-t border-line py-5 text-center text-[11px] leading-relaxed text-slate-500"
         style={{ paddingBottom: 'calc(92px + env(safe-area-inset-bottom, 0px))' }}
       >
-        <span className="font-quran text-sm text-gold-500">تَحَقُّق</span> · تطبيق مساعد على إتقان التلاوة بالتجويد —
-        يحلّل معالجٌ ذكي صوتَك على جهازك دون أن يُرفَع إلى الإنترنت · أداةُ تمرين لا تُغني عن أستاذ التجويد والمُقرئين ·
-        نصّ المصحف: الرسم العثماني — AlQuran Cloud · الأحكام: رواية حفص عن عاصم
+        <span className="rule-gold mx-auto mb-4 block max-w-[220px]" />
+        <span className="font-quran text-[15px] text-brand-500">تَحَقُّق</span>
+        <span className="mx-1.5 text-gold-400">·</span>
+        تجويدٌ أذكى .. لتلاوةٍ أجمل
+        <br />
+        يحلّل معالجٌ ذكي صوتَك على جهازك دون أن يُرفَع إلى الإنترنت · أداةُ تمرين لا تُغني عن أستاذ التجويد
+        والمُقرئين · نصّ المصحف: الرسم العثماني — AlQuran Cloud · الأحكام: رواية حفص عن عاصم
       </footer>
       {/* شريط التبويب السفلي — فوتر الملاحة الثابت */}
       {surahsStatus !== 'error' ? <TabBar /> : null}

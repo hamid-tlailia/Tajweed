@@ -24,12 +24,13 @@ export function waveThemeColors(): {
   done: string;
   todo: string;
 } {
+  // بدائلُ الهويّة (تُستعمل قبل أن تُقرأ المتغيّرات، أو على الخادم)
   const fallback = {
-    center: 'rgba(255,255,255,0.05)',
-    idle: 'rgba(139,150,169,0.28)',
-    playhead: 'rgba(241,220,155,0.9)',
-    done: 'rgba(212,175,55,0.9)',
-    todo: 'rgba(100,116,139,0.28)',
+    center: 'rgba(10,77,55,0.14)',
+    idle: 'rgba(104,165,136,0.45)',
+    playhead: 'rgba(186,148,54,0.95)',
+    done: 'rgba(15,95,67,0.92)',
+    todo: 'rgba(152,166,157,0.38)',
   };
   if (typeof document === 'undefined') return fallback;
   const cls = document.documentElement.className;

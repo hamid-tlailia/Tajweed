@@ -74,10 +74,10 @@ export default function ModelPanel() {
                 type="button"
                 onClick={() => setTempo(id)}
                 className={`rounded-xl border p-2.5 text-start transition ${
-                  sel ? 'border-gold-500/70 bg-gold-500/10 shadow-[0_0_14px_rgba(212,175,55,0.15)]' : 'border-line bg-ink-850/60 hover:border-gold-600/40'
+                  sel ? 'border-brand-500/70 bg-brand-500/10 shadow-[0_0_14px_rgba(15,95,67,0.14)]' : 'border-line bg-ink-850/60 hover:border-brand-600/40'
                 }`}
               >
-                <span className={`block text-sm font-semibold ${sel ? 'text-gold-200' : 'text-slate-200'}`}>{meta.label}</span>
+                <span className={`block text-sm font-semibold ${sel ? 'text-brand-200' : 'text-slate-200'}`}>{meta.label}</span>
                 <span className="mt-1 block text-[10px] leading-snug text-slate-500">{meta.hint}</span>
               </button>
             );
@@ -111,12 +111,12 @@ export default function ModelPanel() {
               onClick={() => setModelSize(sz.id)}
               className={`rounded-xl border p-3 text-start transition ${
                 sel
-                  ? 'border-gold-500/70 bg-gold-500/10 shadow-[0_0_14px_rgba(212,175,55,0.15)]'
-                  : 'border-line bg-ink-850/60 hover:border-gold-600/40'
+                  ? 'border-brand-500/70 bg-brand-500/10 shadow-[0_0_14px_rgba(15,95,67,0.14)]'
+                  : 'border-line bg-ink-850/60 hover:border-brand-600/40'
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className={`text-sm font-semibold ${sel ? 'text-gold-200' : 'text-slate-200'}`}>
+                <span className={`text-sm font-semibold ${sel ? 'text-brand-200' : 'text-slate-200'}`}>
                   {sz.label}
                 </span>
                 <span className="text-[10px] text-slate-400">{sz.size}</span>
@@ -140,10 +140,10 @@ export default function ModelPanel() {
                 onClick={() => setTau(t.value)}
                 aria-pressed={sel}
                 className={`rounded-xl border p-2.5 text-start transition ${
-                  sel ? 'border-gold-500/70 bg-gold-500/10 shadow-[0_0_14px_rgba(212,175,55,0.15)]' : 'border-line bg-ink-850/60 hover:border-gold-600/40'
+                  sel ? 'border-brand-500/70 bg-brand-500/10 shadow-[0_0_14px_rgba(15,95,67,0.14)]' : 'border-line bg-ink-850/60 hover:border-brand-600/40'
                 }`}
               >
-                <span className={`block text-sm font-semibold ${sel ? 'text-gold-200' : 'text-slate-200'}`}>{t.label}</span>
+                <span className={`block text-sm font-semibold ${sel ? 'text-brand-200' : 'text-slate-200'}`}>{t.label}</span>
                 <span className="mt-1 block text-[10px] leading-snug text-slate-500">{t.hint}</span>
               </button>
             );
@@ -172,12 +172,12 @@ export default function ModelPanel() {
             aria-label="التقييم اللحظي"
             onClick={() => setInstantEval(!instantEval)}
             className={`relative h-6 w-11 shrink-0 rounded-full border transition ${
-              instantEval ? 'border-gold-500/70 bg-gold-500/30' : 'border-line bg-ink-700'
+              instantEval ? 'border-brand-500/70 bg-brand-500/30' : 'border-line bg-ink-700'
             }`}
           >
             <span
               className={`absolute top-0.5 h-4.5 w-4.5 rounded-full transition-all ${
-                instantEval ? 'start-[22px] bg-gold-300' : 'start-0.5 bg-slate-500'
+                instantEval ? 'start-[22px] bg-brand-300' : 'start-0.5 bg-slate-500'
               }`}
               style={{ height: 18, width: 18 }}
             />
@@ -219,12 +219,12 @@ export default function ModelPanel() {
             aria-label="فحص الحروف والحركات"
             onClick={() => setHarakatCheck(!harakatCheck)}
             className={`relative h-6 w-11 shrink-0 rounded-full border transition ${
-              harakatCheck ? 'border-gold-500/70 bg-gold-500/30' : 'border-line bg-ink-700'
+              harakatCheck ? 'border-brand-500/70 bg-brand-500/30' : 'border-line bg-ink-700'
             }`}
           >
             <span
               className={`absolute top-0.5 h-4.5 w-4.5 rounded-full transition ${
-                harakatCheck ? 'start-[22px] bg-gold-300' : 'start-0.5 bg-slate-500'
+                harakatCheck ? 'start-[22px] bg-brand-300' : 'start-0.5 bg-slate-500'
               }`}
               style={{ height: 18, width: 18 }}
             />
@@ -256,12 +256,12 @@ export default function ModelPanel() {
             aria-label="التوقيت الدقيق"
             onClick={() => setPreciseTiming(!preciseTiming)}
             className={`relative h-6 w-11 shrink-0 rounded-full border transition ${
-              preciseTiming ? 'border-gold-500/70 bg-gold-500/30' : 'border-line bg-ink-700'
+              preciseTiming ? 'border-brand-500/70 bg-brand-500/30' : 'border-line bg-ink-700'
             }`}
           >
             <span
               className={`absolute top-0.5 rounded-full transition-all ${
-                preciseTiming ? 'start-[22px] bg-gold-300' : 'start-0.5 bg-slate-500'
+                preciseTiming ? 'start-[22px] bg-brand-300' : 'start-0.5 bg-slate-500'
               }`}
               style={{ height: 18, width: 18 }}
             />
@@ -281,7 +281,7 @@ export default function ModelPanel() {
         {modelStatus === 'loading' && (
           <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-ink-700">
             <div
-              className="h-full rounded-full bg-gradient-to-l from-gold-500 to-mint-500 transition-[width] duration-300"
+              className="h-full rounded-full bg-gradient-to-l from-brand-500 to-mint-500 transition-[width] duration-300"
               style={{ width: `${Math.max(4, modelProgress * 100)}%` }}
             />
           </div>
@@ -289,7 +289,7 @@ export default function ModelPanel() {
         <button
           onClick={() => void loadModel()}
           disabled={modelStatus === 'loading'}
-          className="mt-3 w-full rounded-lg border border-gold-600/50 bg-gold-500/15 py-2 text-sm font-semibold text-gold-200 transition hover:bg-gold-500/25 disabled:cursor-not-allowed disabled:opacity-50"
+          className="mt-3 w-full rounded-lg border border-brand-600/50 bg-brand-500/15 py-2 text-sm font-semibold text-brand-200 transition hover:bg-brand-500/25 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {modelStatus === 'ready'
             ? '✓ جاهز — ثمّ يعمل دون إنترنت'

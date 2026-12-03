@@ -1,6 +1,6 @@
 {
   "name": "tahqiq",
-  "version": "1.4.0",
+  "version": "2.0.0",
   "private": true,
   "description": "TAHQĪQ · تحقيق — on-device Quran recitation verification with Whisper (WASM/ONNX) forced alignment",
   "scripts": {
@@ -20,7 +20,8 @@
     "test:aligner": "tsx scripts/test-aligner.ts",
     "test:asr": "tsx scripts/test-quran-asr.ts",
     "sync:tadabbur": "node scripts/sync-tadabbur.mjs",
-    "test:harakat": "tsx scripts/test-harakat.ts"
+    "test:harakat": "tsx scripts/test-harakat.ts",
+    "lessons": "tsx scripts/build-lessons.mjs"
   },
   "dependencies": {
     "@huggingface/transformers": "^3.0.0",

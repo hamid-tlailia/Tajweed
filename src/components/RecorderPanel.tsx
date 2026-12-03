@@ -66,7 +66,7 @@ function drawLive(c: HTMLCanvasElement, td: Float32Array) {
   ctx.stroke();
   const grad = ctx.createLinearGradient(0, 0, w, 0);
   grad.addColorStop(0, 'rgba(16,185,129,0.9)');
-  grad.addColorStop(0.5, 'rgba(212,175,55,0.95)');
+  grad.addColorStop(0.5, 'rgba(15,95,67,0.95)');
   grad.addColorStop(1, 'rgba(16,185,129,0.9)');
   ctx.strokeStyle = grad;
   ctx.lineWidth = 1.6;
@@ -663,10 +663,10 @@ export default function RecorderPanel() {
           className={`relative flex h-20 w-20 shrink-0 items-center justify-center rounded-full border-2 transition disabled:opacity-50 ${
             recording
               ? 'recording-ring border-danger-500 bg-danger-500/20'
-              : 'border-gold-500/60 bg-gold-500/10 hover:bg-gold-500/20'
+              : 'border-brand-500/60 bg-brand-500/10 hover:bg-brand-500/20'
           }`}
         >
-          {recording ? <IconStop className="h-7 w-7 text-danger-400" /> : <IconMic className="h-8 w-8 text-gold-400" />}
+          {recording ? <IconStop className="h-7 w-7 text-danger-400" /> : <IconMic className="h-8 w-8 text-brand-400" />}
         </button>
 
         <div className="min-w-0 flex-1">
@@ -680,7 +680,7 @@ export default function RecorderPanel() {
                   ? 'جارٍ التحليل…'
                   : 'اضغط لبدء تسجيل التلاوة'}
             </span>
-            <span className="font-brand text-sm font-semibold text-gold-300" dir="ltr">
+            <span className="font-brand text-sm font-semibold text-brand-300" dir="ltr">
               {fmtTime(elapsed)}
             </span>
           </div>

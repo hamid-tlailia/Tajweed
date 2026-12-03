@@ -44,7 +44,7 @@ export default function RuleBadges({
             type="button"
             onClick={() => setOpen(open === i ? null : i)}
             aria-expanded={open === i}
-            className={`rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400/70 ${r.note ? 'active:scale-[0.97]' : ''}`}
+            className={`rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/70 ${r.note ? 'active:scale-[0.97]' : ''}`}
           >
             <Badge tone={r.tone}>
               {r.label}
@@ -71,10 +71,10 @@ export default function RuleBadges({
       {openRule ? (
         <span
           role="dialog"
-          className="w-full max-w-full overflow-hidden rounded-xl border border-gold-500/40 bg-ink-900 p-3 text-start shadow-inner"
+          className="w-full max-w-full overflow-hidden rounded-xl border border-brand-500/40 bg-ink-900 p-3 text-start shadow-inner"
         >
           <span className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[10px] font-semibold text-gold-200">{openRule.label}</span>
+            <span className="text-[10px] font-semibold text-brand-200">{openRule.label}</span>
             {WARSH_ONLY_RULES.includes(openRule.label) ? (
               <span className="rounded border border-mint-500/50 bg-mint-500/10 px-1.5 py-px text-[9px] text-mint-300">
                 خاصة برواية ورش

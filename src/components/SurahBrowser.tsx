@@ -58,12 +58,12 @@ export default function SurahBrowser() {
               onClick={() => selectSurah(s.id)}
               className={`flex min-w-[84px] shrink-0 flex-col items-center gap-1.5 rounded-xl border px-2 py-2.5 transition sm:min-w-[94px] sm:px-2.5 ${
                 sel
-                  ? 'border-gold-500/70 bg-gold-500/10 shadow-[0_0_16px_rgba(212,175,55,0.15)]'
-                  : 'border-line bg-ink-850/60 hover:border-gold-600/40 hover:bg-ink-800'
+                  ? 'border-brand-500/70 bg-brand-500/10 shadow-[0_0_16px_rgba(15,95,67,0.14)]'
+                  : 'border-line bg-ink-850/60 hover:border-brand-600/40 hover:bg-ink-800'
               }`}
             >
               <Medallion n={s.id} size="sm" active={sel} />
-              <span className={`font-quran text-[15px] leading-tight ${sel ? 'text-gold-200' : 'text-slate-100'}`}>
+              <span className={`font-quran text-[15px] leading-tight ${sel ? 'text-brand-600 font-semibold' : 'text-slate-100'}`}>
                 {cleanName(s.name)}
               </span>
               <span className="text-[10px] text-slate-500">
@@ -81,7 +81,7 @@ export default function SurahBrowser() {
             <div className="flex items-center gap-3">
               <Medallion n={data.id} size="md" active />
               <div>
-                <h3 className="font-quran text-xl leading-tight text-gold-200">{data.meta.name}</h3>
+                <h3 className="font-quran text-xl leading-tight text-brand-500">{data.meta.name}</h3>
                 <p className="mt-0.5 text-[11px] text-slate-400">
                   {data.meta.englishName} · {data.meta.revelationType === 'Meccan' ? 'مكيّة' : 'مدنيّة'} ·{' '}
                   {data.meta.numberOfAyahs} آية
@@ -92,7 +92,7 @@ export default function SurahBrowser() {
               <button
                 onClick={() => setScope('ayah')}
                 className={`flex-1 rounded-md px-3 py-1.5 transition ${
-                  scope === 'ayah' ? 'bg-gold-500/20 text-gold-200' : 'text-slate-400 hover:text-slate-200'
+                  scope === 'ayah' ? 'bg-brand-500 text-ink-900 shadow-raise' : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
                 آية واحدة
@@ -100,7 +100,7 @@ export default function SurahBrowser() {
               <button
                 onClick={() => setScope('surah')}
                 className={`flex-1 rounded-md px-3 py-1.5 transition ${
-                  scope === 'surah' ? 'bg-gold-500/20 text-gold-200' : 'text-slate-400 hover:text-slate-200'
+                  scope === 'surah' ? 'bg-brand-500 text-ink-900 shadow-raise' : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
                 السورة كاملة
@@ -125,13 +125,13 @@ export default function SurahBrowser() {
                     setScope('ayah');
                   }}
                   className={`flex w-full items-start gap-3 rounded-lg px-3 py-2 text-start transition ${
-                    sel ? 'bg-gold-500/10 ring-1 ring-gold-500/50' : 'hover:bg-ink-800/70'
+                    sel ? 'bg-brand-500/10 ring-1 ring-brand-500/50' : 'hover:bg-ink-800/70'
                   }`}
                 >
                   <Medallion n={a.numberInSurah} size="sm" active={sel} />
-                  <span className="font-quran text-[19px] leading-8 text-gold-100/95">
+                  <span className="font-quran text-[20px] leading-9 text-slate-100">
                     {a.text}
-                    <span className="mx-2 font-quran text-sm text-gold-500">﴿{a.numberInSurah}﴾</span>
+                    <span className="mx-2 font-quran text-sm text-brand-500">﴿{a.numberInSurah}﴾</span>
                   </span>
                 </button>
               );
@@ -144,7 +144,7 @@ export default function SurahBrowser() {
       {target && target.words.length > 0 && (
         <div className="mt-4">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-quran text-base text-gold-300">
+            <h3 className="font-quran text-base text-brand-500">
               كلمات الآيات المختارة{' '}
               <span className="text-[10px] text-slate-500">({target.label})</span>
             </h3>
@@ -162,7 +162,7 @@ export default function SurahBrowser() {
                   {showAyah ? <span className="text-[9px] text-slate-600">آية {w.ayah}</span> : null}
                   <span
                     className={`rounded-lg border px-2.5 py-1.5 transition ${statusCardClass(wa ? wa.status : null)} ${
-                      active ? 'shadow-[0_0_18px_rgba(212,175,55,0.35)] ring-2 ring-gold-400' : ''
+                      active ? 'shadow-[0_0_18px_rgba(15,95,67,0.3)] ring-2 ring-brand-400' : ''
                     }`}
                   >
                     <span className="font-quran text-lg leading-none text-slate-50">{w.word}</span>
