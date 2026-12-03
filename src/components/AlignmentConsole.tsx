@@ -561,7 +561,13 @@ export default function AlignmentConsole() {
             ) : null}
           </h4>
 
-          {result.harakat.skipped === 'fit' ? (
+          {result.harakat.skipped === 'riwayah' ? (
+            <p className="mt-1.5 text-[11px] leading-relaxed text-slate-300">
+              لم يُحكم على الحروف والحركات: مرجعُه الصوتيّ مبنيٌّ برواية <b className="text-slate-200">حفص</b> وحدها،
+              وأنت تقرأ بغيرها — فلو قِيست عليه تلاوتُك لعُلِّم على ما هو صحيحٌ في روايتك. وأمّا الأزمنةُ وأحكامُ
+              المدّ والغنّة فتُحكم بروايتك كما كانت.
+            </p>
+          ) : result.harakat.skipped === 'fit' ? (
             <p className="mt-1.5 text-[11px] leading-relaxed text-slate-300">
               لم يُحكم على الحروف والحركات: المسموعُ لا يُطابق نصَّ الآية الصوتيّ
               {result.harakat.fit != null ? ` (البعد ${result.harakat.fit})` : ''} — فمن قرأ غيرَها لا تُعدّ حركاتُه

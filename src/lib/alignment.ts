@@ -479,6 +479,10 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
    * ولا يُحكم إلا إذا قَبِلَ النموذجُ أن المسموعَ هذا النصّ (`skipped === null`):
    * فمن قرأ آيةً أخرى لا تُعدّ حركاتُه خطأً في هذه.
    */
+  if (opts.harakatCheck && !input.demo && opts.riwayah !== 'hafs' && !input.harakat) {
+    // يُقال للقارئ لماذا لم يُحكم على حروفه، ولا يُسكَت عنه
+    harakatSummary = { judged: 0, letters: 0, jaliy: 0, vowels: 0, fit: null, skipped: 'riwayah', narrow: false, noisy: false };
+  }
   if (input.harakat && !input.demo) {
     const h = input.harakat;
     let jaliy = 0;

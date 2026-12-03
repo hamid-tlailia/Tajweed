@@ -188,6 +188,10 @@ async function judgeLetters(
   hooks: AlignHooks,
 ): Promise<(HarakatResult & { offset: number }) | null> {
   if (!opts.harakatCheck || !opts.ayahText) return null;
+  // حفصٌ وحده: المرجعُ الصوتيّ مبنيٌّ برواية حفص (tools/phonetic/build.py في
+  // «تدبّر»: rewaya='hafs')، والنموذجُ يُسأل بوسمها. فلو قِيس عليها قارئُ ورش
+  // لعُلِّم على تلاوته الصحيحة — وهو أسوأُ من ألّا يُحكم.
+  if (opts.riwayah !== 'hafs') return null;
   try {
     const req = await harakatRequestFor(opts.target, opts.ayahText);
     if (!req) return null;

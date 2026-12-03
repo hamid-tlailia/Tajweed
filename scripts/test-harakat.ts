@@ -10,6 +10,7 @@
 // التشغيل: npm run test:harakat
 
 import fs from 'node:fs';
+import { runAlignment } from '../src/lib/alignment';
 import { buildTarget, stripSurahBasmala } from '../src/lib/quran';
 import {
   LAHN_JALIY,
@@ -194,8 +195,29 @@ console.log('\n════════ ٦) تقطيعُ التسجيل ══�
   check('القطعُ عند السكتات', atPause === cuts.length - 2, `${atPause}/${cuts.length - 2} عند سكتة`);
 }
 
-if (fails) {
-  console.error(`\nFAILED: ${fails}`);
-  process.exit(1);
+async function riwayahSection() {
+  console.log('\n════════ ٧) الرواية: حفصٌ وحده ════════');
+  // المرجعُ الصوتيّ مبنيٌّ برواية حفص (tools/phonetic/build.py: rewaya='hafs')
+  // والنموذجُ يُسأل بوسمها. فقارئُ ورشٍ لو قِيس عليها عُلِّم على صوابه — فلا يُحكم،
+  // ويُقال له لماذا؛ وأزمنتُه وأحكامُ مدِّه وغنّته تبقى بروايته كما كانت.
+  const data = surah(112);
+  const target = buildTarget(data, 'ayah', 2);
+  const text = data.ayahs.find((a) => a.numberInSurah === 2)!.text;
+  const samples = new Float32Array(2 * 16000);
+  for (let i = 0; i < samples.length; i++) samples[i] = 0.15 * Math.sin(i / 5);
+  const opts = { tau: 0.8, modelSize: 'tiny' as const, target, tempo: 'tartil' as const, fast: true, harakatCheck: true, ayahText: text };
+  const warsh = await runAlignment({ samples, demo: false }, { ...opts, riwayah: 'warsh' }, { stage: () => {} });
+  check('ورش: لا يُحكم على الحروف ويُقال لماذا', warsh.harakat?.skipped === 'riwayah', `${warsh.harakat?.skipped}`);
+  check('وأحكامُ أزمنته تبقى', warsh.words.length === target.words.length && warsh.words.every((w) => !!w.tajweed));
+  const hafs = await runAlignment({ samples, demo: false }, { ...opts, riwayah: 'hafs' }, { stage: () => {} });
+  // بحفصٍ يُطلب الفحصُ فعلًا؛ وهو في Node بلا نموذجٍ فلا نتيجة — المهمُّ ألّا يُردَّ بعلّة الرواية
+  check('حفص: لا يُردّ بعلّة الرواية', hafs.harakat?.skipped !== 'riwayah', `${hafs.harakat?.skipped ?? 'بلا فحصٍ في Node'}`);
 }
-console.log('\nALL PASS');
+
+riwayahSection().then(() => {
+  if (fails) {
+    console.error(`\nFAILED: ${fails}`);
+    process.exit(1);
+  }
+  console.log('\nALL PASS');
+});
