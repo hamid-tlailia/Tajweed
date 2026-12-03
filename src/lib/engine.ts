@@ -9,6 +9,7 @@
 // مباشرةً (عشرات الملّي ثانية) ولا ينتظران طابور العامل.
 
 import type { AlignHooks, AlignInput, AlignOpts } from './alignment';
+import { checkHarakat, harakatPieces, harakatRequestFor, harakatStatus, loadHarakat, type HarakatResult } from './harakat';
 import { loadQuranAsr, quranAsrDecode, quranAsrStatus, type AsrResult } from './quran-asr';
 import type { AlignmentResult, ModelSize } from './types';
 import type { EngineRequest, EngineResponse } from './engine.worker';
@@ -175,6 +176,34 @@ async function listen(
   }
 }
 
+/**
+ * حكمُ الحروف والحركات (tajweed-v2) — في عاملٍ خاصٍّ من الخيط الرئيس كذلك.
+ *
+ * ولا يُطلب إلا على آيةٍ واحدة بعينها ولها مرجعٌ صوتيّ: فالسورةُ كلُّها تسجيلٌ
+ * واحدٌ لا يُقابَل بنصٍّ صوتيّ واحد، وثمانيُ آياتٍ من المصحف لا مرجعَ لها بعد.
+ */
+async function judgeLetters(
+  samples: Float32Array,
+  opts: AlignOpts,
+  hooks: AlignHooks,
+): Promise<(HarakatResult & { offset: number }) | null> {
+  if (!opts.harakatCheck || !opts.ayahText) return null;
+  try {
+    const req = await harakatRequestFor(opts.target, opts.ayahText);
+    if (!req) return null;
+    if (harakatStatus() !== 'ready') {
+      hooks.stage('تهيئة محرّك الحروف والحركات (٢٣ م.ب، مرّةً واحدة)…');
+      if (!(await loadHarakat())) return null;
+    }
+    hooks.stage('فحصُ الحروف والحركات…');
+    const r = await checkHarakat(samples, req, harakatPieces(samples));
+    return r ? { ...r, offset: req.optional } : null;
+  } catch (e: any) {
+    console.warn('[TAHQIQQ] harakat check unavailable:', e);
+    return null;
+  }
+}
+
 /** هل يعمل السماع الذكي في عاملٍ منفصل؟ (يُعرف بعد أول استعمال) */
 export function engineInWorker(): boolean {
   return !!worker;
@@ -210,18 +239,20 @@ export async function engineAlign(input: AlignInput, opts: AlignOpts, hooks: Ali
   if (opts.fast || input.demo) return inThread();
   const expected = opts.target.words.map((w) => w.word).join(' ');
   const asr = input.asr ?? (await listen(input.samples, expected, hooks));
-  if (!(await ensureWorker())) return inThread({ ...input, asr });
+  // الحروفُ والحركات بعد السماع: لا يُفحص نصٌّ لم يتبيّن أنه هو
+  const harakat = input.harakat ?? (await judgeLetters(input.samples, opts, hooks));
+  if (!(await ensureWorker())) return inThread({ ...input, asr, harakat });
   // نسخةٌ للنقل: الأصل قد يُحتاج إليه في الخيط (إعادة التقييم)
   const samples = input.samples.slice();
   try {
     const res = await send<AlignmentResult>(
-      { type: 'align', id: ++seq, samples, demo: !!input.demo, opts, asr },
+      { type: 'align', id: ++seq, samples, demo: !!input.demo, opts, asr, harakat },
       { hooks },
       [samples.buffer],
     );
     return { ...res, audioUrl: input.url ?? null };
   } catch (e) {
-    if (!worker) return inThread({ ...input, asr }); // انهار العامل → الخيط
+    if (!worker) return inThread({ ...input, asr, harakat }); // انهار العامل → الخيط
     throw e;
   }
 }

@@ -1,12 +1,3 @@
-// TAHQĪQ — محرّك السماع: quran-asr-tiny في المتصفّح
-//
-// منقولٌ حرفيًّا من مستودع «تدبّر» (js/quran-asr-worker.js) ليبقى قابلًا
-// للمزامنة معه: لا يُغيَّر فيه إلا اسمُ المخزن (CACHE). وواجهتُه في
-// src/lib/quran-asr.ts، وهي التي تُسنِد كلماتَه إلى كلمات الآية.
-//
-// يُحمَّل عاملًا كلاسيكيًّا من /quran-asr-worker.js (فيه importScripts) ومن
-// الخيط الرئيس وحده — لا عاملًا داخل عامل.
-//
 // Runs quran-asr-tiny (https://huggingface.co/Abdou/quran-asr-tiny, MIT) in the
 // browser: 16 kHz audio in, the Arabic letters that were recited out.
 //
@@ -28,7 +19,7 @@
 const ORT_VERSION = "1.29.0";
 const ORT_BASE = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VERSION}/dist/`;
 const MODEL_URL = "https://huggingface.co/Abdou/quran-asr-tiny/resolve/main/model.int8.onnx";
-const CACHE = "tahqiq-quran-asr-v1";
+const CACHE = "tadabbur-quran-model-v1";
 
 importScripts(`${ORT_BASE}ort.wasm.min.js`);
 ort.env.wasm.wasmPaths = ORT_BASE;

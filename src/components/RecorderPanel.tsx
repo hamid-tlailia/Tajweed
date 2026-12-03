@@ -109,6 +109,7 @@ export default function RecorderPanel() {
   const setAlertOn = useTahqiq((s) => s.setAlertOn);
   const instantEval = useTahqiq((s) => s.instantEval);
   const preciseTiming = useTahqiq((s) => s.preciseTiming);
+  const harakatCheck = useTahqiq((s) => s.harakatCheck);
   const referenceOf = useTahqiq((s) => s.referenceOf);
   /** الإيقاف جارٍ (مهلة ختم الصوت) — يمنع بدء تسجيلٍ جديد قبل أن يُختم السابق */
   const stoppingRef = useRef(false);
@@ -357,6 +358,10 @@ export default function RecorderPanel() {
           tempo,
           browserTranscript: input.browserTranscript,
           precise: preciseTiming,
+          harakatCheck,
+          // نصُّ الآية بعلامات الوقف: منه تُعرف مواضعُ الوقف الجائز، فلا تُحكم
+          // حركةُ آخر كلمةٍ وُقف عليها (الواقفُ يقرأ آخرَها على غير ما كُتب)
+          ayahText: scope === 'ayah' ? (data.ayahs.find((a) => a.numberInSurah === selectedAyah)?.text ?? '') : '',
           reference: { id: reciter.id, name: reciter.name, pace: reciter.pace },
         },
         {

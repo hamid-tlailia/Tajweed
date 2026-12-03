@@ -228,6 +228,11 @@ export interface WordAlignment {
    * غيرُ معرَّف: لم يُستمع بالألفاظ (نتيجةٌ لحظية) أو عرضٌ تجريبي.
    */
   textHeard?: boolean;
+  /**
+   * ما عُلِّم على حروف الكلمة وحركاتها (محرّك الحروف والحركات) — انظر harakat.ts.
+   * `jaliy` فيه لحنٌ جليّ: أحالَ حرفًا أو بنيةَ الكلمة، فلا يُتجاوز عنه.
+   */
+  lahn?: { kind: string; note: string; sure: boolean; jaliy: boolean; letter: string; at: number | null }[];
 }
 
 export interface CoachTip {
@@ -305,6 +310,24 @@ export interface AlignmentResult {
   asrExtras?: { after: number; words: string[] }[];
   /** ثقةُ محرّك السماع في الحروف التي كتبها (٠–١) */
   asrConfidence?: number;
+  /**
+   * حكمُ الحروف والحركات (نموذج Hisnlabs/tajweed-v2 عبر `harakat.ts`):
+   *   judged/letters  عددُ الحركات والحروف التي فُحصت فعلًا
+   *   fit             بعدُ الصوت عن النصّ الصوتيّ لكلّ إطار (قريبُ الصفر إن كان هو)
+   *   skipped         لم يُحكم: 'fit' المسموع ليس هذا النصّ، 'long' التسجيل أطول،
+   *                   'noref' لا مرجعَ صوتيًّا للآية، 'off' لم يُطلب، 'failed' تعذّر
+   *   narrow/noisy    نطاقٌ ضيّق (هاتف/بلوتوث) أو ضجيج — تُرفع معهما العتبات
+   */
+  harakat?: {
+    judged: number;
+    letters: number;
+    jaliy: number;
+    vowels: number;
+    fit: number | null;
+    skipped: string | null;
+    narrow: boolean;
+    noisy: boolean;
+  };
   /** لم يُسمع في التسجيل كلامٌ أصلًا (صمتٌ أو ضجيجُ محيط) — انظر audio.speechPresence */
   noSpeech?: boolean;
   /** زمن الكلام المقاس في التسجيل (م.ث) — ٠ إن كان صمتًا أو ضجيجًا */

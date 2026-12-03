@@ -6,6 +6,7 @@
 //   3. offline-dtw    — pure in-browser energy/DTW-style forced alignment (no AI, always works)
 
 import { alignWordsCtc } from './aligner';
+import { LAHN_JALIY, LAHN_KIND, harakatNote, lahnLetterIndex, type HarakatFlag, type HarakatResult } from './harakat';
 import { mapAsrToTarget, type AsrResult, type AsrSpan } from './quran-asr';
 import { energyEnvelope, speechPresence } from './audio';
 import { buildCoach } from './coach';
@@ -48,6 +49,11 @@ export interface AlignInput {
    * بها عن Whisper كلّه: نصًّا وأزمنةً وتحقُّقًا.
    */
   asr?: AsrResult | null;
+  /**
+   * حكمُ الحروف والحركات (tajweed-v2) إن تهيّأ — يُشغَّل كذلك في عاملٍ خاصّ من
+   * الخيط الرئيس، وتصل هنا بياناتٍ جاهزة. انظر harakat.ts.
+   */
+  harakat?: (HarakatResult & { offset: number }) | null;
 }
 
 export interface AlignOpts {
@@ -72,6 +78,14 @@ export interface AlignOpts {
    * اختياريٌّ لأن نموذجه يُنزَّل بنحو ٢٤٠ م.ب، ويُتجاهَل إن تعذّر.
    */
   precise?: boolean;
+  /**
+   * فحصُ الحروف والحركات بنموذج tajweed-v2 (نحو ٢٣ م.ب، اختياريّ في الإعدادات):
+   * يُعلِّم الحرفَ المُبدَل والمحذوف، والشدّةَ المتروكة، والمدَّ المقصور، والحركةَ
+   * المغيَّرة والمحذوفة. ويحتاج `ayahText` ومرجعًا صوتيًّا للآية.
+   */
+  harakatCheck?: boolean;
+  /** نصُّ الآية بالرسم كما في المصحف (بعلامات الوقف) — منه تُعرف مواضع الوقف الجائز */
+  ayahText?: string;
   /** نص مساعد التقطته واجهة Speech-to-Text الأصلية في المتصفح بالتوازي.
    * نختار بينه وبين Whisper بحسب الأعلى مطابقةً، ولا نثق به لمجرد وجوده. */
   browserTranscript?: string;
@@ -154,6 +168,9 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
   let textRaw: string | undefined;
   /** ثقةُ محرّك السماع لكل كلمةٍ من كلمات المحاذاة (إن اعتُمدت أزمنتُه) */
   let asrConf: number[] | null = null;
+  /** ما عُلِّم على حروف كل كلمةٍ وحركاتها، بفهرس كلمة الآية */
+  const lahnByWord = new Map<number, NonNullable<WordAlignment['lahn']>>();
+  let harakatSummary: AlignmentResult['harakat'];
 
   /**
    * ١) محرّك السماع (quran-asr-tiny): نموذجٌ قرآنيٌّ خالص، مفرداتُه ٢٩ حرفًا.
@@ -453,6 +470,51 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
     return { ...w, minMs: lenientMin(w.minMs, tempoScale, tempoEst.evidence, t.rulerWeight ?? 1) };
   });
 
+  /**
+   * حكمُ الحروف والحركات: يُردّ ما أعلمه النموذجُ إلى كلمات الآية.
+   *
+   * وموضعُ الكلمة في الطلب يُزاد عليه عددُ كلمات البسملة إن كانت في المرجع
+   * ولم تكن من نصّ الآية (`offset`) — فتُطابق أرقامُ الكلمات أرقامَ الآية.
+   *
+   * ولا يُحكم إلا إذا قَبِلَ النموذجُ أن المسموعَ هذا النصّ (`skipped === null`):
+   * فمن قرأ آيةً أخرى لا تُعدّ حركاتُه خطأً في هذه.
+   */
+  if (input.harakat && !input.demo) {
+    const h = input.harakat;
+    let jaliy = 0;
+    let vowels = 0;
+    if (!h.skipped) {
+      for (const f of h.flags as HarakatFlag[]) {
+        const k = f.word - h.offset;
+        if (k < 0 || k >= ayahWords.length) continue;
+        const isJaliy = LAHN_JALIY.has(f.kind);
+        if (isJaliy) jaliy++;
+        else vowels++;
+        const at = lahnLetterIndex(ayahWords[k].word, f);
+        const list = lahnByWord.get(k) ?? [];
+        list.push({
+          kind: LAHN_KIND[f.kind] ?? '',
+          note: harakatNote(f),
+          sure: !!f.sure,
+          jaliy: isJaliy,
+          letter: f.letter,
+          at: at ? at.nth : null,
+        });
+        lahnByWord.set(k, list);
+      }
+    }
+    harakatSummary = {
+      judged: h.judged,
+      letters: h.letters,
+      jaliy,
+      vowels,
+      fit: h.fit,
+      skipped: h.skipped,
+      narrow: h.narrow,
+      noisy: h.noisy,
+    };
+  }
+
   const alignWords: WordAlignment[] = ayahWords.map((w, k) => {
     const i = k + prefixCount; // فهرس الكلمة في قائمة المحاذاة (بعد البسملة إن وُجدت)
     const { startMs, endMs } = spans[i];
@@ -471,6 +533,7 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
       startMs,
       endMs: Math.max(startMs + 20, endMs),
       confidence: conf,
+      lahn: lahnByWord.get(k),
       status,
       // الزمن المرجعيّ المعروض هو نفسه الذي حُكمت به الكلمة: بعدلة سرعة القارئ
       tajweed: {
@@ -554,6 +617,8 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
     const miss = new Set(scored.missing.map((m) => m.index));
     for (const w of alignWords) w.textHeard = !miss.has(w.index);
   }
+  /** لحنٌ جليٌّ مقطوعٌ به: لا تُجاز التلاوةُ عليه، ولا تبلغ درجتُها حدَّ الاجتياز */
+  const lahnJaliySure = [...lahnByWord.values()].flat().filter((l) => l.jaliy && l.sure);
   const asrOk = matchSource === 'transcript' && textOk;
   let overallScore = Math.round(100 * (asrOk ? 0.4 * meanConf + 0.6 * meanTj : 0.2 * meanConf + 0.8 * meanTj));
   if (textCheck === 'weak' || textCheck === 'mismatch') {
@@ -564,6 +629,8 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
     // ولا تُحتسب أزمنةٌ قِيست من ضجيج: فما وُزِّع على الكلمات إنما هو أوزانُها
     overallScore = Math.min(overallScore, 20);
   }
+  // واللحنُ الجليّ يُقيّد الدرجة: لا تبلغ حدَّ الاجتياز بحرفٍ أُحيل إلى غيره
+  if (lahnJaliySure.length) overallScore = Math.min(overallScore, 55);
   const coach = buildCoach(
     alignWords,
     overallScore,
@@ -579,6 +646,13 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
       heardOf,
       textUnavailable,
       extraVoiceMs: textCheck === 'unverified' ? extraVoiceMs : 0,
+      lahn: harakatSummary
+        ? {
+            jaliySure: lahnJaliySure.length,
+            vowels: harakatSummary.vowels,
+            first: lahnJaliySure[0]?.note ?? [...lahnByWord.values()].flat()[0]?.note,
+          }
+        : undefined,
     },
     Number.isFinite(tempoEst.raw)
       ? { relative: tempoEst.relative, anchored: tempoEst.anchored, refName: opts.reference?.name }
@@ -599,6 +673,7 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
     asrDiffs,
     asrExtras,
     asrConfidence,
+    harakat: harakatSummary,
     textVerifiedByLikelihood: likelihoodVerified,
     textUnavailable,
     noSpeech: noSpeechGate,

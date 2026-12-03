@@ -251,6 +251,10 @@ export default function AlignmentConsole() {
   /** ما ردّه محرّك السماع بعد السؤال المغلق: خطأُ تلاوةٍ لا خطأُ سماع */
   const asrRejected = (result.asrDiffs ?? []).filter((d) => !d.accepted);
   const asrExtras = result.asrExtras ?? [];
+  /** الكلماتُ التي عُلِّم على حروفها أو حركاتها، باللحن الجليّ أوّلًا */
+  const lahnWords = result.words
+    .filter((w) => w.lahn?.length)
+    .sort((a, b) => Number(b.lahn!.some((l) => l.jaliy && l.sure)) - Number(a.lahn!.some((l) => l.jaliy && l.sure)));
   const matchSub =
     textCheck === 'nospeech'
       ? 'لم يُسمع في التسجيل كلامٌ أصلًا (صمتٌ أو ضجيج)'
@@ -533,6 +537,89 @@ export default function AlignmentConsole() {
               </li>
             ))}
           </ul>
+        </div>
+      ) : null}
+
+      {/* الحروف والحركات: ما عُلِّم، بلفظه، وعلى أيّ حرفٍ من الكلمة */}
+      {result.harakat ? (
+        <div
+          className={`mt-3 rounded-xl border p-3.5 ${
+            lahnWords.some((w) => w.lahn!.some((l) => l.jaliy && l.sure))
+              ? 'border-danger-500/40 bg-danger-500/[0.07]'
+              : lahnWords.length
+                ? 'border-warn-500/40 bg-warn-500/[0.07]'
+                : 'border-mint-500/40 bg-mint-500/10'
+          }`}
+        >
+          <h4 className="text-[11px] font-semibold text-slate-200">
+            الحروف والحركات
+            {result.harakat.skipped == null ? (
+              <span className="ms-1.5 font-brand text-[9px] font-normal text-slate-500" dir="ltr">
+                {result.harakat.judged} vowels · {result.harakat.letters} letters
+                {result.harakat.fit != null ? ` · fit ${result.harakat.fit}` : ''}
+              </span>
+            ) : null}
+          </h4>
+
+          {result.harakat.skipped === 'fit' ? (
+            <p className="mt-1.5 text-[11px] leading-relaxed text-slate-300">
+              لم يُحكم على الحروف والحركات: المسموعُ لا يُطابق نصَّ الآية الصوتيّ
+              {result.harakat.fit != null ? ` (البعد ${result.harakat.fit})` : ''} — فمن قرأ غيرَها لا تُعدّ حركاتُه
+              خطأً فيها.
+            </p>
+          ) : result.harakat.skipped === 'long' ? (
+            <p className="mt-1.5 text-[11px] leading-relaxed text-slate-300">
+              التسجيلُ أطولُ من حدِّ هذا الفحص — سجّل آيةً آيةً ليُحكم على حروفها.
+            </p>
+          ) : !lahnWords.length ? (
+            <p className="mt-1.5 text-[11px] leading-relaxed text-slate-300">
+              لم يُعلَّم على حرفٍ ولا حركة: فُحصت {result.harakat.letters} موضعَ حرفٍ و{result.harakat.judged} حركةً،
+              فلم يكن غيرُ المكتوب أرجحَ في موضعٍ منها.
+            </p>
+          ) : (
+            <ul className="mt-2 space-y-2">
+              {lahnWords.slice(0, 8).map((w) => (
+                <li key={w.index} className="rounded-lg border border-line/70 bg-ink-850/60 p-2.5">
+                  <div className="flex flex-wrap items-baseline gap-x-2">
+                    <span className="font-quran text-[17px] leading-none text-slate-100">{w.word}</span>
+                    <span className="text-[9.5px] text-slate-500">الكلمة {w.index + 1}</span>
+                    {w.lahn![0].at ? <span className="text-[9.5px] text-slate-500">· الحرف {w.lahn![0].at}</span> : null}
+                  </div>
+                  <ul className="mt-1.5 space-y-1">
+                    {w.lahn!.map((l, i) => (
+                      <li key={i} className="text-[11px] leading-relaxed">
+                        <span
+                          className={`me-1.5 rounded px-1.5 py-0.5 text-[9.5px] font-semibold ${
+                            l.jaliy ? 'bg-danger-500/20 text-danger-200' : 'bg-warn-500/20 text-warn-200'
+                          }`}
+                        >
+                          {l.kind}
+                          {l.sure ? '' : ' · محتمل'}
+                        </span>
+                        <span className="text-slate-300">{l.note}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {result.harakat.narrow || result.harakat.noisy ? (
+            <p className="mt-2 text-[10px] leading-relaxed text-warn-200/90">
+              {result.harakat.narrow ? 'التسجيلُ ضيّقُ النطاق (هاتفٌ أو سمّاعة بلوتوث: لا أصواتَ فوق ٤ ك.هرتز)' : ''}
+              {result.harakat.narrow && result.harakat.noisy ? ' وفيه ضجيج' : result.harakat.noisy ? 'في التسجيل ضجيج' : ''}
+              {' '}— فرُفعت عتباتُ الحكم، ولا يُعلَّم فيه إلا ما بان بيانًا أشدّ. سجّل من مايك الجهاز في موضعٍ هادئ
+              ليكون الحكمُ أدقّ.
+            </p>
+          ) : null}
+
+          {lahnWords.length ? (
+            <p className="mt-2 text-[10px] leading-relaxed text-slate-500">
+              اللحنُ الجليّ بالأحمر: أحالَ الحرفَ أو بنيةَ الكلمة فلا يُتجاوز عنه. والأصفرُ حركةٌ فيها نظر: يُنبَّه
+              عليها ولا تُسقط الاجتياز وحدها. وما كان «محتملًا» لم يبلغ حدَّ القطع.
+            </p>
+          ) : null}
         </div>
       ) : null}
 
