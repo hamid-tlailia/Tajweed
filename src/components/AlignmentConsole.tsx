@@ -248,6 +248,9 @@ export default function AlignmentConsole() {
   const textOk = textCheck === 'ok' || textCheck === 'demo';
   /** أخفق السماع الذكي: صوتٌ بيّن ولم يُخرج لفظًا عربيًّا واحدًا */
   const textUnavailable = !!result.textUnavailable;
+  /** ما ردّه محرّك السماع بعد السؤال المغلق: خطأُ تلاوةٍ لا خطأُ سماع */
+  const asrRejected = (result.asrDiffs ?? []).filter((d) => !d.accepted);
+  const asrExtras = result.asrExtras ?? [];
   const matchSub =
     textCheck === 'nospeech'
       ? 'لم يُسمع في التسجيل كلامٌ أصلًا (صمتٌ أو ضجيج)'
@@ -498,7 +501,58 @@ export default function AlignmentConsole() {
         <div className="mt-3 rounded-xl border border-mint-500/40 bg-mint-500/10 p-3.5">
           <h4 className="text-[11px] font-semibold text-mint-200">توقيتٌ دقيق: حدودُ الكلمات من صوتك</h4>
           <p className="mt-1.5 text-[11px] leading-relaxed text-slate-300">
-            حُوذيت حروفُ الآية على تسجيلك حرفًا حرفًا، فحدودُ كل كلمة مأخوذةٌ من الصوت نفسه لا من نموذج الأزمنة.
+            {result.engine === 'quran-asr'
+              ? 'كتب محرّكُ السماع حروفَ تلاوتك وأزمنتَها، فحدُّ كل كلمة حيث نُطق أولُ حرفٍ منها وآخرُه — من الصوت نفسه لا من نموذج الأزمنة.'
+              : 'حُوذيت حروفُ الآية على تسجيلك حرفًا حرفًا، فحدودُ كل كلمة مأخوذةٌ من الصوت نفسه لا من نموذج الأزمنة.'}
+          </p>
+        </div>
+      ) : null}
+
+      {/* ما خالف فيه المسموعُ الآية: سؤالٌ مغلقٌ عن كل موضع، وجوابُه بلفظه */}
+      {asrRejected.length || asrExtras.length ? (
+        <div className="mt-3 rounded-xl border border-danger-500/40 bg-danger-500/[0.07] p-3.5">
+          <h4 className="text-[11px] font-semibold text-danger-200">مواضعُ خالف فيها المسموعُ نصَّ الآية</h4>
+          <p className="mt-1.5 text-[10.5px] leading-relaxed text-slate-400">
+            حيث خالف المسموعُ الآيةَ سُئل النموذجُ سؤالًا مغلقًا: أكلماتُ الآية هي ما في هذه الإطارات؟ وهذه
+            المواضع ردَّها — فهي خطأٌ في التلاوة لا في السماع.
+          </p>
+          <ul className="mt-2 space-y-1.5">
+            {asrRejected.slice(0, 6).map((d, i) => (
+              <li key={`d${i}`} className="flex flex-wrap items-baseline gap-x-2 text-[11.5px] leading-relaxed">
+                <span className="font-quran text-[15px] text-mint-200">{d.expected}</span>
+                <span className="text-slate-500">←</span>
+                <span className="font-quran text-[15px] text-danger-200">{d.heard || 'لم يُنطق'}</span>
+                <span className="font-brand text-[9px] text-slate-500" dir="ltr">
+                  {Number.isFinite(d.gap) ? d.gap.toFixed(2) : '∞'}
+                </span>
+              </li>
+            ))}
+            {asrExtras.slice(0, 4).map((e, i) => (
+              <li key={`e${i}`} className="text-[11.5px] leading-relaxed text-amber-200">
+                كلامٌ زائد: <span className="font-quran text-[15px]">{e.words.join(' ')}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      {/* المسموع بلا توجيهٍ بالآية — به عُرف أهو هذه الآية أم غيرُها */}
+      {result.textRaw && result.engine === 'quran-asr' ? (
+        <div className="mt-3 rounded-xl border border-line bg-ink-850/50 p-3.5">
+          <h4 className="text-[11px] text-slate-400">
+            ما سمعه المحرّك بلا توجيه
+            {typeof result.asrConfidence === 'number' ? (
+              <span className="ms-1.5 font-brand text-[9px] text-slate-500" dir="ltr">
+                conf {Math.round(result.asrConfidence * 100)}%
+              </span>
+            ) : null}
+          </h4>
+          <p className="mt-1.5 font-quran text-[15px] leading-loose text-slate-300" dir="rtl">
+            {result.textRaw}
+          </p>
+          <p className="mt-1.5 text-[10px] leading-relaxed text-slate-500">
+            حروفٌ مجرَّدة بلا حركات: النموذج لا يعرف إلا ٢٩ حرفًا، فلا يخترع كلامًا — وبهذا النصّ غيرِ
+            الموجَّه يُعرَف أقرأتَ هذه الآية أم غيرَها أم كلامًا ليس من القرآن.
           </p>
         </div>
       ) : null}

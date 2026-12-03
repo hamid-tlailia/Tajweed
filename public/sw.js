@@ -18,6 +18,8 @@ const CORE = [
   '/icons/icon-512.png',
   '/surahs.json',
   '/quran.json',
+  // محرّك السماع: شِفرةُ العامل تُخزَّن هنا، ونموذجُه (١٩ م.ب) يخزّنه العاملُ نفسه
+  '/quran-asr-worker.js',
 ];
 
 self.addEventListener('install', (event) => {
@@ -78,7 +80,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  if (url.pathname.startsWith('/_next/static/') || url.pathname.startsWith('/icons/')) {
+  if (url.pathname.startsWith('/_next/static/') || url.pathname.startsWith('/icons/') || url.pathname === '/quran-asr-worker.js') {
     event.respondWith(cacheFirst(req));
     return;
   }

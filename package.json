@@ -17,7 +17,8 @@
     "test:speech": "tsx --import ./scripts/asr-double.mjs scripts/test-speech.ts",
     "test:reference": "tsx scripts/test-reference.ts",
     "bench:timing": "tsx scripts/bench-timing.ts",
-    "test:aligner": "tsx scripts/test-aligner.ts"
+    "test:aligner": "tsx scripts/test-aligner.ts",
+    "test:asr": "tsx scripts/test-quran-asr.ts"
   },
   "dependencies": {
     "@huggingface/transformers": "^3.0.0",

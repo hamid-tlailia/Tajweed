@@ -1,7 +1,7 @@
 // TAHQĪQ — shared domain types
 
 export type ModelSize = 'tiny' | 'base';
-export type EngineId = 'whisper-attn' | 'whisper-ts' | 'whisper-energy' | 'offline-dtw';
+export type EngineId = 'quran-asr' | 'whisper-attn' | 'whisper-ts' | 'whisper-energy' | 'offline-dtw';
 export type ModelStatus = 'idle' | 'loading' | 'ready' | 'error';
 
 /** الرواية المقروء بها — لكل رواية أصولُها في المدود والهمز والإمالة */
@@ -290,6 +290,21 @@ export interface AlignmentResult {
   textVerifiedByLikelihood?: boolean;
   /** حدودُ الكلمات من محاذاةٍ قسرية بـCTC لا من قياس الطاقة (التوقيت الدقيق) */
   preciseTiming?: boolean;
+  /**
+   * المسموع كما كتبه محرّك السماع بلا توجيهٍ بالآية — به يُعرَف أهو هذه الآية
+   * أم غيرُها أم كلامٌ عاديّ، فلا يُسأل سؤالٌ مفتوحٌ عن نصٍّ معلوم.
+   */
+  textRaw?: string;
+  /**
+   * مواضعُ خالف فيها المسموعُ الآيةَ، وقد سُئل النموذج عن كلٍّ منها سؤالًا مغلقًا:
+   * هل كلماتُ الآية هي ما في هذه الإطارات؟ فما قَبِلَه (accepted) خطأُ قراءةٍ من
+   * النموذج لا من القارئ، وما ردّه فهو خطأٌ في التلاوة يُعرَض للقارئ.
+   */
+  asrDiffs?: { expected: string; heard: string; gap: number; accepted: boolean }[];
+  /** كلماتٌ زائدة قيلت بين كلمتين من الآية سُمع لفظُهما */
+  asrExtras?: { after: number; words: string[] }[];
+  /** ثقةُ محرّك السماع في الحروف التي كتبها (٠–١) */
+  asrConfidence?: number;
   /** لم يُسمع في التسجيل كلامٌ أصلًا (صمتٌ أو ضجيجُ محيط) — انظر audio.speechPresence */
   noSpeech?: boolean;
   /** زمن الكلام المقاس في التسجيل (م.ث) — ٠ إن كان صمتًا أو ضجيجًا */

@@ -9,6 +9,7 @@
 // مباشرةً (عشرات الملّي ثانية) ولا ينتظران طابور العامل.
 
 import type { AlignHooks, AlignInput, AlignOpts } from './alignment';
+import { loadQuranAsr, quranAsrDecode, quranAsrStatus, type AsrResult } from './quran-asr';
 import type { AlignmentResult, ModelSize } from './types';
 import type { EngineRequest, EngineResponse } from './engine.worker';
 
@@ -141,6 +142,39 @@ function send<T>(req: EngineRequest, p: Omit<Pending, 'resolve' | 'reject'>, tra
   });
 }
 
+/**
+ * محرّك السماع (quran-asr-tiny) — يُشغَّل **من الخيط الرئيس** في عاملٍ خاصّ به.
+ *
+ * ولم يُجعل داخل عامل التحليل لأنه عاملٌ كلاسيكيّ (فيه importScripts) وإنشاءُ
+ * عاملٍ داخل عاملٍ لا يُعتمد عليه في كلّ المتصفّحات (ولا سيّما على الهاتف).
+ * فيُستمع هنا أولًا، ثم تُمرَّر نتيجةُ السماع بياناتٍ جاهزة إلى عامل التحليل.
+ */
+async function listen(
+  samples: Float32Array,
+  expected: string,
+  hooks: AlignHooks,
+): Promise<AsrResult | null> {
+  try {
+    if (quranAsrStatus() !== 'ready') {
+      hooks.stage('تهيئة محرّك السماع (١٩ م.ب، مرّةً واحدة)…');
+      hooks.model?.({ status: 'loading', progress: 0 });
+      const ok = await loadQuranAsr((p) =>
+        hooks.model?.({ status: 'loading', progress: p.total ? p.loaded / p.total : 0 }),
+      );
+      if (!ok) {
+        hooks.model?.({ status: 'error', message: 'تعذّر محرّك السماع' });
+        return null;
+      }
+      hooks.model?.({ status: 'ready', progress: 1 });
+    }
+    hooks.stage('الاستماع إلى التلاوة…');
+    return await quranAsrDecode(samples, expected);
+  } catch (e: any) {
+    console.warn('[TAHQIQQ] quran-asr listen failed → Whisper:', e);
+    return null;
+  }
+}
+
 /** هل يعمل السماع الذكي في عاملٍ منفصل؟ (يُعرف بعد أول استعمال) */
 export function engineInWorker(): boolean {
   return !!worker;
@@ -151,6 +185,11 @@ export async function engineLoadModel(
   size: ModelSize,
   onProgress?: (p: { file: string; progress: number }) => void,
 ): Promise<void> {
+  // محرّك السماع أولًا: ١٩ م.ب يكفي التطبيقَ كلَّه، فلا يُنزَّل Whisper إلا إن تعذّر
+  if (await loadQuranAsr((p) => onProgress?.({ file: 'quran-asr-tiny', progress: p.total ? p.loaded / p.total : 0 }))) {
+    onProgress?.({ file: 'quran-asr-tiny', progress: 1 });
+    return;
+  }
   if (await ensureWorker()) {
     await send<void>({ type: 'load', id: ++seq, size }, { onProgress });
     return;
@@ -164,29 +203,40 @@ export async function engineLoadModel(
  * العيّنات تُنقل إلى العامل نقلًا (transfer) وتعود مع النتيجة، فلا تُنسخ.
  */
 export async function engineAlign(input: AlignInput, opts: AlignOpts, hooks: AlignHooks): Promise<AlignmentResult> {
-  const inThread = async () => {
+  const inThread = async (withAsr?: AlignInput) => {
     const { runAlignment } = await import('./alignment');
-    return runAlignment(input, opts, hooks);
+    return runAlignment(withAsr ?? input, opts, hooks);
   };
   if (opts.fast || input.demo) return inThread();
-  if (!(await ensureWorker())) return inThread();
+  const expected = opts.target.words.map((w) => w.word).join(' ');
+  const asr = input.asr ?? (await listen(input.samples, expected, hooks));
+  if (!(await ensureWorker())) return inThread({ ...input, asr });
   // نسخةٌ للنقل: الأصل قد يُحتاج إليه في الخيط (إعادة التقييم)
   const samples = input.samples.slice();
   try {
     const res = await send<AlignmentResult>(
-      { type: 'align', id: ++seq, samples, demo: !!input.demo, opts },
+      { type: 'align', id: ++seq, samples, demo: !!input.demo, opts, asr },
       { hooks },
       [samples.buffer],
     );
     return { ...res, audioUrl: input.url ?? null };
   } catch (e) {
-    if (!worker) return inThread(); // انهار العامل → الخيط
+    if (!worker) return inThread({ ...input, asr }); // انهار العامل → الخيط
     throw e;
   }
 }
 
 /** تفريغ مقطعٍ إلى نصّ فحسب (للتحقّق اللحظي أثناء التسجيل) */
 export async function engineTranscribe(samples: Float32Array, size: ModelSize): Promise<string> {
+  // أثناء التسجيل: المقطعُ لم تنته تلاوتُه (live) فلا يُسأل النموذجُ عن كلمةٍ على طرفه
+  if (quranAsrStatus() === 'ready') {
+    try {
+      const r = await quranAsrDecode(samples, undefined, true);
+      if (r) return r.raw;
+    } catch (e) {
+      console.warn('[TAHQIQQ] live asr failed → Whisper:', e);
+    }
+  }
   if (await ensureWorker()) {
     const copy = samples.slice();
     return send<string>({ type: 'transcribe', id: ++seq, size, samples: copy }, {}, [copy.buffer]);

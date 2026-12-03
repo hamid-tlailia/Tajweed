@@ -86,7 +86,20 @@ export default function ModelPanel() {
         </p>
       </div>
 
-      {/* دقة النموذج */}
+      {/* محرّك السماع: نموذجٌ قرآنيٌّ خالص، هو الأصلُ الآن */}
+      <div className="mb-4 rounded-xl border border-mint-500/40 bg-mint-500/10 p-3.5">
+        <p className="text-[11.5px] font-semibold text-mint-200">محرّك السماع: نموذجٌ مدرَّبٌ على القرآن وحده</p>
+        <p className="mt-1.5 text-[10.5px] leading-relaxed text-slate-300">
+          يُنزَّل مرّةً واحدة (نحو ١٩ م.ب) ثم يعمل بلا إنترنت. ومفرداتُه ٢٩ حرفًا لا كلمات، فلا يملك أن يخترع
+          كلامًا كما كان يفعل النموذجُ العامّ؛ وحيث خالف المسموعُ الآيةَ يُسأل سؤالًا مغلقًا عن تلك الإطارات
+          وحدها، فيُفرَّق بين خطأ تلاوتك وخطأ سماعه. وأزمنةُ كلماتك تُقاس بحروفها من صوتك.
+        </p>
+      </div>
+
+      {/* دقة النموذج العامّ — لا يُنزَّل إلا إن تعذّر محرّك السماع */}
+      <p className="mb-2 text-xs font-semibold text-slate-200">
+        النموذج العامّ <span className="font-normal text-[10px] text-slate-500">(احتياطيٌّ: لا يُنزَّل إلا إن تعذّر محرّك السماع)</span>
+      </p>
       <div className="grid grid-cols-2 gap-2.5">
         {SIZES.map((sz) => {
           const sel = modelSize === sz.id;
