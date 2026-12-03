@@ -10,7 +10,7 @@
 
 import type { AlignHooks, AlignInput, AlignOpts } from './alignment';
 import { checkHarakat, harakatPieces, harakatRequestFor, harakatStatus, loadHarakat, type HarakatResult } from './harakat';
-import { loadQuranAsr, quranAsrDecode, quranAsrStatus, type AsrResult } from './quran-asr';
+import { dropTrailingNoise, loadQuranAsr, quranAsrDecode, quranAsrDecodeLong, quranAsrStatus, type AsrResult } from './quran-asr';
 import type { AlignmentResult, ModelSize } from './types';
 import type { EngineRequest, EngineResponse } from './engine.worker';
 
@@ -169,7 +169,10 @@ async function listen(
       hooks.model?.({ status: 'ready', progress: 1 });
     }
     hooks.stage('الاستماع إلى التلاوة…');
-    return await quranAsrDecode(samples, expected);
+    // قطعةً قطعة: التسجيلُ الطويل تسقط منه كلماتٌ لو أُرسل دفعةً واحدة
+    const r = await quranAsrDecodeLong(samples, expected);
+    // ثم لا يُحسب نفَسٌ ولا نقرةٌ بعد آخر كلمةٍ «كلمةً زائدة»
+    return r ? dropTrailingNoise(r, samples, expected.split(/\s+/).filter(Boolean)) : null;
   } catch (e: any) {
     console.warn('[TAHQIQQ] quran-asr listen failed → Whisper:', e);
     return null;

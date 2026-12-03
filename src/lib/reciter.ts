@@ -164,39 +164,10 @@ export const RECITER_LIST: ReciterProfile[] = [
       'https://everyayah.com/data/Minshawy_Mujawwad_64kbps/{s3}{a3}.mp3',
     ],
   },
-  // ——— ورش عن نافع (من طريق الأزرق) · مرتَّل ———
-  // (مسارها في الأرشيف تحت data/warsh/ — وكان الرابط القديم يُسقط هذا الجزء فلا يُجلب شيء)
-  {
-    id: 'yassin-warsh',
-    name: 'ياسين الجزائري',
-    riwayah: 'warsh',
-    style: 'murattal',
-    autoFor: ['hadr', 'tadwir'],
-    pace: null,
-    templates: ['https://everyayah.com/data/warsh/warsh_yassin_al_jazaery_64kbps/{s3}{a3}.mp3'],
-  },
-  {
-    id: 'dosary-warsh',
-    name: 'إبراهيم الدوسري',
-    riwayah: 'warsh',
-    style: 'murattal',
-    autoFor: ['tartil'],
-    pace: null,
-    templates: ['https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/{s3}{a3}.mp3'],
-  },
-  {
-    id: 'abdulbasit-warsh',
-    name: 'عبد الباسط عبد الصمد (ورش)',
-    riwayah: 'warsh',
-    style: 'murattal',
-    autoFor: [],
-    pace: null,
-    templates: [
-      'https://everyayah.com/data/warsh/warsh_Abdul_Basit_128kbps/{s3}{a3}.mp3',
-      // بعض آياته مفقودة في الأرشيف: يُجرَّب قارئٌ آخر من الرواية نفسها بدلًا منها
-      'https://everyayah.com/data/warsh/warsh_ibrahim_aldosary_128kbps/{s3}{a3}.mp3',
-    ],
-  },
+  // ——— ورش عن نافع ———
+  // حُذف قرّاؤها: حفصٌ وحدها معتمدةٌ الآن (مرجعُ الحروف والحركات مبنيٌّ بها)،
+  // فلا يُعرض قارئٌ لروايةٍ لا يُحكم بها. وأصولُها في محرّك الأحكام ساكنةٌ
+  // تنتظر مرجعًا صوتيًّا، فتعود هي وقرّاؤها معًا.
 ];
 
 const BY_ID = new Map(RECITER_LIST.map((r) => [r.id, r]));

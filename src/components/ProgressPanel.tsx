@@ -37,11 +37,7 @@ export default function ProgressPanel() {
   return (
     <Panel
       title={`تقدّم ${data.meta.name}`}
-      subtitle={
-        riwayah === 'warsh'
-          ? 'رواية ورش عن نافع — كل آية تُجتاز بدرجة ٧٠٪ فأعلى'
-          : 'رواية حفص عن عاصم — كل آية تُجتاز بدرجة ٧٠٪ فأعلى'
-      }
+      subtitle="رواية حفص عن عاصم — كل آية تُجتاز بدرجة ٧٠٪ فأعلى"
       className="fade-up"
     >
       {done ? (

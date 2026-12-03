@@ -13,6 +13,9 @@
 // تُسنِد كلماته المسموعة إلى كلمات الآية بمحاذاةٍ على مستوى الكلمة، فتخرج لكل
 // كلمةٍ من الآية حدودُها في الصوت — أو لا شيء إن لم تُتل.
 
+import { recitationPieces } from './audio';
+import { HEARD, answerMatchesQuranWord } from './rasm';
+
 /** كلمةٌ كما سمعها النموذج — start/end بعيّنات الصوت الذي أُعطيَه */
 export interface AsrWord {
   text: string;
@@ -340,6 +343,100 @@ export function loadQuranAsr(progress?: (p: { loaded: number; total: number }) =
     w.postMessage({ type: 'load' });
   });
   return readiness;
+}
+
+/**
+ * تفريغُ تسجيلٍ طويل قطعةً قطعة — منقولٌ عن `quranModelDecodeLong` في «تدبّر».
+ *
+ * وهذا ما كان ناقصًا: كنتُ أُرسل التسجيل كلَّه دفعةً واحدة، فيفقد النموذجُ
+ * كلماتٍ في الطويل. مقيسٌ على تلاوة صاحب التطبيق للفاتحة (٣٥ ث) في متصفّحٍ
+ * حقيقيّ: ١٩ كلمةً من ٢٩ بلا تقطيع — و﴿مَٰلِكِ يَوْمِ ٱلدِّينِ﴾ تسقط كلُّها،
+ * و﴿إِيَّاكَ نَعْبُدُ﴾ تنضمّ إلى ما قبلها «الرحيمكاياك». ثم يُحسب ذلك على
+ * القارئ «كلماتٌ لم تُسمع»! فيُقطَّع عند سكتاته، ويُعطى كلُّ قطعةٍ نصفَ ثانية
+ * من جارتيها سياقًا، وتُؤخذ الكلماتُ التي **وسطُها** داخل القطعة — فتُسمع
+ * الكلمةُ عند الحدّ كاملةً مرّةً واحدة.
+ */
+export async function quranAsrDecodeLong(
+  samples: Float32Array,
+  expected?: string,
+  live?: boolean,
+): Promise<AsrResult | null> {
+  const cuts = recitationPieces(samples);
+  if (cuts.length <= 2) return quranAsrDecode(samples, expected, live);
+  const pad = Math.round(0.5 * 16000);
+  const words: AsrWord[] = [];
+  const raws: string[] = [];
+  const regions: AsrRegion[] = [];
+  const extras: AsrExtra[] = [];
+  let sure = 0;
+  let n = 0;
+  let frames = 0;
+  for (let j = 0; j + 1 < cuts.length; j++) {
+    const a = cuts[j];
+    const z = cuts[j + 1];
+    const a0 = Math.max(0, a - pad);
+    const z0 = Math.min(samples.length, z + pad);
+    const r = await quranAsrDecode(samples.slice(a0, z0), expected, live);
+    if (!r) return null;
+    for (const w of r.words) {
+      const mid = a0 + (w.start + w.end) / 2;
+      if (mid >= a && mid < z) words.push({ ...w, start: a0 + w.start, end: a0 + w.end });
+    }
+    if (r.raw) raws.push(r.raw);
+    regions.push(...r.regions);
+    // «تدبّر» لا يجمع extras في الطويل؛ وتُجمع هنا لأنها تُعرَض للقارئ، وموضعُها
+    // (`after`) بفهرس النصّ المُعطى وهو واحدٌ لكل قطعة، فالجمعُ متّسق.
+    extras.push(...r.extras);
+    if (r.confidence) {
+      sure += r.confidence;
+      n++;
+    }
+    frames += r.frames;
+  }
+  return {
+    text: words.map((w) => w.text).join(' '),
+    raw: raws.join(' '),
+    words,
+    regions,
+    extras,
+    confidence: n ? sure / n : 0,
+    frames,
+  };
+}
+
+/**
+ * إسقاطُ ضجيج الذيل — منقولٌ عن `dropTrailingNoise` في «تدبّر».
+ *
+ * بعد آخرِ كلمةٍ من الآية قد يكتب النموذجُ كلمةً ليست منها حيث لا يكاد يكون
+ * صوت: نفَسٌ، أو نقرةٌ، أو ضجيجُ الغرفة. فلا تُحسب على القارئ «كلمةً زائدة».
+ * وشرطُه: أن تكون آخرُ كلمات الآية قد سُمعت قبلها، وأن تكون الكلمةُ خافتةً
+ * (ربعَ مستوى الكلام) أو النموذجُ غيرَ واثقٍ منها.
+ */
+export function dropTrailingNoise(r: AsrResult, samples: Float32Array, expectedWords: string[]): AsrResult {
+  if (!r.words.length || !expectedWords.length) return r;
+  const last = expectedWords[expectedWords.length - 1];
+  const rms = (w: AsrWord) => {
+    const a = Math.max(0, w.start);
+    const z = Math.min(samples.length, w.end);
+    let e = 0;
+    for (let i = a; i < z; i++) e += samples[i] * samples[i];
+    return Math.sqrt(e / Math.max(1, z - a));
+  };
+  const levels = r.words.map(rms).sort((x, y) => x - y);
+  const speech = levels[levels.length >> 1] ?? 0;
+  let end = r.words.length;
+  while (end > 1) {
+    const w = r.words[end - 1];
+    if (answerMatchesQuranWord(last, w.text, HEARD)) break;
+    if (expectedWords.some((a) => answerMatchesQuranWord(a, w.text, HEARD))) break;
+    // ولا يُسقط شيءٌ حتى تُسمع آخرُ كلمات الآية
+    if (!r.words.slice(0, end - 1).some((p) => answerMatchesQuranWord(last, p.text, HEARD))) break;
+    if (!(rms(w) < 0.25 * speech || (w.conf != null && w.conf < 0.6))) break;
+    end--;
+  }
+  if (end === r.words.length) return r;
+  const words = r.words.slice(0, end);
+  return { ...r, words, text: words.map((w) => w.text).join(' ') };
 }
 
 /**

@@ -8,7 +8,8 @@
 import fs from 'node:fs';
 import { buildTarget } from '../src/lib/quran';
 import { scoreTranscriptMatch } from '../src/lib/match';
-import { mapAsrToTarget, modelWords, type AsrWord } from '../src/lib/quran-asr';
+import { recitationPieces } from '../src/lib/audio';
+import { dropTrailingNoise, mapAsrToTarget, modelWords, type AsrResult, type AsrWord } from '../src/lib/quran-asr';
 
 let fails = 0;
 function check(name: string, cond: boolean, extra = '') {
@@ -139,6 +140,63 @@ console.log('\n════════ ٤) إسنادُ كلمات المسمو
     const m = mapAsrToTarget(words, heardFrom(norm, 2000), SR, 3000);
     check('الحدودُ محدودةٌ بزمن التسجيل', m.spans.every((sp) => !sp || (sp.startMs >= 0 && sp.endMs <= 3000)));
   }
+}
+
+console.log('\n════════ ٥) ضجيجُ الذيل لا يُحسب كلمةً زائدة ════════');
+{
+  // قِيس في متصفّحٍ حقيقي: بعد آخر كلمةٍ قد يكتب النموذجُ كلمةً من نفَسٍ أو نقرة
+  const SR = 16000;
+  const samples = new Float32Array(6 * SR);
+  for (let i = 0; i < 5 * SR; i++) samples[i] = 0.2 * Math.sin(i / 4); // كلام
+  for (let i = 5 * SR; i < samples.length; i++) samples[i] = 0.002 * Math.sin(i / 3); // نفَسٌ خافت
+  const expected = ['قُلْ', 'هُوَ', 'ٱللَّهُ', 'أَحَدٌ'];
+  /** أربعُ كلماتٍ في أوّل خمسِ ثوانٍ (كلامٌ)، وما زاد في الثانية السادسة (نفَس) */
+  const mk = (texts: string[], tailConf = 0.9): AsrResult => {
+    const words: AsrWord[] = texts.map((t, i) => {
+      if (i < 4) return { text: t, start: Math.round((i * 5 * SR) / 4), end: Math.round(((i + 1) * 5 * SR) / 4), conf: 0.9 };
+      return { text: t, start: 5 * SR, end: 6 * SR, conf: tailConf };
+    });
+    return { text: texts.join(' '), raw: texts.join(' '), words, regions: [], extras: [], confidence: 0.9, frames: 300 };
+  };
+  {
+    const r = mk(['قل', 'هو', 'الله', 'احد', 'اين']);
+    const out = dropTrailingNoise(r, samples, expected);
+    check('كلمةٌ من نفَسٍ بعد آخر الآية: تُسقط', out.words.length === 4 && out.text.endsWith('احد'), out.text);
+  }
+  {
+    // ولا يُسقط ما هو من الآية ولو جاء في آخرها
+    const r = mk(['قل', 'هو', 'الله', 'احد']);
+    check('آخرُ كلمةٍ من الآية لا تُسقط', dropTrailingNoise(r, samples, expected).words.length === 4);
+  }
+  {
+    // ولا يُسقط شيءٌ قبل أن تُسمع آخرُ كلمات الآية: فقد تكون كلمةً أخطأ فيها
+    const r = mk(['قل', 'هو', 'الله', 'اين']);
+    check('قبل سماع آخر الآية: لا إسقاط', dropTrailingNoise(r, samples, expected).words.length === 4, dropTrailingNoise(r, samples, expected).text);
+  }
+  {
+    // وكلمةٌ زائدةٌ قيلت بصوتٍ عالٍ واثقٍ ليست ضجيجًا: تبقى فتُعرَض للقارئ
+    const loud = new Float32Array(6 * SR);
+    for (let i = 0; i < loud.length; i++) loud[i] = 0.2 * Math.sin(i / 4);
+    const r = mk(['قل', 'هو', 'الله', 'احد', 'والله']);
+    check('كلامٌ زائدٌ بيّنٌ يبقى', dropTrailingNoise(r, loud, expected).words.length === 5, dropTrailingNoise(r, loud, expected).text);
+    // ولو كان الصوتُ عاليًا، فثقةُ النموذج الضعيفة فيه كافيةٌ لإسقاطه
+    check('وما ضعفت ثقةُ النموذج فيه يُسقط', dropTrailingNoise(mk(['قل', 'هو', 'الله', 'احد', 'اين'], 0.4), loud, expected).words.length === 4);
+  }
+}
+
+console.log('\n════════ ٦) تقطيعُ التسجيل للسماع الطويل ════════');
+{
+  const SR = 16000;
+  check('تسجيلٌ دون العشر ثوانٍ: قطعةٌ واحدة', recitationPieces(new Float32Array(8 * SR), SR).length === 2);
+  const x = new Float32Array(35 * SR);
+  for (let i = 0; i < x.length; i++) {
+    const sec = i / SR;
+    x[i] = sec % 5 > 4.6 ? 1e-4 * Math.sin(i) : 0.2 * Math.sin(i / 3);
+  }
+  const cuts = recitationPieces(x, SR);
+  // تلاوةُ الفاتحة (٣٥ ث) خرجت ١٩ كلمةً من ٢٩ دفعةً واحدة، و٢٩ بالتقطيع
+  check('تسجيلُ ٣٥ ث يُقطَّع عدّةَ قطع', cuts.length - 1 >= 4, `${cuts.length - 1} قطع`);
+  check('والقطعُ تُغطّي التسجيل كلَّه بلا فجوة', cuts[0] === 0 && cuts[cuts.length - 1] === x.length);
 }
 
 if (fails) {

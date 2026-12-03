@@ -486,3 +486,57 @@ export function makeDemoSamples(tjs: WordTajweed[], seed = 20260918): Float32Arr
   }
   return out;
 }
+
+/**
+ * مواضعُ تقطيع التسجيل عند سكتاته — منقولٌ عن `quranModelPieces` في «تدبّر».
+ *
+ * نموذجا السماع والحروف يفقدان كلماتٍ في التسجيل الطويل، فيُقطَّع قطعًا من ٣
+ * إلى ١٠ ثوانٍ، كلٌّ تنتهي عند أطول سكتةٍ في آخرها (أو أهدأِ لحظةٍ إن لم تكن).
+ *
+ * ومقيسٌ على صوت القارئ: في تلاوةٍ من ١٤٥ ث فُقدت ١٩ كلمةً من ١١٧ بلا تقطيع.
+ * وفي تلاوة صاحب التطبيق للفاتحة (٣٥ ث) خرج ١٩ كلمةً من ٢٩ بلا تقطيع.
+ */
+const PIECE_MIN = 3;
+const PIECE_MAX = 10;
+const PIECE_PAUSE = 0.3;
+const FRAME = 160; // ١٠ م.ث عند ١٦ ك.هرتز
+export function recitationPieces(x: Float32Array, sr = 16000): number[] {
+  const nf = Math.floor(x.length / FRAME);
+  if (x.length <= PIECE_MAX * sr || nf < 4) return [0, x.length];
+  const le = new Float32Array(nf);
+  for (let i = 0; i < nf; i++) {
+    let e = 0;
+    for (let k = 0; k < FRAME; k++) e += x[i * FRAME + k] * x[i * FRAME + k];
+    le[i] = Math.log(e / FRAME + 1e-10);
+  }
+  const sorted = Array.from(le).sort((a, b) => a - b);
+  const lo = sorted[Math.floor(nf * 0.1)];
+  const hi = sorted[Math.floor(nf * 0.95)];
+  const th = lo + 0.25 * (hi - lo);
+  const per = sr / FRAME;
+  const minRun = Math.round(PIECE_PAUSE * per);
+  const fmin = Math.round(PIECE_MIN * per);
+  const fmax = Math.round(PIECE_MAX * per);
+  const cuts = [0];
+  let start = 0;
+  while (nf - start > fmax) {
+    let best = -1;
+    let bestLen = 0;
+    let run = 0;
+    for (let i = start + 1; i < start + fmax; i++) {
+      run = le[i] > th ? 0 : run + 1;
+      const mid = i - Math.floor(run / 2);
+      if (run >= minRun && mid >= start + fmin && run > bestLen) {
+        bestLen = run;
+        best = mid;
+      }
+    }
+    if (best < 0) {
+      let m = Infinity;
+      for (let i = start + fmin; i < start + fmax; i++) if (le[i] < m) { m = le[i]; best = i; }
+    }
+    cuts.push(best);
+    start = best;
+  }
+  return [...cuts.map((c) => c * FRAME), x.length].filter((c, i, a) => i === 0 || c > a[i - 1]);
+}

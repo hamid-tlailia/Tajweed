@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { runAlignment } from '../src/lib/alignment';
 import { buildTarget, stripSurahBasmala } from '../src/lib/quran';
-import { autoReciter, ayahAudioUrls, recitersFor, resolveReciter } from '../src/lib/reciter';
+import { RECITER_LIST, autoReciter, ayahAudioUrls, recitersFor, resolveReciter } from '../src/lib/reciter';
 import { TEMPO_SCALE } from '../src/lib/tajweed';
 import { priorCenter } from '../src/lib/tempo';
 import { refKey, useTahqiq } from '../src/store';
@@ -21,17 +21,16 @@ check('حفص · حدر ← الحصري (قارئٌ معتمد للتعليم)'
 check('حفص · تدوير ← الحصري', autoReciter('hafs', 'tadwir').id === 'husary', autoReciter('hafs', 'tadwir').name);
 check('حفص · ترتيل ← الحصري', autoReciter('hafs', 'tartil').id === 'husary', autoReciter('hafs', 'tartil').name);
 check('حفص · مجوَّد ← عبد الباسط مجوَّدًا', autoReciter('hafs', 'tartil', 'mujawwad').id === 'abdulbasit-mujawwad');
-check('ورش · تدوير ← ياسين الجزائري', autoReciter('warsh', 'tadwir').id === 'yassin-warsh');
-check('ورش · مجوَّد (غير متاح) ← يعود إلى المرتَّل', autoReciter('warsh', 'tartil', 'mujawwad').riwayah === 'warsh');
+// حفصٌ وحدها معتمدةٌ الآن: حُذف قرّاءُ ورشٍ فلا يُعرض قارئٌ لروايةٍ لا يُحكم بها
+check('لا قارئَ لروايةٍ غير حفص', recitersFor('warsh').length === 0 && RECITER_LIST.every((r) => r.riwayah === 'hafs'));
+check('ومرجعُ روايةٍ غير معتمدة لا ينهار بل يعود إلى حفص', autoReciter('warsh', 'tadwir').riwayah === 'hafs', autoReciter('warsh', 'tadwir').name);
 check('الحصري مرجعًا للحدر: المسطرة نموذجُ الحدر لا سرعةُ الترتيل', priorCenter(1.19, TEMPO_SCALE.hadr) === 1);
 check('الحصري مرجعًا للترتيل: المسطرة سرعتُه', Math.abs(priorCenter(1.19, TEMPO_SCALE.tartil) - 1.19) < 1e-9);
 check('المنشاوي مرتَّلًا والحصري المعلِّم في القائمة', !!recitersFor('hafs', 'murattal').find((r) => r.id === 'minshawi') && !!recitersFor('hafs', 'murattal').find((r) => r.id === 'husary-muallim'));
 const picked = resolveReciter('hafs', 'hadr', 'murattal', 'husary');
 check('اختيار المستخدم مقدَّمٌ على التلقائي', picked.reciter.id === 'husary' && !picked.auto);
 const wrong = resolveReciter('warsh', 'hadr', 'murattal', 'husary');
-check('قارئٌ من روايةٍ أخرى لا يصلح مرجعًا (يعود التلقائي)', wrong.auto && wrong.reciter.riwayah === 'warsh', wrong.reciter.name);
-const warshUrls = recitersFor('warsh').flatMap((r) => ayahAudioUrls(r, 2, 1, null));
-check('روابط ورش تحت data/warsh/ (كان الجزء يسقط فلا يُجلب شيء)', warshUrls.length > 0 && warshUrls.every((u) => u.includes('/data/warsh/')), warshUrls[0]);
+check('قارئُ حفصٍ يبقى مرجعًا ولو طُلبت روايةٌ غير معتمدة', wrong.reciter.riwayah === 'hafs', wrong.reciter.name);
 check('رابط الآية بصيغة SSSAAA', ayahAudioUrls(autoReciter('hafs', 'tartil'), 2, 1, null)[0].endsWith('/002001.mp3'));
 
 console.log('\n════════ ٢) ضمّ التحكيم إلى النتيجة: لا تُجاز الآية بمخالفة القارئ ════════');

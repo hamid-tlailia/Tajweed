@@ -527,7 +527,8 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
       refCache: refs,
       ...(saved.tempo ? { tempo: saved.tempo } : {}),
       ...(typeof saved.tau === 'number' ? { tau: saved.tau } : {}),
-      ...(saved.riwayah ? { riwayah: saved.riwayah } : {}),
+      // حفصٌ وحدها الآن: إعدادٌ محفوظٌ بـ«ورش» لا يُستعاد (انظر RiwayahPanel)
+      riwayah: 'hafs',
       ...(saved.modelSize ? { modelSize: saved.modelSize } : {}),
       ...(typeof saved.alertOn === 'boolean' ? { alertOn: saved.alertOn } : {}),
       ...(saved.theme ? { theme: saved.theme } : {}),
@@ -588,6 +589,11 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
     get().schedulePrefetch();
   },
   setScope: (scope) => set({ scope }),
+  /**
+   * تبديلُ الرواية — بلا واجهةٍ تدعوه الآن: حفصٌ وحدها معتمدة (انظر
+   * RiwayahPanel). ويبقى كما هو لأنّ أصولَ ورشٍ في محرّك الأحكام ساكنةٌ
+   * تنتظر مرجعًا صوتيًّا لها، فيعود الاختيارُ بسطرٍ واحد.
+   */
   setRiwayah: (riwayah) => {
     // القارئ المختار من روايةٍ أخرى لا يصلح مرجعًا: يعود الاختيار تلقائيًّا
     const { referenceChoice, recitationStyle } = get();
