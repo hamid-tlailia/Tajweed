@@ -60,6 +60,7 @@ type PersistedSettings = Partial<
     | 'useReciterGate'
     | 'instantEval'
     | 'preciseTiming'
+    | 'harakatCheck'
     | 'referenceChoice'
     | 'recitationStyle'
   >
@@ -86,6 +87,8 @@ function saveSettings(s: {
   instantEval: boolean;
   /** التوقيت الدقيق: محاذاةٌ قسرية بـCTC (نموذجٌ إضافي ~٢٤٠ م.ب) */
   preciseTiming: boolean;
+  /** فحصُ الحروف والحركات (نموذجٌ إضافي ~٢٣ م.ب) */
+  harakatCheck: boolean;
   referenceChoice: string;
   recitationStyle: RecitationStyle;
 }) {
@@ -199,10 +202,16 @@ interface TahqiqStore {
   instantEval: boolean;
   /** التوقيت الدقيق: محاذاةٌ قسرية بـCTC بدل قياس الطاقة (نموذجٌ إضافي) */
   preciseTiming: boolean;
+  /**
+   * فحصُ الحروف والحركات: يُعلِّم الحرفَ المُبدَل والمحذوف والشدّةَ المتروكة
+   * والمدَّ المقصور والحركةَ المغيَّرة (نموذجُ tajweed-v2، نحو ٢٣ م.ب مرّةً واحدة).
+   */
+  harakatCheck: boolean;
   /** التحليل الأدقّ جارٍ في الخلفية بعد نتيجةٍ لحظية */
   refining: boolean;
   setInstantEval: (b: boolean) => void;
   setPreciseTiming: (b: boolean) => void;
+  setHarakatCheck: (b: boolean) => void;
   setRefining: (b: boolean) => void;
 
   /** التحكيم بالقارئ المعتمد */
@@ -266,6 +275,7 @@ function persistSettings(get: () => TahqiqStore) {
     useReciterGate: s.useReciterGate,
     instantEval: s.instantEval,
     preciseTiming: s.preciseTiming,
+    harakatCheck: s.harakatCheck,
     referenceChoice: s.referenceChoice,
     recitationStyle: s.recitationStyle,
   });
@@ -313,6 +323,8 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
   instantEval: true,
   // اختياريّ: نموذجُه كبير، فلا يُجلب إلا لمن طلبه
   preciseTiming: false,
+  // أصلُ التطبيق أن يحكم على التجويد، فيُفحص الحروفُ والحركات ما لم يُوقفه القارئ
+  harakatCheck: true,
   refining: false,
 
   refEval: { status: 'idle', key: '', stage: '', error: null },
@@ -333,6 +345,10 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
   },
   setPreciseTiming: (preciseTiming) => {
     set({ preciseTiming });
+    persistSettings(get);
+  },
+  setHarakatCheck: (harakatCheck) => {
+    set({ harakatCheck });
     persistSettings(get);
   },
   setRefining: (refining) => set({ refining }),
@@ -511,13 +527,15 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
       refCache: refs,
       ...(saved.tempo ? { tempo: saved.tempo } : {}),
       ...(typeof saved.tau === 'number' ? { tau: saved.tau } : {}),
-      ...(saved.riwayah ? { riwayah: saved.riwayah } : {}),
+      // حفصٌ وحدها الآن: إعدادٌ محفوظٌ بـ«ورش» لا يُستعاد (انظر RiwayahPanel)
+      riwayah: 'hafs',
       ...(saved.modelSize ? { modelSize: saved.modelSize } : {}),
       ...(typeof saved.alertOn === 'boolean' ? { alertOn: saved.alertOn } : {}),
       ...(saved.theme ? { theme: saved.theme } : {}),
       ...(typeof saved.useReciterGate === 'boolean' ? { useReciterGate: saved.useReciterGate } : {}),
       ...(typeof saved.instantEval === 'boolean' ? { instantEval: saved.instantEval } : {}),
       ...(typeof saved.preciseTiming === 'boolean' ? { preciseTiming: saved.preciseTiming } : {}),
+      ...(typeof saved.harakatCheck === 'boolean' ? { harakatCheck: saved.harakatCheck } : {}),
       ...(typeof saved.referenceChoice === 'string' ? { referenceChoice: saved.referenceChoice } : {}),
       ...(saved.recitationStyle === 'murattal' || saved.recitationStyle === 'mujawwad'
         ? { recitationStyle: saved.recitationStyle }
@@ -571,6 +589,11 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
     get().schedulePrefetch();
   },
   setScope: (scope) => set({ scope }),
+  /**
+   * تبديلُ الرواية — بلا واجهةٍ تدعوه الآن: حفصٌ وحدها معتمدة (انظر
+   * RiwayahPanel). ويبقى كما هو لأنّ أصولَ ورشٍ في محرّك الأحكام ساكنةٌ
+   * تنتظر مرجعًا صوتيًّا لها، فيعود الاختيارُ بسطرٍ واحد.
+   */
   setRiwayah: (riwayah) => {
     // القارئ المختار من روايةٍ أخرى لا يصلح مرجعًا: يعود الاختيار تلقائيًّا
     const { referenceChoice, recitationStyle } = get();

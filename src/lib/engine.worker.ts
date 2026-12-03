@@ -13,12 +13,22 @@
 import { runAlignment } from './alignment';
 import type { AlignOpts } from './alignment';
 import { loadWhisper, whisperTranscribeChunked } from './whisper';
+import type { HarakatResult } from './harakat';
+import type { AsrResult } from './quran-asr';
 import type { ModelSize } from './types';
 
 export type EngineRequest =
   | { type: 'ping'; id: number }
   | { type: 'load'; id: number; size: ModelSize }
-  | { type: 'align'; id: number; samples: Float32Array; demo: boolean; opts: AlignOpts }
+  | {
+      type: 'align';
+      id: number;
+      samples: Float32Array;
+      demo: boolean;
+      opts: AlignOpts;
+      asr?: AsrResult | null;
+      harakat?: (HarakatResult & { offset: number }) | null;
+    }
   | { type: 'transcribe'; id: number; size: ModelSize; samples: Float32Array };
 
 export type EngineResponse =
@@ -57,7 +67,7 @@ ctx.onmessage = (ev: MessageEvent<EngineRequest>) => {
         post({ type: 'done', id });
       } else if (m.type === 'align') {
         const result = await runAlignment(
-          { samples: m.samples, demo: m.demo },
+          { samples: m.samples, demo: m.demo, asr: m.asr ?? null, harakat: m.harakat ?? null },
           m.opts,
           {
             stage: (text) => post({ type: 'stage', id, text }),

@@ -119,6 +119,13 @@ export interface TextGateInfo {
   textUnavailable?: boolean;
   /** صوتٌ مسموعٌ خارج كلمات الآية (م.ث) — يُنبَّه إليه في النتيجة اللحظية */
   extraVoiceMs?: number;
+  /**
+   * حكمُ الحروف والحركات (انظر harakat.ts):
+   *   jaliySure لحنٌ جليٌّ مقطوعٌ به — أحالَ حرفًا أو بنيةَ الكلمة
+   *   vowels    مواضعُ الحركات المُنبَّه عليها (لا تُسقط الاجتياز وحدها)
+   *   first     أوّلُ ما عُلِّم، بلفظه، ليُقال للقارئ
+   */
+  lahn?: { jaliySure: number; vowels: number; first?: string };
 }
 
 /** «الفلق» (سُمع بدلها «الناس») */
@@ -246,7 +253,16 @@ export function buildCoach(
    * السماع الذكي ولم يُخرج لفظًا (`textUnavailable`) تبقى النتيجة تدريبيةً
    * غير معتمدة؛ لأن الأزمنة وحدها لا تميّز الآية من كلامٍ عاديّ.
    */
-  const passed = timingPassed && textOk;
+  /**
+   * والبابُ الثالث: اللحنُ الجليّ. فالحرفُ إذا أُحيل إلى غيره أو حُذف أو تُركت
+   * شدّتُه أو قُصر مدُّه فقد تغيّر المبنى — ولا يُتجاوز عنه مهما حسُنت الأزمنةُ
+   * وصحّ النصّ (وهو تقسيم «تدبّر» نفسُه: LAHN_JALIY). وأمّا الحركاتُ فيُنبَّه
+   * عليها ولا تُسقط الاجتياز وحدها، لأن النموذج يحتمل فيها أكثر.
+   */
+  const lahnJaliy = text.lahn?.jaliySure ?? 0;
+  const lahnVowels = text.lahn?.vowels ?? 0;
+  const lahnOk = lahnJaliy === 0;
+  const passed = timingPassed && textOk && lahnOk;
 
   const parts: string[] = [];
   const gateMsg = textGateMessage(text, transcriptMatch, n);
@@ -282,8 +298,22 @@ export function buildCoach(
     } else if (text.textCheck === 'weak' && tips[0]) {
       parts.push(`ومن جهة الأزمنة ابدأ بإصلاح: ${tips[0].action}`);
     }
+  } else if (textOk && !lahnOk) {
+    parts.push(
+      `الدرجة ${score}% — غير أنّ في تلاوتك ` +
+        (lahnJaliy === 1 ? 'لحنًا جليًّا' : `${lahnJaliy} مواضعَ لحنٍ جليّ`) +
+        (text.lahn?.first ? `: ${text.lahn.first}.` : '.'),
+    );
+    parts.push('واللحنُ الجليّ يُحيل الحرفَ أو بنيةَ الكلمة، فلا يُتجاوز عنه — أصلحه ثم أعد الآية.');
+    if (tips[0]) parts.push(`ومن جهة الأزمنة: ${tips[0].action}`);
   } else if (passed) {
     parts.push(`أحسنت — ${score}% درجة جيدة. ${good} من ${n} كلمة في المقدار.`);
+    if (lahnVowels) {
+      parts.push(
+        `وحروفُك سليمة، وبقيت ${lahnVowels === 1 ? 'حركةٌ واحدة' : `${lahnVowels} حركات`} فيها نظر — ` +
+          'راجعها في جدول الكلمات (ولا تُسقط الاجتياز).',
+      );
+    }
     if (text.missing?.length) {
       parts.push(
         `غير أن ${text.missing.length === 1 ? 'كلمة' : 'كلمات'} ${missingList(text.missing)} لم تتبيّن في المسموع كما في المصحف — تحقّق من نطقها.`,

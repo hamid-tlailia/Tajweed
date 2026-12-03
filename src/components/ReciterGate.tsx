@@ -99,7 +99,7 @@ export default function ReciterGate() {
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-[12px] font-semibold text-slate-200">{reciter.name}</p>
           <Badge tone={auto ? 'mint' : 'gold'}>{auto ? 'مختار تلقائيًّا' : 'اختيارك'}</Badge>
-          <span className="text-[10px] text-slate-500">{riwayah === 'warsh' ? 'برواية ورش عن نافع' : 'برواية حفص عن عاصم'}</span>
+          <span className="text-[10px] text-slate-500">برواية حفص عن عاصم</span>
         </div>
         <p className="mt-1.5 text-[10.5px] leading-relaxed text-slate-400">
           {reciter.pace ? (

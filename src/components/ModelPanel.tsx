@@ -31,6 +31,8 @@ export default function ModelPanel() {
   const setTempo = useTahqiq((s) => s.setTempo);
   const instantEval = useTahqiq((s) => s.instantEval);
   const preciseTiming = useTahqiq((s) => s.preciseTiming);
+  const harakatCheck = useTahqiq((s) => s.harakatCheck);
+  const setHarakatCheck = useTahqiq((s) => s.setHarakatCheck);
   const setPreciseTiming = useTahqiq((s) => s.setPreciseTiming);
   const setInstantEval = useTahqiq((s) => s.setInstantEval);
   const modelStatus = useTahqiq((s) => s.modelStatus);
@@ -86,7 +88,20 @@ export default function ModelPanel() {
         </p>
       </div>
 
-      {/* دقة النموذج */}
+      {/* محرّك السماع: نموذجٌ قرآنيٌّ خالص، هو الأصلُ الآن */}
+      <div className="mb-4 rounded-xl border border-mint-500/40 bg-mint-500/10 p-3.5">
+        <p className="text-[11.5px] font-semibold text-mint-200">محرّك السماع: نموذجٌ مدرَّبٌ على القرآن وحده</p>
+        <p className="mt-1.5 text-[10.5px] leading-relaxed text-slate-300">
+          يُنزَّل مرّةً واحدة (نحو ١٩ م.ب) ثم يعمل بلا إنترنت. ومفرداتُه ٢٩ حرفًا لا كلمات، فلا يملك أن يخترع
+          كلامًا كما كان يفعل النموذجُ العامّ؛ وحيث خالف المسموعُ الآيةَ يُسأل سؤالًا مغلقًا عن تلك الإطارات
+          وحدها، فيُفرَّق بين خطأ تلاوتك وخطأ سماعه. وأزمنةُ كلماتك تُقاس بحروفها من صوتك.
+        </p>
+      </div>
+
+      {/* دقة النموذج العامّ — لا يُنزَّل إلا إن تعذّر محرّك السماع */}
+      <p className="mb-2 text-xs font-semibold text-slate-200">
+        النموذج العامّ <span className="font-normal text-[10px] text-slate-500">(احتياطيٌّ: لا يُنزَّل إلا إن تعذّر محرّك السماع)</span>
+      </p>
       <div className="grid grid-cols-2 gap-2.5">
         {SIZES.map((sz) => {
           const sel = modelSize === sz.id;
@@ -173,6 +188,48 @@ export default function ModelPanel() {
             مُطفأ: تنتظر النتيجةُ التحليلَ الكامل دائمًا (سماعًا ذكيًّا إن كان مُجهَّزًا) — أدقّ في تمييز الألفاظ وأبطأ.
           </p>
         ) : null}
+      </div>
+
+      {/* الحروف والحركات: اللحن الجليّ وتغيير الحركة */}
+      <div className="mt-3 rounded-xl border border-line bg-ink-850/60 p-3.5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold text-slate-200">فحصُ الحروف والحركات</p>
+            <p className="mt-1 text-[10px] leading-relaxed text-slate-500">
+              الأزمنةُ تقيس المدَّ والغنّة ولا تعرف <b className="text-slate-300">أيَّ حرفٍ نطقتَ ولا بأيّ حركة</b>.
+              وبهذا الوضع تُعرض عند كلّ حركةٍ من الآية الحركاتُ الثلاث على صوتك، ويُعرض عند كلّ حرفٍ ما يُشبهه من
+              الحروف، فلا تُعلَّم إلا إن كان غيرُها أرجحَ بمقدارٍ مقيس: فيُعلَّم{' '}
+              <b className="text-slate-300">إبدالُ الحرف</b> («الزراط» مكان ﴿ٱلصِّرَٰطَ﴾، والضادُ ظاءً) وحذفُه وتركُ
+              الشدّة وقصرُ المدّ، وتغييرُ الحركة وحذفُها وتحريكُ الساكن.
+            </p>
+            <p className="mt-1.5 text-[10px] leading-relaxed text-slate-500">
+              واللحنُ الجليّ (ما أحالَ الحرفَ أو بنيةَ الكلمة) لا يُتجاوز عنه فلا تُجاز به التلاوة؛ وأمّا الحركاتُ
+              فيُنبَّه عليها ولا تُسقط الاجتياز وحدها.
+            </p>
+            <p className="mt-1.5 text-[10px] leading-relaxed text-warn-200/90">
+              نموذجٌ إضافيٌّ يُنزَّل مرّةً واحدة (نحو ٢٣ م.ب) ثم يُخزَّن في المتصفح. ولا يُحكم على سورةٍ كاملة ولا على
+              ثمانيِ آياتٍ لم يُبنَ لها مرجعٌ صوتيّ بعد؛ ومتى كان المسجَّلُ من هاتفٍ أو سمّاعة بلوتوث (نطاقٌ ضيّق) أو
+              فيه ضجيجٌ رُفعت العتباتُ وقِيل لك ذلك.
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={harakatCheck}
+            aria-label="فحص الحروف والحركات"
+            onClick={() => setHarakatCheck(!harakatCheck)}
+            className={`relative h-6 w-11 shrink-0 rounded-full border transition ${
+              harakatCheck ? 'border-gold-500/70 bg-gold-500/30' : 'border-line bg-ink-700'
+            }`}
+          >
+            <span
+              className={`absolute top-0.5 h-4.5 w-4.5 rounded-full transition ${
+                harakatCheck ? 'start-[22px] bg-gold-300' : 'start-0.5 bg-slate-500'
+              }`}
+              style={{ height: 18, width: 18 }}
+            />
+          </button>
+        </div>
       </div>
 
       {/* التوقيت الدقيق: محاذاةٌ قسرية بحروف الآية بدل قياس الطاقة */}

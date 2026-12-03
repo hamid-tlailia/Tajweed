@@ -8,7 +8,6 @@
 // ولا يُسجَّل فيه شيء من صوت المستخدم أبدًا.
 
 import { autoReciter, ayahAudioUrls, reciterById } from '@/lib/reciter';
-import type { Riwayah } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,7 +32,8 @@ export async function GET(req: Request) {
   const reciterParam = url.searchParams.get('reciter');
   const reciter =
     reciterById(reciterParam) ??
-    (riwayahParam === 'hafs' || riwayahParam === 'warsh' ? autoReciter(riwayahParam as Riwayah, 'tadwir') : null);
+    // حفصٌ وحدها معتمدةٌ الآن (انظر RiwayahPanel)
+    (riwayahParam === 'hafs' ? autoReciter('hafs', 'tadwir') : null);
   const surah = Number(url.searchParams.get('surah'));
   const ayah = Number(url.searchParams.get('ayah'));
 

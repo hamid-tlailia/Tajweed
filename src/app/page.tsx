@@ -15,7 +15,6 @@ import { useTahqiq } from '@/store';
 export default function Home() {
   const init = useTahqiq((s) => s.init);
   const surahsStatus = useTahqiq((s) => s.surahsStatus);
-  const riwayah = useTahqiq((s) => s.riwayah);
   const activeTab = useTahqiq((s) => s.activeTab);
 
   useEffect(() => {
@@ -60,7 +59,7 @@ export default function Home() {
       >
         <span className="font-quran text-sm text-gold-500">تَحَقُّق</span> · تطبيق مساعد على إتقان التلاوة بالتجويد —
         يحلّل معالجٌ ذكي صوتَك على جهازك دون أن يُرفَع إلى الإنترنت · أداةُ تمرين لا تُغني عن أستاذ التجويد والمُقرئين ·
-        نصّ المصحف: الرسم العثماني — AlQuran Cloud · الأحكام: رواية {riwayah === 'warsh' ? 'ورش عن نافع' : 'حفص عن عاصم'}
+        نصّ المصحف: الرسم العثماني — AlQuran Cloud · الأحكام: رواية حفص عن عاصم
       </footer>
       {/* شريط التبويب السفلي — فوتر الملاحة الثابت */}
       {surahsStatus !== 'error' ? <TabBar /> : null}

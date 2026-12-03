@@ -1,19 +1,14 @@
 'use client';
 
 import { resolveReciter } from '@/lib/reciter';
-import type { Riwayah } from '@/lib/types';
 import { useTahqiq } from '@/store';
 import { useAyahAudio } from './ReciterListen';
 import { IconPause, IconPlay, IconStop, Panel } from './ui';
 
-const RIWAYAHS: { id: Riwayah; label: string; hint: string }[] = [
-  { id: 'hafs', label: 'حفص عن عاصم', hint: 'قراءة أهل المشرق: بدل حركتين، ومتصل ومنفصل ٤–٥' },
-  { id: 'warsh', label: 'ورش عن نافع', hint: 'قراءة أهل المغرب: بدل ٢ أو ٤ أو ٦، ومتصل ومنفصل ٦، ونقلٌ وتقليل' },
-];
+
 
 export default function RiwayahPanel() {
   const riwayah = useTahqiq((s) => s.riwayah);
-  const setRiwayah = useTahqiq((s) => s.setRiwayah);
   const scope = useTahqiq((s) => s.scope);
   const tempo = useTahqiq((s) => s.tempo);
   const style = useTahqiq((s) => s.recitationStyle);
@@ -29,34 +24,16 @@ export default function RiwayahPanel() {
 
   return (
     <Panel title="الرواية والقارئ المرجعي" subtitle="اختر الرواية التي تريد إتقانها، واسمع الآية من قارئٍ متقنٍ قبل أن تسجّل">
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-        {RIWAYAHS.map((r) => {
-          const sel = r.id === riwayah;
-          return (
-            <button
-              key={r.id}
-              onClick={() => setRiwayah(r.id)}
-              aria-pressed={sel}
-              className={`rounded-xl border p-3 text-start transition ${
-                sel ? 'border-gold-500/70 bg-gold-500/10 shadow-[0_0_14px_rgba(212,175,55,0.15)]' : 'border-line bg-ink-850/60 hover:border-gold-600/40'
-              }`}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className={`text-sm font-semibold ${sel ? 'text-gold-200' : 'text-slate-200'}`}>{r.label}</span>
-                {sel ? <span className="text-[10px] text-gold-300">مختارة ✓</span> : null}
-              </div>
-              <p className="mt-1 text-[10px] leading-snug text-slate-500">{r.hint}</p>
-            </button>
-          );
-        })}
-      </div>
-
-      {riwayah === 'warsh' ? (
-        <p className="mt-3 rounded-xl border border-line/70 bg-ink-900/60 p-3 text-[10px] leading-relaxed text-slate-400">
-          في رواية ورش يُقاس عليك: البدل (٢ أو ٤ أو ٦) · المتصل والمنفصل والصلة الكبرى (٦ مشبعة) · النقل (مِنْ آمَنَ ←
-          مِنَامَن) · إبدال الهمز الساكن (يُؤْمِنُ ← يُومِنُ) · الهمزتان في كلمة · تقليل ذوات الياء وذوات الراء.
+      {/* رواية حفصٍ وحدها الآن: مرجعُ الحروف والحركات مبنيٌّ بها، فلا تُعرض روايةٌ
+          يُحكم بها على نصفٍ من التلاوة وتُترك حروفُها بلا حكم. وأصولُ ورشٍ باقيةٌ
+          في محرّك الأحكام (tajweed.ts) ساكنةً حتى يُبنى لها مرجعٌ صوتيّ. */}
+      <div className="rounded-xl border border-gold-600/40 bg-gold-500/[0.07] p-3.5">
+        <p className="text-sm font-semibold text-gold-200">حفص عن عاصم</p>
+        <p className="mt-1 text-[10.5px] leading-relaxed text-slate-400">
+          قراءة أهل المشرق: بدل حركتين، ومتصل ومنفصل ٤–٥. وهي الروايةُ المعتمدة في التطبيق الآن — بها يُحكم على
+          أزمنتك وعلى حروفك وحركاتك جميعًا.
         </p>
-      ) : null}
+      </div>
 
       <div className="mt-4 rounded-xl border border-line bg-ink-850/70 p-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">

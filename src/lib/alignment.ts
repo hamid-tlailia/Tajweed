@@ -6,6 +6,8 @@
 //   3. offline-dtw    — pure in-browser energy/DTW-style forced alignment (no AI, always works)
 
 import { alignWordsCtc } from './aligner';
+import { LAHN_JALIY, LAHN_KIND, harakatNote, lahnLetterIndex, type HarakatFlag, type HarakatResult } from './harakat';
+import { mapAsrToTarget, type AsrResult, type AsrSpan } from './quran-asr';
 import { energyEnvelope, speechPresence } from './audio';
 import { buildCoach } from './coach';
 import { ayahLabel, classifyUtterance, loadCorpus, utteranceTokens } from './corpus';
@@ -41,6 +43,17 @@ export interface AlignInput {
   sampleRate?: number;
   url?: string | null;
   demo?: boolean;
+  /**
+   * نتيجةُ محرّك السماع (quran-asr-tiny) إن تهيّأ — يُشغَّل في عاملٍ خاصٍّ به من
+   * الخيط الرئيس (انظر engine.ts) فتصل هنا بياناتٍ جاهزة. ومتى وصلت استُغني
+   * بها عن Whisper كلّه: نصًّا وأزمنةً وتحقُّقًا.
+   */
+  asr?: AsrResult | null;
+  /**
+   * حكمُ الحروف والحركات (tajweed-v2) إن تهيّأ — يُشغَّل كذلك في عاملٍ خاصّ من
+   * الخيط الرئيس، وتصل هنا بياناتٍ جاهزة. انظر harakat.ts.
+   */
+  harakat?: (HarakatResult & { offset: number }) | null;
 }
 
 export interface AlignOpts {
@@ -65,6 +78,14 @@ export interface AlignOpts {
    * اختياريٌّ لأن نموذجه يُنزَّل بنحو ٢٤٠ م.ب، ويُتجاهَل إن تعذّر.
    */
   precise?: boolean;
+  /**
+   * فحصُ الحروف والحركات بنموذج tajweed-v2 (نحو ٢٣ م.ب، اختياريّ في الإعدادات):
+   * يُعلِّم الحرفَ المُبدَل والمحذوف، والشدّةَ المتروكة، والمدَّ المقصور، والحركةَ
+   * المغيَّرة والمحذوفة. ويحتاج `ayahText` ومرجعًا صوتيًّا للآية.
+   */
+  harakatCheck?: boolean;
+  /** نصُّ الآية بالرسم كما في المصحف (بعلامات الوقف) — منه تُعرف مواضع الوقف الجائز */
+  ayahText?: string;
   /** نص مساعد التقطته واجهة Speech-to-Text الأصلية في المتصفح بالتوازي.
    * نختار بينه وبين Whisper بحسب الأعلى مطابقةً، ولا نثق به لمجرد وجوده. */
   browserTranscript?: string;
@@ -140,8 +161,82 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
   let heardNothing = false;
   /** تحقُّقُ النصّ باحتمال النموذج (لا بتفريغٍ حرّ) — انظر whisperScoreText */
   let likelihood: { target: number; margin: number; ok: boolean } | null = null;
+  /** ما خالف فيه المسموعُ الآيةَ بحسب محرّك السماع، وجوابُه عن كلّ موضع */
+  let asrDiffs: AlignmentResult['asrDiffs'];
+  let asrExtras: AlignmentResult['asrExtras'];
+  let asrConfidence: number | undefined;
+  let textRaw: string | undefined;
+  /** ثقةُ محرّك السماع لكل كلمةٍ من كلمات المحاذاة (إن اعتُمدت أزمنتُه) */
+  let asrConf: number[] | null = null;
+  /** ما عُلِّم على حروف كل كلمةٍ وحركاتها، بفهرس كلمة الآية */
+  const lahnByWord = new Map<number, NonNullable<WordAlignment['lahn']>>();
+  let harakatSummary: AlignmentResult['harakat'];
 
-  if (!input.demo && !opts.fast) {
+  /**
+   * ١) محرّك السماع (quran-asr-tiny): نموذجٌ قرآنيٌّ خالص، مفرداتُه ٢٩ حرفًا.
+   *
+   * كان السماعُ بـWhisper: نموذجٌ عامٌّ يُسأل أصعبَ سؤال — «ماذا قال؟» — فيهذي
+   * على التلاوة المجوَّدة بكلامٍ عربيٍّ سليم المبنى فاسد المعنى (﴿الٓمٓ﴾ تخرج
+   * كلامًا عاديًّا، والبقرة ٢ تخرج ما لا يُشبهها)، فتُردّ تلاوةٌ صحيحة أو تُقبل
+   * فاسدة. وهذا يُخرج الحروف وحدها، فلا يملك أن يخترع كلمة؛ ثم يُسأل حيث خالف
+   * المسموعُ الآيةَ سؤالًا **مغلقًا**: أهذه الإطارات هي كلمات الآية؟ فيُفرَّق
+   * بين خطأ القارئ وخطأ النموذج — وهو الذي تعذَّر على Whisper كلَّ هذه المدّة.
+   */
+  if (!input.demo && !opts.fast && input.asr && input.asr.text.trim()) {
+    const asr = input.asr;
+    hooks.stage('مطابقة المسموع بنصّ الآية…');
+    transcript = asr.text.trim();
+    textRaw = asr.raw.trim();
+    asrConfidence = asr.confidence;
+    engine = 'quran-asr';
+    const sc = scoreTranscriptMatch(transcript, targetTextOf(opts.target));
+    transcriptMatch = sc.match;
+    predWords = sc.predWords;
+    heardNothing = sc.empty;
+    if (!sc.empty) {
+      scored = sc;
+      matchSource = 'transcript';
+      textRecall = sc.recall;
+      textPrecision = sc.precision;
+      textMissing = sc.missing.map((m) => ({ word: ayahWords[m.index]?.word ?? m.word, heard: m.heard }));
+      if (sc.basmalaPrefix && !startsWithBasmalaWords(ayahWords.map((w) => w.word))) {
+        const prefix = BASMALA_WORDS.map((w) => ({ word: w, ayah: ayahWords[0]?.ayah ?? 1 }));
+        words = [...prefix, ...ayahWords];
+        tjs = analyzeTargetWords(words, opts.riwayah, tempo);
+        prefixCount = prefix.length;
+      }
+    }
+    // ما ردّه النموذج بعد السؤال المغلق: خطأٌ في التلاوة يُعرَض للقارئ بلفظه
+    asrDiffs = asr.regions.map((r) => ({ expected: r.expected, heard: r.heard, gap: r.gap, accepted: r.accepted }));
+    asrExtras = asr.extras
+      .map((e) => ({ after: e.after, words: e.words.map((w) => w.text).filter(Boolean) }))
+      .filter((e) => e.words.length);
+
+    /**
+     * ماذا يشبه المسموع؟ يُقاس بالنصّ **غير الموجَّه** (raw): فالموجَّه يردّ
+     * كلمات الآية حيث دلّ الصوتُ عليها، فلو قِيس به لرجَّح الآيةَ على نفسه.
+     */
+    if (!sc.empty) {
+      try {
+        const corpus = await loadCorpus();
+        const [sidStr, scopeStr, ayahStr] = opts.target.key.split(':');
+        const sid = Number(sidStr);
+        const ident = classifyUtterance(corpus, utteranceTokens(textRaw || transcript), targetTextOf(opts.target), {
+          targetMatch: sc.match,
+          isTarget: (sx, a) => sx === sid && (scopeStr === 'all' || a === Number(ayahStr)),
+        });
+        textKind = ident.kind;
+        if (ident.kind === 'quran' && ident.best) {
+          heardOf = { ...ident.best };
+          hooks.stage(`المسموع يشبه ${ayahLabel(heardOf)}…`);
+        }
+      } catch (e) {
+        console.warn('[TAHQIQQ] corpus identification unavailable:', e);
+      }
+    }
+  }
+
+  if (!input.demo && !opts.fast && engine !== 'quran-asr') {
     try {
       hooks.model?.({ status: 'loading', progress: 0 });
       const b = await loadWhisper(opts.modelSize, (p) =>
@@ -287,7 +382,37 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
    * المقيس على تسع آياتٍ بمرجع Quran.com: متوسّط خطأ المدّة ٥٨٠ م.ث بالطاقة
    * و٤١١ م.ث بها. وإن أخفقت لأي سبب بقي قياسُ الصوت كما هو.
    */
-  if (opts.precise && !input.demo) {
+  /**
+   * أزمنةُ الكلمات من محرّك السماع: حدودُ كلّ كلمة حيث كتب النموذجُ أولَ حرفٍ
+   * منها وآخرَه — من الصوت نفسه، لا بتوزيعه على الكلمات بأوزان أزمنتها
+   * المتوقَّعة (وهو ما كان يجعل النموذجَ يقيس نفسه بنفسه فتُجاز ﴿الٓمٓ﴾ بلا مدّ).
+   * وما لم يُسنَد إليه صوتٌ فحدُّه صفرٌ عند نهاية ما قبله: «لم تُسمع» بشهادة
+   * النموذج لا بتخمينٍ من الطاقة.
+   *
+   * ولا تُعتمد إلا إذا أُسند ثلاثا كلمات الآية فأكثر، وإلا فقياسُ الطاقة أسلم.
+   */
+  if (input.asr && engine === 'quran-asr' && !input.demo) {
+    try {
+      const mapped = mapAsrToTarget(words.map((w) => w.word), input.asr.words, sr, durationMs);
+      if (mapped.matched >= Math.max(1, Math.ceil(0.6 * words.length))) {
+        // ثقةُ النموذج في حروف الكلمة تحلّ محلّ تقدير الطاقة؛ وما لم يُسنَد فثقتُه ضئيلة
+        asrConf = mapped.confs.map((c, i) => (mapped.spans[i] ? (c == null ? 0.7 : clamp(c, 0.05, 0.99)) : 0.1));
+        let cursor = 0;
+        spans = mapped.spans.map((sp: AsrSpan | null) => {
+          if (!sp) return { startMs: cursor, endMs: cursor };
+          const startMs = Math.max(0, Math.min(durationMs, sp.startMs));
+          const endMs = Math.max(startMs, Math.min(durationMs, sp.endMs));
+          cursor = endMs;
+          return { startMs, endMs };
+        });
+        preciseTiming = true;
+      }
+    } catch (e) {
+      console.warn('[TAHQIQQ] asr spans unavailable → energy spans:', e);
+    }
+  }
+
+  if (opts.precise && !preciseTiming && !input.demo) {
     try {
       hooks.stage('محاذاةٌ دقيقة لحروف الآية…');
       const ctc = await alignWordsCtc(samples, words.map((w) => w.word), durationMs);
@@ -345,13 +470,62 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
     return { ...w, minMs: lenientMin(w.minMs, tempoScale, tempoEst.evidence, t.rulerWeight ?? 1) };
   });
 
+  /**
+   * حكمُ الحروف والحركات: يُردّ ما أعلمه النموذجُ إلى كلمات الآية.
+   *
+   * وموضعُ الكلمة في الطلب يُزاد عليه عددُ كلمات البسملة إن كانت في المرجع
+   * ولم تكن من نصّ الآية (`offset`) — فتُطابق أرقامُ الكلمات أرقامَ الآية.
+   *
+   * ولا يُحكم إلا إذا قَبِلَ النموذجُ أن المسموعَ هذا النصّ (`skipped === null`):
+   * فمن قرأ آيةً أخرى لا تُعدّ حركاتُه خطأً في هذه.
+   */
+  if (opts.harakatCheck && !input.demo && opts.riwayah !== 'hafs' && !input.harakat) {
+    // يُقال للقارئ لماذا لم يُحكم على حروفه، ولا يُسكَت عنه
+    harakatSummary = { judged: 0, letters: 0, jaliy: 0, vowels: 0, fit: null, skipped: 'riwayah', narrow: false, noisy: false };
+  }
+  if (input.harakat && !input.demo) {
+    const h = input.harakat;
+    let jaliy = 0;
+    let vowels = 0;
+    if (!h.skipped) {
+      for (const f of h.flags as HarakatFlag[]) {
+        const k = f.word - h.offset;
+        if (k < 0 || k >= ayahWords.length) continue;
+        const isJaliy = LAHN_JALIY.has(f.kind);
+        if (isJaliy) jaliy++;
+        else vowels++;
+        const at = lahnLetterIndex(ayahWords[k].word, f);
+        const list = lahnByWord.get(k) ?? [];
+        list.push({
+          kind: LAHN_KIND[f.kind] ?? '',
+          note: harakatNote(f),
+          sure: !!f.sure,
+          jaliy: isJaliy,
+          letter: f.letter,
+          at: at ? at.nth : null,
+        });
+        lahnByWord.set(k, list);
+      }
+    }
+    harakatSummary = {
+      judged: h.judged,
+      letters: h.letters,
+      jaliy,
+      vowels,
+      fit: h.fit,
+      skipped: h.skipped,
+      narrow: h.narrow,
+      noisy: h.noisy,
+    };
+  }
+
   const alignWords: WordAlignment[] = ayahWords.map((w, k) => {
     const i = k + prefixCount; // فهرس الكلمة في قائمة المحاذاة (بعد البسملة إن وُجدت)
     const { startMs, endMs } = spans[i];
     // لا كلام في التسجيل: أزمنةُ الكلمات اختلقها توزيعُ الضجيج على الأوزان، فكلُّ
     // كلمةٍ «لم تُسمع» — ولا يُنصح في زمنٍ لم يُقرأ.
     const status = noSpeechGate ? 'silent' : classifyWord(measuredMs[i], refMs[i], opts.tau, refWin[i]);
-    let conf = perWord[i].conf;
+    let conf = asrConf?.[i] ?? perWord[i].conf;
     if (engine === 'whisper-attn') conf = clamp(0.7 * conf + 0.3 * transcriptMatch, 0.05, 0.99);
     else if (engine === 'whisper-ts') conf = clamp(0.7 * conf + 0.3 * transcriptMatch, 0.05, 0.99);
     else if (engine === 'whisper-energy') conf = clamp(0.55 * conf + 0.45 * transcriptMatch, 0.05, 0.99);
@@ -363,6 +537,7 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
       startMs,
       endMs: Math.max(startMs + 20, endMs),
       confidence: conf,
+      lahn: lahnByWord.get(k),
       status,
       // الزمن المرجعيّ المعروض هو نفسه الذي حُكمت به الكلمة: بعدلة سرعة القارئ
       tajweed: {
@@ -446,6 +621,8 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
     const miss = new Set(scored.missing.map((m) => m.index));
     for (const w of alignWords) w.textHeard = !miss.has(w.index);
   }
+  /** لحنٌ جليٌّ مقطوعٌ به: لا تُجاز التلاوةُ عليه، ولا تبلغ درجتُها حدَّ الاجتياز */
+  const lahnJaliySure = [...lahnByWord.values()].flat().filter((l) => l.jaliy && l.sure);
   const asrOk = matchSource === 'transcript' && textOk;
   let overallScore = Math.round(100 * (asrOk ? 0.4 * meanConf + 0.6 * meanTj : 0.2 * meanConf + 0.8 * meanTj));
   if (textCheck === 'weak' || textCheck === 'mismatch') {
@@ -456,6 +633,8 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
     // ولا تُحتسب أزمنةٌ قِيست من ضجيج: فما وُزِّع على الكلمات إنما هو أوزانُها
     overallScore = Math.min(overallScore, 20);
   }
+  // واللحنُ الجليّ يُقيّد الدرجة: لا تبلغ حدَّ الاجتياز بحرفٍ أُحيل إلى غيره
+  if (lahnJaliySure.length) overallScore = Math.min(overallScore, 55);
   const coach = buildCoach(
     alignWords,
     overallScore,
@@ -471,6 +650,13 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
       heardOf,
       textUnavailable,
       extraVoiceMs: textCheck === 'unverified' ? extraVoiceMs : 0,
+      lahn: harakatSummary
+        ? {
+            jaliySure: lahnJaliySure.length,
+            vowels: harakatSummary.vowels,
+            first: lahnJaliySure[0]?.note ?? [...lahnByWord.values()].flat()[0]?.note,
+          }
+        : undefined,
     },
     Number.isFinite(tempoEst.raw)
       ? { relative: tempoEst.relative, anchored: tempoEst.anchored, refName: opts.reference?.name }
@@ -487,6 +673,11 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
     predWords,
     textCheck,
     preciseTiming,
+    textRaw,
+    asrDiffs,
+    asrExtras,
+    asrConfidence,
+    harakat: harakatSummary,
     textVerifiedByLikelihood: likelihoodVerified,
     textUnavailable,
     noSpeech: noSpeechGate,

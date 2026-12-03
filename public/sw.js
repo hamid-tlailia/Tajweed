@@ -18,6 +18,10 @@ const CORE = [
   '/icons/icon-512.png',
   '/surahs.json',
   '/quran.json',
+  // محرّكا السماع والحروف: شِفرةُ كلٍّ منهما تُخزَّن هنا، ونموذجاهما (١٩ و٢٣ م.ب)
+  // يخزّنهما العاملان أنفسُهما في Cache API
+  '/quran-asr-worker.js',
+  '/tajweed-worker.js',
 ];
 
 self.addEventListener('install', (event) => {
@@ -78,7 +82,15 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  if (url.pathname.startsWith('/_next/static/') || url.pathname.startsWith('/icons/')) {
+  // ومراجعُ الآيات الصوتية (data/phonetic) تُخزَّن عند أوّل طلب: ٢٫١ م.ب في ١١٤
+  // ملفًّا، لا تُجلب كلُّها سلفًا وإنما سورةُ ما يُقرأ
+  if (
+    url.pathname.startsWith('/_next/static/') ||
+    url.pathname.startsWith('/icons/') ||
+    url.pathname.startsWith('/data/phonetic/') ||
+    url.pathname === '/quran-asr-worker.js' ||
+    url.pathname === '/tajweed-worker.js'
+  ) {
     event.respondWith(cacheFirst(req));
     return;
   }
