@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { alignmentQuality, computeWordSpans, energyForcedAlignment, runAlignment } from '../src/lib/alignment';
 import { energyEnvelope } from '../src/lib/audio';
 import { buildTarget, stripSurahBasmala } from '../src/lib/quran';
-import { analyzeWords } from '../src/lib/tajweed';
+import { analyzeTargetWords, analyzeWords } from '../src/lib/tajweed';
 import { autoReciter } from '../src/lib/reciter';
 import { mulberry32 } from '../src/lib/util';
 import type { SurahData, Tempo } from '../src/lib/types';
@@ -350,7 +350,42 @@ async function main() {
     );
   }
 
-  if (fails) {
+  console.log('\n════════ ٨) المرتبةُ التي تُوافق سرعة القارئ ════════');
+{
+  // مقيسٌ في التطبيق نفسه بالمايك على تلاوةٍ صحيحة لصاحب التطبيق (الفاتحة ٦):
+  // بمرتبة «ترتيل» ٦١٪ فلم تُجتز وكلُّ كلمةٍ «أقصر»، وبمرتبة «حدر» ٩٥٪ «مُتقَن»
+  // — ولا خطأَ تجويدٍ فيها. فالمسطرةُ هي التي كانت تُخطئ لا القارئ.
+  const data = JSON.parse(readFileSync('public/quran.json', 'utf8')).surahs.find((x: any) => x.id === 1);
+  const sd: any = {
+    id: 1,
+    meta: { id: 1, name: data.name, englishName: '', englishNameTranslation: '', revelationType: '', numberOfAyahs: data.ayahs.length },
+    ayahs: data.ayahs.map((a: any) => ({ number: a.n, numberInSurah: a.n, text: a.text })),
+  };
+  // آيةٌ طويلة: تقديرُ السرعة يحتاج شواهدَ، فالآيةُ القصيرة يغلب عليها المرجع
+  const target = buildTarget(sd, 'ayah', 7);
+  const tjs = analyzeTargetWords(target.words, 'hafs', 'tartil');
+  // صوتٌ مولَّد بنصف الأزمنة المتوقَّعة للترتيل (≈ الحدر)
+  const sr = 16000;
+  const parts: Float32Array[] = [];
+  for (const t of tjs) {
+    const n = Math.round(((t.expectedMs * 0.55) / 1000) * sr);
+    const seg = new Float32Array(n);
+    for (let i = 0; i < n; i++) seg[i] = 0.25 * Math.sin(i / 7);
+    parts.push(seg, new Float32Array(Math.round(0.1 * sr)));
+  }
+  const total = parts.reduce((a, b) => a + b.length, 0);
+  const samples = new Float32Array(total);
+  let o = 0;
+  for (const p of parts) { samples.set(p, o); o += p.length; }
+  const r = await runAlignment({ samples, demo: false }, { tau: 0.8, modelSize: 'tiny', target, riwayah: 'hafs', tempo: 'tartil', fast: true }, { stage: () => {} });
+  check('قارئٌ بالحدر والمرتبةُ ترتيل: تُقترح مرتبتُه', r.suggestedTempo === 'hadr', `${r.suggestedTempo} · pace=${r.paceOfTartil?.toFixed(2)}`);
+  check('وسرعتُه المقيسة قريبةٌ من الحدر (٠٫٥٥)', !!r.paceOfTartil && Math.abs(r.paceOfTartil - 0.55) < 0.18, `${r.paceOfTartil?.toFixed(2)}`);
+  const r2 = await runAlignment({ samples, demo: false }, { tau: 0.8, modelSize: 'tiny', target, riwayah: 'hafs', tempo: 'hadr', fast: true }, { stage: () => {} });
+  check('وبمرتبته لا يُقترح شيء', r2.suggestedTempo === undefined, `${r2.suggestedTempo}`);
+  check('ودرجتُه بمرتبته أعلى', r2.overallScore > r.overallScore, `${r.overallScore}% ← ${r2.overallScore}%`);
+}
+
+if (fails) {
     console.error(`\nFAILED: ${fails}`);
     process.exit(1);
   }

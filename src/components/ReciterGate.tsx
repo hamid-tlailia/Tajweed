@@ -61,10 +61,10 @@ export default function ReciterGate() {
                   onClick={() => setStyle(st)}
                   aria-pressed={sel}
                   className={`rounded-lg border px-3 py-2 text-start transition ${
-                    sel ? 'border-gold-500/70 bg-gold-500/10' : 'border-line bg-ink-850/60 hover:border-gold-600/40'
+                    sel ? 'border-brand-500/70 bg-brand-500/10' : 'border-line bg-ink-850/60 hover:border-brand-600/40'
                   }`}
                 >
-                  <span className={`block text-[12px] font-semibold ${sel ? 'text-gold-200' : 'text-slate-200'}`}>
+                  <span className={`block text-[12px] font-semibold ${sel ? 'text-brand-200' : 'text-slate-200'}`}>
                     {STYLE_META[st].label}
                   </span>
                   <span className="mt-0.5 block text-[9.5px] leading-snug text-slate-500">{STYLE_META[st].hint}</span>
@@ -81,7 +81,7 @@ export default function ReciterGate() {
         <select
           value={auto ? 'auto' : reciter.id}
           onChange={(e) => setChoice(e.target.value)}
-          className="w-full rounded-lg border border-line bg-ink-850 px-3 py-2 text-[12px] text-slate-100 focus:border-gold-500/60 focus:outline-none"
+          className="w-full rounded-lg border border-line bg-ink-850 px-3 py-2 text-[12px] text-slate-100 focus:border-brand-500/60 focus:outline-none"
         >
           <option value="auto">
             تلقائي — {autoPick.name} (لمرتبة {tempoLabel}، {STYLE_META[style].label})
@@ -104,13 +104,13 @@ export default function ReciterGate() {
         <p className="mt-1.5 text-[10.5px] leading-relaxed text-slate-400">
           {reciter.pace ? (
             <>
-              <b className="text-gold-200">مسطرة السرعة:</b> سرعته المقيسة ≈ ×{reciter.pace.toFixed(2)} من نموذج الترتيل (قِيست
+              <b className="text-brand-200">مسطرة السرعة:</b> سرعته المقيسة ≈ ×{reciter.pace.toFixed(2)} من نموذج الترتيل (قِيست
               على عشرات آلاف الكلمات من تلاوته) — إليها تُقاس كل تلاوةٍ في هذه المرتبة، حتى بلا إنترنت: فالآية القصيرة كـ«الٓمٓ»
               لا تُقاس بسرعتك أنت بل بسرعته.
             </>
           ) : (
             <>
-              <b className="text-gold-200">مسطرة السرعة:</b> لم تُقس سرعة هذا القارئ بعد، فتُقاس التلاوة إلى نموذج مرتبة{' '}
+              <b className="text-brand-200">مسطرة السرعة:</b> لم تُقس سرعة هذا القارئ بعد، فتُقاس التلاوة إلى نموذج مرتبة{' '}
               {tempoLabel} نفسه — ويبقى التحكيم كلمةً كلمة بصوته متى أمكن الاتصال.
             </>
           )}
@@ -134,11 +134,11 @@ export default function ReciterGate() {
           className={`flex h-10 shrink-0 items-center gap-2 rounded-lg border px-3.5 text-xs font-semibold transition disabled:opacity-50 ${
             cached
               ? 'border-mint-500/50 bg-mint-500/10 text-mint-300 hover:bg-mint-500/20'
-              : 'border-gold-600/50 bg-gold-500/15 text-gold-200 hover:bg-gold-500/25'
+              : 'border-brand-600/50 bg-brand-500/15 text-brand-200 hover:bg-brand-500/25'
           }`}
         >
           {loading ? (
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-gold-500/30 border-t-gold-400" />
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-brand-500/30 border-t-gold-400" />
           ) : (
             <IconShieldCheck className="h-4 w-4" />
           )}
@@ -183,7 +183,7 @@ export default function ReciterGate() {
         onClick={() => setUseGate(!useGate)}
         role="switch"
         aria-checked={useGate}
-        className="mt-3.5 flex w-full items-center justify-between gap-3 rounded-xl border border-line bg-ink-850/60 px-3.5 py-3 text-start transition hover:border-gold-600/40"
+        className="mt-3.5 flex w-full items-center justify-between gap-3 rounded-xl border border-line bg-ink-850/60 px-3.5 py-3 text-start transition hover:border-brand-600/40"
       >
         <span className="min-w-0">
           <span className="block text-[11.5px] font-semibold text-slate-200">الاجتياز بمطابقة القارئ المعتمد</span>

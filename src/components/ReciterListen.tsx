@@ -145,12 +145,12 @@ export default function ReciterListen() {
   if (!words.length) return null;
 
   return (
-    <div className="mb-4 rounded-xl border border-gold-600/35 bg-gold-500/[0.06] p-3.5">
+    <div className="mb-4 rounded-xl border border-brand-600/35 bg-brand-500/[0.06] p-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-[11.5px] font-semibold text-gold-200">اسمع الآية أوّلًا ثم اقرأها</p>
+          <p className="text-[11.5px] font-semibold text-brand-200">اسمع الآية أوّلًا ثم اقرأها</p>
           <p className="mt-0.5 text-[10px] leading-snug text-slate-400">
-            القارئ المعتمد: <span className="text-gold-300">{reciterName}</span>
+            القارئ المعتمد: <span className="text-brand-300">{reciterName}</span>
             {refWords ? ' — تُضاء الكلمات مع صوته' : ' — يحتاج الاستماع إلى إنترنت'}
           </p>
         </div>
@@ -168,7 +168,7 @@ export default function ReciterListen() {
             type="button"
             onClick={play}
             disabled={!available}
-            className="flex h-10 shrink-0 items-center gap-2 rounded-lg border border-gold-600/50 bg-gold-500/15 px-3.5 text-xs font-semibold text-gold-200 transition hover:bg-gold-500/25 disabled:opacity-50"
+            className="flex h-10 shrink-0 items-center gap-2 rounded-lg border border-brand-600/50 bg-brand-500/15 px-3.5 text-xs font-semibold text-brand-200 transition hover:bg-brand-500/25 disabled:opacity-50"
           >
             <IconPlay className="h-4 w-4" /> اسمع الآية
           </button>
@@ -187,7 +187,7 @@ export default function ReciterListen() {
               key={i}
               className={`inline-flex min-w-[3.2rem] flex-col items-stretch rounded-lg border px-2.5 pb-1 pt-1.5 transition ${
                 isCur
-                  ? 'live-word border-gold-500/70 bg-gold-500/15 text-gold-100 ring-1 ring-gold-400/60'
+                  ? 'live-word border-brand-500/70 bg-brand-500/15 text-brand-100 ring-1 ring-brand-400/60'
                   : done
                     ? 'border-line bg-ink-850/70 text-slate-300'
                     : 'border-line/60 bg-ink-850/40 text-slate-400'

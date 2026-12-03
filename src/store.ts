@@ -10,6 +10,7 @@ import type { RecitationStyle, ReciterProfile } from '@/lib/reciter';
 import type {
   AlignmentResult,
   AppTab,
+  SessionRecord,
   AyahRecord,
   ModelSize,
   ModelStatus,
@@ -25,6 +26,9 @@ import { PASS_SCORE, timingVerdictAllowed } from '@/lib/types';
 const surahCache = new Map<number, SurahData>();
 const fileProgress = new Map<string, number>();
 const PROGRESS_KEY = 'tahqiq-progress-v1';
+const SESSIONS_KEY = 'tahqiq-sessions-v1';
+/** أقصى ما يُحفظ من الجلسات (نحو سنةٍ من التمرين اليومي) */
+const SESSIONS_MAX = 2000;
 const SETTINGS_KEY = 'tahqiq-settings-v1';
 // v3: صار المرجعُ مفتاحُه (السورة:الآية:القارئ) — فلكل مرتبةٍ ونوع تلاوةٍ قارئُها — وأُصلحت
 // عتبة الصوت في المقاطع المقصوصة (كانت تُفسد قياس مقاطع القرّاء القصيرة): تُهمَل مراجع v2.
@@ -37,6 +41,25 @@ function loadProgress(): Record<string, Record<number, AyahRecord>> {
     return raw ? (JSON.parse(raw) as Record<string, Record<number, AyahRecord>>) : {};
   } catch {
     return {};
+  }
+}
+
+function loadSessions(): SessionRecord[] {
+  if (typeof localStorage === 'undefined') return [];
+  try {
+    const raw = JSON.parse(localStorage.getItem(SESSIONS_KEY) || '[]');
+    return Array.isArray(raw) ? (raw as SessionRecord[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveSessions(list: SessionRecord[]) {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    localStorage.setItem(SESSIONS_KEY, JSON.stringify(list.slice(-SESSIONS_MAX)));
+  } catch {
+    /* quota */
   }
 }
 
@@ -119,11 +142,14 @@ function saveRefs(r: Record<string, RefAlignment>) {
   }
 }
 
-/** تطبيق الثيم على عنصر <html> وشريط المتصفح */
+/**
+ * تطبيق الثيم على عنصر <html> وشريط المتصفح.
+ * النهاريُّ العاجيُّ هو الأصل (لا صنفَ له)، والليليُّ صنفٌ يُضاف.
+ */
 export function applyTheme(mode: ThemeMode) {
   if (typeof document === 'undefined') return;
-  document.documentElement.classList.toggle('theme-day', mode === 'day');
-  const chrome = mode === 'day' ? '#F4F0E7' : '#070B10';
+  document.documentElement.classList.toggle('theme-night', mode === 'night');
+  const chrome = mode === 'night' ? '#060E0B' : '#0A4D37';
   document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', chrome));
 }
 
@@ -179,6 +205,8 @@ interface TahqiqStore {
   tempo: Tempo;
   activeTab: AppTab;
   progress: Record<string, Record<number, AyahRecord>>;
+  /** سجلُّ جلسات التسميع — يُلحَق بكل نتيجةٍ مكتملة، ومنه تُبنى التقارير */
+  sessions: SessionRecord[];
   theme: ThemeMode;
 
   modelSize: ModelSize;
@@ -213,6 +241,16 @@ interface TahqiqStore {
   setPreciseTiming: (b: boolean) => void;
   setHarakatCheck: (b: boolean) => void;
   setRefining: (b: boolean) => void;
+  /**
+   * طلبُ إعادة تقييم آخر تسجيل: عدّادٌ يُزاد، ولوحةُ التسجيل تُعلِّمه منفَّذًا.
+   * ولا يكفي أن تُرقَب الزيادةُ وحدها: اللوحةُ تُفكَّك في تبويب النتيجة، فلو
+   * رُقبت الزيادةُ فقط لضاع الطلبُ الصادرُ من هناك — فيُقارَن بالمنفَّذ ليُلتقط
+   * عند أوّل تركيبٍ لها.
+   */
+  rerunToken: number;
+  rerunHandled: number;
+  requestRerun: () => void;
+  markRerunHandled: (token: number) => void;
 
   /** التحكيم بالقارئ المعتمد */
   refEval: RefEvalState;
@@ -300,9 +338,10 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
   scope: 'ayah',
   riwayah: 'hafs',
   tempo: 'tartil',
-  activeTab: 'practice',
+  activeTab: 'home',
   progress: {},
-  theme: 'night',
+  sessions: [],
+  theme: 'day',
 
   // «الأدقّ» هي الأصل: بوّابة النصّ كلها قائمةٌ على تمييز الألفاظ، والنموذج الأصغر
   // يُخفق في تمييزها فتُردّ تلاوةٌ سليمة. (٨٠ م.ب تُنزَّل مرةً ثم تُخزَّن في المتصفح،
@@ -326,6 +365,8 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
   // أصلُ التطبيق أن يحكم على التجويد، فيُفحص الحروفُ والحركات ما لم يُوقفه القارئ
   harakatCheck: true,
   refining: false,
+  rerunToken: 0,
+  rerunHandled: 0,
 
   refEval: { status: 'idle', key: '', stage: '', error: null },
   refCache: {},
@@ -352,6 +393,12 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
     persistSettings(get);
   },
   setRefining: (refining) => set({ refining }),
+  /**
+   * طلبُ إعادة تقييم آخر تسجيلٍ بالإعدادات الحالية — من أيّ لوحة.
+   * (لوحةُ التسجيل هي التي تحتفظ بآخر مُدخَل، فترقب هذا العدّاد وتُعيد.)
+   */
+  requestRerun: () => set((st) => ({ rerunToken: st.rerunToken + 1 })),
+  markRerunHandled: (rerunHandled) => set({ rerunHandled }),
   setUseReciterGate: (useReciterGate) => {
     set({ useReciterGate });
     persistSettings(get);
@@ -547,6 +594,7 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
     try {
       const surahs = await fetchSurahs();
       set({ surahs, surahsStatus: 'ready' });
+      set({ sessions: loadSessions() });
       get().selectSurah(get().selectedSurahId || 1);
     } catch {
       set({ surahsStatus: 'error' });
@@ -614,7 +662,7 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
     persistSettings(get);
     get().schedulePrefetch();
   },
-  setActiveTab: (activeTab) => set({ activeTab }),
+  setActiveTab: (activeTab) => set({ activeTab: activeTab === 'progress' ? 'reports' : activeTab }),
   setModelSize: (modelSize) => {
     set({ modelSize, modelStatus: 'idle', modelProgress: 0, modelMessage: null });
     persistSettings(get);
@@ -686,7 +734,38 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
       nextProgress = { ...progress, [key]: { ...(progress[key] ?? {}), [selectedAyah]: rec } };
       saveProgress(nextProgress);
     }
-    set({ result: final, activeWord: -1, activeTab: 'result', progress: nextProgress });
+    /**
+     * سجلُّ الجلسة — يُلحَق بكل نتيجةٍ استُمع فيها بالألفاظ (لا اللحظية ولا
+     * التجريبية): فتقاريرُ المتعلّم تُبنى على ما وقع فعلًا لا على تقدير.
+     */
+    let nextSessions = get().sessions;
+    if (!final.demo && !final.instant) {
+      const judged = final.words;
+      const rulesOf = (pick: (w: (typeof judged)[number]) => boolean) =>
+        judged.filter(pick).flatMap((w) => (w.tajweed?.rules ?? []).map((r) => r.label));
+      const rec: SessionRecord = {
+        at: Date.now(),
+        surahId: selectedSurahId,
+        surahName: get().surahCache[selectedSurahId]?.meta.name ?? '',
+        ayah: selectedAyah,
+        scope,
+        score: final.overallScore,
+        passed: final.passed,
+        textCheck: final.textCheck,
+        tempo: final.tempo,
+        words: judged.length,
+        short: judged.filter((w) => w.status === 'short').length,
+        long: judged.filter((w) => w.status === 'long').length,
+        silent: judged.filter((w) => w.status === 'silent').length,
+        lahnJaliy: judged.reduce((n, w) => n + (w.lahn ?? []).filter((l) => l.jaliy && l.sure).length, 0),
+        lahnVowel: judged.reduce((n, w) => n + (w.lahn ?? []).filter((l) => !l.jaliy).length, 0),
+        missedRules: rulesOf((w) => w.status === 'short' || w.status === 'long' || w.status === 'silent'),
+        okRules: rulesOf((w) => w.status === 'ok' || w.status === 'excellent'),
+      };
+      nextSessions = [...nextSessions, rec].slice(-SESSIONS_MAX);
+      saveSessions(nextSessions);
+    }
+    set({ result: final, activeWord: -1, activeTab: 'result', progress: nextProgress, sessions: nextSessions });
     // بعد أن تفرغ الواجهة من التحليل (processing) يُهيَّأ المرجع أو يُرقّى، ثم يُضمّ
     if (needRef) {
       if (prefetchTimer) clearTimeout(prefetchTimer);

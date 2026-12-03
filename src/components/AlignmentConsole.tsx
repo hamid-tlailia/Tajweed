@@ -5,6 +5,7 @@ import { energyEnvelope } from '@/lib/audio';
 import { resultPulse, wordViolation } from '@/lib/haptics';
 import { HARAKA_MS, TAJWEED_SOURCES, TEMPO_META, timingTraceAt } from '@/lib/tajweed';
 import { PASS_SCORE } from '@/lib/types';
+import type { Tempo } from '@/lib/types';
 import { ayahLabel } from '@/lib/corpus';
 import { TEXT_GATE_OK } from '@/lib/match';
 import { fmtSec, fmtTime, waveThemeColors } from '@/lib/util';
@@ -38,13 +39,15 @@ function expectedLabel(tj: { expectedMs: number; minMs?: number; maxMs?: number 
 }
 
 function cardTone(status: string, active: boolean, unheard = false): string {
-  const ring = active ? 'ring-2 ring-gold-400 shadow-[0_0_18px_rgba(212,175,55,0.28)]' : '';
+  const ring = active ? 'ring-2 ring-brand-400 shadow-[0_0_18px_rgba(15,95,67,0.24)]' : '';
   if (unheard) return `border-line bg-ink-850/60 opacity-80 ${ring}`;
   if (status === 'excellent' || status === 'ok') return `border-mint-500/50 bg-mint-500/10 ${ring}`;
   if (status === 'short' || status === 'long') return `border-warn-500/55 bg-warn-500/10 shake-error ${ring}`;
   if (status === 'silent') return `border-danger-500/55 bg-danger-500/10 pulse-miss ${ring}`;
   return `border-line bg-ink-850/60 ${ring}`;
 }
+
+const TEMPO_AR: Record<Tempo, string> = { hadr: 'الحَدْر', tadwir: 'التدوير', tartil: 'الترتيل' };
 
 export default function AlignmentConsole() {
   const result = useTahqiq((s) => s.result);
@@ -53,6 +56,9 @@ export default function AlignmentConsole() {
   const activeWord = useTahqiq((s) => s.activeWord);
   const setActiveWord = useTahqiq((s) => s.setActiveWord);
   const alertOn = useTahqiq((s) => s.alertOn);
+  const setTempo = useTahqiq((s) => s.setTempo);
+  const requestRerun = useTahqiq((s) => s.requestRerun);
+  const setActiveTab = useTahqiq((s) => s.setActiveTab);
   const setAlertOn = useTahqiq((s) => s.setAlertOn);
   const advanceAyah = useTahqiq((s) => s.advanceAyah);
   const selectedAyah = useTahqiq((s) => s.selectedAyah);
@@ -211,8 +217,8 @@ export default function AlignmentConsole() {
     return (
       <Panel title="نتيجة التلاوة" subtitle="يقارن التطبيق صوتَك الآن بكل كلمة من النصّ">
         <div className="flex flex-col items-center gap-4 py-12 text-center">
-          <div className="h-10 w-10 animate-spin rounded-full border-2 border-gold-500/30 border-t-gold-400" />
-          <p className="font-quran text-lg text-gold-200">جارٍ التحليل…</p>
+          <div className="h-10 w-10 animate-spin rounded-full border-2 border-brand-500/30 border-t-gold-400" />
+          <p className="font-quran text-lg text-brand-200">جارٍ التحليل…</p>
           <p className="text-xs text-slate-400">{stage}</p>
           <div className="h-1.5 w-64 overflow-hidden rounded-full bg-ink-700">
             <div className="shimmer h-full w-full" />
@@ -229,7 +235,7 @@ export default function AlignmentConsole() {
           <IconWaveEmpty className="h-10 w-28 text-slate-600" />
           <p className="font-quran text-lg text-slate-300">لا توجد نتيجة بعد</p>
           <p className="max-w-md text-xs leading-relaxed text-slate-500">
-            من تبويب التمرين اختر الآية واضغط زرّ الميكروفون — أو اضغط <b className="text-gold-300">«تجربة سريعة»</b> لترى
+            من تبويب التمرين اختر الآية واضغط زرّ الميكروفون — أو اضغط <b className="text-brand-300">«تجربة سريعة»</b> لترى
             مثالًا جاهزًا دون تسجيل.
           </p>
         </div>
@@ -251,6 +257,16 @@ export default function AlignmentConsole() {
   /** ما ردّه محرّك السماع بعد السؤال المغلق: خطأُ تلاوةٍ لا خطأُ سماع */
   const asrRejected = (result.asrDiffs ?? []).filter((d) => !d.accepted);
   const asrExtras = result.asrExtras ?? [];
+  /** تبديلُ المرتبة ثم إعادةُ تقييم التسجيل نفسه بها — بلا إعادة تلاوة */
+  const onUseTempo = (t: Tempo) => {
+    setTempo(t); // يمسح النتيجة الحالية (مسطرتُها تغيّرت)
+    requestRerun();
+    setActiveTab('practice'); // هناك تُركَّب لوحةُ التسجيل فتُنفِّذ الطلب وتُظهر تقدُّمه
+  };
+  /** اللحنُ الجليُّ المقطوعُ به — يُرفع إلى رأس الصفحة */
+  const lahnHead = result.words.flatMap((w) =>
+    (w.lahn ?? []).filter((l) => l.jaliy && l.sure).map((l) => ({ word: w.word, note: l.note, at: l.at })),
+  );
   /** الكلماتُ التي عُلِّم على حروفها أو حركاتها، باللحن الجليّ أوّلًا */
   const lahnWords = result.words
     .filter((w) => w.lahn?.length)
@@ -326,6 +342,65 @@ export default function AlignmentConsole() {
     <Panel title="نتيجة التلاوة" subtitle={`${result.targetLabel} — ${result.verdict}`} className="fade-up">
       {result.audioUrl ? <audio ref={audioRef} src={result.audioUrl} className="hidden" preload="auto" /> : null}
 
+      {/* ١) اللحنُ الجليّ: أوّلُ ما يُرى، لا سطرًا داخل فقرة.
+             كان «قرأتَ الزاي مكان الصاد» الجملةَ الثانية في خلاصةٍ من ستة أسطر،
+             وتحتها بطاقتا «قصّرت المدّ» أكبرُ منها — وهو أهمُّ ما في الصفحة. */}
+      {lahnHead.length ? (
+        <div className="mb-3 rounded-2xl border border-danger-500/60 bg-danger-500/[0.12] p-4">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-danger-300">
+            لحنٌ جليّ — لا تُجاز التلاوةُ عليه
+          </p>
+          {lahnHead.slice(0, 3).map((h, i) => (
+            <div key={i} className="mt-2.5 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+              <span className="font-quran text-[26px] leading-tight text-danger-100">{h.word}</span>
+              {h.at ? <span className="rounded bg-danger-500/25 px-1.5 py-0.5 text-[10px] text-danger-200">الحرف {h.at}</span> : null}
+              <span className="w-full text-[12.5px] leading-relaxed text-slate-200">{h.note}</span>
+            </div>
+          ))}
+          <p className="mt-2.5 text-[10.5px] leading-relaxed text-slate-400">
+            اللحنُ الجليُّ يُحيل الحرفَ أو بنيةَ الكلمة فيتغيّر المعنى — أصلِحه ثم أعد الآية. وتفصيلُ ما عُلِّم في
+            «الحروف والحركات» أسفل الصفحة.
+          </p>
+        </div>
+      ) : null}
+
+      {/* ٢) المسطرةُ قبل الملاحظات: مرتبةٌ لا تُوافق سرعتك تجعل كلَّ كلمةٍ «أقصر» */}
+      {result.suggestedTempo ? (
+        <div className="mb-3 rounded-2xl border border-brand-600/50 bg-brand-500/[0.08] p-4">
+          <p className="text-[12px] font-semibold text-brand-200">
+            سرعتك تُوافق مرتبة {TEMPO_AR[result.suggestedTempo]}، والمختارة {TEMPO_AR[result.tempo]}
+          </p>
+          <p className="mt-1.5 text-[11px] leading-relaxed text-slate-300">
+            {result.paceOfTartil ? (
+              <>
+                قِيست سرعتك{' '}
+                <b className="font-brand text-brand-200" dir="ltr">
+                  {result.paceOfTartil.toFixed(2)}×
+                </b>{' '}
+                من الترتيل (الحدر عند{' '}
+                <span className="font-brand" dir="ltr">
+                  0.55
+                </span>
+                ، والتدوير{' '}
+                <span className="font-brand" dir="ltr">
+                  0.76
+                </span>
+                ). و
+              </>
+            ) : null}
+            بمسطرة المرتبة المختارة تظهر كلماتُك «أقصر» أو «أطول» وإن صحّ تجويدُك — فالمقاديرُ نفسُها، والحركةُ
+            أقصرُ. بدّل المرتبة ليصفو الحكم، ولا شيءَ في تسجيلك يتغيّر.
+          </p>
+          <button
+            type="button"
+            onClick={() => onUseTempo(result.suggestedTempo!)}
+            className="mt-3 inline-flex h-10 items-center justify-center gap-2 rounded-2xl bg-gradient-to-b from-brand-400 to-brand-600 px-5 text-[12.5px] font-semibold text-ink-900 shadow-raise transition hover:from-brand-500 hover:to-brand-700 active:scale-[0.985]"
+          >
+            قيّم بمرتبة {TEMPO_AR[result.suggestedTempo]}
+          </button>
+        </div>
+      ) : null}
+
       {/* خلاصة + اجتياز */}
       <div
         className={`mb-3 rounded-2xl border p-4 ${
@@ -343,7 +418,7 @@ export default function AlignmentConsole() {
             </p>
             <p className="mt-1.5 text-[12px] leading-relaxed text-slate-300">{result.summary}</p>
             {result.instant ? (
-              <p className="mt-2 flex items-center gap-2 rounded-lg border border-gold-500/40 bg-gold-500/10 px-2.5 py-1.5 text-[11px] leading-relaxed text-gold-200">
+              <p className="mt-2 flex items-center gap-2 rounded-lg border border-brand-500/40 bg-brand-500/10 px-2.5 py-1.5 text-[11px] leading-relaxed text-brand-200">
                 <span aria-hidden>⚡</span>
                 <span>
                   هذه <b>نتيجةٌ لحظية</b> قِيست من أزمنة صوتك وحده (بلا سماع ذكي) — ولا يُعتمد بها الاجتياز حتى يتحقّق
@@ -366,7 +441,7 @@ export default function AlignmentConsole() {
           <ul className="mt-3 space-y-1.5">
             {result.tips.slice(0, 5).map((t) => (
               <li key={t.index} className="rounded-lg border border-line/70 bg-ink-900/50 px-3 py-2 text-[11px] leading-relaxed text-slate-200">
-                <span className="font-semibold text-gold-200">{t.title} — «{t.word}»</span>
+                <span className="font-semibold text-brand-200">{t.title} — «{t.word}»</span>
                 <span className="mt-0.5 block text-slate-400">{t.action}</span>
               </li>
             ))}
@@ -387,7 +462,7 @@ export default function AlignmentConsole() {
           </button>
         ) : null}
         {surahDone ? (
-          <p className="mt-3 rounded-xl border border-gold-500/40 bg-gold-500/10 px-3 py-2 text-center text-sm text-gold-200">
+          <p className="mt-3 rounded-xl border border-brand-500/40 bg-brand-500/10 px-3 py-2 text-center text-sm text-brand-200">
             هذه آخر آية — راجع تبويب التقدّم لترى إتمام السورة.
           </p>
         ) : null}
@@ -408,12 +483,12 @@ export default function AlignmentConsole() {
 
       {/* التحكيم: مقارنة بالقارئ المعتمد */}
       {result.reciter ? (
-        <div className="mb-3 rounded-2xl border border-gold-500/40 bg-gold-500/[0.07] p-4">
+        <div className="mb-3 rounded-2xl border border-brand-500/40 bg-brand-500/[0.07] p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-quran text-base text-gold-200">
+            <h3 className="font-quran text-base text-brand-200">
               المقارنة بالقارئ المعتمد — {result.reciter.refLabel}
             </h3>
-            <span className="font-brand text-2xl font-bold leading-none text-gold-300">{result.reciter.matchPct}%</span>
+            <span className="font-brand text-2xl font-bold leading-none text-brand-300">{result.reciter.matchPct}%</span>
           </div>
           <p className="mt-1 text-[10.5px] leading-relaxed text-slate-400">
             {result.reciter.anchored
@@ -443,7 +518,7 @@ export default function AlignmentConsole() {
                     key={p.index}
                     className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg border border-line/70 bg-ink-900/50 px-2.5 py-1.5"
                   >
-                    <span className="font-quran text-base text-gold-100">{p.word}</span>
+                    <span className="font-quran text-base text-brand-100">{p.word}</span>
                     <span className="font-brand text-[10px] text-slate-300" dir="ltr">
                       {fmtSec(p.userMs)} ← {fmtSec(p.scaledRefMs)}
                     </span>
@@ -465,7 +540,7 @@ export default function AlignmentConsole() {
         <button
           onClick={togglePlay}
           aria-label={playing ? 'إيقاف مؤقت' : 'تشغيل'}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold-500/60 bg-gold-500/15 text-gold-300 transition hover:bg-gold-500/25"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-brand-500/60 bg-brand-500/15 text-brand-300 transition hover:bg-brand-500/25"
         >
           {playing ? <IconPause className="h-5 w-5" /> : <IconPlay className="h-5 w-5" />}
         </button>
@@ -481,7 +556,7 @@ export default function AlignmentConsole() {
           title={alertOn ? 'التنبيه بالاهتزاز والصوت عند المخالفة: مفعّل' : 'التنبيه بالاهتزاز والصوت: متوقف'}
           aria-label="تنبيه المخالفات"
           className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border text-sm transition ${
-            alertOn ? 'border-gold-500/60 bg-gold-500/15 text-gold-300' : 'border-line bg-ink-900/60 text-slate-600'
+            alertOn ? 'border-brand-500/60 bg-brand-500/15 text-brand-300' : 'border-line bg-ink-900/60 text-slate-600'
           }`}
         >
           📳
@@ -718,7 +793,7 @@ export default function AlignmentConsole() {
             <div key={i} className={`rounded-xl border p-3 transition-colors ${cardTone(w.status, activeWord === i, w.textHeard === false)}`}>
               <div className="flex items-start justify-between gap-2">
                 <span className="min-w-0">
-                  <span className="font-quran text-xl leading-tight text-gold-100">{w.word}</span>
+                  <span className="font-quran text-xl leading-tight text-brand-100">{w.word}</span>
                   {newAyah ? <span className="ms-2 font-brand text-[9px] text-slate-500">آية {w.ayah}</span> : null}
                 </span>
                 <StatusBadge status={w.status} unheard={w.textHeard === false} unverified={textUnavailable} />
@@ -775,7 +850,7 @@ export default function AlignmentConsole() {
                 key={i}
                 className={`border-t border-line/50 transition-colors ${
                   activeWord === i
-                    ? 'bg-gold-500/10'
+                    ? 'bg-brand-500/10'
                     : w.status === 'short' || w.status === 'long'
                       ? 'bg-warn-500/5'
                       : w.status === 'silent'
@@ -787,7 +862,7 @@ export default function AlignmentConsole() {
               >
                 <td className="px-3 py-2 font-brand text-slate-500">{i + 1}</td>
                 <td className="whitespace-nowrap px-3 py-2">
-                  <span className="font-quran text-lg text-gold-100">{w.word}</span>
+                  <span className="font-quran text-lg text-brand-100">{w.word}</span>
                   {i === 0 || result.words[i].ayah !== result.words[i - 1].ayah ? (
                     <span className="ms-2 font-brand text-[9px] text-slate-500">آية {w.ayah}</span>
                   ) : null}
@@ -843,7 +918,7 @@ export default function AlignmentConsole() {
                       {openTrace ? (
                         <span className="block rounded-lg border border-line bg-ink-900/70 p-2">
                           <span className="block text-[10px] leading-relaxed text-slate-300">
-                            عدُّ الحركات: <span className="text-gold-300">{openTrace.harakat}</span> حركة ≈{' '}
+                            عدُّ الحركات: <span className="text-brand-300">{openTrace.harakat}</span> حركة ≈{' '}
                             {fmtSec(openTrace.expectedMs)}
                             {openTrace.maxMs > openTrace.minMs * 1.12
                               ? ` — والأوجه الجائزة ${fmtSec(openTrace.minMs)}–${fmtSec(openTrace.maxMs)}`
@@ -852,7 +927,7 @@ export default function AlignmentConsole() {
                           <span className="mt-1.5 block space-y-1">
                             {openTrace.steps.map((s, k) => (
                               <span key={k} className="block text-[10px] leading-snug">
-                                <span className="font-quran text-gold-100">{s.tok}</span>
+                                <span className="font-quran text-brand-100">{s.tok}</span>
                                 <span className="mx-1 font-brand text-slate-500">{s.h}</span>
                                 <span className="text-slate-400">{s.why}</span>
                               </span>
@@ -892,14 +967,14 @@ export default function AlignmentConsole() {
 
       {glossary.length ? (
         <details className="mt-3 rounded-xl border border-line bg-ink-850/50">
-          <summary className="cursor-pointer list-none px-3.5 py-3 text-[11px] font-semibold text-gold-200">
+          <summary className="cursor-pointer list-none px-3.5 py-3 text-[11px] font-semibold text-brand-200">
             دليل الأحكام في هذه التلاوة
             <span className="ms-2 text-[10px] font-normal text-slate-500">({glossary.length} حكمًا — اضغط ليُفتح)</span>
           </summary>
           <div className="space-y-2 border-t border-line/60 p-3.5">
             {glossary.map((g) => (
               <div key={g.label} className="rounded-lg border border-line/70 bg-ink-900/60 p-2.5">
-                <span className="text-[11px] font-semibold text-gold-200">{g.label}</span>
+                <span className="text-[11px] font-semibold text-brand-200">{g.label}</span>
                 <p className="mt-1 text-[10px] leading-relaxed text-slate-300">{g.note}</p>
               </div>
             ))}
@@ -909,14 +984,14 @@ export default function AlignmentConsole() {
 
       {/* المصادر المعتمدة في الأحكام والمقادير */}
       <details className="mt-3 rounded-xl border border-line/70 bg-ink-850/50">
-        <summary className="cursor-pointer select-none px-3.5 py-3 text-[12px] font-semibold text-gold-200">
+        <summary className="cursor-pointer select-none px-3.5 py-3 text-[12px] font-semibold text-brand-200">
           المصادر المعتمدة في الأحكام ومقادير المدود والغنن
           <span className="ms-2 text-[10px] font-normal text-slate-500">({TAJWEED_SOURCES.length} مرجعًا — اضغط ليُفتح)</span>
         </summary>
         <div className="space-y-2 border-t border-line/60 p-3.5">
           {TAJWEED_SOURCES.map((s) => (
             <div key={s.title} className="rounded-lg border border-line/70 bg-ink-900/60 p-2.5">
-              <span className="text-[11px] font-semibold text-gold-200">{s.title}</span>
+              <span className="text-[11px] font-semibold text-brand-200">{s.title}</span>
               <span className="ms-2 text-[10px] text-slate-500">{s.author}</span>
               <p className="mt-1 text-[10px] leading-relaxed text-slate-300">{s.used}</p>
             </div>

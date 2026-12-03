@@ -66,7 +66,7 @@ function drawLive(c: HTMLCanvasElement, td: Float32Array) {
   ctx.stroke();
   const grad = ctx.createLinearGradient(0, 0, w, 0);
   grad.addColorStop(0, 'rgba(16,185,129,0.9)');
-  grad.addColorStop(0.5, 'rgba(212,175,55,0.95)');
+  grad.addColorStop(0.5, 'rgba(15,95,67,0.95)');
   grad.addColorStop(1, 'rgba(16,185,129,0.9)');
   ctx.strokeStyle = grad;
   ctx.lineWidth = 1.6;
@@ -90,6 +90,17 @@ function drawLive(c: HTMLCanvasElement, td: Float32Array) {
  * فيُقاس مدُّها ناقصًا («الكلمة الأخيرة قصيرةٌ دائمًا»)، ومن يضغط مع آخر حرفٍ يُتمّه فيها.
  */
 const STOP_FLUSH_MS = 450;
+
+type LastInput = { samples: Float32Array; url: string | null; demo: boolean; browserTranscript?: string } | null;
+
+/**
+ * آخرُ تسجيلٍ قُيّم — في نطاق الوحدة لا في `ref`.
+ *
+ * فاللوحةُ تُفكَّك متى انتقل القارئ إلى تبويب النتيجة، ولو كان المُدخَلُ في
+ * `ref` لمات معها — فكان زرُّ «قيّم بمرتبة الحدر» في صفحة النتيجة يُبدّل
+ * المرتبة ثم لا يجد تسجيلًا يُعيد تقييمه، فتذهب النتيجةُ ولا تعود.
+ */
+let lastInput: LastInput = null;
 
 export default function RecorderPanel() {
   const data = useTahqiq((s) => s.surahCache[s.selectedSurahId] ?? null);
@@ -118,7 +129,7 @@ export default function RecorderPanel() {
   const recRef = useRef<Recorder | null>(null);
   const browserSpeechRef = useRef<{ stop: () => void; text: () => string } | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const lastInputRef = useRef<{ samples: Float32Array; url: string | null; demo: boolean; browserTranscript?: string } | null>(null);
+  const lastInputRef = { get current() { return lastInput; }, set current(v: LastInput) { lastInput = v; } };
   const busyRef = useRef(false);
   const trackerRef = useRef<LiveTajweedTracker | null>(null);
   const livePushRef = useRef(0);
@@ -127,7 +138,7 @@ export default function RecorderPanel() {
   /** رقم الجلسة: يُبطل تحسينًا خلفيًا قديمًا إن بدأ القارئ تسجيلًا جديدًا */
   const sessionRef = useRef(0);
   const [elapsed, setElapsed] = useState(0);
-  const [hasLastInput, setHasLastInput] = useState(false);
+  const [hasLastInput, setHasLastInput] = useState(!!lastInput);
   const [live, setLive] = useState<LiveSnapshot | null>(null);
   const liveWords = live ? live : null;
   /** التحقّق اللحظي من النصّ أثناء المرافقة الحية (بالسماع الذكي في العامل) */
@@ -575,6 +586,23 @@ export default function RecorderPanel() {
     void runAnalysis(li);
   }
 
+  /**
+   * طلبُ إعادة التقييم من لوحةٍ أخرى (زرُّ «قيّم بمرتبة الحدر» في النتيجة):
+   * آخرُ مُدخَلٍ محفوظٌ هنا، فتُرقَب إشارةُ المخزن وتُعاد التلاوةُ نفسُها
+   * بالإعدادات الجديدة — بلا أن يُعيد القارئ القراءة.
+   */
+  const rerunToken = useTahqiq((s) => s.rerunToken);
+  const rerunHandled = useTahqiq((s) => s.rerunHandled);
+  const markRerunHandled = useTahqiq((s) => s.markRerunHandled);
+  useEffect(() => {
+    if (rerunToken === rerunHandled || processing) return;
+    markRerunHandled(rerunToken);
+    // لا تسجيلَ سابق (أُعيد تحميل الصفحة مثلًا): يُعلَّم الطلبُ منفَّذًا ولا شيء
+    if (!lastInputRef.current) return;
+    onRerun();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rerunToken, rerunHandled, processing]);
+
   // كلمات الجلسة الحية (تُبنى عند البدء وتُحفظ للعرض بعد الإيقاف)
   const liveTarget = useMemo(
     () => (data ? buildTarget(data, scope, selectedAyah) : null),
@@ -635,10 +663,10 @@ export default function RecorderPanel() {
           className={`relative flex h-20 w-20 shrink-0 items-center justify-center rounded-full border-2 transition disabled:opacity-50 ${
             recording
               ? 'recording-ring border-danger-500 bg-danger-500/20'
-              : 'border-gold-500/60 bg-gold-500/10 hover:bg-gold-500/20'
+              : 'border-brand-500/60 bg-brand-500/10 hover:bg-brand-500/20'
           }`}
         >
-          {recording ? <IconStop className="h-7 w-7 text-danger-400" /> : <IconMic className="h-8 w-8 text-gold-400" />}
+          {recording ? <IconStop className="h-7 w-7 text-danger-400" /> : <IconMic className="h-8 w-8 text-brand-400" />}
         </button>
 
         <div className="min-w-0 flex-1">
@@ -652,7 +680,7 @@ export default function RecorderPanel() {
                   ? 'جارٍ التحليل…'
                   : 'اضغط لبدء تسجيل التلاوة'}
             </span>
-            <span className="font-brand text-sm font-semibold text-gold-300" dir="ltr">
+            <span className="font-brand text-sm font-semibold text-brand-300" dir="ltr">
               {fmtTime(elapsed)}
             </span>
           </div>

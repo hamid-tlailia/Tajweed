@@ -17,7 +17,11 @@ export type Tempo = 'hadr' | 'tadwir' | 'tartil';
 /** الوضع اللوني: ليلي (افتراضي) أو نهاري */
 export type ThemeMode = 'night' | 'day';
 
-export type AppTab = 'practice' | 'settings' | 'result' | 'progress';
+/**
+ * أقسامُ التطبيق.
+ * `progress` أُبقيت للتوافق مع إعدادٍ محفوظٍ قديم، وتُحوَّل إلى `reports`.
+ */
+export type AppTab = 'home' | 'practice' | 'result' | 'lessons' | 'reports' | 'settings' | 'help' | 'progress';
 
 /** درجة «جيد» فأعلى تُعدّ اجتيازًا للآية ويُفتح ما بعدها */
 export const PASS_SCORE = 70;
@@ -243,6 +247,40 @@ export interface CoachTip {
   action: string;
 }
 
+/**
+ * سجلُّ جلسةِ تسميعٍ واحدة — يُلحَق ولا يُعدَّل.
+ *
+ * المخزَّنُ قبله (`AyahRecord`) يحفظ أفضلَ درجةٍ لكل آية ووقتَ آخر محاولة فحسب،
+ * فلا يُستخرج منه تطوُّرُ الأداء مع الوقت ولا أكثرُ الأحكام خطأً. وهذه بياناتٌ
+ * طلبها المتعلّم في التقارير، فلا تُختلق ولا تُقدَّر: تُسجَّل كما وقعت.
+ * (سجلٌّ مستقلٌّ في مفتاحه، لم يُغيَّر به شيءٌ ممّا كان يُخزَّن.)
+ */
+export interface SessionRecord {
+  /** وقتُ الجلسة */
+  at: number;
+  surahId: number;
+  surahName: string;
+  ayah: number;
+  scope: 'ayah' | 'surah';
+  /** الدرجة الذاتية ٠–١٠٠ */
+  score: number;
+  passed: boolean;
+  textCheck: TextCheck;
+  tempo: Tempo;
+  /** كلماتُ الآية، وما خرج منها عن المقدار */
+  words: number;
+  short: number;
+  long: number;
+  silent: number;
+  /** مواضعُ اللحن الجليّ والحركات (محرّك الحروف) */
+  lahnJaliy: number;
+  lahnVowel: number;
+  /** أحكامُ الكلمات التي خرجت عن المقدار — منها «أكثر الأخطاء تكرارًا» */
+  missedRules: string[];
+  /** أحكامُ الكلمات التي جاءت في المقدار — منها «ما أتقنتَه» */
+  okRules: string[];
+}
+
 export interface AyahRecord {
   bestScore: number;
   lastScore: number;
@@ -367,6 +405,16 @@ export interface AlignmentResult {
   tempoRelative?: number;
   /** غلب المرجعُ على تقدير السرعة (آيةٌ قصيرة أو كلماتها مدودٌ لازمة) */
   tempoAnchored?: boolean;
+  /**
+   * المرتبةُ التي تُناسب سرعتَك المقيسة إن كانت غيرَ المختارة.
+   *
+   * فمن قرأ بالحدر والمرتبةُ ترتيل تُقاس كلُّ كلمةٍ منه «أقصر من المطلوب» —
+   * وليس ذلك خطأً في تجويده، بل في المسطرة التي قِيس بها. فتُقترح عليه المرتبةُ
+   * الموافقة ويُعاد التقييمُ بها بضغطة.
+   */
+  suggestedTempo?: Tempo;
+  /** سرعتُك المقيسة نسبةً إلى الترتيل (١ = ترتيل، ٠٫٧٦ تدوير، ٠٫٥٥ حدر) */
+  paceOfTartil?: number;
   /** القارئ المرجعي الذي قِيس إليه هذا التحليل (مسطرة السرعة) */
   reference?: { id: string; name: string; pace: number | null };
   tips: CoachTip[];

@@ -11,7 +11,7 @@ import { Badge } from './ui';
 const MAX_CHIPS = 90;
 
 function chipClass(status: string): string {
-  if (status === 'current') return 'live-word border-gold-500/70 bg-gold-500/15 text-gold-200 ring-1 ring-gold-400/60';
+  if (status === 'current') return 'live-word border-brand-500/70 bg-brand-500/15 text-brand-200 ring-1 ring-brand-400/60';
   if (status === 'excellent' || status === 'ok') return 'border-mint-500/50 bg-mint-500/10 text-slate-100';
   if (status === 'short' || status === 'long') return 'border-warn-500/60 bg-warn-500/15 text-warn-300 shake-error';
   if (status === 'silent') return 'border-danger-500/60 bg-danger-500/15 text-danger-300 pulse-miss';
@@ -34,7 +34,7 @@ function WordLine({ ms, minMs, maxMs, tone }: { ms: number; minMs: number; maxMs
   const end = Math.max(maxMs * 1.3, minMs * 1.5, 200);
   const pct = (v: number) => Math.min(100, Math.max(0, (100 * v) / end));
   const bar =
-    tone === 'ok' ? 'bg-mint-500' : tone === 'warn' ? 'bg-warn-500' : tone === 'bad' ? 'bg-danger-500' : 'bg-gradient-to-l from-gold-500 to-mint-500';
+    tone === 'ok' ? 'bg-mint-500' : tone === 'warn' ? 'bg-warn-500' : tone === 'bad' ? 'bg-danger-500' : 'bg-gradient-to-l from-brand-500 to-mint-500';
   return (
     <span className="relative mt-1 block h-1 w-full overflow-hidden rounded-full bg-ink-700/80" aria-hidden>
       <span
@@ -65,9 +65,9 @@ function TimedRuleLines({ tj, elapsedMs }: { tj: WordTajweed; elapsedMs: number 
         before += duration;
         return (
           <div key={`${r.label}-${i}`} className="grid grid-cols-[minmax(6rem,auto)_1fr_auto] items-center gap-2 text-[9px]">
-            <span className="truncate text-gold-200">{r.label}</span>
+            <span className="truncate text-brand-200">{r.label}</span>
             <span className="h-1.5 overflow-hidden rounded-full bg-ink-700/80">
-              <span className="block h-full rounded-full bg-gradient-to-l from-gold-500 to-mint-500 transition-[width] duration-100" style={{ width: `${fill}%` }} />
+              <span className="block h-full rounded-full bg-gradient-to-l from-brand-500 to-mint-500 transition-[width] duration-100" style={{ width: `${fill}%` }} />
             </span>
             <span className="text-slate-500">{r.harakat} ح</span>
           </div>
@@ -279,7 +279,7 @@ export default function LiveCoach({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className={`h-2.5 w-2.5 rounded-full ${recording ? 'live-dot bg-danger-500' : 'bg-slate-600'}`} />
-          <h3 className="font-quran text-base text-gold-200">المرافقة الحية</h3>
+          <h3 className="font-quran text-base text-brand-200">المرافقة الحية</h3>
           <span className="text-[10px] text-slate-500">تقدير لحظي أثناء القراءة — التحليل الدقيق بعد الإيقاف</span>
         </div>
         <div className="flex items-center gap-2">
@@ -300,7 +300,7 @@ export default function LiveCoach({
             onClick={onToggleAlerts}
             title={alertOn ? 'التنبيه اللحظي عند المخالفة: مفعّل' : 'التنبيه اللحظي: متوقف'}
             className={`rounded-lg border px-2 py-1 text-[10px] transition ${
-              alertOn ? 'border-gold-500/60 bg-gold-500/15 text-gold-300' : 'border-line bg-ink-900/60 text-slate-500'
+              alertOn ? 'border-brand-500/60 bg-brand-500/15 text-brand-300' : 'border-line bg-ink-900/60 text-slate-500'
             }`}
           >
             📳 تنبيه المخالفات
@@ -321,11 +321,11 @@ export default function LiveCoach({
 
       {/* الكلمة الجارية + التي تليها */}
       {inWord ? (
-        <div className="mt-3 rounded-xl border border-gold-500/40 bg-ink-850/70 p-3.5">
+        <div className="mt-3 rounded-xl border border-brand-500/40 bg-ink-850/70 p-3.5">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="min-w-0">
               <p className="text-[10px] text-slate-400">الكلمة الجارية — احكُ لها زمنها</p>
-              <p className="mt-0.5 font-quran text-3xl leading-snug text-gold-100">{curWord?.word}</p>
+              <p className="mt-0.5 font-quran text-3xl leading-snug text-brand-100">{curWord?.word}</p>
             </div>
             <div className="shrink-0 text-end font-brand text-[10px] leading-relaxed text-slate-400">
               <div dir="ltr">
@@ -335,7 +335,7 @@ export default function LiveCoach({
                 {over ? 'تجاوزتَ المقدار' : snapshot.currentVoicedMs >= minMs ? 'في المقدار' : 'أتمم المدّ'}
               </div>
               {snapshot.currentHarakat ? (
-                <div className="text-[9px] text-gold-300/80">≈ {snapshot.currentHarakat} حركة</div>
+                <div className="text-[9px] text-brand-300/80">≈ {snapshot.currentHarakat} حركة</div>
               ) : null}
             </div>
           </div>
@@ -350,13 +350,13 @@ export default function LiveCoach({
             ) : null}
             <div
               className={`relative h-full rounded-full transition-[width] duration-100 ${
-                over ? 'bg-warn-500' : 'bg-gradient-to-l from-gold-500 to-mint-500'
+                over ? 'bg-warn-500' : 'bg-gradient-to-l from-brand-500 to-mint-500'
               }`}
               style={{ width: `${barPct}%` }}
             />
             {expMs ? (
               <span
-                className="absolute top-1/2 h-3.5 w-0.5 -translate-y-1/2 rounded bg-gold-300"
+                className="absolute top-1/2 h-3.5 w-0.5 -translate-y-1/2 rounded bg-brand-300"
                 style={{ insetInlineStart: `${Math.min(100, Math.round((100 * expMs) / barEnd))}%` }}
                 title="المقدار المختار (وسط الأوجه)"
               />
@@ -392,9 +392,9 @@ export default function LiveCoach({
                 ? 'تقرأ البسملة (ليست من الآية ولا تُحسب) — ثم تبدأ الآية.'
                 : upcomingWord
               ? <>
-                  الكلمة التالية: <span className="font-quran text-lg text-gold-200">{upcomingWord.word}</span>
+                  الكلمة التالية: <span className="font-quran text-lg text-brand-200">{upcomingWord.word}</span>
                   {upcomingTj?.maddType || upcomingTj?.ghunnaType ? (
-                    <span className="ms-1.5 text-[10px] text-gold-300">({upcomingTj.maddType ?? upcomingTj.ghunnaType})</span>
+                    <span className="ms-1.5 text-[10px] text-brand-300">({upcomingTj.maddType ?? upcomingTj.ghunnaType})</span>
                   ) : null}
                 </>
               : snapshot.started
@@ -436,7 +436,7 @@ export default function LiveCoach({
                   />
                 ) : null}
                 {rule && (isCur || judged || st === 'read') ? (
-                  <span className="mt-0.5 block text-center font-brand text-[8.5px] leading-tight text-gold-300/80">{rule}</span>
+                  <span className="mt-0.5 block text-center font-brand text-[8.5px] leading-tight text-brand-300/80">{rule}</span>
                 ) : null}
               </span>,
             );

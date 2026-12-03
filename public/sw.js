@@ -7,7 +7,7 @@
  *   cross-origin (fonts, HF CDN models) → untouched (browser HTTP cache +
  *     transformers.js Cache API handle the Whisper model cache)
  */
-const VERSION = 'tahqiq-v1.4.0';
+const VERSION = 'tahqiq-v2.0.0';
 const STATIC_CACHE = `${VERSION}-static`;
 const DATA_CACHE = `${VERSION}-data`;
 
@@ -22,6 +22,12 @@ const CORE = [
   // يخزّنهما العاملان أنفسُهما في Cache API
   '/quran-asr-worker.js',
   '/tajweed-worker.js',
+  // الخطوط ومكتبةُ الدروس: يعمل التطبيق بهما دون إنترنت
+  '/fonts/scheherazade.woff2',
+  '/fonts/cairo-400.woff2',
+  '/fonts/cairo-600.woff2',
+  '/fonts/cairo-700.woff2',
+  '/lessons.json',
 ];
 
 self.addEventListener('install', (event) => {
@@ -88,13 +94,14 @@ self.addEventListener('fetch', (event) => {
     url.pathname.startsWith('/_next/static/') ||
     url.pathname.startsWith('/icons/') ||
     url.pathname.startsWith('/data/phonetic/') ||
+    url.pathname.startsWith('/fonts/') ||
     url.pathname === '/quran-asr-worker.js' ||
     url.pathname === '/tajweed-worker.js'
   ) {
     event.respondWith(cacheFirst(req));
     return;
   }
-  if (url.pathname.startsWith('/api/') || url.pathname === '/surahs.json' || url.pathname === '/quran.json') {
+  if (url.pathname.startsWith('/api/') || url.pathname === '/surahs.json' || url.pathname === '/quran.json' || url.pathname === '/lessons.json') {
     event.respondWith(networkFirst(req));
     return;
   }

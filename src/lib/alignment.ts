@@ -623,6 +623,25 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
   }
   /** لحنٌ جليٌّ مقطوعٌ به: لا تُجاز التلاوةُ عليه، ولا تبلغ درجتُها حدَّ الاجتياز */
   const lahnJaliySure = [...lahnByWord.values()].flat().filter((l) => l.jaliy && l.sure);
+
+  /**
+   * المرتبةُ التي تُناسب سرعتَك فعلًا.
+   *
+   * مقيسٌ على تلاوةٍ صحيحةٍ لصاحب التطبيق (الفاتحة ٦، في التطبيق نفسه بالمايك):
+   * قرأها في ٢٫٣ ث والمرتبةُ «ترتيل»، فقِيست كلُّ كلمةٍ «أقصر من المطلوب»
+   * ودرجتُها ٦١٪ فلم تُجتز — وليس فيها خطأُ تجويدٍ واحد! إنّما قرأ بالحدر
+   * (نسبتُه المقيسة ٠٫٥٤ من الترتيل، وحدُّ الحدر ٠٫٥٥) فقِيس بمسطرة الترتيل.
+   * فتُعرف المرتبةُ الموافقة وتُقترح، ويُعاد التقييمُ بها بضغطة.
+   */
+  const paceOfTartil = Number.isFinite(tempoEst.raw) ? tempoEst.raw * (TEMPO_SCALE[tempo] ?? 1) : NaN;
+  let suggestedTempo: Tempo | undefined;
+  if (Number.isFinite(paceOfTartil) && paceOfTartil > 0.1 && tempoEst.evidence >= 2 && !tempoEst.anchored) {
+    const dist = (t: Tempo) => Math.abs(Math.log((TEMPO_SCALE[t] ?? 1) / paceOfTartil));
+    const ranks: Tempo[] = ['hadr', 'tadwir', 'tartil'];
+    const best = ranks.reduce((a, b) => (dist(b) < dist(a) ? b : a));
+    // لا تُقترح إلا إن كانت أقربَ بوضوح (نحو ١٥٪) وكانت المختارةُ بعيدةً فعلًا
+    if (best !== tempo && dist(tempo) - dist(best) > 0.14 && dist(tempo) > 0.18) suggestedTempo = best;
+  }
   const asrOk = matchSource === 'transcript' && textOk;
   let overallScore = Math.round(100 * (asrOk ? 0.4 * meanConf + 0.6 * meanTj : 0.2 * meanConf + 0.8 * meanTj));
   if (textCheck === 'weak' || textCheck === 'mismatch') {
@@ -650,6 +669,7 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
       heardOf,
       textUnavailable,
       extraVoiceMs: textCheck === 'unverified' ? extraVoiceMs : 0,
+      pace: suggestedTempo ? { suggested: suggestedTempo, ofTartil: paceOfTartil } : undefined,
       lahn: harakatSummary
         ? {
             jaliySure: lahnJaliySure.length,
@@ -687,7 +707,7 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
     textKind,
     heardOf,
     overallScore,
-    verdict: verdictFor(overallScore),
+    verdict: verdictFor(overallScore, lahnJaliySure.length),
     durationMs,
     words: alignWords,
     demo: !!input.demo,
@@ -698,6 +718,8 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
     tempoScale,
     tempoRelative: Number.isFinite(tempoEst.raw) ? tempoEst.relative : undefined,
     tempoAnchored: tempoEst.anchored,
+    suggestedTempo,
+    paceOfTartil: Number.isFinite(paceOfTartil) ? paceOfTartil : undefined,
     reference: opts.reference ? { ...opts.reference } : undefined,
     tips: coach.tips,
     summary: coach.summary,

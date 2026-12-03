@@ -1586,7 +1586,14 @@ export function tajweedScore(
   return clamp(1 - dist / span, 0, 1);
 }
 
-export function verdictFor(score: number): string {
+/**
+ * حكمُ التلاوة في سطر.
+ *
+ * واللحنُ الجليّ يتقدّم الدرجةَ كلَّها: فقد كان العنوان يقول «مقبول» لتلاوةٍ
+ * قُرئ فيها ﴿ٱلصِّرَٰطَ﴾ بالزاي، لأن الدرجةَ متوسِّطٌ وهذا تغييرُ حرف.
+ */
+export function verdictFor(score: number, lahnJaliy = 0): string {
+  if (lahnJaliy) return lahnJaliy === 1 ? 'لحنٌ جليّ — أصلِحه وأعِد' : `${lahnJaliy} مواضعِ لحنٍ جليّ — أصلِحها وأعِد`;
   if (score >= 85) return 'مُتقَن — أداء ممتاز';
   if (score >= 70) return 'جيد — مطابقة قوية';
   if (score >= 50) return 'مقبول — يحتاج مراجعة';

@@ -27,8 +27,8 @@ export default function RiwayahPanel() {
       {/* رواية حفصٍ وحدها الآن: مرجعُ الحروف والحركات مبنيٌّ بها، فلا تُعرض روايةٌ
           يُحكم بها على نصفٍ من التلاوة وتُترك حروفُها بلا حكم. وأصولُ ورشٍ باقيةٌ
           في محرّك الأحكام (tajweed.ts) ساكنةً حتى يُبنى لها مرجعٌ صوتيّ. */}
-      <div className="rounded-xl border border-gold-600/40 bg-gold-500/[0.07] p-3.5">
-        <p className="text-sm font-semibold text-gold-200">حفص عن عاصم</p>
+      <div className="rounded-xl border border-brand-600/40 bg-brand-500/[0.07] p-3.5">
+        <p className="text-sm font-semibold text-brand-200">حفص عن عاصم</p>
         <p className="mt-1 text-[10.5px] leading-relaxed text-slate-400">
           قراءة أهل المشرق: بدل حركتين، ومتصل ومنفصل ٤–٥. وهي الروايةُ المعتمدة في التطبيق الآن — بها يُحكم على
           أزمنتك وعلى حروفك وحركاتك جميعًا.
@@ -39,7 +39,7 @@ export default function RiwayahPanel() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="min-w-0">
             <p className="text-[11px] font-semibold text-slate-200">
-              القارئ المرجعي: <span className="text-gold-200">{reciter.name}</span>
+              القارئ المرجعي: <span className="text-brand-200">{reciter.name}</span>
             </p>
             <p className="mt-0.5 text-[10px] text-slate-500">
               {scope === 'surah' ? 'يُسمَع أول آية من السورة المختارة' : `الآية ${playAyah} من السورة المختارة`} — بلا أي
@@ -64,7 +64,7 @@ export default function RiwayahPanel() {
               <button
                 onClick={() => play()}
                 disabled={busy || !available}
-                className="flex h-10 items-center gap-2 rounded-lg border border-gold-600/50 bg-gold-500/15 px-3.5 text-xs font-semibold text-gold-200 transition hover:bg-gold-500/25 disabled:opacity-50"
+                className="flex h-10 items-center gap-2 rounded-lg border border-brand-600/50 bg-brand-500/15 px-3.5 text-xs font-semibold text-brand-200 transition hover:bg-brand-500/25 disabled:opacity-50"
               >
                 <IconPlay className="h-4 w-4" /> {busy ? 'جارٍ الجلب…' : 'اسمع الآية'}
               </button>

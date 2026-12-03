@@ -2,6 +2,7 @@ import type { Config } from 'tailwindcss';
 
 /** خطوط الواجهة: المتوفّرة في أنظمة الجوّال والحاسوب العربية أولًا */
 const LOCAL_UI_STACK = [
+  'TahqiqUI',
   '"SF Arabic"',
   '"Geeza Pro"',
   '"Segoe UI"',
@@ -57,6 +58,22 @@ const config: Config = {
           400: varColor('--c-warn-400'),
           500: varColor('--c-warn-500'),
         },
+        sand: {
+          DEFAULT: varColor('--c-sand'),
+          dim: varColor('--c-sand-dim'),
+        },
+        brand: {
+          50: varColor('--c-brand-50'),
+          100: varColor('--c-brand-100'),
+          200: varColor('--c-brand-200'),
+          300: varColor('--c-brand-300'),
+          400: varColor('--c-brand-400'),
+          500: varColor('--c-brand-500'),
+          600: varColor('--c-brand-600'),
+          700: varColor('--c-brand-700'),
+          800: varColor('--c-brand-800'),
+          900: varColor('--c-brand-900'),
+        },
         danger: {
           300: varColor('--c-danger-300'),
           400: varColor('--c-danger-400'),
@@ -86,6 +103,8 @@ const config: Config = {
           '"Noto Naskh Arabic"',
           '"Al Bayan"',
           '"Traditional Arabic"',
+          'TahqiqQuran',
+          'TahqiqNaskh',
           '"Times New Roman"',
           'serif',
         ],
@@ -93,8 +112,9 @@ const config: Config = {
         sans: LOCAL_UI_STACK,
       },
       boxShadow: {
-        glow: '0 0 24px rgba(212,175,55,0.18)',
-        'glow-sm': '0 0 12px rgba(212,175,55,0.14)',
+        glow: '0 0 24px rgba(15,95,67,0.16)',
+        'glow-sm': '0 0 12px rgba(15,95,67,0.12)',
+        raise: 'var(--shadow-raise)',
         panel: 'var(--shadow-panel)',
         dock: 'var(--shadow-dock)',
       },
