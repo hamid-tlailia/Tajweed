@@ -349,6 +349,12 @@ export interface AlignmentResult {
   /** ثقةُ محرّك السماع في الحروف التي كتبها (٠–١) */
   asrConfidence?: number;
   /**
+   * ما طبّقه المتصفّحُ فعلًا على المايك. فكتمُ الضجيج يقطع ذيلَ المدّ والهسيسَ
+   * الذي يُفرّق الصادَ من الزاي — فإن أبقاه الجهازُ مشغَّلًا رغم طلب إطفائه
+   * فسد الحكمُ على الحروف، ويجب أن يُقال للقارئ لا أن يُترك يظنّ تلاوته سليمة.
+   */
+  mic?: { noiseSuppression?: boolean; echoCancellation?: boolean; autoGainControl?: boolean; sampleRate?: number; capture?: string };
+  /**
    * حكمُ الحروف والحركات (نموذج Hisnlabs/tajweed-v2 عبر `harakat.ts`):
    *   judged/letters  عددُ الحركات والحروف التي فُحصت فعلًا
    *   fit             بعدُ الصوت عن النصّ الصوتيّ لكلّ إطار (قريبُ الصفر إن كان هو)
@@ -363,6 +369,8 @@ export interface AlignmentResult {
     vowels: number;
     fit: number | null;
     skipped: string | null;
+    /** سببُ تعذّر الفحص بلفظه — يُعرض للقارئ، فلا تمرّ تلاوةٌ بلا فحصٍ صامتًا */
+    reason?: string;
     narrow: boolean;
     noisy: boolean;
   };

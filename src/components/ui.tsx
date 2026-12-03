@@ -1,3 +1,6 @@
+'use client';
+
+import { useState } from 'react';
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from 'react';
 import type { WordStatus } from '@/lib/types';
 
@@ -485,3 +488,43 @@ export const IconHome = ({ className = 'h-5 w-5' }: IconProps) => (
     <path d="M9.5 20.5v-5.2a2.5 2.5 0 0 1 5 0v5.2" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
   </svg>
 );
+
+/**
+ * قسمٌ يُطوى — يُبقي الصفحة قصيرةً فيبقى المهمُّ في الشاشة.
+ *
+ * كانت لوحةُ اختيار السورة (٨٤٩ بكسلًا) ولوحةُ القارئ (٨٨٠) فوق زرّ
+ * الميكروفون، فيقع الزرُّ عند ٢١٦٤ بكسلًا من أوّل الصفحة — شاشتان ونصفٌ تحت
+ * الآية، فلا يرى القارئُ ما يقرؤه وهو يسجّل.
+ */
+export function Collapsible({
+  title,
+  hint,
+  children,
+  defaultOpen = false,
+}: {
+  title: string;
+  hint?: string;
+  children: ReactNode;
+  defaultOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <section className="overflow-hidden rounded-3xl border border-line bg-ink-900 shadow-panel">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="flex w-full items-center gap-3 px-4 py-3.5 text-start transition hover:bg-brand-500/[0.05]"
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block font-quran text-[18px] leading-none text-brand-500">{title}</span>
+          {hint ? <span className="mt-1.5 block truncate text-[10.5px] text-slate-400">{hint}</span> : null}
+        </span>
+        <span className={`shrink-0 text-slate-400 transition-transform ${open ? 'rotate-90' : '-rotate-90'}`}>
+          <IconChevron className="h-5 w-5" />
+        </span>
+      </button>
+      {open ? <div className="border-t border-line p-3 pt-4">{children}</div> : null}
+    </section>
+  );
+}

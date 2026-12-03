@@ -13,7 +13,7 @@
 import { runAlignment } from './alignment';
 import type { AlignOpts } from './alignment';
 import { loadWhisper, whisperTranscribeChunked } from './whisper';
-import type { HarakatResult } from './harakat';
+import type { HarakatOutcome } from './harakat';
 import type { AsrResult } from './quran-asr';
 import type { ModelSize } from './types';
 
@@ -27,7 +27,7 @@ export type EngineRequest =
       demo: boolean;
       opts: AlignOpts;
       asr?: AsrResult | null;
-      harakat?: (HarakatResult & { offset: number }) | null;
+      harakat?: HarakatOutcome | null;
     }
   | { type: 'transcribe'; id: number; size: ModelSize; samples: Float32Array };
 

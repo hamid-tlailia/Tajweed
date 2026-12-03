@@ -14,12 +14,17 @@ import RiwayahPanel from '@/components/RiwayahPanel';
 import SurahBrowser from '@/components/SurahBrowser';
 import Splash from '@/components/Splash';
 import TabBar from '@/components/TabBar';
+import { Collapsible } from '@/components/ui';
 import { useTahqiq } from '@/store';
 
 export default function Home() {
   const init = useTahqiq((s) => s.init);
   const surahsStatus = useTahqiq((s) => s.surahsStatus);
   const activeTab = useTahqiq((s) => s.activeTab);
+  const scope = useTahqiq((s) => s.scope);
+  const selectedAyah = useTahqiq((s) => s.selectedAyah);
+  const surahName = useTahqiq((s) => s.surahCache[s.selectedSurahId]?.meta.name ?? '');
+  const pickHint = surahName ? (scope === 'surah' ? `${surahName} — السورة كاملة` : `${surahName} — الآية ${selectedAyah}`) : 'اختر السورة';
 
   useEffect(() => {
     void init();
@@ -46,10 +51,16 @@ export default function Home() {
               </div>
             ) : null}
             {activeTab === 'practice' ? (
-              <div className="space-y-5">
-                <SurahBrowser />
-                <ReciterGate />
+              /* الميكروفونُ أوّلًا: لوحتا الاختيار تُطويان فيبقى ما تقرؤه وزرُّ
+                 التسجيل في شاشةٍ واحدة. (كان الزرُّ يقع بعد ٢١٦٤ بكسلًا.) */
+              <div className="space-y-4">
                 <RecorderPanel />
+                <Collapsible title="اختيار السورة والآية" hint={pickHint}>
+                  <SurahBrowser />
+                </Collapsible>
+                <Collapsible title="القارئ المرجعي" hint="من يُقاس إليه ضبطُك، وسماعُ الآية منه">
+                  <ReciterGate />
+                </Collapsible>
               </div>
             ) : null}
             {activeTab === 'lessons' ? (

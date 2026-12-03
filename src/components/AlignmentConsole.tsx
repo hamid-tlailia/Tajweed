@@ -615,6 +615,41 @@ export default function AlignmentConsole() {
         </div>
       ) : null}
 
+      {/* ما فعله المتصفّحُ بالمايك — فكتمُ الضجيج يُفسد الحكم على الحروف */}
+      {result.mic ? (
+        <div
+          className={`mt-3 rounded-xl border p-3.5 ${
+            result.mic.noiseSuppression || result.mic.echoCancellation
+              ? 'border-danger-500/45 bg-danger-500/[0.08]'
+              : 'border-line bg-ink-850'
+          }`}
+        >
+          <h4 className="text-[11px] font-semibold text-slate-200">
+            المايك
+            <span className="ms-1.5 font-brand text-[9px] font-normal text-slate-500" dir="ltr">
+              {result.mic.sampleRate ? `${Math.round(result.mic.sampleRate / 1000)}kHz` : ''}
+              {result.mic.capture ? ` · ${result.mic.capture}` : ''}
+            </span>
+          </h4>
+          {result.mic.noiseSuppression || result.mic.echoCancellation ? (
+            <p className="mt-1.5 text-[11.5px] leading-relaxed text-slate-200">
+              جهازك أبقى{' '}
+              <b className="text-danger-300">
+                {result.mic.noiseSuppression ? 'كتمَ الضجيج' : ''}
+                {result.mic.noiseSuppression && result.mic.echoCancellation ? ' وإلغاءَ الصدى' : result.mic.echoCancellation ? 'إلغاءَ الصدى' : ''}
+              </b>{' '}
+              مشغَّلًا رغم طلب إطفائه. وهاتان صُنعتا للمكالمات: تقطعان ذيلَ المدّ، وأواخرَ الكلمات الخافتة، والهسيسَ
+              الذي يُفرّق الصادَ من الزاي والسين — فيصل إلى النموذج صوتٌ مبتور، وقد لا يُعلَّم على خطإٍ هو واقعٌ
+              فعلًا. جرّب مايكًا سلكيًّا أو متصفّحًا آخر.
+            </p>
+          ) : (
+            <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400">
+              بلا كتمِ ضجيجٍ ولا إلغاءِ صدى — وهو المطلوب: فهما يقطعان ذيلَ المدّ والهسيسَ الذي يُفرّق الحروف.
+            </p>
+          )}
+        </div>
+      ) : null}
+
       {/* الحروف والحركات: ما عُلِّم، بلفظه، وعلى أيّ حرفٍ من الكلمة */}
       {result.harakat ? (
         <div
@@ -636,7 +671,16 @@ export default function AlignmentConsole() {
             ) : null}
           </h4>
 
-          {result.harakat.skipped === 'riwayah' ? (
+          {result.harakat.skipped && result.harakat.reason ? (
+            <div className="mt-1.5 rounded-xl border border-warn-500/45 bg-warn-500/[0.09] p-3">
+              <p className="text-[11.5px] font-semibold text-warn-300">لم تُفحص حروفُك ولا حركاتُك في هذه التلاوة</p>
+              <p className="mt-1.5 text-[11.5px] leading-relaxed text-slate-200">{result.harakat.reason}</p>
+              <p className="mt-1.5 text-[10.5px] leading-relaxed text-slate-400">
+                فالدرجةُ أعلاه على <b className="text-slate-200">الأزمنة وحدها</b> — ولا تعني أنّ حروفك سليمة. ولو كان
+                في تلاوتك لحنٌ جليّ لما ظهر هنا.
+              </p>
+            </div>
+          ) : result.harakat.skipped === 'riwayah' ? (
             <p className="mt-1.5 text-[11px] leading-relaxed text-slate-300">
               لم يُحكم على الحروف والحركات: مرجعُه الصوتيّ مبنيٌّ برواية <b className="text-slate-200">حفص</b> وحدها،
               وأنت تقرأ بغيرها — فلو قِيست عليه تلاوتُك لعُلِّم على ما هو صحيحٌ في روايتك. وأمّا الأزمنةُ وأحكامُ

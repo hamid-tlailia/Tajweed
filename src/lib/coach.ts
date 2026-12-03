@@ -126,6 +126,8 @@ export interface TextGateInfo {
    *   first     أوّلُ ما عُلِّم، بلفظه، ليُقال للقارئ
    */
   lahn?: { jaliySure: number; vowels: number; first?: string };
+  /** لم يجرِ فحصُ الحروف والحركات، ومعه سببُه — فلا يُقال «حروفُك سليمة» */
+  lahnSkipped?: string;
   /**
    * المرتبةُ التي تُناسب سرعتَك المقيسة إن كانت غيرَ المختارة (انظر
    * AlignmentResult.suggestedTempo): فمن قرأ بالحدر والمرتبةُ ترتيلٌ تُقاس كلُّ
@@ -321,7 +323,12 @@ export function buildCoach(
     if (tips[0]) parts.push(`ومن جهة الأزمنة: ${tips[0].action}`);
   } else if (passed) {
     parts.push(`أحسنت — ${score}% درجة جيدة. ${good} من ${n} كلمة في المقدار.`);
-    if (lahnVowels) {
+    if (text.lahnSkipped) {
+      parts.push(
+        `غير أنّ حروفك وحركاتك **لم تُفحص** في هذه التلاوة (${text.lahnSkipped}) — فالدرجةُ على الأزمنة وحدها، ` +
+          'ولا تعني أنّ حروفك سليمة.',
+      );
+    } else if (lahnVowels) {
       parts.push(
         `وحروفُك سليمة، وبقيت ${lahnVowels === 1 ? 'حركةٌ واحدة' : `${lahnVowels} حركات`} فيها نظر — ` +
           'راجعها في جدول الكلمات (ولا تُسقط الاجتياز).',

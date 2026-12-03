@@ -6,7 +6,7 @@
 //   3. offline-dtw    — pure in-browser energy/DTW-style forced alignment (no AI, always works)
 
 import { alignWordsCtc } from './aligner';
-import { LAHN_JALIY, LAHN_KIND, harakatNote, lahnLetterIndex, type HarakatFlag, type HarakatResult } from './harakat';
+import { LAHN_JALIY, LAHN_KIND, harakatNote, harakatSkipReason, lahnLetterIndex, type HarakatFlag, type HarakatOutcome } from './harakat';
 import { mapAsrToTarget, type AsrResult, type AsrSpan } from './quran-asr';
 import { energyEnvelope, speechPresence } from './audio';
 import { buildCoach } from './coach';
@@ -53,7 +53,7 @@ export interface AlignInput {
    * حكمُ الحروف والحركات (tajweed-v2) إن تهيّأ — يُشغَّل كذلك في عاملٍ خاصّ من
    * الخيط الرئيس، وتصل هنا بياناتٍ جاهزة. انظر harakat.ts.
    */
-  harakat?: (HarakatResult & { offset: number }) | null;
+  harakat?: HarakatOutcome | null;
 }
 
 export interface AlignOpts {
@@ -86,6 +86,8 @@ export interface AlignOpts {
   harakatCheck?: boolean;
   /** نصُّ الآية بالرسم كما في المصحف (بعلامات الوقف) — منه تُعرف مواضع الوقف الجائز */
   ayahText?: string;
+  /** ما طبّقه المتصفّحُ فعلًا على المايك (يُعرض في التشخيص) */
+  mic?: AlignmentResult['mic'];
   /** نص مساعد التقطته واجهة Speech-to-Text الأصلية في المتصفح بالتوازي.
    * نختار بينه وبين Whisper بحسب الأعلى مطابقةً، ولا نثق به لمجرد وجوده. */
   browserTranscript?: string;
@@ -479,11 +481,36 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
    * ولا يُحكم إلا إذا قَبِلَ النموذجُ أن المسموعَ هذا النصّ (`skipped === null`):
    * فمن قرأ آيةً أخرى لا تُعدّ حركاتُه خطأً في هذه.
    */
-  if (opts.harakatCheck && !input.demo && opts.riwayah !== 'hafs' && !input.harakat) {
-    // يُقال للقارئ لماذا لم يُحكم على حروفه، ولا يُسكَت عنه
-    harakatSummary = { judged: 0, letters: 0, jaliy: 0, vowels: 0, fit: null, skipped: 'riwayah', narrow: false, noisy: false };
-  }
-  if (input.harakat && !input.demo) {
+  if (!input.harakat && !input.demo) {
+    /**
+     * لم تصل نتيجةُ فحصٍ أصلًا: يُقال السببُ — من الإعدادات أوّلًا (فهو أخصّ)،
+     * ثم كونُ النتيجة لحظيّة، ثم أنّ المحرّك لم يُشغَّل. ولا يُسكَت بحال.
+     */
+    const pre =
+      harakatSkipReason({
+        harakatCheck: opts.harakatCheck,
+        ayahText: opts.ayahText,
+        riwayah: opts.riwayah,
+        scope: opts.target.key.split(':')[1],
+      }) ??
+      (opts.fast
+        ? { skipped: 'instant', reason: 'نتيجةٌ لحظية بقياس الصوت وحده — لم يُشغَّل محرّكُ الحروف.' }
+        : { skipped: 'notrun', reason: 'لم يُشغَّل محرّكُ الحروف في هذا التحليل.' });
+    harakatSummary = { judged: 0, letters: 0, jaliy: 0, vowels: 0, fit: null, ...pre, narrow: false, noisy: false };
+  } else if (input.harakat && !input.demo && 'skipped' in input.harakat && !('flags' in input.harakat)) {
+    // لم يجرِ الفحص: يُقال السببُ صراحةً، ولا يُسكَت عنه فتمرَّ تلاوةٌ بلا فحص
+    harakatSummary = {
+      judged: 0,
+      letters: 0,
+      jaliy: 0,
+      vowels: 0,
+      fit: null,
+      skipped: input.harakat.skipped,
+      reason: input.harakat.reason,
+      narrow: false,
+      noisy: false,
+    };
+  } else if (input.harakat && !input.demo && 'flags' in input.harakat) {
     const h = input.harakat;
     let jaliy = 0;
     let vowels = 0;
@@ -677,6 +704,7 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
             first: lahnJaliySure[0]?.note ?? [...lahnByWord.values()].flat()[0]?.note,
           }
         : undefined,
+      lahnSkipped: harakatSummary?.skipped && harakatSummary.skipped !== 'off' ? harakatSummary.reason : undefined,
     },
     Number.isFinite(tempoEst.raw)
       ? { relative: tempoEst.relative, anchored: tempoEst.anchored, refName: opts.reference?.name }
@@ -697,6 +725,7 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
     asrDiffs,
     asrExtras,
     asrConfidence,
+    mic: opts.mic,
     harakat: harakatSummary,
     textVerifiedByLikelihood: likelihoodVerified,
     textUnavailable,

@@ -9,7 +9,7 @@
 // مباشرةً (عشرات الملّي ثانية) ولا ينتظران طابور العامل.
 
 import type { AlignHooks, AlignInput, AlignOpts } from './alignment';
-import { checkHarakat, harakatPieces, harakatRequestFor, harakatStatus, loadHarakat, type HarakatResult } from './harakat';
+import { checkHarakat, harakatPieces, harakatRequestFor, harakatSkipReason, harakatStatus, loadHarakat, type HarakatOutcome } from './harakat';
 import { dropTrailingNoise, loadQuranAsr, quranAsrDecode, quranAsrDecodeLong, quranAsrStatus, type AsrResult } from './quran-asr';
 import type { AlignmentResult, ModelSize } from './types';
 import type { EngineRequest, EngineResponse } from './engine.worker';
@@ -189,25 +189,42 @@ async function judgeLetters(
   samples: Float32Array,
   opts: AlignOpts,
   hooks: AlignHooks,
-): Promise<(HarakatResult & { offset: number }) | null> {
-  if (!opts.harakatCheck || !opts.ayahText) return null;
-  // حفصٌ وحده: المرجعُ الصوتيّ مبنيٌّ برواية حفص (tools/phonetic/build.py في
-  // «تدبّر»: rewaya='hafs')، والنموذجُ يُسأل بوسمها. فلو قِيس عليها قارئُ ورش
-  // لعُلِّم على تلاوته الصحيحة — وهو أسوأُ من ألّا يُحكم.
-  if (opts.riwayah !== 'hafs') return null;
+): Promise<HarakatOutcome> {
+  /**
+   * كلُّ إخفاقٍ هنا يُرجع **سببَه**، ولا يُرجع null صامتًا.
+   *
+   * كان يُرجع null في ستّة مواضع، فتصل النتيجةُ بلا حقل `harakat` فلا تُعرض
+   * لوحةُ الحروف أصلًا — فتمرّ التلاوةُ وفيها لحنٌ جليّ ويُقال للقارئ إنها
+   * صحيحة، ولا يدري أنّ الفحص لم يجرِ. وهذا أسوأُ من ألّا يكون الفحصُ موجودًا.
+   */
+  const pre = harakatSkipReason({
+    harakatCheck: opts.harakatCheck,
+    ayahText: opts.ayahText,
+    riwayah: opts.riwayah,
+    scope: opts.target.key.split(':')[1],
+  });
+  if (pre) return pre;
   try {
-    const req = await harakatRequestFor(opts.target, opts.ayahText);
-    if (!req) return null;
+    const req = await harakatRequestFor(opts.target, opts.ayahText ?? '');
+    if (!req) return { skipped: 'noref', reason: 'لم يُبنَ لهذه الآية مرجعٌ صوتيٌّ بعد.' };
     if (harakatStatus() !== 'ready') {
       hooks.stage('تهيئة محرّك الحروف والحركات (٢٣ م.ب، مرّةً واحدة)…');
-      if (!(await loadHarakat())) return null;
+      hooks.model?.({ status: 'loading', progress: 0 });
+      const ok = await loadHarakat((p) => hooks.model?.({ status: 'loading', progress: p.total ? p.loaded / p.total : 0 }));
+      if (!ok) {
+        return {
+          skipped: 'failed',
+          reason: 'تعذّر تنزيلُ نموذج الحروف (٢٣ م.ب) أو تشغيلُه على هذا الجهاز — فلم تُفحص حروفُك ولا حركاتُك.',
+        };
+      }
     }
     hooks.stage('فحصُ الحروف والحركات…');
     const r = await checkHarakat(samples, req, harakatPieces(samples));
-    return r ? { ...r, offset: req.optional } : null;
+    if (!r) return { skipped: 'failed', reason: 'لم يُجب محرّكُ الحروف — فلم تُفحص حروفُك ولا حركاتُك.' };
+    return { ...r, offset: req.optional };
   } catch (e: any) {
     console.warn('[TAHQIQQ] harakat check unavailable:', e);
-    return null;
+    return { skipped: 'failed', reason: `تعذّر فحصُ الحروف: ${e?.message ?? e}` };
   }
 }
 
@@ -245,9 +262,17 @@ export async function engineAlign(input: AlignInput, opts: AlignOpts, hooks: Ali
   };
   if (opts.fast || input.demo) return inThread();
   const expected = opts.target.words.map((w) => w.word).join(' ');
-  const asr = input.asr ?? (await listen(input.samples, expected, hooks));
-  // الحروفُ والحركات بعد السماع: لا يُفحص نصٌّ لم يتبيّن أنه هو
-  const harakat = input.harakat ?? (await judgeLetters(input.samples, opts, hooks));
+  /**
+   * المحرّكان معًا لا بالتتابع.
+   *
+   * كلٌّ منهما في عامله، ولا يحتاج أحدُهما نتيجةَ الآخر — وكان يُنتظر السماعُ
+   * حتى يفرغ ثم يبدأ فحصُ الحروف، فيُجمع الزمنان. وبتشغيلهما معًا يصير الانتظارُ
+   * أطولَهما لا مجموعَهما.
+   */
+  const [asr, harakat] = await Promise.all([
+    input.asr !== undefined ? Promise.resolve(input.asr) : listen(input.samples, expected, hooks),
+    input.harakat !== undefined ? Promise.resolve(input.harakat) : judgeLetters(input.samples, opts, hooks),
+  ]);
   if (!(await ensureWorker())) return inThread({ ...input, asr, harakat });
   // نسخةٌ للنقل: الأصل قد يُحتاج إليه في الخيط (إعادة التقييم)
   const samples = input.samples.slice();
