@@ -5,7 +5,7 @@
 
 import { ayahLabel } from './corpus';
 import { stripTashkeel } from './tajweed';
-import type { CoachTip, TextCheck, WordAlignment, WordStatus } from './types';
+import type { CoachTip, Tempo, TextCheck, WordAlignment, WordStatus } from './types';
 import { PASS_SCORE } from './types';
 import type { WordTajweed } from './types';
 
@@ -126,6 +126,12 @@ export interface TextGateInfo {
    *   first     أوّلُ ما عُلِّم، بلفظه، ليُقال للقارئ
    */
   lahn?: { jaliySure: number; vowels: number; first?: string };
+  /**
+   * المرتبةُ التي تُناسب سرعتَك المقيسة إن كانت غيرَ المختارة (انظر
+   * AlignmentResult.suggestedTempo): فمن قرأ بالحدر والمرتبةُ ترتيلٌ تُقاس كلُّ
+   * كلمةٍ منه «أقصر»، وليس ذلك خطأً في تجويده بل في المسطرة.
+   */
+  pace?: { suggested: Tempo; ofTartil: number };
 }
 
 /** «الفلق» (سُمع بدلها «الناس») */
@@ -265,6 +271,13 @@ export function buildCoach(
   const passed = timingPassed && textOk && lahnOk;
 
   const parts: string[] = [];
+  /** «يبدو أنك تقرأ بالحدر» — تُقال أوّلًا، فهي سببُ ما بعدها لا ملاحظةٌ معه */
+  const TEMPO_AR: Record<Tempo, string> = { hadr: 'الحَدْر', tadwir: 'التدوير', tartil: 'الترتيل' };
+  const paceMsg =
+    text.pace && (short + long > 0)
+      ? `سرعتك تُوافق مرتبة ${TEMPO_AR[text.pace.suggested]} لا المرتبة المختارة — ` +
+        `وبمسطرة المختارة تظهر كلماتُك «أقصر» أو «أطول» وإن صحّ تجويدُك. بدّل المرتبة ثم أعد التقييم ليصفو الحكم.`
+      : '';
   const gateMsg = textGateMessage(text, transcriptMatch, n);
   if (!textOk) {
     if (gateMsg) parts.push(gateMsg);
@@ -319,8 +332,13 @@ export function buildCoach(
         `غير أن ${text.missing.length === 1 ? 'كلمة' : 'كلمات'} ${missingList(text.missing)} لم تتبيّن في المسموع كما في المصحف — تحقّق من نطقها.`,
       );
     }
+    if (paceMsg) parts.push(paceMsg);
     if (tips.length) parts.push(`بقيَت ${tips.length} ملاحظة خفيفة راجعها قبل الآية التالية.`);
     else parts.push('لا ملاحظات على الأزمنة. انتقل للآية التالية متى شئت.');
+  } else if (paceMsg) {
+    // الأزمنةُ وحدها هي التي أسقطته، والسببُ المسطرةُ لا التجويد
+    parts.push(`الدرجة ${score}% بمسطرة المرتبة المختارة. ${paceMsg}`);
+    if (tips[0]) parts.push(`وإن بقيت بعد التبديل ملاحظة فابدأ بـ: ${tips[0].action}`);
   } else if (score >= PASS_SCORE) {
     parts.push(
       `الدرجة ${score}% بلغت حدّ الاجتياز، غير أن ${fault > n ? n : short + long + silent} من ${n} كلمة ` +

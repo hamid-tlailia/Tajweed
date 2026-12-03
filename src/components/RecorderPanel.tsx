@@ -91,6 +91,17 @@ function drawLive(c: HTMLCanvasElement, td: Float32Array) {
  */
 const STOP_FLUSH_MS = 450;
 
+type LastInput = { samples: Float32Array; url: string | null; demo: boolean; browserTranscript?: string } | null;
+
+/**
+ * آخرُ تسجيلٍ قُيّم — في نطاق الوحدة لا في `ref`.
+ *
+ * فاللوحةُ تُفكَّك متى انتقل القارئ إلى تبويب النتيجة، ولو كان المُدخَلُ في
+ * `ref` لمات معها — فكان زرُّ «قيّم بمرتبة الحدر» في صفحة النتيجة يُبدّل
+ * المرتبة ثم لا يجد تسجيلًا يُعيد تقييمه، فتذهب النتيجةُ ولا تعود.
+ */
+let lastInput: LastInput = null;
+
 export default function RecorderPanel() {
   const data = useTahqiq((s) => s.surahCache[s.selectedSurahId] ?? null);
   const scope = useTahqiq((s) => s.scope);
@@ -118,7 +129,7 @@ export default function RecorderPanel() {
   const recRef = useRef<Recorder | null>(null);
   const browserSpeechRef = useRef<{ stop: () => void; text: () => string } | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const lastInputRef = useRef<{ samples: Float32Array; url: string | null; demo: boolean; browserTranscript?: string } | null>(null);
+  const lastInputRef = { get current() { return lastInput; }, set current(v: LastInput) { lastInput = v; } };
   const busyRef = useRef(false);
   const trackerRef = useRef<LiveTajweedTracker | null>(null);
   const livePushRef = useRef(0);
@@ -127,7 +138,7 @@ export default function RecorderPanel() {
   /** رقم الجلسة: يُبطل تحسينًا خلفيًا قديمًا إن بدأ القارئ تسجيلًا جديدًا */
   const sessionRef = useRef(0);
   const [elapsed, setElapsed] = useState(0);
-  const [hasLastInput, setHasLastInput] = useState(false);
+  const [hasLastInput, setHasLastInput] = useState(!!lastInput);
   const [live, setLive] = useState<LiveSnapshot | null>(null);
   const liveWords = live ? live : null;
   /** التحقّق اللحظي من النصّ أثناء المرافقة الحية (بالسماع الذكي في العامل) */
@@ -574,6 +585,23 @@ export default function RecorderPanel() {
     if (!li || processing) return;
     void runAnalysis(li);
   }
+
+  /**
+   * طلبُ إعادة التقييم من لوحةٍ أخرى (زرُّ «قيّم بمرتبة الحدر» في النتيجة):
+   * آخرُ مُدخَلٍ محفوظٌ هنا، فتُرقَب إشارةُ المخزن وتُعاد التلاوةُ نفسُها
+   * بالإعدادات الجديدة — بلا أن يُعيد القارئ القراءة.
+   */
+  const rerunToken = useTahqiq((s) => s.rerunToken);
+  const rerunHandled = useTahqiq((s) => s.rerunHandled);
+  const markRerunHandled = useTahqiq((s) => s.markRerunHandled);
+  useEffect(() => {
+    if (rerunToken === rerunHandled || processing) return;
+    markRerunHandled(rerunToken);
+    // لا تسجيلَ سابق (أُعيد تحميل الصفحة مثلًا): يُعلَّم الطلبُ منفَّذًا ولا شيء
+    if (!lastInputRef.current) return;
+    onRerun();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rerunToken, rerunHandled, processing]);
 
   // كلمات الجلسة الحية (تُبنى عند البدء وتُحفظ للعرض بعد الإيقاف)
   const liveTarget = useMemo(

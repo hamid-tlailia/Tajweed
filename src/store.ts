@@ -213,6 +213,16 @@ interface TahqiqStore {
   setPreciseTiming: (b: boolean) => void;
   setHarakatCheck: (b: boolean) => void;
   setRefining: (b: boolean) => void;
+  /**
+   * طلبُ إعادة تقييم آخر تسجيل: عدّادٌ يُزاد، ولوحةُ التسجيل تُعلِّمه منفَّذًا.
+   * ولا يكفي أن تُرقَب الزيادةُ وحدها: اللوحةُ تُفكَّك في تبويب النتيجة، فلو
+   * رُقبت الزيادةُ فقط لضاع الطلبُ الصادرُ من هناك — فيُقارَن بالمنفَّذ ليُلتقط
+   * عند أوّل تركيبٍ لها.
+   */
+  rerunToken: number;
+  rerunHandled: number;
+  requestRerun: () => void;
+  markRerunHandled: (token: number) => void;
 
   /** التحكيم بالقارئ المعتمد */
   refEval: RefEvalState;
@@ -326,6 +336,8 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
   // أصلُ التطبيق أن يحكم على التجويد، فيُفحص الحروفُ والحركات ما لم يُوقفه القارئ
   harakatCheck: true,
   refining: false,
+  rerunToken: 0,
+  rerunHandled: 0,
 
   refEval: { status: 'idle', key: '', stage: '', error: null },
   refCache: {},
@@ -352,6 +364,12 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
     persistSettings(get);
   },
   setRefining: (refining) => set({ refining }),
+  /**
+   * طلبُ إعادة تقييم آخر تسجيلٍ بالإعدادات الحالية — من أيّ لوحة.
+   * (لوحةُ التسجيل هي التي تحتفظ بآخر مُدخَل، فترقب هذا العدّاد وتُعيد.)
+   */
+  requestRerun: () => set((st) => ({ rerunToken: st.rerunToken + 1 })),
+  markRerunHandled: (rerunHandled) => set({ rerunHandled }),
   setUseReciterGate: (useReciterGate) => {
     set({ useReciterGate });
     persistSettings(get);

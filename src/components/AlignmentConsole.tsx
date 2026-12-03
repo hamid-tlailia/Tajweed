@@ -5,6 +5,7 @@ import { energyEnvelope } from '@/lib/audio';
 import { resultPulse, wordViolation } from '@/lib/haptics';
 import { HARAKA_MS, TAJWEED_SOURCES, TEMPO_META, timingTraceAt } from '@/lib/tajweed';
 import { PASS_SCORE } from '@/lib/types';
+import type { Tempo } from '@/lib/types';
 import { ayahLabel } from '@/lib/corpus';
 import { TEXT_GATE_OK } from '@/lib/match';
 import { fmtSec, fmtTime, waveThemeColors } from '@/lib/util';
@@ -46,6 +47,8 @@ function cardTone(status: string, active: boolean, unheard = false): string {
   return `border-line bg-ink-850/60 ${ring}`;
 }
 
+const TEMPO_AR: Record<Tempo, string> = { hadr: 'الحَدْر', tadwir: 'التدوير', tartil: 'الترتيل' };
+
 export default function AlignmentConsole() {
   const result = useTahqiq((s) => s.result);
   const processing = useTahqiq((s) => s.processing);
@@ -53,6 +56,9 @@ export default function AlignmentConsole() {
   const activeWord = useTahqiq((s) => s.activeWord);
   const setActiveWord = useTahqiq((s) => s.setActiveWord);
   const alertOn = useTahqiq((s) => s.alertOn);
+  const setTempo = useTahqiq((s) => s.setTempo);
+  const requestRerun = useTahqiq((s) => s.requestRerun);
+  const setActiveTab = useTahqiq((s) => s.setActiveTab);
   const setAlertOn = useTahqiq((s) => s.setAlertOn);
   const advanceAyah = useTahqiq((s) => s.advanceAyah);
   const selectedAyah = useTahqiq((s) => s.selectedAyah);
@@ -251,6 +257,16 @@ export default function AlignmentConsole() {
   /** ما ردّه محرّك السماع بعد السؤال المغلق: خطأُ تلاوةٍ لا خطأُ سماع */
   const asrRejected = (result.asrDiffs ?? []).filter((d) => !d.accepted);
   const asrExtras = result.asrExtras ?? [];
+  /** تبديلُ المرتبة ثم إعادةُ تقييم التسجيل نفسه بها — بلا إعادة تلاوة */
+  const onUseTempo = (t: Tempo) => {
+    setTempo(t); // يمسح النتيجة الحالية (مسطرتُها تغيّرت)
+    requestRerun();
+    setActiveTab('practice'); // هناك تُركَّب لوحةُ التسجيل فتُنفِّذ الطلب وتُظهر تقدُّمه
+  };
+  /** اللحنُ الجليُّ المقطوعُ به — يُرفع إلى رأس الصفحة */
+  const lahnHead = result.words.flatMap((w) =>
+    (w.lahn ?? []).filter((l) => l.jaliy && l.sure).map((l) => ({ word: w.word, note: l.note, at: l.at })),
+  );
   /** الكلماتُ التي عُلِّم على حروفها أو حركاتها، باللحن الجليّ أوّلًا */
   const lahnWords = result.words
     .filter((w) => w.lahn?.length)
@@ -325,6 +341,54 @@ export default function AlignmentConsole() {
   return (
     <Panel title="نتيجة التلاوة" subtitle={`${result.targetLabel} — ${result.verdict}`} className="fade-up">
       {result.audioUrl ? <audio ref={audioRef} src={result.audioUrl} className="hidden" preload="auto" /> : null}
+
+      {/* ١) اللحنُ الجليّ: أوّلُ ما يُرى، لا سطرًا داخل فقرة.
+             كان «قرأتَ الزاي مكان الصاد» الجملةَ الثانية في خلاصةٍ من ستة أسطر،
+             وتحتها بطاقتا «قصّرت المدّ» أكبرُ منها — وهو أهمُّ ما في الصفحة. */}
+      {lahnHead.length ? (
+        <div className="mb-3 rounded-2xl border border-danger-500/60 bg-danger-500/[0.12] p-4">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-danger-300">
+            لحنٌ جليّ — لا تُجاز التلاوةُ عليه
+          </p>
+          {lahnHead.slice(0, 3).map((h, i) => (
+            <div key={i} className="mt-2.5 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+              <span className="font-quran text-[26px] leading-tight text-danger-100">{h.word}</span>
+              {h.at ? <span className="rounded bg-danger-500/25 px-1.5 py-0.5 text-[10px] text-danger-200">الحرف {h.at}</span> : null}
+              <span className="w-full text-[12.5px] leading-relaxed text-slate-200">{h.note}</span>
+            </div>
+          ))}
+          <p className="mt-2.5 text-[10.5px] leading-relaxed text-slate-400">
+            اللحنُ الجليُّ يُحيل الحرفَ أو بنيةَ الكلمة فيتغيّر المعنى — أصلِحه ثم أعد الآية. وتفصيلُ ما عُلِّم في
+            «الحروف والحركات» أسفل الصفحة.
+          </p>
+        </div>
+      ) : null}
+
+      {/* ٢) المسطرةُ قبل الملاحظات: مرتبةٌ لا تُوافق سرعتك تجعل كلَّ كلمةٍ «أقصر» */}
+      {result.suggestedTempo ? (
+        <div className="mb-3 rounded-2xl border border-gold-600/50 bg-gold-500/[0.08] p-4">
+          <p className="text-[12px] font-semibold text-gold-200">
+            سرعتك تُوافق مرتبة {TEMPO_AR[result.suggestedTempo]}، والمختارة {TEMPO_AR[result.tempo]}
+          </p>
+          <p className="mt-1.5 text-[11px] leading-relaxed text-slate-300">
+            {result.paceOfTartil ? (
+              <>
+                قِيست سرعتك <b className="text-gold-200">{result.paceOfTartil.toFixed(2)}×</b> من الترتيل
+                {' '}(الحدر ٠٫٥٥ · التدوير ٠٫٧٦ · الترتيل ١). و
+              </>
+            ) : null}
+            بمسطرة المرتبة المختارة تظهر كلماتُك «أقصر» أو «أطول» وإن صحّ تجويدُك — فالمقاديرُ نفسُها، والحركةُ
+            أقصرُ. بدّل المرتبة ليصفو الحكم، ولا شيءَ في تسجيلك يتغيّر.
+          </p>
+          <button
+            type="button"
+            onClick={() => onUseTempo(result.suggestedTempo!)}
+            className="mt-2.5 rounded-lg border border-gold-500/60 bg-gold-500/20 px-3.5 py-2 text-[11.5px] font-semibold text-gold-100 transition hover:bg-gold-500/30"
+          >
+            قيّم بمرتبة {TEMPO_AR[result.suggestedTempo]}
+          </button>
+        </div>
+      ) : null}
 
       {/* خلاصة + اجتياز */}
       <div
