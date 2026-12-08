@@ -2,7 +2,7 @@
 
 import RecorderPanel from './RecorderPanel';
 import { useTahqiq } from '@/store';
-import { ScreenHeader } from './ui';
+import { FontStepper, ScreenHeader } from './ui';
 import { LuBook } from './icons';
 
 /**
@@ -31,6 +31,10 @@ export default function RecitePanel() {
         }
       />
       <div className="mx-auto max-w-[640px]">
+        {/* مكبّرُ الخطّ قبل لوح التسجيل: يُقرَأ النصُّ بالحجم الذي يريحك، ويُحفظ */}
+        <div className="mb-3 flex justify-end">
+          <FontStepper />
+        </div>
         <RecorderPanel />
       </div>
     </div>

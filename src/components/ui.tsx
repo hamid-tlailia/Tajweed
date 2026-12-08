@@ -1,5 +1,7 @@
 'use client';
 
+import { useTahqiq } from '@/store';
+
 import { useState } from 'react';
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from 'react';
 import type { WordStatus } from '@/lib/types';
@@ -662,6 +664,34 @@ export function Segmented<T extends string>({
           {o.label}
         </button>
       ))}
+    </div>
+  );
+}
+
+/**
+ * مكبّرُ خطّ المصحف: زرّا «−» و«+» ونسبةٌ بينهما.
+ *
+ * يغيّر `quranFontScale` نفسَه الذي في الإعدادات (من ٨٠٪ إلى ١٦٠٪ بخطوة ١٠٪)،
+ * ويُحفظ على الجهاز، فيسري على المصحف وعلى كلمات التسميع معًا.
+ */
+export function FontStepper({ className = '', label = 'حجم الخطّ' }: { className?: string; label?: string }) {
+  const scale = useTahqiq((s) => s.quranFontScale);
+  const setScale = useTahqiq((s) => s.setQuranFontScale);
+  const step = (d: number) => setScale(Math.round((scale + d) * 100) / 100);
+  const btn =
+    'flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-ink-850 text-[17px] font-bold leading-none text-slate-100 transition hover:bg-ink-800 disabled:opacity-40';
+  return (
+    <div className={`flex items-center gap-1.5 rounded-2xl border border-line bg-ink-900 px-2 py-1.5 shadow-panel ${className}`}>
+      <span className="px-1 text-[10.5px] font-semibold text-slate-400">{label}</span>
+      <button type="button" onClick={() => step(-0.1)} disabled={scale <= 0.8} aria-label="صغّر خطّ المصحف" className={btn}>
+        −
+      </button>
+      <span className="min-w-[38px] text-center font-brand text-[11px] font-semibold text-slate-200" dir="ltr">
+        {Math.round(scale * 100)}%
+      </span>
+      <button type="button" onClick={() => step(0.1)} disabled={scale >= 1.6} aria-label="كبّر خطّ المصحف" className={btn}>
+        +
+      </button>
     </div>
   );
 }

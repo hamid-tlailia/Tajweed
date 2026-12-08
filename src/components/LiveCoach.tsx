@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import type { LiveSnapshot, LiveTextCheck, TextCheck, WordTajweed } from '@/lib/types';
 import { fmtSec } from '@/lib/util';
 import RuleBadges from './RuleBadges';
+import { useTahqiq } from '@/store';
 import { Badge } from './ui';
 
 /** أقصى كلمات معروضة دفعةً واحدة (نافذة متحرّكة للمقاطع الطويلة) */
@@ -237,6 +238,8 @@ export default function LiveCoach({
   className?: string;
 }) {
   const curRef = useRef<HTMLSpanElement | null>(null);
+  /** حجمُ خطّ المصحف الذي اختاره القارئ (زرّا − و + في شاشة التسميع) */
+  const fontScale = useTahqiq((s) => s.quranFontScale);
 
   useEffect(() => {
     curRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -424,7 +427,9 @@ export default function LiveCoach({
                 ref={isCur ? curRef : undefined}
                 className={`inline-flex min-w-[3.2rem] flex-col items-stretch rounded-lg border px-2.5 pb-1 pt-1.5 transition ${chipClass(isCur ? 'current' : st)}`}
               >
-                <span className="text-center font-quran text-[17px] leading-none">{words[i].word}</span>
+                <span className="text-center font-quran leading-none" style={{ fontSize: `${Math.round(17 * fontScale)}px` }}>
+                  {words[i].word}
+                </span>
                 {isCur ? (
                   <WordLine ms={snapshot.currentVoicedMs} minMs={minMs} maxMs={maxMs} tone="live" />
                 ) : judged ? (

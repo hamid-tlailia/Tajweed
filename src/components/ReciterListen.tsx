@@ -133,6 +133,7 @@ export default function ReciterListen() {
 
   const { state, atMs, play, stop, available, reciterName } = useAyahAudio();
   const offline = useTahqiq((s) => s.offlineMode);
+  const fontScale = useTahqiq((s) => s.quranFontScale);
 
   const { reciter } = resolveReciter(riwayah, tempo, style, choice);
   const ref = data ? refCache[refKey(data.id, selectedAyah, reciter.id)] : undefined;
@@ -195,7 +196,9 @@ export default function ReciterListen() {
                     : 'border-line/60 bg-ink-850/40 text-slate-400'
               }`}
             >
-              <span className="text-center font-quran text-[17px] leading-none">{w.word}</span>
+              <span className="text-center font-quran leading-none" style={{ fontSize: `${Math.round(17 * fontScale)}px` }}>
+                {w.word}
+              </span>
               {rw ? (
                 <span className="mt-1 block text-center font-brand text-[8.5px] leading-tight text-slate-500" dir="ltr">
                   {fmtSec(dur)}
