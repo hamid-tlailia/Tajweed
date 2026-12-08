@@ -634,6 +634,23 @@ export default function AlignmentConsole() {
         </div>
       ) : null}
 
+      {/* جودةُ التسجيل حين تكون على ضعفٍ: يُقال ما قد يُضعف الحكم */}
+      {result.audio && result.audio.verdict === 'fair' && !result.abstained ? (
+        <div className="mt-3 rounded-xl border border-gold-500/40 bg-gold-500/[0.08] p-3.5">
+          <h4 className="text-[11px] font-semibold text-gold-500">في التسجيل ما قد يُضعف الحكم</h4>
+          <ul className="mt-1.5 space-y-1">
+            {result.audio.reasons.map((r, i) => (
+              <li key={i} className="text-[10.5px] leading-relaxed text-slate-300">
+                · {r}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-1.5 font-brand text-[9.5px] text-slate-400" dir="ltr">
+            SNR {result.audio.snrDb} dB · peak {result.audio.peakDb} dBFS · clip {(result.audio.clipRatio * 100).toFixed(2)}%
+          </p>
+        </div>
+      ) : null}
+
       {/* التوقيت الدقيق: يُقال للقارئ من أين جاءت حدودُ كلماته */}
       {result.preciseTiming ? (
         <div className="mt-3 rounded-xl border border-mint-500/40 bg-mint-500/10 p-3.5">
