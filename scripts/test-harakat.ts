@@ -211,7 +211,12 @@ async function riwayahSection() {
   check('وأحكامُ أزمنته تبقى', warsh.words.length === target.words.length && warsh.words.every((w) => !!w.tajweed));
   const hafs = await runAlignment({ samples, demo: false }, { ...opts, riwayah: 'hafs' }, { stage: () => {} });
   // بحفصٍ يُطلب الفحصُ فعلًا؛ وهو في Node بلا نموذجٍ فلا نتيجة — المهمُّ ألّا يُردَّ بعلّة الرواية
-  check('حفص: لا يُردّ بعلّة الرواية', hafs.harakat?.skipped !== 'riwayah', `${hafs.harakat?.skipped ?? 'بلا فحصٍ في Node'}`);
+  check('حفص: لا يُردّ بعلّة الرواية', hafs.harakat?.skipped !== 'riwayah', `${hafs.harakat?.skipped ?? '—'}`);
+  // ولا يمرّ تحليلٌ بلا فحصِ حروفٍ صامتًا: لا بدّ من سببٍ منصوصٍ يُعرض للقارئ
+  check('كلُّ تحليلٍ بلا فحصٍ يحمل سببَه', !!hafs.harakat?.skipped && !!hafs.harakat?.reason, `${hafs.harakat?.skipped}: ${hafs.harakat?.reason?.slice(0, 40)}`);
+  check('وسببُ ورشٍ منصوصٌ كذلك', !!warsh.harakat?.reason, warsh.harakat?.reason?.slice(0, 40));
+  const off = await runAlignment({ samples, demo: false }, { ...opts, riwayah: 'hafs', harakatCheck: false }, { stage: () => {} });
+  check('ومُطفأً يُقال إنه مُطفأ', off.harakat?.skipped === 'off', `${off.harakat?.skipped}`);
 }
 
 riwayahSection().then(() => {

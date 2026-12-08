@@ -46,6 +46,28 @@ export interface HarakatFlag {
   heard2?: string;
 }
 
+/**
+ * هل يُفحص هذا التحليلُ أصلًا؟ وإن لا فلماذا — في مكانٍ واحد، يستعمله المحرّك
+ * قبل أن يحاول، ويستعمله التحليلُ إن لم تصله نتيجةٌ أصلًا. فلا يمرّ تحليلٌ
+ * بلا فحصِ حروفٍ دون أن يُقال للقارئ لماذا.
+ */
+export function harakatSkipReason(o: {
+  harakatCheck?: boolean;
+  ayahText?: string;
+  riwayah?: string;
+  scope?: string;
+}): { skipped: string; reason: string } | null {
+  if (!o.harakatCheck) return { skipped: 'off', reason: 'فحصُ الحروف والحركات مُطفأٌ في الإعدادات.' };
+  if (o.scope !== 'ayah' || !o.ayahText) {
+    return { skipped: 'scope', reason: 'لا يُفحص إلا تسميعُ آيةٍ واحدة — اختر «آية واحدة» لا «السورة كاملة».' };
+  }
+  if (o.riwayah !== 'hafs') return { skipped: 'riwayah', reason: 'مرجعُ الحروف مبنيٌّ برواية حفص وحدها.' };
+  return null;
+}
+
+/** ما يصل التحليلَ من فحص الحروف: نتيجةٌ كاملة أو سببُ تعذّرها */
+export type HarakatOutcome = (HarakatResult & { offset: number }) | { skipped: string; reason: string };
+
 export interface HarakatResult {
   flags: HarakatFlag[];
   /** عددُ الحركات التي حُكم عليها فعلًا (لا حركةَ وقفٍ ولا موضعَ وصل) */

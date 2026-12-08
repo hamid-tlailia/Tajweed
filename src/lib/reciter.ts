@@ -232,12 +232,27 @@ export function globalAyahNumber(surahs: SurahMeta[], surahId: number, ayahInSur
 }
 
 /** كل روابط الآية الممكنة لقارئ بالترتيب (يُجرَّب الأول ثم ما بعده) */
+/**
+ * وضعُ عدم الاتصال: يُمنع معه كلُّ جلبٍ لصوت القارئ من الشبكة (وهو المصدرُ
+ * الوحيدُ للشبكة بعد تحميل النماذج). والتحليلُ على الجهاز يعمل كما هو.
+ */
+let offlineOnly = false;
+
+export function setReciterOffline(v: boolean): void {
+  offlineOnly = v;
+}
+
+export function reciterOffline(): boolean {
+  return offlineOnly;
+}
+
 export function ayahAudioUrls(
   reciter: ReciterProfile,
   surahId: number,
   ayahInSurah: number,
   globalAyah: number | null,
 ): string[] {
+  if (offlineOnly) return [];
   const s3 = String(surahId).padStart(3, '0');
   const a3 = String(ayahInSurah).padStart(3, '0');
   return reciter.templates

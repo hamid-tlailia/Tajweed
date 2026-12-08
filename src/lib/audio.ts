@@ -15,6 +15,8 @@ export class Recorder {
   private analyser: AnalyserNode | null = null;
   private srcNode: MediaStreamAudioSourceNode | null = null;
   private proc: ScriptProcessorNode | null = null;
+  private worklet: AudioWorkletNode | null = null;
+  private workletMute: GainNode | null = null;
   private rec: MediaRecorder | null = null;
   private chunks: Blob[] = [];
   private raf = 0;
@@ -27,6 +29,15 @@ export class Recorder {
    */
   onLevel: ((rms: number, tMs: number) => void) | null = null;
   micError: string | null = null;
+  /**
+   * ما **طبّقه المتصفّحُ فعلًا** على المايك (لا ما طلبناه).
+   *
+   * فالقيودُ رجاءٌ لا أمر: هاتفٌ قد يُبقي كتمَ الضجيج مشغَّلًا رغم طلب إطفائه،
+   * فيصل إلى النموذجَين صوتٌ مبتورٌ ولا يُدرى لِمَ لم يُعلَّم على شيء. فتُقرأ
+   * الحقيقةُ من المسار نفسِه وتُعرض للقارئ في تشخيص النتيجة.
+   */
+  micSettings: { noiseSuppression?: boolean; echoCancellation?: boolean; autoGainControl?: boolean; sampleRate?: number; capture?: string } | null =
+    null;
 
   /**
    * الصوت الخام أثناء التسجيل بمعدّل ١٦ كيلوهرتز (مدخل Whisper) — يُجمَع من حلقة
@@ -85,21 +96,64 @@ export class Recorder {
     }
   }
 
+  /**
+   * قيودُ المايك: **بلا كتمِ ضجيجٍ ولا إلغاءِ صدى**.
+   *
+   * هاتان صُنعتا للمكالمات، فتقطعان ما تحسبانه ضجيجًا: **ذيلَ المدّ، وأواخرَ
+   * الكلمات الخافتة، والهسيسَ الذي يُفرّق الصادَ من الزاي والسين** — وهو عينُ
+   * ما يُبنى عليه الحكم هنا. وكان التطبيق يطلبهما مُشغَّلتين، فيصل إلى
+   * النموذجَين صوتٌ مبتورٌ ممسوح، فلا يُعلَّم على حرفٍ ولا حركة ويُقال للقارئ
+   * إن تلاوته صحيحة. (وهذا عينُ ما يفعله «تدبّر»، وقد قِيس عنده.)
+   *
+   * ويبقى تسويةُ المستوى (autoGainControl) فإنها لا تقطع شيئًا.
+   * ومتصفّحٌ يرفض هذه القيود يُسأل سؤالًا مجرَّدًا.
+   */
+  private static readonly PLAIN_AUDIO: MediaTrackConstraints = {
+    channelCount: 1,
+    echoCancellation: false,
+    noiseSuppression: false,
+    autoGainControl: true,
+  };
+
   async start(): Promise<void> {
     this.micError = null;
     try {
-      this.stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
-      });
-    } catch (e: any) {
-      this.micError =
-        e?.name === 'NotAllowedError'
-          ? 'تم رفض إذن الميكروفون — استعمل «رفع ملفّ صوتي» أو «تجربة سريعة».'
-          : 'الميكروفون غير متوفّر في هذه البيئة — استعمل «رفع ملفّ صوتي» أو «تجربة سريعة».';
-      throw new Error('MIC_UNAVAILABLE');
+      this.stream = await navigator.mediaDevices.getUserMedia({ audio: Recorder.PLAIN_AUDIO });
+    } catch (e0: any) {
+      if (e0?.name === 'NotAllowedError' || e0?.name === 'SecurityError') {
+        this.micError = 'تم رفض إذن الميكروفون — استعمل «رفع ملفّ صوتي» أو «تجربة سريعة».';
+        throw new Error('MIC_UNAVAILABLE');
+      }
+      try {
+        this.stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } });
+      } catch (e: any) {
+        this.micError =
+          e?.name === 'NotAllowedError' || e?.name === 'SecurityError'
+            ? 'تم رفض إذن الميكروفون — استعمل «رفع ملفّ صوتي» أو «تجربة سريعة».'
+            : 'الميكروفون غير متوفّر في هذه البيئة — استعمل «رفع ملفّ صوتي» أو «تجربة سريعة».';
+        throw new Error('MIC_UNAVAILABLE');
+      }
+    }
+    try {
+      const st = this.stream?.getAudioTracks()[0]?.getSettings?.() as any;
+      if (st) {
+        this.micSettings = {
+          noiseSuppression: st.noiseSuppression,
+          echoCancellation: st.echoCancellation,
+          autoGainControl: st.autoGainControl,
+          sampleRate: st.sampleRate,
+        };
+      }
+    } catch {
+      /* المتصفّحُ لا يُخبر */
     }
     const AC: typeof AudioContext = window.AudioContext || (window as any).webkitAudioContext;
-    this.ctx = new AC();
+    // ١٦ ك.هرتز مباشرةً إن قَبِل الجهاز: معدّلُ النموذجَين، فلا يُعاد تشكيل الصوت
+    try {
+      this.ctx = new AC({ sampleRate: 16000 });
+    } catch {
+      this.ctx = new AC();
+    }
     if (this.ctx.state === 'suspended') await this.ctx.resume().catch(() => {});
     const srcNode = this.ctx.createMediaStreamSource(this.stream);
     this.srcNode = srcNode;
@@ -125,9 +179,83 @@ export class Recorder {
   }
 
   /**
+   * التقاطُ الصوت على **خيط الصوت** (AudioWorklet) لا على الخيط الرئيس.
+   *
+   * كان الالتقاط بـ`createScriptProcessor` وهو يعمل على الخيط الرئيس: فمتى
+   * انشغل الخيطُ برسم المرافقة الحيّة سقطت دفعاتٌ من الصوت — وهو «تقطُّعُ
+   * المايك» الذي يراه القارئ، ومعه تنقص عيّناتٌ من وسط التلاوة فتفسد الأزمنةُ
+   * والحكم. وخيطُ الصوت لا ينشغل بالرسم فلا يسقط منه شيء.
+   * (وهو مسلكُ «تدبّر» نفسِه: tadabbur-capture.)
+   *
+   * ويُرجع false إن تعذّر، فيُستعمل المسلكُ القديم بديلًا — ولا يُترك القارئ
+   * بلا تسجيل.
+   */
+  private async startWorkletCapture(): Promise<boolean> {
+    const ctx = this.ctx as AudioContext | null;
+    if (!ctx || !this.srcNode || typeof (ctx as any).audioWorklet?.addModule !== 'function' || typeof AudioWorkletNode === 'undefined') {
+      return false;
+    }
+    try {
+      const code =
+        "class C extends AudioWorkletProcessor{process(i){const c=i[0]&&i[0][0];if(c)this.port.postMessage(c.slice(0));return true}}registerProcessor('tahqiq-capture',C)";
+      const url = URL.createObjectURL(new Blob([code], { type: 'application/javascript' }));
+      await (ctx as any).audioWorklet.addModule(url);
+      URL.revokeObjectURL(url);
+      const node = new AudioWorkletNode(ctx, 'tahqiq-capture');
+      const sr = ctx.sampleRate || 48000;
+      const block = Math.max(64, Math.round(sr / 100)); // ١٠ م.ث
+      let carry = new Float32Array(0);
+      node.port.onmessage = (ev: MessageEvent<Float32Array>) => {
+        const inp = ev.data;
+        if (!inp?.length) return;
+        this.pushPcm(inp, sr);
+        const cb = this.onLevel;
+        if (!cb) return;
+        const buf = new Float32Array(carry.length + inp.length);
+        buf.set(carry, 0);
+        buf.set(inp, carry.length);
+        const blocks = Math.floor(buf.length / block);
+        const nowMs = performance.now();
+        let off = 0;
+        for (let b = 0; b < blocks; b++, off += block) {
+          let sum = 0;
+          for (let i = 0; i < block; i++) {
+            const v = buf[off + i];
+            sum += v * v;
+          }
+          cb(Math.sqrt(sum / block), nowMs - (blocks - b - 1) * 10);
+        }
+        carry = buf.slice(blocks * block);
+      };
+      // مخرجٌ مكتومٌ يُبقي العقدة حيّة في المتصفّحات التي تتطلّب وصلًا بالمخرج
+      const mute = ctx.createGain();
+      mute.gain.value = 0;
+      this.srcNode.connect(node);
+      node.connect(mute);
+      mute.connect(ctx.destination);
+      this.worklet = node;
+      this.workletMute = mute;
+      return true;
+    } catch (e) {
+      console.warn('[TAHQIQQ] AudioWorklet capture unavailable → ScriptProcessor:', e);
+      return false;
+    }
+  }
+
+  /**
    * بدء حلقة المستوى اللحظية (إطارات ١٠ م.ث متصلة لا تتخلّلها فجوات الرسم).
    * تُرجع false إن تعذّرت — وعندها يُكتفى بحلقة الرسم (onWave) بديلًا.
    */
+  /**
+   * يُفضَّل خيطُ الصوت، وإلا فالمسلكُ القديم. يُنتظر لأن تحميل الوحدة غيرُ متزامن.
+   * ويُرجع `'worklet' | 'script' | null` ليُعرف أيُّهما عمل (يُعرض في التشخيص).
+   */
+  async startCapture(): Promise<'worklet' | 'script' | null> {
+    const how = (await this.startWorkletCapture()) ? 'worklet' : this.startLevelLoop() ? 'script' : null;
+    if (this.micSettings) this.micSettings.capture = how ?? 'none';
+    return how;
+  }
+
   startLevelLoop(): boolean {
     const ctx = this.ctx as any;
     if (!ctx || !this.srcNode || typeof ctx.createScriptProcessor !== 'function') return false;
@@ -184,6 +312,15 @@ export class Recorder {
     }
     if (this.proc) this.proc.onaudioprocess = null;
     this.proc = null;
+    try {
+      this.worklet?.port.close();
+      this.worklet?.disconnect();
+      this.workletMute?.disconnect();
+    } catch {
+      /* noop */
+    }
+    this.worklet = null;
+    this.workletMute = null;
     this.onLevel = null;
   }
 

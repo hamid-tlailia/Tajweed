@@ -132,6 +132,7 @@ export default function ReciterListen() {
   const refCache = useTahqiq((s) => s.refCache);
 
   const { state, atMs, play, stop, available, reciterName } = useAyahAudio();
+  const offline = useTahqiq((s) => s.offlineMode);
 
   const { reciter } = resolveReciter(riwayah, tempo, style, choice);
   const ref = data ? refCache[refKey(data.id, selectedAyah, reciter.id)] : undefined;
@@ -168,9 +169,10 @@ export default function ReciterListen() {
             type="button"
             onClick={play}
             disabled={!available}
+            title={offline ? 'وضعُ عدم الاتصال مُشغَّل: لا يُجلب صوتُ القارئ. أطفئه من الإعدادات.' : undefined}
             className="flex h-10 shrink-0 items-center gap-2 rounded-lg border border-brand-600/50 bg-brand-500/15 px-3.5 text-xs font-semibold text-brand-200 transition hover:bg-brand-500/25 disabled:opacity-50"
           >
-            <IconPlay className="h-4 w-4" /> اسمع الآية
+            <IconPlay className="h-4 w-4" /> {offline ? 'عدم الاتصال' : 'اسمع الآية'}
           </button>
         )}
       </div>

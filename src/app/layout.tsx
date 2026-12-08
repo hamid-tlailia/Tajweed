@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0A4D37',
+  themeColor: '#083D2E',
   width: 'device-width',
   initialScale: 1,
   // لا تكبير بالأصابع ولا بالفأرة: واجهة التطبيق ثابتة المقياس (يُكمَّل في DeviceGuards)
@@ -27,7 +27,7 @@ const FAVICON =
  * يُطبَّق الثيم المحفوظ قبل أول طلاء (بلا وميض): يقرأ الإعدادات من localStorage
  * ويضع صنف theme-night على <html> إن اختاره، ويضبط لون شريط المتصفح قبل أن يظهر محتوى.
  */
-const THEME_INIT = `(function(){try{var s=JSON.parse(localStorage.getItem('tahqiq-settings-v1')||'{}');var night=s&&s.theme==='night';if(night){document.documentElement.classList.add('theme-night');document.documentElement.style.colorScheme='dark';}var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',night?'#060E0B':'#0A4D37');}catch(e){}})();`;
+const THEME_INIT = `(function(){try{var s=JSON.parse(localStorage.getItem('tahqiq-settings-v1')||'{}');var night=s&&s.theme==='night';if(night){document.documentElement.classList.add('theme-night');document.documentElement.style.colorScheme='dark';}var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',night?'#031A15':'#083D2E');}catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -39,7 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="apple-mobile-web-app-title" content="تحقيق" />
-        <meta name="theme-color" content="#0A4D37" />
+        <meta name="theme-color" content="#083D2E" />
         <meta name="description" content="تطبيق التدريب على تجويد التلاوة — يعمل على جهازك دون رفع صوتك إلى الإنترنت" />
         {/* الخطوط محلية بالكامل: لا يُطلب أي خطٍّ من الشبكة (بلا Google Fonts)،
             فيعمل التطبيق كاملًا دون إنترنت ولا يُرسَل أي طلب خارجي عند الفتح. */}

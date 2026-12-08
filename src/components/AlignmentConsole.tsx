@@ -11,7 +11,8 @@ import { TEXT_GATE_OK } from '@/lib/match';
 import { fmtSec, fmtTime, waveThemeColors } from '@/lib/util';
 import { useTahqiq } from '@/store';
 import RuleBadges from './RuleBadges';
-import { Badge, IconPause, IconPlay, IconWaveEmpty, Panel, Stat, StatusBadge } from './ui';
+import { LuCalendar, LuChart, LuTarget } from './icons';
+import { Badge, IconPause, IconPlay, IconWaveEmpty, Panel, Ring, ScreenHeader, Stat, StatusBadge } from './ui';
 
 const MAX_ROWS = 500;
 
@@ -261,7 +262,7 @@ export default function AlignmentConsole() {
   const onUseTempo = (t: Tempo) => {
     setTempo(t); // يمسح النتيجة الحالية (مسطرتُها تغيّرت)
     requestRerun();
-    setActiveTab('practice'); // هناك تُركَّب لوحةُ التسجيل فتُنفِّذ الطلب وتُظهر تقدُّمه
+    setActiveTab('recite'); // هناك تُركَّب لوحةُ التسجيل فتُنفِّذ الطلب وتُظهر تقدُّمه
   };
   /** اللحنُ الجليُّ المقطوعُ به — يُرفع إلى رأس الصفحة */
   const lahnHead = result.words.flatMap((w) =>
@@ -338,8 +339,74 @@ export default function AlignmentConsole() {
     return [...seen.values()];
   })();
 
+  /* ---- ترويسة التقرير: الدرجةُ والدقّتان وعددُ المخالفات، كلُّها محسوبةٌ من النتيجة ---- */
+  const totalWords = result.words.length || 1;
+  const heardWords = result.words.filter((w) => w.textHeard !== false).length;
+  const wordAccuracy = textUnavailable || result.words.every((w) => w.textHeard === undefined) ? null : Math.round((heardWords / totalWords) * 100);
+  const ruledWords = result.words.filter((w) => (w.tajweed?.rules?.length ?? 0) > 0);
+  const timedPool = ruledWords.length ? ruledWords : result.words;
+  const timedOk = timedPool.filter((w) => w.status === 'excellent' || w.status === 'ok').length;
+  const tajweedAccuracy = timedPool.length ? Math.round((timedOk / timedPool.length) * 100) : null;
+  const lahnCount = result.words.reduce((n, w) => n + (w.lahn?.filter((l) => l.sure).length ?? 0), 0);
+  const timingErrors = result.words.filter((w) => w.status === 'short' || w.status === 'long' || w.status === 'silent').length;
+  const errorCount = lahnCount + timingErrors;
+
   return (
-    <Panel title="نتيجة التلاوة" subtitle={`${result.targetLabel} — ${result.verdict}`} className="fade-up">
+    <div className="fade-up">
+      <ScreenHeader title="تقرير الجلسة" onBack={() => setActiveTab('recite')} />
+
+      {/* بطاقةُ الدرجة — حلقةٌ واحدة، وتحتها الدقّتان والمخالفات، ثم إجراءان حقيقيّان */}
+      <div className="mx-auto mb-3 max-w-[640px] overflow-hidden rounded-3xl border border-brand-700/60 bg-gradient-to-b from-brand-800 to-brand-900 p-5 text-sand shadow-raise">
+        <div className="flex items-center gap-4">
+          <Ring value={result.overallScore} size={104} tone={scoreTone} label="الدرجة الكلية" onDark />
+          <div className="min-w-0 flex-1">
+            <p className="font-quran text-[19px] leading-tight text-sand">{result.targetLabel}</p>
+            <p className="mt-1 text-[12px] leading-relaxed text-sand/80">{result.verdict}</p>
+            <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-sand/10 px-2.5 py-1 text-[10.5px] text-sand/85">
+              <LuCalendar className="h-3.5 w-3.5" />
+              {fmtTime(result.durationMs)} · مرتبة {TEMPO_META[result.tempo]?.label ?? 'ترتيل'}
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-4 grid grid-cols-3 gap-2">
+          {[
+            { k: 'دقّة الكلمات', v: wordAccuracy == null ? '—' : `${wordAccuracy}%`, s: wordAccuracy == null ? 'لم يُتحقّق اللفظ' : `${heardWords}/${result.words.length} كلمة بلفظها` },
+            { k: 'دقّة التجويد', v: tajweedAccuracy == null ? '—' : `${tajweedAccuracy}%`, s: ruledWords.length ? `${timedOk}/${timedPool.length} حكمًا في وجهه` : 'مقاديرُ الكلمات' },
+            { k: 'المخالفات', v: String(errorCount), s: lahnCount ? `منها ${lahnCount} في الحروف` : 'في المقادير' },
+          ].map((c) => (
+            <div key={c.k} className="rounded-2xl bg-sand/[0.08] p-2.5 text-center">
+              <p className="font-brand text-[18px] font-bold leading-none text-sand" dir="ltr">
+                {c.v}
+              </p>
+              <p className="mt-1.5 text-[10.5px] font-semibold text-sand/90">{c.k}</p>
+              <p className="mt-0.5 text-[9.5px] leading-snug text-sand/60">{c.s}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-4 flex gap-2">
+          <button
+            type="button"
+            onClick={() => setActiveTab('errors')}
+            className="flex h-11 flex-1 items-center justify-center gap-2 rounded-2xl bg-gold-400 px-4 text-[12.5px] font-semibold text-ink-900 transition hover:bg-gold-300 active:scale-[0.985]"
+          >
+            <LuTarget className="h-4 w-4" />
+            راجع المخالفات
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('reports')}
+            className="flex h-11 flex-1 items-center justify-center gap-2 rounded-2xl border border-sand/25 bg-sand/[0.08] px-4 text-[12.5px] font-semibold text-sand transition hover:bg-sand/[0.14]"
+          >
+            <LuChart className="h-4 w-4" />
+            تقاريرُ أدائك
+          </button>
+        </div>
+        <p className="mt-2.5 text-center text-[9.5px] text-sand/55">تُحفظ كلُّ جلسةٍ على جهازك وحده، وتظهر في التقارير فورًا.</p>
+      </div>
+
+      <Panel title="تفصيل التلاوة" subtitle="كلمةً كلمة، بأحكامها ومقاديرها">
       {result.audioUrl ? <audio ref={audioRef} src={result.audioUrl} className="hidden" preload="auto" /> : null}
 
       {/* ١) اللحنُ الجليّ: أوّلُ ما يُرى، لا سطرًا داخل فقرة.
@@ -615,6 +682,41 @@ export default function AlignmentConsole() {
         </div>
       ) : null}
 
+      {/* ما فعله المتصفّحُ بالمايك — فكتمُ الضجيج يُفسد الحكم على الحروف */}
+      {result.mic ? (
+        <div
+          className={`mt-3 rounded-xl border p-3.5 ${
+            result.mic.noiseSuppression || result.mic.echoCancellation
+              ? 'border-danger-500/45 bg-danger-500/[0.08]'
+              : 'border-line bg-ink-850'
+          }`}
+        >
+          <h4 className="text-[11px] font-semibold text-slate-200">
+            المايك
+            <span className="ms-1.5 font-brand text-[9px] font-normal text-slate-500" dir="ltr">
+              {result.mic.sampleRate ? `${Math.round(result.mic.sampleRate / 1000)}kHz` : ''}
+              {result.mic.capture ? ` · ${result.mic.capture}` : ''}
+            </span>
+          </h4>
+          {result.mic.noiseSuppression || result.mic.echoCancellation ? (
+            <p className="mt-1.5 text-[11.5px] leading-relaxed text-slate-200">
+              جهازك أبقى{' '}
+              <b className="text-danger-300">
+                {result.mic.noiseSuppression ? 'كتمَ الضجيج' : ''}
+                {result.mic.noiseSuppression && result.mic.echoCancellation ? ' وإلغاءَ الصدى' : result.mic.echoCancellation ? 'إلغاءَ الصدى' : ''}
+              </b>{' '}
+              مشغَّلًا رغم طلب إطفائه. وهاتان صُنعتا للمكالمات: تقطعان ذيلَ المدّ، وأواخرَ الكلمات الخافتة، والهسيسَ
+              الذي يُفرّق الصادَ من الزاي والسين — فيصل إلى النموذج صوتٌ مبتور، وقد لا يُعلَّم على خطإٍ هو واقعٌ
+              فعلًا. جرّب مايكًا سلكيًّا أو متصفّحًا آخر.
+            </p>
+          ) : (
+            <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400">
+              بلا كتمِ ضجيجٍ ولا إلغاءِ صدى — وهو المطلوب: فهما يقطعان ذيلَ المدّ والهسيسَ الذي يُفرّق الحروف.
+            </p>
+          )}
+        </div>
+      ) : null}
+
       {/* الحروف والحركات: ما عُلِّم، بلفظه، وعلى أيّ حرفٍ من الكلمة */}
       {result.harakat ? (
         <div
@@ -636,7 +738,16 @@ export default function AlignmentConsole() {
             ) : null}
           </h4>
 
-          {result.harakat.skipped === 'riwayah' ? (
+          {result.harakat.skipped && result.harakat.reason ? (
+            <div className="mt-1.5 rounded-xl border border-warn-500/45 bg-warn-500/[0.09] p-3">
+              <p className="text-[11.5px] font-semibold text-warn-300">لم تُفحص حروفُك ولا حركاتُك في هذه التلاوة</p>
+              <p className="mt-1.5 text-[11.5px] leading-relaxed text-slate-200">{result.harakat.reason}</p>
+              <p className="mt-1.5 text-[10.5px] leading-relaxed text-slate-400">
+                فالدرجةُ أعلاه على <b className="text-slate-200">الأزمنة وحدها</b> — ولا تعني أنّ حروفك سليمة. ولو كان
+                في تلاوتك لحنٌ جليّ لما ظهر هنا.
+              </p>
+            </div>
+          ) : result.harakat.skipped === 'riwayah' ? (
             <p className="mt-1.5 text-[11px] leading-relaxed text-slate-300">
               لم يُحكم على الحروف والحركات: مرجعُه الصوتيّ مبنيٌّ برواية <b className="text-slate-200">حفص</b> وحدها،
               وأنت تقرأ بغيرها — فلو قِيست عليه تلاوتُك لعُلِّم على ما هو صحيحٌ في روايتك. وأمّا الأزمنةُ وأحكامُ
@@ -1004,6 +1115,7 @@ export default function AlignmentConsole() {
           </p>
         </div>
       </details>
-    </Panel>
+      </Panel>
+    </div>
   );
 }

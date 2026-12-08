@@ -5,11 +5,11 @@ import { engineAlign, engineLoadModel } from '@/lib/engine';
 import { compareWithReciter } from '@/lib/compare';
 import { decodeBlobTo16k } from '@/lib/audio';
 import { fetchSurah, fetchSurahs, buildTarget } from '@/lib/quran';
-import { fetchReciterBlob, resolveReciter, stylesFor } from '@/lib/reciter';
+import { fetchReciterBlob, resolveReciter, stylesFor, setReciterOffline } from '@/lib/reciter';
 import type { RecitationStyle, ReciterProfile } from '@/lib/reciter';
 import type {
   AlignmentResult,
-  AppTab,
+  AppScreen,
   SessionRecord,
   AyahRecord,
   ModelSize,
@@ -21,7 +21,7 @@ import type {
   Tempo,
   ThemeMode,
 } from '@/lib/types';
-import { PASS_SCORE, timingVerdictAllowed } from '@/lib/types';
+import { PASS_SCORE, timingVerdictAllowed, toScreen } from '@/lib/types';
 
 const surahCache = new Map<number, SurahData>();
 const fileProgress = new Map<string, number>();
@@ -84,6 +84,9 @@ type PersistedSettings = Partial<
     | 'instantEval'
     | 'preciseTiming'
     | 'harakatCheck'
+    | 'favorites'
+    | 'quranFontScale'
+    | 'offlineMode'
     | 'referenceChoice'
     | 'recitationStyle'
   >
@@ -112,6 +115,12 @@ function saveSettings(s: {
   preciseTiming: boolean;
   /** فحصُ الحروف والحركات (نموذجٌ إضافي ~٢٣ م.ب) */
   harakatCheck: boolean;
+  /** السورُ المفضَّلة */
+  favorites: number[];
+  /** حجمُ خطّ المصحف */
+  quranFontScale: number;
+  /** وضعُ عدم الاتصال */
+  offlineMode: boolean;
   referenceChoice: string;
   recitationStyle: RecitationStyle;
 }) {
@@ -149,7 +158,7 @@ function saveRefs(r: Record<string, RefAlignment>) {
 export function applyTheme(mode: ThemeMode) {
   if (typeof document === 'undefined') return;
   document.documentElement.classList.toggle('theme-night', mode === 'night');
-  const chrome = mode === 'night' ? '#060E0B' : '#0A4D37';
+  const chrome = mode === 'night' ? '#031A15' : '#083D2E';
   document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', chrome));
 }
 
@@ -203,10 +212,22 @@ interface TahqiqStore {
   scope: 'ayah' | 'surah';
   riwayah: Riwayah;
   tempo: Tempo;
-  activeTab: AppTab;
+  activeTab: AppScreen;
   progress: Record<string, Record<number, AyahRecord>>;
   /** سجلُّ جلسات التسميع — يُلحَق بكل نتيجةٍ مكتملة، ومنه تُبنى التقارير */
   sessions: SessionRecord[];
+  /** السورُ المفضَّلة (أرقامُها) — تُحفظ مع الإعدادات */
+  favorites: number[];
+  toggleFavorite: (id: number) => void;
+  /** حجمُ خطّ المصحف: مُضاعِفٌ من ٠٫٨ إلى ١٫٦ */
+  quranFontScale: number;
+  setQuranFontScale: (v: number) => void;
+  /** وضعُ عدم الاتصال: لا يُجلب صوتُ القارئ ولا شيءٌ من الشبكة */
+  offlineMode: boolean;
+  setOfflineMode: (v: boolean) => void;
+  /** الحرفُ المطلوب تدريبُ مخرجه (يُفتح من شاشة تصحيح الأخطاء) */
+  articulationLetter: string | null;
+  setArticulationLetter: (c: string | null) => void;
   theme: ThemeMode;
 
   modelSize: ModelSize;
@@ -289,7 +310,7 @@ interface TahqiqStore {
   setScope: (s: 'ayah' | 'surah') => void;
   setRiwayah: (r: Riwayah) => void;
   setTempo: (t: Tempo) => void;
-  setActiveTab: (t: AppTab) => void;
+  setActiveTab: (t: AppScreen) => void;
   setModelSize: (s: ModelSize) => void;
   setTau: (t: number) => void;
   loadModel: () => Promise<void>;
@@ -314,6 +335,9 @@ function persistSettings(get: () => TahqiqStore) {
     instantEval: s.instantEval,
     preciseTiming: s.preciseTiming,
     harakatCheck: s.harakatCheck,
+    favorites: s.favorites,
+    quranFontScale: s.quranFontScale,
+    offlineMode: s.offlineMode,
     referenceChoice: s.referenceChoice,
     recitationStyle: s.recitationStyle,
   });
@@ -341,6 +365,10 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
   activeTab: 'home',
   progress: {},
   sessions: [],
+  favorites: [],
+  quranFontScale: 1,
+  offlineMode: false,
+  articulationLetter: null,
   theme: 'day',
 
   // «الأدقّ» هي الأصل: بوّابة النصّ كلها قائمةٌ على تمييز الألفاظ، والنموذج الأصغر
@@ -398,6 +426,21 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
    * (لوحةُ التسجيل هي التي تحتفظ بآخر مُدخَل، فترقب هذا العدّاد وتُعيد.)
    */
   requestRerun: () => set((st) => ({ rerunToken: st.rerunToken + 1 })),
+  setQuranFontScale: (quranFontScale) => {
+    set({ quranFontScale: Math.min(1.6, Math.max(0.8, quranFontScale)) });
+    persistSettings(get);
+  },
+  setOfflineMode: (offlineMode) => {
+    setReciterOffline(offlineMode);
+    set({ offlineMode });
+    persistSettings(get);
+  },
+  setArticulationLetter: (articulationLetter) => set({ articulationLetter }),
+  toggleFavorite: (id) => {
+    const cur = get().favorites;
+    set({ favorites: cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id] });
+    persistSettings(get);
+  },
   markRerunHandled: (rerunHandled) => set({ rerunHandled }),
   setUseReciterGate: (useReciterGate) => {
     set({ useReciterGate });
@@ -583,12 +626,16 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
       ...(typeof saved.instantEval === 'boolean' ? { instantEval: saved.instantEval } : {}),
       ...(typeof saved.preciseTiming === 'boolean' ? { preciseTiming: saved.preciseTiming } : {}),
       ...(typeof saved.harakatCheck === 'boolean' ? { harakatCheck: saved.harakatCheck } : {}),
+      ...(Array.isArray(saved.favorites) ? { favorites: saved.favorites.filter((x: unknown) => typeof x === 'number') } : {}),
+      ...(typeof saved.quranFontScale === 'number' ? { quranFontScale: saved.quranFontScale } : {}),
+      ...(typeof saved.offlineMode === 'boolean' ? { offlineMode: saved.offlineMode } : {}),
       ...(typeof saved.referenceChoice === 'string' ? { referenceChoice: saved.referenceChoice } : {}),
       ...(saved.recitationStyle === 'murattal' || saved.recitationStyle === 'mujawwad'
         ? { recitationStyle: saved.recitationStyle }
         : {}),
     });
     applyTheme(get().theme);
+    setReciterOffline(get().offlineMode);
     if (get().surahsStatus === 'ready') return;
     set({ surahsStatus: 'loading' });
     try {
@@ -662,7 +709,7 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
     persistSettings(get);
     get().schedulePrefetch();
   },
-  setActiveTab: (activeTab) => set({ activeTab: activeTab === 'progress' ? 'reports' : activeTab }),
+  setActiveTab: (activeTab) => set({ activeTab: toScreen(activeTab) }),
   setModelSize: (modelSize) => {
     set({ modelSize, modelStatus: 'idle', modelProgress: 0, modelMessage: null });
     persistSettings(get);
@@ -781,7 +828,7 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
     const data = surahCache[selectedSurahId];
     const last = data?.meta.numberOfAyahs ?? 0;
     if (!last || selectedAyah >= last) return false;
-    set({ selectedAyah: selectedAyah + 1, result: null, activeWord: -1, activeTab: 'practice', scope: 'ayah' });
+    set({ selectedAyah: selectedAyah + 1, result: null, activeWord: -1, activeTab: 'recite', scope: 'ayah' });
     return true;
   },
 }));

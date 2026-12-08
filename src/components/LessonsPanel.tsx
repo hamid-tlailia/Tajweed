@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { loadLessons, type Lesson, type LessonChapter, type LessonExample, type LessonLibrary } from '@/lib/lessons';
 import { ayahAudioUrls, globalAyahNumber, resolveReciter } from '@/lib/reciter';
 import { useTahqiq } from '@/store';
-import { Badge, Button, Card, IconArrowBack, IconPause, IconPlay, ListRow, Panel, SectionTitle } from './ui';
+import { LuGraduation } from './icons';
+import { Badge, Button, Card, IconPause, IconPlay, ListRow, Panel, ScreenHeader, SectionTitle } from './ui';
 
 /**
  * مكتبة دروس التجويد.
@@ -16,6 +17,7 @@ import { Badge, Button, Card, IconArrowBack, IconPause, IconPlay, ListRow, Panel
  * التطبيق في «اسمع الآية».
  */
 export default function LessonsPanel() {
+  const setActiveTab = useTahqiq((s) => s.setActiveTab);
   const [lib, setLib] = useState<LessonLibrary | null>(null);
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState<{ chapter: LessonChapter; lesson: Lesson } | null>(null);
@@ -59,11 +61,20 @@ export default function LessonsPanel() {
   const examples = lib.chapters.reduce((n, c) => n + c.lessons.reduce((m, l) => m + l.examples.length, 0), 0);
 
   return (
-    <Panel
-      title="دروس التجويد"
-      subtitle={`${lib.chapters.length} أبواب · ${total} درسًا · ${examples} شاهدًا قرآنيًّا`}
-      className="fade-up"
-    >
+    <div className="fade-up">
+      <ScreenHeader title="أكاديمية التجويد" onBack={() => setActiveTab('learn')} />
+
+      <div className="mx-auto max-w-[640px]">
+      <div className="mb-4 overflow-hidden rounded-3xl border border-brand-700/60 bg-gradient-to-b from-brand-800 to-brand-900 p-5 text-sand shadow-raise">
+        <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gold-400/20 text-gold-300">
+          <LuGraduation className="h-6 w-6" />
+        </span>
+        <p className="mt-3 font-quran text-[21px] leading-tight text-sand">تعلَّم أحكامَ التجويد بشواهدها</p>
+        <p className="mt-1.5 text-[12px] leading-relaxed text-sand/80">
+          {lib.chapters.length} أبواب · {total} درسًا · {examples} شاهدًا قرآنيًّا
+        </p>
+      </div>
+
       <Card tone="brand" className="mb-4">
         <p className="text-[11.5px] leading-relaxed text-slate-200">
           شواهدُ هذه المكتبة <b className="text-brand-500">مستخرجةٌ من المصحف نفسه</b> بمحرّك الأحكام الذي يُحكم به
@@ -94,7 +105,8 @@ export default function LessonsPanel() {
       <p className="mt-5 text-[10px] leading-relaxed text-slate-500">
         بُنيت المكتبة في {lib.built} من {lib.scanned} آية. المصدر: {lib.source}.
       </p>
-    </Panel>
+      </div>
+    </div>
   );
 }
 
@@ -154,7 +166,7 @@ function LessonDetail({ chapter, lesson, onBack }: { chapter: LessonChapter; les
     setScope('ayah');
     selectSurah(ex.surah);
     selectAyah(ex.ayah);
-    setActiveTab('practice');
+    setActiveTab('recite');
   };
 
   const TABS: { id: Tab; label: string }[] = [
@@ -164,13 +176,12 @@ function LessonDetail({ chapter, lesson, onBack }: { chapter: LessonChapter; les
   ];
 
   return (
-    <Panel title={lesson.label} subtitle={`${chapter.title} · ${lesson.examples.length} شواهد`} className="fade-up">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <Button variant="quiet" size="sm" onClick={onBack}>
-          <IconArrowBack className="h-4 w-4" /> رجوع إلى المكتبة
-        </Button>
-        <Badge tone="gold">{chapter.letter}</Badge>
-      </div>
+    <div className="fade-up">
+      <ScreenHeader title={lesson.label} onBack={onBack} action={<Badge tone="gold">{chapter.letter}</Badge>} />
+      <div className="mx-auto max-w-[640px]">
+      <p className="mb-3 text-center text-[11px] text-slate-400">
+        {chapter.title} · {lesson.examples.length} شواهد
+      </p>
 
       {/* تبويبات الدرس */}
       <div role="tablist" aria-label="أقسام الدرس" className="mb-4 grid grid-cols-3 gap-1.5 rounded-2xl border border-line bg-ink-850 p-1.5">
@@ -260,6 +271,7 @@ function LessonDetail({ chapter, lesson, onBack }: { chapter: LessonChapter; les
           </ul>
         </div>
       ) : null}
-    </Panel>
+      </div>
+    </div>
   );
 }

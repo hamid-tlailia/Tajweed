@@ -83,7 +83,7 @@ export default function HelpPanel() {
         <p className="text-[12px] leading-relaxed text-slate-200">
           نصُّ المصحف بالرسم العثماني من AlQuran Cloud، ونسخةٌ منه محفوظةٌ في التطبيق ليعمل دون إنترنت.
         </p>
-        <Button variant="ghost" size="sm" className="mt-3" onClick={() => setActiveTab('practice')}>
+        <Button variant="ghost" size="sm" className="mt-3" onClick={() => setActiveTab('recite')}>
           ابدأ التمرين
         </Button>
       </Card>

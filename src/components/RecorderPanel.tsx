@@ -130,6 +130,8 @@ export default function RecorderPanel() {
   const browserSpeechRef = useRef<{ stop: () => void; text: () => string } | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const lastInputRef = { get current() { return lastInput; }, set current(v: LastInput) { lastInput = v; } };
+  /** ما طبّقه المتصفّحُ على المايك في آخر تسجيل (للتشخيص في النتيجة) */
+  const micSettingsRef = useRef<Recorder['micSettings']>(null);
   const busyRef = useRef(false);
   const trackerRef = useRef<LiveTajweedTracker | null>(null);
   const livePushRef = useRef(0);
@@ -370,6 +372,7 @@ export default function RecorderPanel() {
           browserTranscript: input.browserTranscript,
           precise: preciseTiming,
           harakatCheck,
+          mic: micSettingsRef.current ?? undefined,
           // نصُّ الآية بعلامات الوقف: منه تُعرف مواضعُ الوقف الجائز، فلا تُحكم
           // حركةُ آخر كلمةٍ وُقف عليها (الواقفُ يقرأ آخرَها على غير ما كُتب)
           ayahText: scope === 'ayah' ? (data.ayahs.find((a) => a.numberInSurah === selectedAyah)?.text ?? '') : '',
@@ -511,7 +514,9 @@ export default function RecorderPanel() {
             });
           }).catch(() => {});
         });
-        levelLoopRef.current = r.startLevelLoop();
+        // خيطُ الصوت أوّلًا: لا يسقط منه شيءٌ متى انشغل الخيطُ الرئيس بالرسم
+        levelLoopRef.current = (await r.startCapture()) !== null;
+        micSettingsRef.current = r.micSettings;
         r.startWaveLoop();
         setRecording(true, null);
       } catch {

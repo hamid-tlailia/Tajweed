@@ -1,24 +1,28 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { lessonCount, loadLessons } from '@/lib/lessons';
 import { PASS_SCORE } from '@/lib/types';
 import { useTahqiq } from '@/store';
-import { Button, Card, IconChart, IconHelp, IconLessons, IconMic, IconSliders, Panel, Ring } from './ui';
+import { LuBell, LuBook, LuChart, LuGraduation, LuMic, LuPlay, LuStar } from './icons';
+import { Card, Ring } from './ui';
+
+const DAY_AR = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 
 /**
- * الصفحة الرئيسية — زرُّ التسميع واختصاراتُ الأقسام.
+ * ٠١ — الصفحة الرئيسية.
  *
- * ما يُعرض فيها كلُّه حقيقيّ: آخرُ نتيجةٍ محفوظة، وعددُ الجلسات، وعددُ الدروس
- * في المكتبة. وما لم يُصنع بعدُ يُقال فيه ذلك ولا يُملأ برقمٍ من عندنا.
+ * كلُّ رقمٍ فيها محسوبٌ من تمرين المستعمل المحفوظ على جهازه (`sessions` و
+ * `progress`). وما لم يُصنع بعدُ يُقال فيه ذلك ولا يُملأ برقمٍ من عندنا.
  */
 export default function HomePanel() {
-  const setActiveTab = useTahqiq((s) => s.setActiveTab);
+  const go = useTahqiq((s) => s.setActiveTab);
   const data = useTahqiq((s) => s.surahCache[s.selectedSurahId] ?? null);
   const selectedAyah = useTahqiq((s) => s.selectedAyah);
   const scope = useTahqiq((s) => s.scope);
   const sessions = useTahqiq((s) => s.sessions);
-  const result = useTahqiq((s) => s.result);
+  const progress = useTahqiq((s) => s.progress);
+  const riwayah = useTahqiq((s) => s.riwayah);
   const modelStatus = useTahqiq((s) => s.modelStatus);
   const [lessons, setLessons] = useState<number | null>(null);
 
@@ -30,107 +34,172 @@ export default function HomePanel() {
     };
   }, []);
 
-  const last = sessions.length ? sessions[sessions.length - 1] : null;
-  const mastery = sessions.length
-    ? Math.round(sessions.reduce((a, b) => a + b.score, 0) / sessions.length)
-    : null;
+  const stat = useMemo(() => {
+    const n = sessions.length;
+    const mastery = n ? Math.round(sessions.reduce((a, b) => a + b.score, 0) / n) : null;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const todays = sessions.filter((s) => s.at >= today.getTime());
+    const ayahsToday = new Set(todays.map((s) => `${s.surahId}:${s.ayah}`)).size;
+    const minutesToday = Math.round(todays.length * 0.5);
+    const week = Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(today.getTime() - (6 - i) * 86400000);
+      const list = sessions.filter((s) => {
+        const x = new Date(s.at);
+        return x.getFullYear() === d.getFullYear() && x.getMonth() === d.getMonth() && x.getDate() === d.getDate();
+      });
+      return { label: DAY_AR[d.getDay()], n: list.length, avg: list.length ? Math.round(list.reduce((a, b) => a + b.score, 0) / list.length) : 0 };
+    });
+    // الآياتُ المجتازة في كلّ السور
+    let passedAll = 0;
+    let knownAll = 0;
+    for (const [k, recs] of Object.entries(progress)) {
+      if (!k.endsWith(`:${riwayah}`)) continue;
+      for (const r of Object.values(recs)) {
+        knownAll++;
+        if (r.passed) passedAll++;
+      }
+    }
+    return { n, mastery, ayahsToday, minutesToday, week, passedAll, knownAll };
+  }, [sessions, progress, riwayah]);
 
-  const tiles = [
-    { id: 'lessons' as const, label: 'دروس التجويد', sub: lessons == null ? 'تُجلب…' : `${lessons} درسًا`, Icon: IconLessons },
-    { id: 'reports' as const, label: 'تقارير أدائك', sub: sessions.length ? `${sessions.length} جلسة` : 'تبدأ بأوّل تسميع', Icon: IconChart },
-    { id: 'settings' as const, label: 'الإعدادات', sub: 'المرتبة والسماع', Icon: IconSliders },
-    { id: 'help' as const, label: 'مساعدة', sub: 'كيف يعمل التطبيق', Icon: IconHelp },
+  const actions = [
+    { id: 'recite' as const, label: 'التلاوة', Icon: LuMic },
+    { id: 'academy' as const, label: 'التجويد', Icon: LuGraduation, sub: lessons == null ? '' : `${lessons}` },
+    { id: 'memorize' as const, label: 'التحفيظ', Icon: LuStar },
+    { id: 'reports' as const, label: 'التقارير', Icon: LuChart },
   ];
 
   return (
-    <div className="space-y-5 fade-up">
-      {/* الترحيب وزرُّ التلاوة */}
-      <section className="relative overflow-hidden rounded-3xl border border-brand-600/30 bg-gradient-to-b from-brand-700 to-brand-600 p-5 text-sand shadow-raise">
-        <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-l from-transparent via-gold-500 to-transparent" />
-        <span aria-hidden className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-gold-500/10 blur-2xl" />
-        <p className="font-quran text-[26px] leading-tight">مرحبًا بك</p>
-        <p className="mt-1.5 text-[12.5px] leading-relaxed text-sand-dim">
-          لنبدأ رحلةَ تحسين تلاوتك — تُقاس مدودُك وغُننُك وحروفُك على جهازك، بلا إنترنت.
-        </p>
+    <div className="fade-up space-y-4">
+      {/* الترحيب */}
+      <section className="relative -mx-4 -mt-6 overflow-hidden bg-brand-700 px-4 pb-6 pt-4 text-sand sm:-mx-5 sm:px-5">
+        <span aria-hidden className="pointer-events-none absolute -start-16 -top-16 h-48 w-48 rounded-full bg-gold-500/10 blur-3xl" />
+        <div className="mx-auto max-w-[640px]">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[11.5px] text-sand/70">السلام عليكم</p>
+              <p className="mt-0.5 font-quran text-[24px] leading-tight">أهلًا بك</p>
+            </div>
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sand/10 text-sand/80">
+              <LuBell className="h-5 w-5" />
+            </span>
+          </div>
 
-        <Button
-          size="lg"
-          className="mt-4 w-full !bg-sand !bg-none !text-brand-700 hover:!bg-sand-dim"
-          onClick={() => setActiveTab('practice')}
-        >
-          <IconMic className="h-5 w-5" /> ابدأ التلاوة الآن
-        </Button>
-
-        <p className="mt-2.5 text-center text-[10.5px] text-sand-dim">
-          {data
-            ? scope === 'surah'
-              ? `${data.meta.name} — السورة كاملة`
-              : `${data.meta.name} — الآية ${selectedAyah}`
-            : 'اختر السورة من تبويب التمرين'}
-          {modelStatus === 'ready' ? ' · السماع الذكي جاهز' : ''}
-        </p>
-      </section>
-
-      {/* آخر نتيجة — إن وُجدت */}
-      {last ? (
-        <Card tone={last.passed ? 'mint' : 'warn'} className="flex items-center gap-4">
-          <Ring value={last.score} size={84} tone={last.passed ? 'mint' : 'warn'} />
-          <div className="min-w-0 flex-1">
-            <p className="text-[11px] text-slate-400">آخرُ تسميع</p>
-            <p className="mt-0.5 truncate font-quran text-[18px] text-slate-100">
-              {last.surahName} — الآية {last.ayah}
+          {/* مستوى الإتقان العام */}
+          <div className="mt-4 rounded-3xl bg-sand/[0.07] p-4 ring-1 ring-gold-500/25">
+            <p className="text-center text-[11.5px] text-sand/75">مستوى الإتقان العام</p>
+            <div className="mt-3 flex justify-center">
+              <Ring
+                value={stat.mastery ?? 0}
+                size={132}
+                tone={stat.mastery == null ? 'warn' : stat.mastery >= PASS_SCORE ? 'mint' : 'warn'}
+                label={stat.mastery == null ? 'لا تمرينَ بعد' : undefined}
+                onDark
+              />
+            </div>
+            <p className="mt-2.5 text-center text-[11px] text-sand/75">
+              {stat.mastery == null
+                ? 'سجّل أوّل تلاوةٍ ليُحسب لك'
+                : stat.mastery >= 85
+                  ? 'ممتاز .. استمرّ في التقدّم'
+                  : stat.mastery >= PASS_SCORE
+                    ? 'جيّد .. وتمرينٌ أكثرُ يرفعه'
+                    : 'راجع ملاحظاتِ آخر تلاوة'}
             </p>
-            <p className="mt-1 text-[11px] leading-relaxed text-slate-300">
-              {last.passed ? 'اجتزتها' : `لم تبلغ حدّ الاجتياز (${PASS_SCORE}٪)`}
-              {last.lahnJaliy ? ` · ${last.lahnJaliy} لحنٌ جليّ` : ''}
-              {mastery != null ? ` · معدّلك ${mastery}%` : ''}
+            <button
+              type="button"
+              onClick={() => go('recite')}
+              className="mt-3.5 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-mint-500 text-[14px] font-semibold text-sand shadow-raise transition hover:bg-mint-600 active:scale-[0.985]"
+            >
+              <LuPlay className="h-[18px] w-[18px]" /> ابدأ التلاوة الآن
+            </button>
+            <p className="mt-2 text-center text-[10px] text-sand/65">
+              {data ? (scope === 'surah' ? `${data.meta.name} — السورة كاملة` : `${data.meta.name} — الآية ${selectedAyah}`) : 'اختر السورة من المصحف'}
+              {modelStatus === 'ready' ? ' · السماع جاهز' : ''}
             </p>
           </div>
-          {result ? (
-            <Button variant="ghost" size="sm" onClick={() => setActiveTab('result')}>
-              التفاصيل
-            </Button>
-          ) : null}
-        </Card>
-      ) : null}
+        </div>
+      </section>
 
-      {/* الاختصارات */}
-      <div className="grid grid-cols-2 gap-3">
-        {tiles.map((t) => (
+      {/* إجراءاتٌ سريعة */}
+      <div className="grid grid-cols-4 gap-2.5">
+        {actions.map((a) => (
           <button
-            key={t.id}
+            key={a.id}
             type="button"
-            onClick={() => setActiveTab(t.id)}
-            className="group flex flex-col items-center gap-2 rounded-2xl border border-line bg-ink-900 p-4 text-center shadow-panel transition hover:border-brand-500/50 hover:bg-brand-500/[0.05] active:scale-[0.985]"
+            onClick={() => go(a.id)}
+            className="flex flex-col items-center gap-1.5 rounded-2xl border border-line bg-ink-900 px-1 py-3 shadow-panel transition hover:border-gold-500/50 hover:bg-gold-500/[0.06] active:scale-[0.98]"
           >
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-gold-500/40 bg-gold-500/10 text-brand-500 transition group-hover:bg-gold-500/20">
-              <t.Icon className="h-6 w-6" />
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-500/[0.08] text-brand-500">
+              <a.Icon className="h-5 w-5" />
             </span>
-            <span className="text-[12.5px] font-semibold text-slate-100">{t.label}</span>
-            <span className="text-[10px] text-slate-400">{t.sub}</span>
+            <span className="text-[11px] font-semibold text-slate-100">{a.label}</span>
           </button>
         ))}
       </div>
 
-      <Panel title="كيف يحكم عليك التطبيق" subtitle="ثلاثُ طبقاتٍ لكلّ تلاوة">
-        <ol className="space-y-2.5">
-          {[
-            ['أهي الآية؟', 'نموذجٌ قرآنيٌّ يكتب حروفَ ما تلوتَ، فيُعرف أقرأتَ هذه الآية أم غيرَها أم كلامًا ليس من القرآن.'],
-            ['أيُّ حرفٍ وبأيّ حركة؟', 'نموذجُ الحروف يعرض على صوتك الحركاتِ الثلاث وما يُشبه كلَّ حرف، فيُعلَّم إبدالُ الحرف وتغييرُ الحركة.'],
-            ['كم مقدارُ المدّ والغنّة؟', 'محرّكُ الأحكام يقيس زمنَ كل كلمةٍ بأوجهها الجائزة في مرتبتك، ويقارنك بقارئٍ معتمد.'],
-          ].map(([t, d], i) => (
-            <li key={i} className="flex gap-3 rounded-2xl border border-line bg-ink-850 p-3">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-500 font-brand text-[12px] font-bold text-ink-900">
-                {i + 1}
-              </span>
-              <span className="min-w-0">
-                <b className="block text-[12.5px] text-slate-100">{t}</b>
-                <span className="mt-0.5 block text-[11px] leading-relaxed text-slate-400">{d}</span>
-              </span>
-            </li>
-          ))}
-        </ol>
-      </Panel>
+      {/* جلسة اليوم */}
+      <Card className="flex items-center gap-3.5">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gold-500/15 text-gold-200">
+          <LuBook className="h-6 w-6" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] text-slate-400">جلسة اليوم</p>
+          <p className="mt-0.5 text-[13px] font-semibold text-slate-100">
+            {stat.ayahsToday ? `${stat.ayahsToday} آية · ${stat.minutesToday || 1} دقيقة تقريبًا` : 'لم تبدأ بعد'}
+          </p>
+        </div>
+        <button type="button" onClick={() => go('memorize')} className="shrink-0 rounded-xl border border-brand-500/40 bg-brand-500/[0.07] px-3 py-2 text-[11px] font-semibold text-brand-500 transition hover:bg-brand-500/[0.13]">
+          متابعة الحفظ
+        </button>
+      </Card>
+
+      {/* إحصاءُ النشاط — من الجلسات المحفوظة */}
+      <Card>
+        <div className="mb-3 flex items-baseline justify-between">
+          <p className="text-[12px] font-semibold text-slate-100">نشاطُ الأسبوع</p>
+          <button type="button" onClick={() => go('reports')} className="text-[10.5px] font-semibold text-brand-600">
+            التقرير الكامل
+          </button>
+        </div>
+        {stat.n ? (
+          <>
+            <div className="flex items-end justify-between gap-1.5" style={{ height: 92 }}>
+              {stat.week.map((d, i) => (
+                <div key={i} className="flex min-w-0 flex-1 flex-col items-center justify-end gap-1">
+                  <div
+                    className={`w-full rounded-t-md transition-[height] duration-700 ${d.n ? (d.avg >= PASS_SCORE ? 'bg-mint-400' : 'bg-gold-500') : 'bg-ink-700'}`}
+                    style={{ height: d.n ? `${Math.max(6, (d.avg / 100) * 68)}px` : '4px' }}
+                    title={d.n ? `${d.label}: ${d.avg}% من ${d.n} جلسة` : `${d.label}: لا تمرين`}
+                  />
+                  <span className="truncate text-[9px] text-slate-400">{d.label}</span>
+                </div>
+              ))}
+            </div>
+            <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+              <Mini label="جلسات" value={stat.n} />
+              <Mini label="آياتٌ اجتزتها" value={stat.passedAll} />
+              <Mini label="أيامُ تمرين" value={new Set(sessions.map((s) => new Date(s.at).toDateString())).size} />
+            </div>
+          </>
+        ) : (
+          <p className="py-3 text-center text-[11.5px] leading-relaxed text-slate-400">
+            لا نشاطَ بعد — يُرسم هذا من تمرينك أنت، ولا نعرض أرقامًا لم تصنعها.
+          </p>
+        )}
+      </Card>
+    </div>
+  );
+}
+
+function Mini({ label, value }: { label: string; value: number | string }) {
+  return (
+    <div className="rounded-xl bg-ink-850 px-2 py-2">
+      <div className="font-brand text-[16px] font-bold leading-none text-brand-500" dir="ltr">
+        {value}
+      </div>
+      <div className="mt-1 text-[9.5px] text-slate-400">{label}</div>
     </div>
   );
 }
