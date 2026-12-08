@@ -22,6 +22,7 @@
     "sync:tadabbur": "node scripts/sync-tadabbur.mjs",
     "test:harakat": "tsx scripts/test-harakat.ts",
     "test:regression": "tsx scripts/test-regression.ts",
+    "test:acoustics": "tsx scripts/test-acoustics.ts",
     "lessons": "tsx scripts/build-lessons.mjs"
   },
   "dependencies": {
