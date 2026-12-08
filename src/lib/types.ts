@@ -439,6 +439,22 @@ export interface AlignmentResult {
   };
   /** لم يُسمع في التسجيل كلامٌ أصلًا (صمتٌ أو ضجيجُ محيط) — انظر audio.speechPresence */
   noSpeech?: boolean;
+  /**
+   * الطبقةُ الأولى: وصفُ صلاحية التسجيل للحكم (انظر audio-quality.ts).
+   * `verdict: 'unusable'` يعني أنّ المحرّك **امتنع** عن الحكم على الحروف
+   * والمقادير: لا خطأَ يُنسب للقارئ، ولا اجتيازَ يُمنح — إنّما يُطلب تسجيلٌ أصلح.
+   */
+  audio?: {
+    verdict: 'good' | 'fair' | 'unusable';
+    snrDb: number;
+    peakDb: number;
+    clipRatio: number;
+    narrowBand: boolean;
+    reasons: string[];
+    advice: string | null;
+  };
+  /** امتنع المحرّكُ عن الحكم (جودةُ التسجيل) — الدرجةُ والاجتيازُ لا معنى لهما */
+  abstained?: boolean;
   /** زمن الكلام المقاس في التسجيل (م.ث) — ٠ إن كان صمتًا أو ضجيجًا */
   speechMs?: number;
   /** نسبة كلمات الآية التي سُمعت / نسبة المسموع الذي من الآية (عند السماع بالألفاظ) */

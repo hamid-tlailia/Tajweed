@@ -9,6 +9,7 @@ import { alignWordsCtc } from './aligner';
 import { LAHN_JALIY, LAHN_KIND, harakatNote, harakatSkipReason, lahnLetterIndex, type HarakatFlag, type HarakatOutcome } from './harakat';
 import { mapAsrToTarget, type AsrResult, type AsrSpan } from './quran-asr';
 import { energyEnvelope, speechPresence } from './audio';
+import { analyzeAudioQuality, shouldAbstain } from './audio-quality';
 import { buildCoach } from './coach';
 import { ayahLabel, classifyUtterance, loadCorpus, utteranceTokens } from './corpus';
 import { editClose, normalizeForMatch, scoreTranscriptMatch, textCheckOf } from './match';
@@ -143,6 +144,13 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
    * بوّابةُ النصّ وبوّابةُ الأزمنة.
    */
   const noSpeech = !input.demo && !presence.hasSpeech;
+  /**
+   * صلاحيةُ التسجيل للحكم (الطبقةُ الأولى). إن لم يصلح امتنع المحرّكُ عن
+   * نسبة خطأٍ إلى القارئ: فالقصُّ والضجيجُ يُلفّقان أخطاءً لم تقع، والإنذارُ
+   * الكاذب في تطبيقٍ قرآنيٍّ أضرُّ من فوات خطأ.
+   */
+  const audioQ = input.demo ? null : analyzeAudioQuality(samples);
+  const abstained = !!audioQ && shouldAbstain(audioQ);
 
   let engine: EngineId = 'offline-dtw';
   let perWord: { midMs: number; conf: number }[] | null = null;
@@ -681,6 +689,8 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
   }
   // واللحنُ الجليّ يُقيّد الدرجة: لا تبلغ حدَّ الاجتياز بحرفٍ أُحيل إلى غيره
   if (lahnJaliySure.length) overallScore = Math.min(overallScore, 55);
+  // الامتناع: لا درجةَ تُعرض ولا اجتياز — التسجيلُ نفسُه لا يصلح للحكم
+  if (abstained) overallScore = 0;
   const coach = buildCoach(
     alignWords,
     overallScore,
@@ -730,13 +740,25 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
     textVerifiedByLikelihood: likelihoodVerified,
     textUnavailable,
     noSpeech: noSpeechGate,
+    audio: audioQ
+      ? {
+          verdict: audioQ.verdict,
+          snrDb: Math.round(audioQ.snrDb * 10) / 10,
+          peakDb: Math.round(audioQ.peakDb * 10) / 10,
+          clipRatio: Math.round(audioQ.clipRatio * 10000) / 10000,
+          narrowBand: audioQ.narrowBand,
+          reasons: audioQ.reasons,
+          advice: audioQ.advice,
+        }
+      : undefined,
+    abstained,
     speechMs: Math.round(presence.speechMs),
     textRecall,
     textPrecision,
     textKind,
     heardOf,
     overallScore,
-    verdict: verdictFor(overallScore, lahnJaliySure.length),
+    verdict: abstained ? 'تعذّر الحكم — التسجيل لا يصلح' : verdictFor(overallScore, lahnJaliySure.length),
     durationMs,
     words: alignWords,
     demo: !!input.demo,
@@ -751,8 +773,16 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
     paceOfTartil: Number.isFinite(paceOfTartil) ? paceOfTartil : undefined,
     reference: opts.reference ? { ...opts.reference } : undefined,
     tips: coach.tips,
-    summary: coach.summary,
-    passed: coach.passed,
+    /**
+     * خلاصةُ الامتناع تُقال حيث يكون السببُ في التسجيل نفسِه (قصٌّ أو ضجيجٌ
+     * أو مستوًى هامد). وأمّا «لم يُسمع كلام» فله خلاصتُه المبنيّة في المدرّب،
+     * وهي أوضحُ للقارئ، فلا تُستبدل.
+     */
+    summary:
+      abstained && !noSpeechGate
+        ? `لم يُحكم على هذه التلاوة: ${audioQ?.reasons[0] ?? 'التسجيل لا يصلح للحكم'} ${audioQ?.advice ?? ''}`.trim()
+        : coach.summary,
+    passed: abstained ? false : coach.passed,
     instant: !!opts.fast,
   };
 }

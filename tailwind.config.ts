@@ -25,6 +25,11 @@ const config: Config = {
   content: ['./src/**/*.{ts,tsx}'],
   theme: {
     extend: {
+      // مقاساتٌ وسيطة يستعملها التصميم (أيقونةُ ١٨px ومقبضُ المفتاح)
+      spacing: {
+        '4.5': '1.125rem',
+        '5.5': '1.375rem',
+      },
       colors: {
         ink: {
           950: varColor('--c-ink-950'),

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { lessonCount, loadLessons } from '@/lib/lessons';
 import { PASS_SCORE } from '@/lib/types';
 import { useTahqiq } from '@/store';
-import { LuBell, LuBook, LuChart, LuGraduation, LuMic, LuPlay, LuStar } from './icons';
+import { LuBell, LuBook, LuChart, LuGraduation, LuMic, LuPlay, LuStar, LuUser } from './icons';
 import { Card, Ring } from './ui';
 
 const DAY_AR = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
@@ -72,55 +72,75 @@ export default function HomePanel() {
 
   return (
     <div className="fade-up space-y-4">
-      {/* الترحيب */}
-      <section className="relative -mx-4 -mt-6 overflow-hidden bg-brand-700 px-4 pb-6 pt-4 text-sand sm:-mx-5 sm:px-5">
+      {/* الترحيب — شريطٌ أخضرُ داكن، تتدلّى عليه بطاقةُ الإتقان العاجيّة */}
+      <section className="relative -mx-4 -mt-6 overflow-hidden bg-brand-700 px-4 pb-16 pt-4 text-sand sm:-mx-5 sm:px-5">
         <span aria-hidden className="pointer-events-none absolute -start-16 -top-16 h-48 w-48 rounded-full bg-gold-500/10 blur-3xl" />
-        <div className="mx-auto max-w-[640px]">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-[11.5px] text-sand/70">السلام عليكم</p>
-              <p className="mt-0.5 font-quran text-[24px] leading-tight">أهلًا بك</p>
-            </div>
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sand/10 text-sand/80">
-              <LuBell className="h-5 w-5" />
-            </span>
+        <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.16]">
+          <defs>
+            <pattern id="tq-home-stars" width="22" height="22" patternUnits="userSpaceOnUse">
+              <path d="M11 3 L12.9 9.1 L19 11 L12.9 12.9 L11 19 L9.1 12.9 L3 11 L9.1 9.1 Z" fill="none" stroke="rgb(var(--c-gold-500))" strokeWidth="0.5" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#tq-home-stars)" />
+        </svg>
+        <div className="relative mx-auto flex max-w-[640px] items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[11.5px] text-sand/70">السلام عليكم</p>
+            <p className="mt-0.5 font-quran text-[24px] leading-tight">أهلًا بك</p>
           </div>
-
-          {/* مستوى الإتقان العام */}
-          <div className="mt-4 rounded-3xl bg-sand/[0.07] p-4 ring-1 ring-gold-500/25">
-            <p className="text-center text-[11.5px] text-sand/75">مستوى الإتقان العام</p>
-            <div className="mt-3 flex justify-center">
-              <Ring
-                value={stat.mastery ?? 0}
-                size={132}
-                tone={stat.mastery == null ? 'warn' : stat.mastery >= PASS_SCORE ? 'mint' : 'warn'}
-                label={stat.mastery == null ? 'لا تمرينَ بعد' : undefined}
-                onDark
-              />
-            </div>
-            <p className="mt-2.5 text-center text-[11px] text-sand/75">
-              {stat.mastery == null
-                ? 'سجّل أوّل تلاوةٍ ليُحسب لك'
-                : stat.mastery >= 85
-                  ? 'ممتاز .. استمرّ في التقدّم'
-                  : stat.mastery >= PASS_SCORE
-                    ? 'جيّد .. وتمرينٌ أكثرُ يرفعه'
-                    : 'راجع ملاحظاتِ آخر تلاوة'}
-            </p>
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
-              onClick={() => go('recite')}
-              className="mt-3.5 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-mint-500 text-[14px] font-semibold text-sand shadow-raise transition hover:bg-mint-600 active:scale-[0.985]"
+              onClick={() => go('reports')}
+              aria-label="تقاريرُ أدائك"
+              className="flex h-10 w-10 items-center justify-center rounded-xl bg-sand/10 text-sand/85 transition hover:bg-sand/20"
             >
-              <LuPlay className="h-[18px] w-[18px]" /> ابدأ التلاوة الآن
+              <LuBell className="h-5 w-5" />
             </button>
-            <p className="mt-2 text-center text-[10px] text-sand/65">
-              {data ? (scope === 'surah' ? `${data.meta.name} — السورة كاملة` : `${data.meta.name} — الآية ${selectedAyah}`) : 'اختر السورة من المصحف'}
-              {modelStatus === 'ready' ? ' · السماع جاهز' : ''}
-            </p>
+            <button
+              type="button"
+              onClick={() => go('settings')}
+              aria-label="الإعدادات"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-gold-500/50 bg-sand/10 text-gold-500 transition hover:bg-sand/20"
+            >
+              <LuUser className="h-5 w-5" />
+            </button>
           </div>
         </div>
       </section>
+
+      {/* مستوى الإتقان العام — بطاقةٌ عاجيّةٌ تعلو الشريطَ الأخضر */}
+      <div className="-mt-12 rounded-[28px] border border-gold-500/35 bg-ink-900 p-4 shadow-raise">
+        <p className="text-center text-[11.5px] font-semibold text-slate-300">مستوى الإتقان العام</p>
+        <div className="mt-3 flex justify-center">
+          <Ring
+            value={stat.mastery ?? 0}
+            size={132}
+            tone={stat.mastery == null ? 'warn' : stat.mastery >= PASS_SCORE ? 'mint' : 'warn'}
+            label={stat.mastery == null ? 'لا تمرينَ بعد' : undefined}
+          />
+        </div>
+        <p className="mt-2.5 text-center text-[11px] text-slate-400">
+          {stat.mastery == null
+            ? 'سجّل أوّل تلاوةٍ ليُحسب لك'
+            : stat.mastery >= 85
+              ? 'ممتاز .. استمرّ في التقدّم'
+              : stat.mastery >= PASS_SCORE
+                ? 'جيّد .. وتمرينٌ أكثرُ يرفعه'
+                : 'راجع ملاحظاتِ آخر تلاوة'}
+        </p>
+        <button
+          type="button"
+          onClick={() => go('recite')}
+          className="mt-3.5 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-brand-500 text-[14px] font-semibold text-sand shadow-raise transition hover:bg-brand-600 active:scale-[0.985]"
+        >
+          <LuPlay className="h-[18px] w-[18px]" /> ابدأ التلاوة الآن
+        </button>
+        <p className="mt-2 text-center text-[10px] text-slate-400">
+          {data ? (scope === 'surah' ? `${data.meta.name} — السورة كاملة` : `${data.meta.name} — الآية ${selectedAyah}`) : 'اختر السورة من المصحف'}
+          {modelStatus === 'ready' ? ' · السماع جاهز' : ''}
+        </p>
+      </div>
 
       {/* إجراءاتٌ سريعة */}
       <div className="grid grid-cols-4 gap-2.5">
@@ -129,12 +149,12 @@ export default function HomePanel() {
             key={a.id}
             type="button"
             onClick={() => go(a.id)}
-            className="flex flex-col items-center gap-1.5 rounded-2xl border border-line bg-ink-900 px-1 py-3 shadow-panel transition hover:border-gold-500/50 hover:bg-gold-500/[0.06] active:scale-[0.98]"
+            className="flex flex-col items-center gap-1.5 rounded-2xl border border-gold-500/25 bg-brand-500 px-1 py-3 text-sand shadow-panel transition hover:border-gold-500/60 hover:bg-brand-600 active:scale-[0.98]"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-500/[0.08] text-brand-500">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sand/10 text-gold-500">
               <a.Icon className="h-5 w-5" />
             </span>
-            <span className="text-[11px] font-semibold text-slate-100">{a.label}</span>
+            <span className="text-[11px] font-semibold text-sand">{a.label}</span>
           </button>
         ))}
       </div>

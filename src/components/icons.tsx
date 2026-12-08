@@ -204,3 +204,27 @@ export const LuWaves = (p: IconProps) => (
     <path d="M2 16c1.5 0 1.5 3 3 3s1.5-3 3-3 1.5 3 3 3 1.5-3 3-3 1.5 3 3 3 1.5-3 3-3" />
   </Svg>
 );
+export const LuUser = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="8" r="3.6" />
+    <path d="M4.5 20.2a7.5 7.5 0 0 1 15 0" />
+  </Svg>
+);
+export const LuAlert = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 3.6 2.8 19.4h18.4L12 3.6Z" />
+    <path d="M12 10v4" />
+    <circle cx="12" cy="16.9" r="0.6" fill="currentColor" />
+  </Svg>
+);
+export const LuFlag = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M5.5 21V3.8h11l-2 3.6 2 3.6h-11" />
+  </Svg>
+);
+export const LuThumbDown = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M7.5 3.5h7.8a2 2 0 0 1 2 1.6l1 5.4a2 2 0 0 1-2 2.4h-4l.8 3.4a2 2 0 0 1-1.9 2.5h-.5l-3.2-5.9" />
+    <rect x="3" y="3.5" width="4" height="9.4" rx="1.2" />
+  </Svg>
+);

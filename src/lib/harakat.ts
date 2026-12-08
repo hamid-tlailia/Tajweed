@@ -231,7 +231,12 @@ export function harakatNote(f: HarakatFlag): string {
         f.want === 'ض' && f.heard === 'ظ'
           ? ' — والضادُ تخرج من حافّة اللسان مع ما يليها من الأضراس، لا من طرفه كالظاء'
           : '';
-      return `قرأتَ ${said} مكان ${LETTER_NAME[f.want ?? ''] ?? ''} «${f.want}»${dad}`;
+      /**
+       * الحرفُ الصحيح: `want` إن جاء، وإلّا `letter` — فالعَلامةُ قد تأتي بلا
+       * `want` من إصداراتٍ أقدمَ من النموذج، ولا يُعرض للقارئ «undefined».
+       */
+      const right = f.want || f.letter;
+      return `قرأتَ ${said} مكان ${LETTER_NAME[right] ?? 'الحرف'} «${right}»${dad}`;
     }
     case 'del':
       return `حذفتَ ${name} «${L}»`;

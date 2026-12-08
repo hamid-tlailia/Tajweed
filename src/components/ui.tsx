@@ -1,5 +1,7 @@
 'use client';
 
+import { useTahqiq } from '@/store';
+
 import { useState } from 'react';
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from 'react';
 import type { WordStatus } from '@/lib/types';
@@ -91,8 +93,8 @@ const btnBase =
   'inline-flex items-center justify-center gap-2 rounded-2xl font-semibold transition active:scale-[0.985] disabled:opacity-45 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950';
 const btnVariants: Record<BtnVariant, string> = {
   primary: 'bg-gradient-to-b from-brand-400 to-brand-600 text-ink-900 shadow-raise hover:from-brand-500 hover:to-brand-700',
-  ghost: 'border border-brand-500/45 bg-brand-500/[0.07] text-brand-500 hover:bg-brand-500/[0.13]',
-  quiet: 'border border-line bg-ink-850 text-slate-200 hover:bg-ink-800',
+  ghost: 'btn-ghost border border-brand-500/45 bg-brand-500/[0.07] text-brand-500 hover:bg-brand-500/[0.13]',
+  quiet: 'btn-quiet border border-line bg-ink-850 text-slate-200 hover:bg-ink-800',
   danger: 'border border-danger-500/50 bg-danger-500/10 text-danger-400 hover:bg-danger-500/[0.18]',
 };
 const btnSizes = { sm: 'h-9 px-3.5 text-[11.5px]', md: 'h-11 px-5 text-[13px]', lg: 'h-14 px-6 text-[15px]' };
@@ -662,6 +664,34 @@ export function Segmented<T extends string>({
           {o.label}
         </button>
       ))}
+    </div>
+  );
+}
+
+/**
+ * مكبّرُ خطّ المصحف: زرّا «−» و«+» ونسبةٌ بينهما.
+ *
+ * يغيّر `quranFontScale` نفسَه الذي في الإعدادات (من ٨٠٪ إلى ١٦٠٪ بخطوة ١٠٪)،
+ * ويُحفظ على الجهاز، فيسري على المصحف وعلى كلمات التسميع معًا.
+ */
+export function FontStepper({ className = '', label = 'حجم الخطّ' }: { className?: string; label?: string }) {
+  const scale = useTahqiq((s) => s.quranFontScale);
+  const setScale = useTahqiq((s) => s.setQuranFontScale);
+  const step = (d: number) => setScale(Math.round((scale + d) * 100) / 100);
+  const btn =
+    'flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-ink-850 text-[17px] font-bold leading-none text-slate-100 transition hover:bg-ink-800 disabled:opacity-40';
+  return (
+    <div className={`flex items-center gap-1.5 rounded-2xl border border-line bg-ink-900 px-2 py-1.5 shadow-panel ${className}`}>
+      <span className="px-1 text-[10.5px] font-semibold text-slate-400">{label}</span>
+      <button type="button" onClick={() => step(-0.1)} disabled={scale <= 0.8} aria-label="صغّر خطّ المصحف" className={btn}>
+        −
+      </button>
+      <span className="min-w-[38px] text-center font-brand text-[11px] font-semibold text-slate-200" dir="ltr">
+        {Math.round(scale * 100)}%
+      </span>
+      <button type="button" onClick={() => step(0.1)} disabled={scale >= 1.6} aria-label="كبّر خطّ المصحف" className={btn}>
+        +
+      </button>
     </div>
   );
 }

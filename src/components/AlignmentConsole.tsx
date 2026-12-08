@@ -11,7 +11,7 @@ import { TEXT_GATE_OK } from '@/lib/match';
 import { fmtSec, fmtTime, waveThemeColors } from '@/lib/util';
 import { useTahqiq } from '@/store';
 import RuleBadges from './RuleBadges';
-import { LuCalendar, LuChart, LuTarget } from './icons';
+import { LuAlert, LuCalendar, LuChart, LuCheck, LuTarget } from './icons';
 import { Badge, IconPause, IconPlay, IconWaveEmpty, Panel, Ring, ScreenHeader, Stat, StatusBadge } from './ui';
 
 const MAX_ROWS = 500;
@@ -355,8 +355,38 @@ export default function AlignmentConsole() {
     <div className="fade-up">
       <ScreenHeader title="تقرير الجلسة" onBack={() => setActiveTab('recite')} />
 
+      {/* الامتناعُ عن الحكم: التسجيلُ نفسُه لا يصلح — فلا درجةَ ولا اتّهام */}
+      {result.abstained ? (
+        <div className="mx-auto mb-3 max-w-[640px] rounded-3xl border border-warn-500/55 bg-warn-500/[0.10] p-4">
+          <p className="flex items-center gap-2 text-[12.5px] font-semibold text-warn-500">
+            <LuAlert className="h-4.5 w-4.5" /> لم يُحكم على هذه التلاوة
+          </p>
+          <ul className="mt-2 space-y-1.5">
+            {(result.audio?.reasons ?? []).map((r, i) => (
+              <li key={i} className="text-[12px] leading-relaxed text-slate-200">
+                · {r}
+              </li>
+            ))}
+          </ul>
+          {result.audio?.advice ? <p className="mt-2 text-[12px] font-semibold text-slate-100">{result.audio.advice}</p> : null}
+          <p className="mt-2 text-[10.5px] leading-relaxed text-slate-400">
+            لم يُنسب إليك خطأٌ ولم تُمنح درجة: الحكمُ على الحروف من تسجيلٍ كهذا رجمٌ بالغيب، وأن نسكت خيرٌ من أن
+            نتّهمك بما لم تقع فيه.
+          </p>
+        </div>
+      ) : null}
+
       {/* بطاقةُ الدرجة — حلقةٌ واحدة، وتحتها الدقّتان والمخالفات، ثم إجراءان حقيقيّان */}
-      <div className="mx-auto mb-3 max-w-[640px] overflow-hidden rounded-3xl border border-brand-700/60 bg-gradient-to-b from-brand-800 to-brand-900 p-5 text-sand shadow-raise">
+      {/* ختمُ الاجتياز — كما في التصميم: علامةٌ خضراءُ فوق البطاقة */}
+      {result.passed && !result.abstained ? (
+        <div className="relative z-10 mx-auto -mb-6 flex max-w-[640px] justify-center">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full border-4 border-ink-950 bg-mint-500 text-sand shadow-raise">
+            <LuCheck className="h-6 w-6" />
+          </span>
+        </div>
+      ) : null}
+
+      <div className="mx-auto mb-3 max-w-[640px] overflow-hidden rounded-3xl border border-brand-700/60 bg-gradient-to-b from-brand-800 to-brand-900 p-5 pt-7 text-sand shadow-raise">
         <div className="flex items-center gap-4">
           <Ring value={result.overallScore} size={104} tone={scoreTone} label="الدرجة الكلية" onDark />
           <div className="min-w-0 flex-1">
@@ -403,6 +433,9 @@ export default function AlignmentConsole() {
             تقاريرُ أدائك
           </button>
         </div>
+        {/* أداءُ الجلسات الأخيرة — من الجلسات المحفوظة وحدها */}
+        <SessionTrend />
+
         <p className="mt-2.5 text-center text-[9.5px] text-sand/55">تُحفظ كلُّ جلسةٍ على جهازك وحده، وتظهر في التقارير فورًا.</p>
       </div>
 
@@ -641,6 +674,23 @@ export default function AlignmentConsole() {
           sub={result.demo ? 'محاكاة للتجربة — بلا ميكروفون' : 'على جهازك دون إنترنت'}
         />
       </div>
+
+      {/* جودةُ التسجيل حين تكون على ضعفٍ: يُقال ما قد يُضعف الحكم */}
+      {result.audio && result.audio.verdict === 'fair' && !result.abstained ? (
+        <div className="mt-3 rounded-xl border border-gold-500/40 bg-gold-500/[0.08] p-3.5">
+          <h4 className="text-[11px] font-semibold text-gold-500">في التسجيل ما قد يُضعف الحكم</h4>
+          <ul className="mt-1.5 space-y-1">
+            {result.audio.reasons.map((r, i) => (
+              <li key={i} className="text-[10.5px] leading-relaxed text-slate-300">
+                · {r}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-1.5 font-brand text-[9.5px] text-slate-400" dir="ltr">
+            SNR {result.audio.snrDb} dB · peak {result.audio.peakDb} dBFS · clip {(result.audio.clipRatio * 100).toFixed(2)}%
+          </p>
+        </div>
+      ) : null}
 
       {/* التوقيت الدقيق: يُقال للقارئ من أين جاءت حدودُ كلماته */}
       {result.preciseTiming ? (
@@ -1116,6 +1166,48 @@ export default function AlignmentConsole() {
         </div>
       </details>
       </Panel>
+    </div>
+  );
+}
+
+/**
+ * أداءُ الجلسات الأخيرة: خطٌّ من درجاتِ ما حُفظ على الجهاز، لا رسمٌ زخرفيّ.
+ * فإن لم تكن إلا جلسةٌ واحدةٌ قيل ذلك ولم يُرسم خطٌّ من نقطةٍ واحدة.
+ */
+function SessionTrend() {
+  const sessions = useTahqiq((s) => s.sessions);
+  const last = sessions.slice(-8);
+  if (last.length < 2) {
+    return (
+      <p className="mt-3 rounded-2xl bg-sand/[0.06] px-3 py-2.5 text-center text-[10.5px] text-sand/70">
+        يُرسم خطُّ الأداء بعد جلستين فأكثر — ولا نرسم خطًّا من نقطةٍ واحدة.
+      </p>
+    );
+  }
+  const w = 280;
+  const h = 54;
+  const pts = last.map((s, i) => {
+    const x = (i / (last.length - 1)) * (w - 10) + 5;
+    const y = h - 6 - (Math.max(0, Math.min(100, s.score)) / 100) * (h - 14);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  });
+  return (
+    <div className="mt-3 rounded-2xl bg-sand/[0.06] p-3">
+      <p className="mb-1.5 text-[10.5px] text-sand/75">أداءُ آخر {last.length} جلسات</p>
+      <svg viewBox={`0 0 ${w} ${h}`} className="h-[54px] w-full" aria-hidden>
+        <polyline
+          points={pts.join(' ')}
+          fill="none"
+          stroke="rgb(var(--c-mint-400))"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        {pts.map((p, i) => {
+          const [x, y] = p.split(',').map(Number);
+          return <circle key={i} cx={x} cy={y} r="2.6" fill="rgb(var(--c-gold-500))" />;
+        })}
+      </svg>
     </div>
   );
 }
