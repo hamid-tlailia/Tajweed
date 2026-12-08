@@ -307,27 +307,16 @@ export default function AlignmentConsole() {
           : textCheck === 'weak'
             ? 'لم تُجتز — لم يتبيّن نصّ الآية كاملًا'
             : 'لم تُجتز — المقروء ليس نصَّ الآية';
-  const passTitle = result.reciter
-    ? result.passed
-      ? 'اجتزت الآية بمطابقة القارئ المعتمد'
-      : textOk
-        ? !result.reciter.passed
-          ? 'لم تبلغ مطابقة القارئ حدّ الاجتياز'
-          : 'لم تُجتز — درجتك الذاتية دون الحدّ'
-        : textCheck === 'unverified'
-          ? textUnavailable
-            ? 'لم تُجتز — لم يتبيّن اللفظ (الأزمنة للعرض فقط)'
-            : 'نتيجةٌ أوّلية — لم يُتحقَّق من النصّ بعد'
-          : textFailTitle
-    : result.passed
-      ? 'اجتزت الآية'
-      : textOk
-        ? 'لم تُجتز بعد'
-        : textCheck === 'unverified'
-          ? textUnavailable
-            ? 'لم تُجتز — لم يتبيّن اللفظ (الأزمنة للعرض فقط)'
-            : 'نتيجةٌ أوّلية — لم يُتحقَّق من النصّ بعد'
-          : textFailTitle;
+  /** عنوانُ الحكم — من تلاوتك وحدها، لا من مطابقة قارئ */
+  const passTitle = result.passed
+    ? 'اجتزت الآية'
+    : textOk
+      ? 'لم تُجتز بعد'
+      : textCheck === 'unverified'
+        ? textUnavailable
+          ? 'لم تُجتز — لم يتبيّن اللفظ (الأزمنة للعرض فقط)'
+          : 'نتيجةٌ أوّلية — لم يُتحقَّق من النصّ بعد'
+        : textFailTitle;
 
   const glossary = (() => {
     const seen = new Map<string, { label: string; note: string }>();
@@ -512,9 +501,8 @@ export default function AlignmentConsole() {
             <p className={`font-quran text-lg ${result.passed ? 'text-mint-300' : 'text-warn-300'}`}>
               {passTitle}
               <span className="ms-2 font-brand text-base">
-                {result.reciter ? `${result.reciter.matchPct}%` : `${result.overallScore}%`}
+                {result.overallScore}%
               </span>
-              {result.reciter ? <span className="ms-1.5 font-brand text-xs text-slate-400">(درجتك الذاتية {result.overallScore}%)</span> : null}
             </p>
             <p className="mt-1.5 text-[12px] leading-relaxed text-slate-300">{result.summary}</p>
             {result.instant ? (
@@ -574,106 +562,77 @@ export default function AlignmentConsole() {
                 : textCheck === 'unverified'
                   ? `شرط الاجتياز: أن يتبيّن نصّ الآية بالسماع الذكي، ثم درجة ${PASS_SCORE}٪ فأكثر.`
                   : `شرط الاجتياز أولًا: أن يكون المقروء هو الآية المختارة (تطابق النصّ ${Math.round(100 * TEXT_GATE_OK)}٪ فأكثر) — ثم الدرجة ${PASS_SCORE}٪.`
-              : result.reciter
-                ? `حدّ الاجتياز: مطابقة القارئ المعتمد ${PASS_SCORE}٪ (مطابقتك ${result.reciter.matchPct}٪) ودرجتك الذاتية ${PASS_SCORE}٪ (درجتك ${result.overallScore}٪). حاذِ أزمنة كلماتك بأزمنته وأتمم المدود بمقاديرها، ثم أعد التلاوة.`
-                : `حدّ الاجتياز ${PASS_SCORE}٪. أعد التلاوة بعد إصلاح الملاحظات أعلاه.`}
+              : `حدّ الاجتياز ${PASS_SCORE}٪. أعد التلاوة بعد إصلاح الملاحظات أعلاه.`}
           </p>
         ) : null}
       </div>
 
-      {/* التحكيم: مقارنة بالقارئ المعتمد */}
-      {result.reciter ? (
-        <div className="mb-3 rounded-2xl border border-brand-500/40 bg-brand-500/[0.07] p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-quran text-base text-brand-200">
-              المقارنة بالقارئ المعتمد — {result.reciter.refLabel}
-            </h3>
-            <span className="font-brand text-2xl font-bold leading-none text-brand-300">{result.reciter.matchPct}%</span>
-          </div>
-          <p className="mt-1 text-[10.5px] leading-relaxed text-slate-400">
-            {result.reciter.anchored
-              ? 'الآية قصيرةٌ أو كلماتها مدودٌ لازمة، فقُورنت أزمنتُك بأزمنة القارئ كما هي تقريبًا (لا تُستخرج سرعتك من الكلمة المقيسة نفسها)'
-              : `قورنت أزمنة كلماتك بأزمنة القارئ بعدلة سرعةٍ محدودة حول سرعته (أنت ≈${(result.reciter.rawScale ?? result.reciter.scale).toFixed(2)}× من زمنه)`}{' '}
-            — فمن حافظ على نسقه في المدود والغنن والتمطيط طابقه، وتُراعى الأوجه الجائزة.
+      {/* أحكامُ التجويد المقيسة من الصوت: الغُنّةُ زمنًا، والقلقلةُ انفجارًا */}
+      {result.ruleChecks && result.ruleChecks.length ? (
+        <div className="mt-3 rounded-xl border border-line bg-ink-850/60 p-3.5">
+          <h4 className="text-[11.5px] font-semibold text-slate-100">
+            أحكامُ التجويد المقيسة من صوتك
+            <span className="ms-2 text-[10px] font-normal text-slate-400">
+              {result.ruleChecks.filter((r) => r.verdict === 'ok').length} مؤكَّدةً ·{' '}
+              {result.ruleChecks.filter((r) => r.verdict === 'unknown').length} لم تتبيّن
+            </span>
+          </h4>
+          <ul className="mt-2 space-y-1.5">
+            {result.ruleChecks.map((r, i) => (
+              <li
+                key={i}
+                className={`flex flex-wrap items-baseline gap-x-2 gap-y-1 rounded-lg border px-2.5 py-1.5 ${
+                  r.verdict === 'missing'
+                    ? 'border-danger-500/45 bg-danger-500/[0.07]'
+                    : r.verdict === 'short'
+                      ? 'border-warn-500/45 bg-warn-500/[0.07]'
+                      : r.verdict === 'unknown'
+                        ? 'border-line bg-ink-900/50'
+                        : 'border-mint-500/40 bg-mint-500/[0.06]'
+                }`}
+              >
+                <span className="font-quran text-[17px] text-slate-100">{r.word}</span>
+                <Badge tone={r.verdict === 'missing' ? 'danger' : r.verdict === 'short' ? 'warn' : r.verdict === 'unknown' ? 'slate' : 'mint'}>
+                  {r.label}
+                </Badge>
+                <span className="w-full text-[11px] leading-relaxed text-slate-300">{r.note}</span>
+                {r.rule === 'ghunna' && r.verdict !== 'unknown' ? (
+                  <span className="font-brand text-[9.5px] text-slate-400" dir="ltr">
+                    {r.measured} / {r.expected} ms · conf {r.confidence}
+                  </span>
+                ) : null}
+                {r.rule === 'qalqala' && r.verdict !== 'unknown' ? (
+                  <span className="font-brand text-[9.5px] text-slate-400" dir="ltr">
+                    burst {r.measured} dB (min {r.expected})
+                  </span>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-[10px] leading-relaxed text-slate-400">
+            الغُنّةُ يُقاس زمنُ الصوت الأنفيّ فيها، والقلقلةُ يُقاس انفجارُ الحرف الساكن بعد إطباقه. وهذا القياسُ
+            <b className="text-slate-200"> يُؤكّد ولا يتّهم</b>: عُوير على تلاوةِ الشيخ الحصري فتبيّن أنّ غيابَ
+            الدليل الصوتيّ لا يدلّ على تركِ الحكم — فما لم يظهر يُقال «لم يتبيّن»، ولا يُنسب إليك خطأ ولا تُنقص درجتُك.
           </p>
-          {result.reciter.note ? (
-            <p className="mt-1.5 rounded-lg border border-warn-500/40 bg-warn-500/10 px-2.5 py-1.5 text-[10.5px] leading-relaxed text-warn-300">
-              {result.reciter.note}
-            </p>
-          ) : null}
-          {(() => {
-            const worst = [...result.reciter!.perWord].filter((p) => p.sim < 0.6).sort((a, b) => a.sim - b.sim).slice(0, 6);
-            if (!worst.length) {
-              return (
-                <p className="mt-2 text-[11px] text-mint-300">
-                  لا مخالفات ظاهرة على نسق القارئ — أزمنتك قريبة من أزمنته في كل الكلمات.
-                </p>
-              );
-            }
-            return (
-              <div className="mt-2.5 space-y-1.5">
-                <p className="text-[10px] text-slate-500">أبعد الكلمات عن نسق القارئ (زمنك ← زمنه بعدلة السرعة):</p>
-                {worst.map((p) => (
-                  <div
-                    key={p.index}
-                    className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg border border-line/70 bg-ink-900/50 px-2.5 py-1.5"
-                  >
-                    <span className="font-quran text-base text-brand-100">{p.word}</span>
-                    <span className="font-brand text-[10px] text-slate-300" dir="ltr">
-                      {fmtSec(p.userMs)} ← {fmtSec(p.scaledRefMs)}
-                    </span>
-                    <span
-                      className={`font-brand text-[10px] font-semibold ${p.userMs < 70 ? 'text-danger-300' : p.userMs < p.scaledRefMs ? 'text-warn-300' : 'text-warn-300'}`}
-                    >
-                      {p.userMs < 70 ? 'لم تُسمع' : p.userMs < p.scaledRefMs ? 'أقصر من زمن القارئ ↓' : 'أطول من زمن القارئ ↑'}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            );
-          })()}
         </div>
       ) : null}
 
-      {/* playback bar */}
-      <div className="flex items-center gap-3 rounded-xl border border-line bg-ink-850/70 p-3">
-        <button
-          onClick={togglePlay}
-          aria-label={playing ? 'إيقاف مؤقت' : 'تشغيل'}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-brand-500/60 bg-brand-500/15 text-brand-300 transition hover:bg-brand-500/25"
-        >
-          {playing ? <IconPause className="h-5 w-5" /> : <IconPlay className="h-5 w-5" />}
-        </button>
-        <canvas ref={canvasRef} className="h-14 min-w-0 flex-1 rounded-md bg-ink-950/70" />
-        <div className="shrink-0 text-start font-brand text-[10px] leading-tight text-slate-500">
-          <div dir="ltr">{fmtTime(result.durationMs)}</div>
-          <div className="mt-0.5 text-slate-400">
-            {activeWord >= 0 ? `كلمة ${Math.min(activeWord + 1, result.words.length)}/${result.words.length}` : `${result.words.length} كلمة`}
-          </div>
+      {/* جودةُ التسجيل حين تكون على ضعفٍ: يُقال ما قد يُضعف الحكم */}
+      {result.audio && result.audio.verdict === 'fair' && !result.abstained ? (
+        <div className="mt-3 rounded-xl border border-gold-500/40 bg-gold-500/[0.08] p-3.5">
+          <h4 className="text-[11px] font-semibold text-gold-500">في التسجيل ما قد يُضعف الحكم</h4>
+          <ul className="mt-1.5 space-y-1">
+            {result.audio.reasons.map((r, i) => (
+              <li key={i} className="text-[10.5px] leading-relaxed text-slate-300">
+                · {r}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-1.5 font-brand text-[9.5px] text-slate-400" dir="ltr">
+            SNR {result.audio.snrDb} dB · peak {result.audio.peakDb} dBFS · clip {(result.audio.clipRatio * 100).toFixed(2)}%
+          </p>
         </div>
-        <button
-          onClick={() => setAlertOn(!alertOn)}
-          title={alertOn ? 'التنبيه بالاهتزاز والصوت عند المخالفة: مفعّل' : 'التنبيه بالاهتزاز والصوت: متوقف'}
-          aria-label="تنبيه المخالفات"
-          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border text-sm transition ${
-            alertOn ? 'border-brand-500/60 bg-brand-500/15 text-brand-300' : 'border-line bg-ink-900/60 text-slate-600'
-          }`}
-        >
-          📳
-        </button>
-      </div>
-
-      <div className="mt-3 grid grid-cols-2 gap-2.5 md:grid-cols-4">
-        <Stat label="الدرجة الكلية" value={`${result.overallScore}%`} tone={scoreTone} sub="يجمع دقةَ النطق وصحةَ المدود والغنن" />
-        <Stat label="مطابقة ما قرأته" value={matchValue} tone={matchTone} sub={matchSub} />
-        <Stat label="مدة التلاوة" value={fmtTime(result.durationMs)} sub={`مرتبة ${TEMPO_META[result.tempo]?.label ?? 'ترتيل'}`} />
-        <Stat
-          label="طريقة التقييم"
-          value={<span className="text-[13px]">{engineLabel(result)}</span>}
-          tone="slate"
-          sub={result.demo ? 'محاكاة للتجربة — بلا ميكروفون' : 'على جهازك دون إنترنت'}
-        />
-      </div>
+      ) : null}
 
       {/* جودةُ التسجيل حين تكون على ضعفٍ: يُقال ما قد يُضعف الحكم */}
       {result.audio && result.audio.verdict === 'fair' && !result.abstained ? (
@@ -1057,15 +1016,6 @@ export default function AlignmentConsole() {
                 </td>
                 <td className="px-3 py-2">
                   <StatusBadge status={w.status} unheard={w.textHeard === false} unverified={textUnavailable} />
-                  {(() => {
-                    const rc = result.reciter?.perWord[i];
-                    if (!rc || !rc.dir || rc.dir === 'ok') return null;
-                    return (
-                      <span className="mt-1 block whitespace-nowrap text-[9.5px] text-warn-300" title="المقارنة بأزمنة القارئ المعتمد">
-                        {rc.dir === 'short' ? 'القارئ: أقصر منه ↓' : rc.dir === 'long' ? 'القارئ: أطول منه ↑' : 'القارئ: لم تُسمع'}
-                      </span>
-                    );
-                  })()}
                 </td>
                 <td className="px-3 py-2">
                   {openRow === i ? (

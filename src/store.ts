@@ -177,30 +177,14 @@ export function refKey(surahId: number, ayah: number, reciterId: string): string
 }
 
 /**
- * ضمُّ التحكيم بالقارئ المعتمد إلى نتيجة التلاوة: تُقارن كلماتها بأزمنته، وتُحمل
- * المقارنة في النتيجة. فإن كان «الاجتياز بمطابقة القارئ» مفعّلًا فلا تُجاز الآية إلا
- * إذا اجتازت **الدرجة الذاتية ومطابقة القارئ معًا** — فلا تُجاز تلاوةٌ خالفت القارئ
- * بيّنًا وإن حسُنت درجتُها الذاتية (ولا العكس).
+ * التحكيمُ بقارئٍ معيَّن **أُزيل من الحكم**.
+ *
+ * كان الاجتيازُ يُشترط فيه أن تُطابق أزمنةُ كلماتك أزمنةَ قارئٍ بعينه؛ وهذا
+ * ليس من علم الأداء في شيء: القارئان المتقنان يختلفان في السرعة والوقف
+ * والنفَس، والمقاديرُ إنّما تُقاس بالحركات لا بزمن فلان. فصار الحكمُ على
+ * تلاوتك من حروفك وحركاتك ومقاديرك وحدها، ويبقى القارئُ حيث ينفع: سماعُ
+ * الآية قبل التلاوة، وشواهدُ الدروس، وقياسُ سرعتك لاقتراح المرتبة.
  */
-function withReference(
-  result: AlignmentResult,
-  ref: RefAlignment | undefined,
-  reciter: ReciterProfile,
-  tau: number,
-  tempo: Tempo,
-  useGate: boolean,
-): AlignmentResult {
-  if (!ref || result.demo) return result;
-  // لا تُعتمد مطابقة القارئ للاجتياز إلا إذا تحقّق السماع من نصّ الآية؛ الأزمنة وحدها للتشخيص.
-  const verdictOk = timingVerdictAllowed(result.textCheck, result.textUnavailable);
-  const cmp = compareWithReciter(result.words, ref, tau, verdictOk, ref.label, result.textCheck, {
-    tempo,
-    refPace: reciter.pace,
-    textUnavailable: result.textUnavailable,
-  });
-  if (!cmp) return result;
-  return { ...result, reciter: cmp, passed: useGate ? result.passed && cmp.passed && verdictOk : result.passed };
-}
 
 interface TahqiqStore {
   surahs: SurahMeta[];
@@ -575,37 +559,11 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
   },
 
   applyReference: () => {
-    const { result, selectedSurahId, selectedAyah, scope, tau, tempo, useReciterGate, refCache, progress, riwayah } = get();
-    if (!result || result.demo || scope !== 'ayah') return;
-    if (result.targetKey !== `${selectedSurahId}:ayah:${selectedAyah}`) return;
-    const { reciter } = get().referenceOf();
-    const ref = refCache[refKey(selectedSurahId, selectedAyah, reciter.id)];
-    if (!ref) return;
-    // النتيجة الأصلية (بلا تحكيم) هي أساس الضمّ — فلا يتراكم تحكيمٌ على تحكيم
-    const base: AlignmentResult = result.selfPassed === undefined ? result : { ...result, passed: result.selfPassed, reciter: undefined };
-    let final: AlignmentResult = { ...withReference(base, ref, reciter, tau, tempo, useReciterGate), selfPassed: base.passed };
-    const key = `${selectedSurahId}:${riwayah}`;
-    const prev = progress[key]?.[selectedAyah];
-    let nextProgress = progress;
-    const setPassed = (passed: boolean) => {
-      nextProgress = {
-        ...progress,
-        [key]: {
-          ...(progress[key] ?? {}),
-          [selectedAyah]: { ...(prev ?? { bestScore: result.overallScore, lastScore: result.overallScore, at: 0 }), passed, at: Date.now() },
-        },
-      };
-      saveProgress(nextProgress);
-    };
-    if (final.passed && !prev?.passed) {
-      setPassed(true);
-      final = { ...final, progressGranted: true };
-    } else if (!final.passed && prev?.passed && result.progressGranted) {
-      // أجازت الدرجةُ الذاتية الآيةَ قبل أن يحضر المرجع، ثم خالفته التلاوة: يُسحب الاجتياز
-      setPassed(false);
-      final = { ...final, progressGranted: false };
-    }
-    set({ result: final, progress: nextProgress });
+    /**
+     * لم يعد المرجعُ يُحكِّم شيئًا: كان يُضمّ إلى النتيجة فيُجيز أو يسحب
+     * الاجتياز بمطابقة قارئ، وقد أُزيل ذلك. وبقي المرجعُ لإضاءة الكلمات مع
+     * صوت القارئ ولقياس سرعتك (اقتراحُ المرتبة)، وكلاهما لا يُحكم به.
+     */
   },
 
   init: async () => {
@@ -750,17 +708,16 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
       set({ result: null, activeWord: -1 });
       return;
     }
-    const { selectedSurahId, selectedAyah, scope, riwayah, tempo, tau, progress, useReciterGate, refCache } = get();
+    const { selectedSurahId, selectedAyah, scope, riwayah, progress, refCache } = get();
 
-    // التحكيم بالقارئ المعتمد: إن وُجد مرجعٌ لهذه الآية فتُقارن به تلاوةُ المستخدم،
-    // ويُشترط للاجتياز (إن كان مفعّلًا) أن تجتاز الدرجةُ الذاتية ومطابقةُ القارئ معًا.
-    // وإن لم يكن المرجع جاهزًا بعدُ هُيِّئ في الخلفية وضُمّ إلى النتيجة متى جهز.
+    // مرجعُ القارئ لا يُحكِّم شيئًا: يُهيَّأ في الخلفية لإضاءة الكلمات مع صوته
+    // ولقياس سرعتك (اقتراحُ المرتبة) — والاجتيازُ من حروفك ومقاديرك وحدها.
     const { reciter } = get().referenceOf();
     let final: AlignmentResult = { ...result, selfPassed: result.passed };
     let needRef = false;
     if (!result.demo && scope === 'ayah') {
       const ref = refCache[refKey(selectedSurahId, selectedAyah, reciter.id)];
-      if (ref) final = { ...withReference(result, ref, reciter, tau, tempo, useReciterGate), selfPassed: result.passed };
+      // لا تحكيمَ بقارئ: المرجعُ يُحفظ لإضاءة الكلمات مع صوته ولقياس السرعة لا للاجتياز
       needRef = !ref || ref.quality === 'fast';
     }
 
@@ -769,8 +726,7 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
       const key = `${selectedSurahId}:${riwayah}`;
       const prev = progress[key]?.[selectedAyah];
       const passed = final.passed || !!prev?.passed;
-      // اجتيازٌ منحته هذه النتيجة الآن (لم يكن قبلها) — فإن جاء مرجعُ القارئ بعدها
-      // فخالفته التلاوة سُحب (applyReference)؛ فالمرجع هو الفيصل متى حضر.
+      // اجتيازٌ منحته هذه النتيجة الآن (لم يكن قبلها) — ولا يُسحب بعدها بمرجع قارئ.
       final = { ...final, progressGranted: final.passed && !prev?.passed };
       const rec: AyahRecord = {
         bestScore: Math.max(prev?.bestScore ?? 0, final.overallScore),

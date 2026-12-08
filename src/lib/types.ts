@@ -455,6 +455,21 @@ export interface AlignmentResult {
   };
   /** امتنع المحرّكُ عن الحكم (جودةُ التسجيل) — الدرجةُ والاجتيازُ لا معنى لهما */
   abstained?: boolean;
+  /**
+   * أحكامُ التجويد المقيسة من الصوت نفسِه (الغُنّة والقلقلة) — انظر
+   * `tajweed-acoustics.ts`. وما تعذّر قياسُه يُردّ `unknown` ولا يُنسب خطأً.
+   */
+  ruleChecks?: {
+    index: number;
+    word: string;
+    rule: 'ghunna' | 'qalqala' | 'madd';
+    label: string;
+    verdict: 'ok' | 'short' | 'missing' | 'long' | 'unknown';
+    measured: number;
+    expected: number;
+    confidence: number;
+    note: string;
+  }[];
   /** زمن الكلام المقاس في التسجيل (م.ث) — ٠ إن كان صمتًا أو ضجيجًا */
   speechMs?: number;
   /** نسبة كلمات الآية التي سُمعت / نسبة المسموع الذي من الآية (عند السماع بالألفاظ) */

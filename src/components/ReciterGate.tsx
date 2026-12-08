@@ -24,8 +24,6 @@ export default function ReciterGate() {
   const refEval = useTahqiq((s) => s.refEval);
   const refCache = useTahqiq((s) => s.refCache);
   const evaluateReciter = useTahqiq((s) => s.evaluateReciter);
-  const useGate = useTahqiq((s) => s.useReciterGate);
-  const setUseGate = useTahqiq((s) => s.setUseReciterGate);
   const choice = useTahqiq((s) => s.referenceChoice);
   const style = useTahqiq((s) => s.recitationStyle);
   const setChoice = useTahqiq((s) => s.setReferenceChoice);
@@ -44,8 +42,8 @@ export default function ReciterGate() {
 
   return (
     <Panel
-      title="القارئ المرجعي — مرجعُ كل تحليل"
-      subtitle="تُقاس تلاوتك دائمًا إلى قارئٍ معتمد يُختار بحسب مرتبتك ونوع التلاوة — ولو لم تختر شيخًا"
+      title="القارئ — للسماع والتعلّم"
+      subtitle="يُسمَع منه نصُّ الآية وتُضاء كلماتُها مع صوته، وتُقاس به سرعتُك لاقتراح المرتبة — ولا يُحكم بتلاوته على تلاوتك"
     >
       {/* نوع التلاوة */}
       {styles.length > 1 ? (
@@ -168,43 +166,17 @@ export default function ReciterGate() {
               تلاوة {cached.label}
               {cached.quality === 'fast' ? ' (بقياس الصوت — يُدقَّق بالسماع الذكي متى جُهِّز)' : ''}.
             </p>
-            {useGate ? <Badge tone="mint">الاجتياز بمطابقة القارئ: مفعّل</Badge> : <Badge tone="slate">الاجتياز بمطابقة القارئ: متوقف</Badge>}
           </div>
           <p className="mt-1.5 text-[10.5px] leading-relaxed text-slate-400">
-            بعد كل تسجيل تُقارن أزمنة كلماتك بأزمنته بعدلة سرعةٍ محدودة حول سرعته — فمن حافظ على نسقه في المدود والغنن
-            طابقه، ومن خالف ظهرت مخالفته في كلمتها (وتُراعى الأوجه الجائزة كقصر العارض).
+            تُستعمل أزمنتُه لإضاءة الكلمات مع صوته ولقياس سرعتك وحدها. ولا تُحاكَم تلاوتُك إلى تلاوته: المتقنان
+            يختلفان في السرعة والنفَس والوقف، والمقاديرُ تُقاس بالحركات لا بزمن قارئٍ بعينه.
           </p>
         </div>
       ) : null}
 
-      {/* مفتاح التحكيم */}
-      <button
-        type="button"
-        onClick={() => setUseGate(!useGate)}
-        role="switch"
-        aria-checked={useGate}
-        className="mt-3.5 flex w-full items-center justify-between gap-3 rounded-xl border border-line bg-ink-850/60 px-3.5 py-3 text-start transition hover:border-brand-600/40"
-      >
-        <span className="min-w-0">
-          <span className="block text-[11.5px] font-semibold text-slate-200">الاجتياز بمطابقة القارئ المعتمد</span>
-          <span className="mt-0.5 block text-[10px] leading-relaxed text-slate-500">
-            عند التفعيل: لا تُجاز الآية إلا إذا بلغت درجتُك الذاتية ومطابقتُك للقارئ كلتاهما {PASS_SCORE}٪ فأكثر (متى
-            حضر مرجع الآية). عند الإيقاف: تُعرض المطابقة للاستئناس ويعود الحكم للدرجة الذاتية — وتبقى سرعة القارئ
-            مسطرتَها في الحالين.
-          </span>
-        </span>
-        <span className={`relative h-6 w-11 shrink-0 rounded-full transition ${useGate ? 'bg-mint-500' : 'bg-ink-700'}`}>
-          <span
-            className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${
-              useGate ? 'start-[22px]' : 'start-0.5'
-            }`}
-          />
-        </span>
-      </button>
-
       {!scopeOk ? (
         <p className="mt-3 rounded-xl border border-warn-500/40 bg-warn-500/10 px-3 py-2.5 text-[10.5px] leading-relaxed text-warn-300">
-          التحكيم كلمةً كلمة متاح في وضع «آية واحدة» — وأما مسطرة السرعة فحاضرةٌ في كل وضع.
+أزمنةُ القارئ تُقاس في وضع «آية واحدة» — وأما مسطرة السرعة فحاضرةٌ في كل وضع.
         </p>
       ) : (
         <p className="mt-3 text-[10px] leading-relaxed text-slate-500">

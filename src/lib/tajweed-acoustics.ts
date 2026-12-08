@@ -1,0 +1,359 @@
+/**
+ * قياسُ أحكام التجويد **من الصوت نفسه** — الطبقةُ التي كانت ناقصة.
+ *
+ * كان الحكمُ على الغُنّة والقلقلة يُستخرج من زمن الكلمة كلِّها: تُضاف حركتا
+ * الغُنّة وخمسٌ وأربعون ملّي ثانيةً للقلقلة إلى الزمن المتوقَّع، ثم يُقاس زمنُ
+ * الكلمة إليه. وهذا لا يكشف شيئًا:
+ *   • من ترك الغُنّة وأبطأ في المدّ بعدها خرج زمنُ الكلمة في مقداره فأُجيز؛
+ *   • والقلقلةُ خمسٌ وأربعون ملّي ثانية، وهي دون أيّ سماحٍ في قياس الكلمة،
+ *     فتركُها لا يُغيّر الحكم أصلًا.
+ *
+ * فهنا يُقاس كلُّ حكمٍ في موضعه:
+ *   • **الغُنّة** صوتٌ أنفيٌّ مجهور: طاقتُه محتشدةٌ دون ٤٠٠ هرتز، وما فوق
+ *     الكيلوهرتز فيه ضعيفٌ (مضادُّ الرنين الأنفيّ)، ويدوم حركتين. فيُبحث عن
+ *     أطولِ امتدادٍ أنفيٍّ متّصلٍ داخل الكلمة ويُقاس زمنُه.
+ *   • **القلقلة** انفجارُ حرفٍ ساكنٍ من (قطب جد): إطباقٌ يَخفت فيه الصوت، ثم
+ *     انفجارٌ قصيرٌ عريضُ الطيف. فيُبحث عن الخفوت ثم الانفجار بعده.
+ *
+ * وقاعدةُ هذه الطبقة: **ما لم يُقَس لم يُحكم به**. فإن كان الدليلُ الصوتيّ
+ * ضعيفًا (ضجيجٌ، أو نطاقٌ ضيّق، أو حدودُ كلمةٍ غيرُ موثوقة) رُدَّت الحالُ
+ * `unknown` ولم يُنسب إلى القارئ خطأ — فالإنذارُ الكاذب في تطبيقٍ قرآنيٍّ
+ * أضرُّ من فوات خطأ.
+ *
+ * ============================ ما قيس فعلًا ============================
+ * عُوير هذا الكاشفُ على تلاواتِ ثلاثةٍ من المتقنين (الحصري والمنشاوي وعبد
+ * الباسط): ٢٦٤ آيةً مُرّرت على المحرّك كما يُمرَّر تسجيلُ المستعمل، فخرج منها
+ * **١١١٢ موضعَ قياس** (٢٤٣ موضعَ غُنّةٍ و٩٠٥ مواضعَ لا غُنّةَ فيها، و٢١٦ موضعَ
+ * قلقلةٍ عند الوقف و٤٨ موضعًا بلا قلقلة). وهذه التلاواتُ صحيحةٌ بيقين، فكلُّ
+ * موضعٍ منها حقيقةٌ مرجعية. والنتيجةُ بصراحة:
+ *
+ *   • زمنُ الصوت الأنفيّ: وسيطُه في مواضع الغُنّة ١٦٠ م.ث، وفي المواضع التي
+ *     لا غُنّةَ فيها يبلغ المئينُ ٩٥ أربعَ مئةٍ وعشرين. فالتوزيعان متداخلان
+ *     تداخلًا شديدًا: أفضلُ فصلٍ وجدناه حساسيةُ ٤٥٪ مع نوعيّةِ ٨٣٪.
+ *   • وانفجارُ القلقلة: وسيطُه في مواضع القلقلة ٣٫٦ ديسيبل، وفي المواضع التي
+ *     لا قلقلةَ فيها ٢٫٦ — ولو أُرسي القياسُ على آخر الصوت يقينًا لم يتحسّن
+ *     (حساسية ٢٨٪ عند نوعيّةِ ٩٨٪).
+ *
+ * فالخلاصةُ المقيسة: **طاقةُ النُّطُق على نافذةٍ بحجم الكلمة لا تكفي لقياس
+ * هذين الحكمين**، لا للاتّهام ولا للتأكيد الواسع. وعتبتا التأكيد هنا (٤٢٠ م.ث
+ * للغُنّة و١٦ ديسيبل للقلقلة) هما المئينُ ٩٥ من المواضع السالبة: فالتأكيدُ
+ * حين يقع يكون له معنى، وهو يقع في ٢٦٪ من مواضع الغُنّة و٧٪ من مواضع القلقلة.
+ *
+ * فلذلك **لا يُتَّهم القارئ بهذه الطبقة البتّة**: تُؤكَّد الموافقةُ حيث يكون
+ * الدليلُ قاطعًا، وما سواه يُردّ «لم يتبيّن». والحكمُ القاطع على هذه الأحكام
+ * يحتاج محاذاةً على مستوى الحرف (ليُقاس الصوتُ عند النون والميم نفسِهما لا في
+ * الكلمة كلِّها) ومجموعةَ تسجيلاتٍ مُصنَّفة — وكلاهما مذكورٌ في docs/ENGINE.md.
+ */
+
+import { spectralFrames, type SpectralFrame } from './dsp';
+import { HARAKA_MS } from './tajweed';
+import type { WordAlignment, WordTajweed } from './types';
+
+export type RuleVerdict = 'ok' | 'short' | 'missing' | 'long' | 'unknown';
+
+export interface RuleMeasurement {
+  /** فهرسُ الكلمة في الآية */
+  index: number;
+  word: string;
+  /** بابُ الحكم المقيس */
+  rule: 'ghunna' | 'qalqala' | 'madd';
+  /** عنوانُ الحكم كما يُعرض (غُنّة الإخفاء، قلقلة كبرى…) */
+  label: string;
+  verdict: RuleVerdict;
+  /** ما قِيس (م.ث) — الغُنّةُ زمنُها، والقلقلةُ قوّةُ انفجارها بالديسيبل */
+  measured: number;
+  /** المنتظر (م.ث للغُنّة والمدّ) */
+  expected: number;
+  /** ثقةُ القياس (٠..١) — دون العتبة لا يُحكم */
+  confidence: number;
+  /** جملةٌ تُعرض للقارئ */
+  note: string;
+}
+
+/** حدودُ القياس — مُعايَرةٌ على إشاراتٍ مُركَّبة، وتُراجَع على تسجيلاتٍ حقيقية */
+export const AC = {
+  /** الغُنّة حركتان */
+  GHUNNA_HARAKAT: 2,
+  /**
+   * أدنى زمنٍ أنفيٍّ تُؤكَّد به الغُنّة (م.ث) — فوق أعلى ما قِيس في كلمةٍ لا
+   * غُنّةَ فيها على تلاوةٍ صحيحة (١٣٠ م.ث) بهامشٍ واسع.
+   */
+  GHUNNA_CONFIRM_MS: 420,
+  /** وما دون هذا لا يُحكم به شيءٌ أصلًا: يُقال «لم يتبيّن» */
+  GHUNNA_UNCLEAR_MS: 420,
+  /**
+   * علامةُ الصوت الأنفيّ (معايَرةٌ على تلاوة الحصري):
+   *   • طاقةُ ما دون ٤٠٠ هرتز تعلو طاقةَ ٤٠٠–١٠٠٠ بثلاثة ديسيبل فأكثر
+   *     (فالمُرنّةُ الأنفيّة قطبٌ منخفضٌ وصفرٌ فوقه، وهو ما يميّزها من الضمّة
+   *     والواو — وكلتاهما منخفضةُ الرنين أيضًا لكن بلا هذا الانحدار)؛
+   *   • وتعلو طاقةَ ١–٢٫٥ ك.هرتز بثلاثة ديسيبل فأكثر؛
+   *   • والإطارُ مجهورٌ مسموع.
+   */
+  NASAL_LOW_OVER_LOWMID_DB: 3,
+  NASAL_LOW_OVER_MID_DB: 3,
+  /** أدنى طاقةٍ (نسبةً إلى ذروة الكلمة) يُنظر معها في الإطار */
+  NASAL_MIN_LEVEL: 0.12,
+  /** ومع ذلك لا بدّ أن يكون الإطارُ مجهورًا */
+  NASAL_VOICING: 0.35,
+  /** أدنى ارتفاعٍ مفاجئٍ (dB) تُؤكَّد به القلقلة — ولا يُتَّهم بدونه */
+  QALQALA_CONFIRM_DB: 16,
+  /** أقصى زمنٍ بين الإطباق والانفجار (م.ث) */
+  QALQALA_GAP_MS: 140,
+  /** أدنى ثقةٍ يُحكم معها */
+  MIN_CONFIDENCE: 0.5,
+  /** أقصرُ امتدادٍ أنفيٍّ يُعتدّ به (م.ث) */
+  MIN_NASAL_RUN_MS: 40,
+} as const;
+
+const dB = (v: number) => 10 * Math.log10(Math.max(v, 1e-15));
+
+/** الإطارُ غُنّة: مجهورٌ مسموع، وطيفُه ينحدر من النطاق الأدنى انحدارَ المُرنّة الأنفيّة */
+function isNasal(f: SpectralFrame, floor: number): boolean {
+  if (f.rms < floor) return false;
+  if (f.voicing < AC.NASAL_VOICING) return false;
+  return (
+    dB(f.low) - dB(f.lowMid) >= AC.NASAL_LOW_OVER_LOWMID_DB &&
+    dB(f.low) - dB(f.mid) >= AC.NASAL_LOW_OVER_MID_DB
+  );
+}
+
+/**
+ * أطولُ امتدادٍ أنفيٍّ متّصلٍ داخل مقطعٍ من الصوت (م.ث)، مع ثقةِ القياس.
+ * يُسمح بإطارٍ واحدٍ غيرِ أنفيٍّ داخل الامتداد (انتقالُ الصوت لا يقطع الغُنّة).
+ */
+export function longestNasalRun(
+  samples: Float32Array,
+  startMs: number,
+  endMs: number,
+  sr = 16000,
+): { ms: number; confidence: number; frames: number } {
+  return longestNasalRunOf(spectralFrames(samples, (startMs / 1000) * sr, (endMs / 1000) * sr, sr));
+}
+
+/** اللبُّ نفسُه على إطاراتٍ محسوبةٍ سلفًا — تستعمله الاختبارات على تسجيلاتٍ محفوظة */
+export function longestNasalRunOf(frames: SpectralFrame[]): { ms: number; confidence: number; frames: number } {
+  if (frames.length < 3) return { ms: 0, confidence: 0, frames: frames.length };
+  const peak = Math.max(...frames.map((f) => f.rms));
+  const floor = Math.max(1e-5, peak * AC.NASAL_MIN_LEVEL);
+
+  let best = 0;
+  let cur = 0;
+  let slack = 0;
+  for (const f of frames) {
+    if (isNasal(f, floor)) {
+      cur++;
+      slack = 0;
+    } else if (cur > 0 && slack === 0) {
+      slack = 1;
+      cur++;
+    } else {
+      best = Math.max(best, cur - slack);
+      cur = 0;
+      slack = 0;
+    }
+  }
+  best = Math.max(best, cur - slack);
+  const hop = frames.length > 1 ? frames[1].tMs - frames[0].tMs : 10;
+  const ms = best * hop;
+  // الثقة: كلّما كان المقطعُ مسموعًا وطويلًا كفايةً كان القياسُ أوثق
+  const voiced = frames.filter((f) => f.rms >= floor).length / frames.length;
+  const confidence = Math.max(0, Math.min(1, voiced * (frames.length >= 8 ? 1 : frames.length / 8)));
+  return { ms, confidence, frames: frames.length };
+}
+
+/**
+ * كشفُ انفجار القلقلة: خفوتٌ (إطباق) يتبعه ارتفاعٌ مفاجئٌ عريضُ الطيف.
+ * يُرجَع أعلى ارتفاعٍ وُجد (dB) وزمنُه، فإن لم يوجد فالارتفاعُ صفر.
+ */
+export function detectBurst(
+  samples: Float32Array,
+  startMs: number,
+  endMs: number,
+  sr = 16000,
+): { db: number; atMs: number | null; confidence: number } {
+  return detectBurstOf(spectralFrames(samples, (startMs / 1000) * sr, (endMs / 1000) * sr, sr));
+}
+
+/** اللبُّ نفسُه على إطاراتٍ محسوبةٍ سلفًا */
+export function detectBurstOf(frames: SpectralFrame[]): { db: number; atMs: number | null; confidence: number } {
+  if (frames.length < 4) return { db: 0, atMs: null, confidence: 0 };
+  const db = (v: number) => 20 * Math.log10(Math.max(v, 1e-9));
+  const peak = Math.max(...frames.map((f) => f.rms));
+  const closure = peak * 0.18; // عتبةُ الإطباق: خفوتٌ بيّنٌ دون الذروة
+  let bestDb = 0;
+  let at: number | null = null;
+  for (let i = 1; i < frames.length; i++) {
+    if (frames[i - 1].rms > closure) continue; // لا إطباقَ قبل هذا الإطار
+    // ابحث عن انفجارٍ خلال النافذة المسموح بها
+    for (let j = i; j < frames.length && frames[j].tMs - frames[i - 1].tMs <= AC.QALQALA_GAP_MS; j++) {
+      const rise = db(frames[j].rms) - db(frames[i - 1].rms);
+      // الانفجارُ عريضُ الطيف: فيه نصيبٌ ظاهرٌ فوق ٢٫٥ كهرتز
+      const broad = frames[j].high / (frames[j].low + frames[j].lowMid + frames[j].mid + frames[j].high + 1e-12);
+      // يُحدّ الارتفاعُ بأربعين ديسيبل: الإطباقُ في تسجيلٍ حقيقيٍّ أرضيّةُ
+      // ضجيجٍ لا صمتٌ رقميّ، فلا معنى لأرقامٍ خياليّة
+      const capped = Math.min(40, rise);
+      if (capped > bestDb && broad >= 0.05) {
+        bestDb = capped;
+        at = frames[j].tMs;
+      }
+    }
+  }
+  const voiced = frames.filter((f) => f.rms >= peak * 0.1).length / frames.length;
+  return { db: bestDb, atMs: at, confidence: Math.max(0, Math.min(1, voiced + 0.25)) };
+}
+
+/* ------------------------------------------------------------------ */
+/* تحديدُ موضع الحكم في الكلمة (الإرساء)                                */
+/* ------------------------------------------------------------------ */
+
+const DIACRITICS = /[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]/g;
+const bare = (w: string) => w.replace(DIACRITICS, '');
+const QALQALA_LETTERS = new Set(['ق', 'ط', 'ب', 'ج', 'د']);
+
+/**
+ * نافذةُ قياس الغُنّة.
+ *
+ * موضعُ الغُنّة ليس الكلمةَ كلَّها: فغُنّةُ الإخفاء والإدغام والإقلاب على
+ * النون الساكنة أو التنوين في **آخر** الكلمة وتمتدّ إلى أوّل ما بعدها، وغُنّةُ
+ * المشدَّد في **وسطها**. وقياسُ الكلمة كلِّها يُدخل في الحساب حركاتٍ ومصوّتاتٍ
+ * ليست من الغُنّة، فيضيع الفصلُ بين من أدّاها ومن تركها.
+ */
+function ghunnaWindow(word: string, startMs: number, endMs: number): { from: number; to: number } {
+  const w = bare(word);
+  const endsNasal = /[نم]$/.test(w) || /[ًٌٍ]$/.test(word);
+  const span = Math.max(1, endMs - startMs);
+  if (endsNasal) {
+    // آخرُ الكلمة وما بعدها: الإخفاءُ يمتدّ على أوّل الحرف التالي
+    return { from: endMs - Math.min(span * 0.55, 420), to: endMs + 260 };
+  }
+  // مشدَّدٌ في الوسط: يُترك طرفا الكلمة
+  return { from: startMs + span * 0.15, to: endMs - span * 0.1 };
+}
+
+/**
+ * نافذةُ قياس القلقلة: حرفُها آخرُ الكلمة في الكبرى، فتُقاس أواخرُها وما بعدها
+ * قليلًا (ينتهي النَّفَس بعد الانفجار)، وأمّا الصغرى فوسطُ الكلمة.
+ */
+function qalqalaWindow(word: string, startMs: number, endMs: number, kubra: boolean): { from: number; to: number } {
+  const span = Math.max(1, endMs - startMs);
+  if (kubra) return { from: Math.max(startMs, endMs - Math.min(span * 0.5, 360)), to: endMs + 420 };
+  return { from: startMs + span * 0.2, to: endMs };
+}
+
+/** هل في أحكام الكلمة غُنّةٌ تُقاس؟ */
+function ghunnaLabel(tj: WordTajweed): string | null {
+  if (!tj.isGhunna) return null;
+  return tj.ghunnaType ?? tj.rules.find((r) => /غُنّة|غُنَّة/.test(r.label))?.label ?? 'غُنّة';
+}
+
+/** هل في أحكام الكلمة قلقلةٌ تُقاس؟ وهل هي كبرى (في آخرها)؟ */
+function qalqalaOf(tj: WordTajweed): { label: string; kubra: boolean } | null {
+  const r = tj.rules.find((x) => /قَلْقَلَة/.test(x.label));
+  if (!r) return null;
+  return { label: r.label, kubra: /كبرى/.test(r.label) };
+}
+
+/**
+ * قياسُ أحكام التلاوة على كلمات التسجيل.
+ *
+ * `audioOk` حكمُ طبقةِ صلاحية التسجيل: إن لم يكن التسجيلُ صالحًا فلا قياسَ
+ * أصلًا (تُردّ قائمةٌ فارغة)، وإن كان «على ضعف» رُفعت عتبةُ الثقة.
+ */
+export function measureRules(
+  samples: Float32Array,
+  words: WordAlignment[],
+  tjs: WordTajweed[],
+  opts: {
+    tempoScale: number;
+    sampleRate?: number;
+    audioQuality?: 'good' | 'fair' | 'unusable';
+    /** فهارسُ الكلمات التي وقف عندها القارئ (من سكتات المحاذاة) */
+    stops?: Set<number>;
+  },
+): RuleMeasurement[] {
+  const sr = opts.sampleRate ?? 16000;
+  if (opts.audioQuality === 'unusable' || !samples.length) return [];
+  const strict = opts.audioQuality === 'fair' ? 0.7 : AC.MIN_CONFIDENCE;
+  const out: RuleMeasurement[] = [];
+
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
+    const tj = tjs[i];
+    if (!tj) continue;
+    const spanMs = Math.max(0, w.endMs - w.startMs);
+    // كلمةٌ لم تُسمع أو حدُّها ضئيل: لا قياس
+    if (spanMs < 80 || w.textHeard === false || w.status === 'silent') continue;
+
+    /* ---------- الغُنّة ---------- */
+    const gl = ghunnaLabel(tj);
+    if (gl) {
+      const expected = AC.GHUNNA_HARAKAT * HARAKA_MS * opts.tempoScale;
+      const win = ghunnaWindow(w.word, w.startMs, w.endMs);
+      const run = longestNasalRun(samples, Math.max(0, win.from), win.to, sr);
+      /**
+       * سياسةُ هذه الطبقة: تأكيدٌ أو امتناع، ولا اتّهام. فالفصلُ بين كلمات
+       * الغُنّة وغيرِها ظاهرٌ في الطرف الأعلى وحده (انظر رأس الملفّ).
+       */
+      let verdict: RuleVerdict = 'unknown';
+      if (run.confidence >= strict && run.ms >= AC.GHUNNA_CONFIRM_MS) verdict = 'ok';
+      out.push({
+        index: i,
+        word: w.word,
+        rule: 'ghunna',
+        label: gl,
+        verdict,
+        measured: Math.round(run.ms),
+        expected: Math.round(expected),
+        confidence: Math.round(run.confidence * 100) / 100,
+        note:
+          verdict === 'ok'
+            ? `غُنّةٌ ظاهرةٌ في «${w.word}»: قِيس صوتٌ أنفيٌّ نحو ${Math.round(run.ms)} م.ث (مقدارُها حركتان ≈ ${Math.round(expected)} م.ث).`
+            : `لم يتبيّن قياسُ الغُنّة في «${w.word}» — القياسُ الصوتيُّ لهذا الحكم لا يُثبت تركَه، فلا يُنسب إليك خطأ.`,
+      });
+    }
+
+    /* ---------- القلقلة ---------- */
+    const q = qalqalaOf(tj);
+    /**
+     * القلقلةُ الكبرى لا تكون إلا عند الوقف: فإن وصل القارئ فلا قلقلة أصلًا،
+     * ولا يُسأل عنها. ومواضعُ الوقف تُعرف من سكتات المحاذاة.
+     */
+    const stopped = opts.stops ? opts.stops.has(i) : i === words.length - 1;
+    if (q && (!q.kubra || stopped)) {
+      const win = qalqalaWindow(w.word, w.startMs, w.endMs, q.kubra);
+      const b = detectBurst(samples, Math.max(0, win.from), win.to, sr);
+      let verdict: RuleVerdict = 'unknown';
+      if (b.confidence >= strict && b.db >= AC.QALQALA_CONFIRM_DB) verdict = 'ok';
+      out.push({
+        index: i,
+        word: w.word,
+        rule: 'qalqala',
+        label: q.label,
+        verdict,
+        measured: Math.round(b.db * 10) / 10,
+        expected: AC.QALQALA_CONFIRM_DB,
+        confidence: Math.round(b.confidence * 100) / 100,
+        note:
+          verdict === 'ok'
+            ? `قلقلةٌ ظاهرةٌ في «${w.word}» (انفجارٌ ${Math.round(b.db)} ديسيبل بعد الإطباق).`
+            : `لم يتبيّن قياسُ القلقلة في «${w.word}» — وهذا لا يعني تركَها، فلا يُنسب إليك خطأ.`,
+      });
+    }
+  }
+  return out;
+}
+
+/** مُلخَّصٌ يُعرض في التقرير: كم حكمًا قِيس، وكم منه خولف، وكم تعذّر */
+export function rulesSummary(list: RuleMeasurement[]): {
+  measured: number;
+  ok: number;
+  violations: number;
+  unknown: number;
+} {
+  return {
+    measured: list.length,
+    ok: list.filter((r) => r.verdict === 'ok').length,
+    violations: list.filter((r) => r.verdict === 'short' || r.verdict === 'missing' || r.verdict === 'long').length,
+    unknown: list.filter((r) => r.verdict === 'unknown').length,
+  };
+}

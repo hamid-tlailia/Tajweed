@@ -10,6 +10,7 @@ import { LAHN_JALIY, LAHN_KIND, harakatNote, harakatSkipReason, lahnLetterIndex,
 import { mapAsrToTarget, type AsrResult, type AsrSpan } from './quran-asr';
 import { energyEnvelope, speechPresence } from './audio';
 import { analyzeAudioQuality, shouldAbstain } from './audio-quality';
+import { measureRules } from './tajweed-acoustics';
 import { buildCoach } from './coach';
 import { ayahLabel, classifyUtterance, loadCorpus, utteranceTokens } from './corpus';
 import { editClose, normalizeForMatch, scoreTranscriptMatch, textCheckOf } from './match';
@@ -677,6 +678,34 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
     // لا تُقترح إلا إن كانت أقربَ بوضوح (نحو ١٥٪) وكانت المختارةُ بعيدةً فعلًا
     if (best !== tempo && dist(tempo) - dist(best) > 0.14 && dist(tempo) > 0.18) suggestedTempo = best;
   }
+  /**
+   * قياسُ أحكام التجويد من الصوت (الغُنّة والقلقلة) — الطبقةُ الرابعة.
+   *
+   * لا يُقاس إلا حيث للحكم أثرٌ صوتيٌّ يُقاس، ولا يُحكم إلا بعد أن يتبيّن أنّ
+   * المقروء هو الآية (وإلّا فأيُّ كلمةٍ تُقاس؟). وما ضعُف دليلُه يُردّ
+   * `unknown` فلا يُنسب إلى القارئ خطأ.
+   */
+  /**
+   * مواضعُ الوقف: الكلماتُ التي سكت بعدها القارئ. تُعرف من سكتات محرّك
+   * الحروف إن حضرت، وإلّا فآخرُ كلمةٍ وقفٌ بالضرورة. وبها يُعرف أين تجب
+   * القلقلةُ الكبرى أصلًا — فمن وصل فلا قلقلة عليه.
+   */
+  const stopWords = new Set<number>(
+    input.harakat && !input.demo && 'flags' in input.harakat && Array.isArray((input.harakat as { pauses?: number[] }).pauses)
+      ? ((input.harakat as { pauses: number[] }).pauses.map((w) => w - (input.harakat as { offset: number }).offset))
+      : [],
+  );
+  stopWords.add(alignWords.length - 1);
+
+  const ruleChecks =
+    input.demo || !textOk
+      ? []
+      : measureRules(samples, alignWords, tjs, {
+          tempoScale,
+          audioQuality: audioQ?.verdict ?? 'good',
+          stops: stopWords,
+        });
+
   const asrOk = matchSource === 'transcript' && textOk;
   let overallScore = Math.round(100 * (asrOk ? 0.4 * meanConf + 0.6 * meanTj : 0.2 * meanConf + 0.8 * meanTj));
   if (textCheck === 'weak' || textCheck === 'mismatch') {
@@ -687,6 +716,14 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
     // ولا تُحتسب أزمنةٌ قِيست من ضجيج: فما وُزِّع على الكلمات إنما هو أوزانُها
     overallScore = Math.min(overallScore, 20);
   }
+  /**
+   * أحكامُ التجويد المقيسة لا تنقص الدرجة اليوم.
+   *
+   * عُوير الكاشفُ على تلاوة الحصري (انظر tajweed-acoustics.ts) فتبيّن أنّ
+   * غيابَ الدليل الصوتيّ لا يدلّ على تركِ الحكم. فالطبقةُ تُؤكّد ما ظهر ولا
+   * تتّهم بما خفي، ولا تُبنى عليها عقوبةٌ في الدرجة حتى تُعاير على تسجيلاتٍ
+   * مُصنَّفة.
+   */
   // واللحنُ الجليّ يُقيّد الدرجة: لا تبلغ حدَّ الاجتياز بحرفٍ أُحيل إلى غيره
   if (lahnJaliySure.length) overallScore = Math.min(overallScore, 55);
   // الامتناع: لا درجةَ تُعرض ولا اجتياز — التسجيلُ نفسُه لا يصلح للحكم
@@ -740,6 +777,7 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
     textVerifiedByLikelihood: likelihoodVerified,
     textUnavailable,
     noSpeech: noSpeechGate,
+    ruleChecks,
     audio: audioQ
       ? {
           verdict: audioQ.verdict,
