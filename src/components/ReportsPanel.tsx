@@ -173,7 +173,7 @@ export default function ReportsPanel() {
                   onClick={() => {
                     setScope('ayah');
                     selectAyah(a.numberInSurah);
-                    setActiveTab('practice');
+                    setActiveTab('recite');
                   }}
                   title={rec ? `أفضل درجة ${rec.bestScore}%` : 'لم تُقرأ بعد'}
                   aria-label={`الآية ${a.numberInSurah}${rec?.passed ? ' — مجتازة' : ''}`}

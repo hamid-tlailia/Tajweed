@@ -2,90 +2,95 @@
 
 import { useEffect } from 'react';
 import AlignmentConsole from '@/components/AlignmentConsole';
-import Header from '@/components/Header';
+import ArticulationPanel from '@/components/ArticulationPanel';
+import ErrorsPanel from '@/components/ErrorsPanel';
 import HelpPanel from '@/components/HelpPanel';
 import HomePanel from '@/components/HomePanel';
 import LessonsPanel from '@/components/LessonsPanel';
-import ModelPanel from '@/components/ModelPanel';
-import ReciterGate from '@/components/ReciterGate';
-import RecorderPanel from '@/components/RecorderPanel';
+import MemorizePanel from '@/components/MemorizePanel';
+import MorePanel from '@/components/MorePanel';
+import MushafPanel from '@/components/MushafPanel';
+import RecitePanel from '@/components/RecitePanel';
 import ReportsPanel from '@/components/ReportsPanel';
-import RiwayahPanel from '@/components/RiwayahPanel';
-import SurahBrowser from '@/components/SurahBrowser';
+import SettingsPanel from '@/components/SettingsPanel';
 import Splash from '@/components/Splash';
+import SurahPicker from '@/components/SurahPicker';
 import TabBar from '@/components/TabBar';
-import { Collapsible } from '@/components/ui';
+import { toScreen } from '@/lib/types';
 import { useTahqiq } from '@/store';
 
+/**
+ * التوجيهُ داخل التطبيق.
+ *
+ * شاشةٌ واحدةٌ في كلّ مرّة، والشريطُ السفلي يُبرز القسمَ الذي تنتمي إليه
+ * (SECTION_OF) فلا تُكتب الحالةُ النشطة يدويًّا. وكلُّ شاشةٍ داخلية لها زرُّ
+ * رجوعٍ إلى قسمها.
+ */
 export default function Home() {
   const init = useTahqiq((s) => s.init);
   const surahsStatus = useTahqiq((s) => s.surahsStatus);
-  const activeTab = useTahqiq((s) => s.activeTab);
-  const scope = useTahqiq((s) => s.scope);
-  const selectedAyah = useTahqiq((s) => s.selectedAyah);
-  const surahName = useTahqiq((s) => s.surahCache[s.selectedSurahId]?.meta.name ?? '');
-  const pickHint = surahName ? (scope === 'surah' ? `${surahName} — السورة كاملة` : `${surahName} — الآية ${selectedAyah}`) : 'اختر السورة';
+  const screen = useTahqiq((s) => s.activeTab);
 
   useEffect(() => {
     void init();
   }, [init]);
 
+  // كلُّ تبديلِ شاشةٍ يبدأ من أعلى الصفحة
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [screen]);
+
+  /**
+   * الشاشةُ في عنوان الصفحة (`#recite`) — فيُعاد فتحُ التطبيق على الشاشة نفسِها،
+   * ويعمل زرُّ رجوعِ المتصفّح والهاتف داخلَ التطبيق لا خارجَه.
+   */
+  const setScreen = useTahqiq((s) => s.setActiveTab);
+  useEffect(() => {
+    const fromHash = () => {
+      const h = window.location.hash.replace(/^#/, '');
+      if (h) setScreen(toScreen(h));
+    };
+    fromHash();
+    window.addEventListener('hashchange', fromHash);
+    return () => window.removeEventListener('hashchange', fromHash);
+  }, [setScreen]);
+
+  useEffect(() => {
+    if (window.location.hash.replace(/^#/, '') !== screen) {
+      window.history.replaceState(null, '', `#${screen}`);
+    }
+    document.documentElement.setAttribute('data-screen', screen);
+  }, [screen]);
+
+  const SCREENS: Record<string, React.ReactNode> = {
+    home: <HomePanel />,
+    mushaf: <MushafPanel />,
+    surahs: <SurahPicker />,
+    recite: <RecitePanel />,
+    result: <AlignmentConsole />,
+    errors: <ErrorsPanel />,
+    learn: <MorePanel section="learn" />,
+    academy: <LessonsPanel />,
+    articulation: <ArticulationPanel />,
+    memorize: <MemorizePanel />,
+    more: <MorePanel section="more" />,
+    reports: <ReportsPanel />,
+    settings: <SettingsPanel />,
+    help: <HelpPanel />,
+  };
+
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip">
       <Splash />
-      <div className="sticky top-0 z-40">
-        <Header />
-      </div>
       <main className="mx-auto w-full max-w-[1500px] flex-1 px-4 py-6 sm:px-5">
         {surahsStatus === 'error' ? (
           <div className="rounded-2xl border border-danger-500/40 bg-danger-500/10 p-8 text-center">
-            <p className="font-quran text-xl text-danger-300">
+            <p className="font-quran text-xl text-danger-400">
               تعذّر تحميل فهرس السور — تحقق من الاتصال بالشبكة ثم أعد تحميل الصفحة.
             </p>
           </div>
         ) : (
-          <>
-            {activeTab === 'home' ? (
-              <div className="mx-auto max-w-2xl">
-                <HomePanel />
-              </div>
-            ) : null}
-            {activeTab === 'practice' ? (
-              /* الميكروفونُ أوّلًا: لوحتا الاختيار تُطويان فيبقى ما تقرؤه وزرُّ
-                 التسجيل في شاشةٍ واحدة. (كان الزرُّ يقع بعد ٢١٦٤ بكسلًا.) */
-              <div className="space-y-4">
-                <RecorderPanel />
-                <Collapsible title="اختيار السورة والآية" hint={pickHint}>
-                  <SurahBrowser />
-                </Collapsible>
-                <Collapsible title="القارئ المرجعي" hint="من يُقاس إليه ضبطُك، وسماعُ الآية منه">
-                  <ReciterGate />
-                </Collapsible>
-              </div>
-            ) : null}
-            {activeTab === 'lessons' ? (
-              <div className="mx-auto max-w-2xl">
-                <LessonsPanel />
-              </div>
-            ) : null}
-            {activeTab === 'reports' || activeTab === 'progress' ? (
-              <div className="mx-auto max-w-2xl">
-                <ReportsPanel />
-              </div>
-            ) : null}
-            {activeTab === 'settings' ? (
-              <div className="mx-auto max-w-2xl space-y-5">
-                <RiwayahPanel />
-                <ModelPanel />
-              </div>
-            ) : null}
-            {activeTab === 'help' ? (
-              <div className="mx-auto max-w-2xl">
-                <HelpPanel />
-              </div>
-            ) : null}
-            {activeTab === 'result' ? <AlignmentConsole /> : null}
-          </>
+          (SCREENS[screen] ?? SCREENS.home)
         )}
       </main>
       <footer
@@ -95,12 +100,10 @@ export default function Home() {
         <span className="rule-gold mx-auto mb-4 block max-w-[220px]" />
         <span className="font-quran text-[15px] text-brand-500">تَحَقُّق</span>
         <span className="mx-1.5 text-gold-400">·</span>
-        تجويدٌ أذكى .. لتلاوةٍ أجمل
+        تلاوةٌ أجمل .. بفهمٍ أعمق .. بإتقانٍ أكبر
         <br />
-        يحلّل معالجٌ ذكي صوتَك على جهازك دون أن يُرفَع إلى الإنترنت · أداةُ تمرين لا تُغني عن أستاذ التجويد
-        والمُقرئين · نصّ المصحف: الرسم العثماني — AlQuran Cloud · الأحكام: رواية حفص عن عاصم
+        يعمل على جهازك ولا يُرفَع صوتُك إلى الإنترنت · أداةُ تمرين لا تُغني عن أستاذ التجويد والمُقرئين · رواية حفص عن عاصم
       </footer>
-      {/* شريط التبويب السفلي — فوتر الملاحة الثابت */}
       {surahsStatus !== 'error' ? <TabBar /> : null}
     </div>
   );

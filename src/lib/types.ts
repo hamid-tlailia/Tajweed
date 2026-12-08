@@ -1,3 +1,72 @@
+/**
+ * شاشاتُ التطبيق.
+ *
+ * خمسٌ منها أقسامٌ رئيسة في الشريط السفلي (home · mushaf · recite · learn ·
+ * more)، وبقيّتُها شاشاتٌ داخلية يُدخَل إليها منها. والشريطُ يُبرز القسمَ الذي
+ * تنتمي إليه الشاشةُ الجارية (انظر SECTION_OF) — فلا تبقى «الرئيسية» مضيئةً
+ * والمستعملُ في غيرها، ولا تُكتب الحالةُ النشطة يدويًّا في مكانين.
+ *
+ * والأسماءُ القديمة (practice · lessons · reports · settings · progress)
+ * تبقى مقبولةً وتُحوَّل، فلا ينكسر إعدادٌ محفوظٌ ولا رابطٌ قديم.
+ */
+export type AppScreen =
+  | 'home'
+  | 'mushaf'
+  | 'recite'
+  | 'learn'
+  | 'more'
+  | 'surahs'
+  | 'result'
+  | 'errors'
+  | 'academy'
+  | 'articulation'
+  | 'memorize'
+  | 'reports'
+  | 'settings'
+  | 'help';
+
+/** الأقسامُ الخمسة في الشريط السفلي */
+export type AppSection = 'home' | 'mushaf' | 'recite' | 'learn' | 'more';
+
+/** إلى أيّ قسمٍ تنتمي كلُّ شاشة — منه تُشتقّ الحالةُ النشطة في الشريط */
+export const SECTION_OF: Record<AppScreen, AppSection> = {
+  home: 'home',
+  mushaf: 'mushaf',
+  surahs: 'mushaf',
+  recite: 'recite',
+  result: 'recite',
+  errors: 'recite',
+  learn: 'learn',
+  academy: 'learn',
+  articulation: 'learn',
+  memorize: 'learn',
+  more: 'more',
+  reports: 'more',
+  settings: 'more',
+  help: 'more',
+};
+
+/** تحويلُ الأسماء القديمة إلى الجديدة (إعداداتٌ محفوظة من نسخةٍ سابقة) */
+export function toScreen(v: string | null | undefined): AppScreen {
+  switch (v) {
+    case 'practice':
+      return 'recite';
+    case 'lessons':
+      return 'academy';
+    case 'progress':
+      return 'reports';
+    case undefined:
+    case null:
+    case '':
+      return 'home';
+    default:
+      return (SECTION_OF as Record<string, AppSection>)[v] ? (v as AppScreen) : 'home';
+  }
+}
+
+/** @deprecated الاسمُ القديم — يبقى لتوافق الشفرة القائمة */
+export type AppTab = AppScreen;
+
 // TAHQĪQ — shared domain types
 
 export type ModelSize = 'tiny' | 'base';
@@ -16,12 +85,6 @@ export type Tempo = 'hadr' | 'tadwir' | 'tartil';
 
 /** الوضع اللوني: ليلي (افتراضي) أو نهاري */
 export type ThemeMode = 'night' | 'day';
-
-/**
- * أقسامُ التطبيق.
- * `progress` أُبقيت للتوافق مع إعدادٍ محفوظٍ قديم، وتُحوَّل إلى `reports`.
- */
-export type AppTab = 'home' | 'practice' | 'result' | 'lessons' | 'reports' | 'settings' | 'help' | 'progress';
 
 /** درجة «جيد» فأعلى تُعدّ اجتيازًا للآية ويُفتح ما بعدها */
 export const PASS_SCORE = 70;

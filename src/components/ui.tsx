@@ -171,12 +171,15 @@ export function Ring({
   size = 128,
   label,
   tone = 'brand',
+  onDark = false,
 }: {
   /** ٠–١٠٠ */
   value: number;
   size?: number;
   label?: ReactNode;
   tone?: 'brand' | 'mint' | 'warn' | 'danger';
+  /** على سطحٍ أخضرَ داكن: يُقلب لونُ النصّ والمسار ليبقى مقروءًا */
+  onDark?: boolean;
 }) {
   const v = Math.max(0, Math.min(100, Math.round(value)));
   const stroke = Math.max(7, Math.round(size * 0.075));
@@ -184,14 +187,14 @@ export function Ring({
   const c = 2 * Math.PI * r;
   const colors: Record<string, string> = {
     brand: 'rgb(var(--c-brand-500))',
-    mint: 'rgb(var(--c-mint-500))',
-    warn: 'rgb(var(--c-warn-500))',
+    mint: onDark ? 'rgb(var(--c-mint-400))' : 'rgb(var(--c-mint-500))',
+    warn: onDark ? 'rgb(var(--c-gold-500))' : 'rgb(var(--c-warn-500))',
     danger: 'rgb(var(--c-danger-500))',
   };
   return (
     <div className="relative inline-flex shrink-0 items-center justify-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgb(var(--c-ink-700))" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={onDark ? 'rgb(var(--c-sand) / 0.18)' : 'rgb(var(--c-ink-700))'} strokeWidth={stroke} />
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -205,10 +208,10 @@ export function Ring({
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="font-brand text-[clamp(18px,7vw,28px)] font-bold leading-none text-slate-100" dir="ltr">
+        <span className={`font-brand text-[clamp(18px,7vw,28px)] font-bold leading-none ${onDark ? 'text-sand' : 'text-slate-100'}`} dir="ltr">
           {v}%
         </span>
-        {label ? <span className="mt-1 text-[10px] leading-none text-slate-400">{label}</span> : null}
+        {label ? <span className={`mt-1.5 text-[10px] leading-none ${onDark ? 'text-sand/70' : 'text-slate-400'}`}>{label}</span> : null}
       </div>
     </div>
   );
@@ -526,5 +529,139 @@ export function Collapsible({
       </button>
       {open ? <div className="border-t border-line p-3 pt-4">{children}</div> : null}
     </section>
+  );
+}
+
+/**
+ * ترويسةُ شاشة — شريطٌ أخضرُ داكن بعنوانٍ في الوسط وزرٍّ على كلّ طرف،
+ * كما في الشاشات ٢–٩ من المواصفة البصرية.
+ */
+export function ScreenHeader({
+  title,
+  sub,
+  onBack,
+  action,
+}: {
+  title: string;
+  sub?: string;
+  onBack?: () => void;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="-mx-4 -mt-6 mb-4 bg-brand-700 px-4 pb-5 pt-4 text-sand sm:-mx-5 sm:px-5">
+      <div className="mx-auto flex max-w-[640px] items-center gap-2">
+        {onBack ? (
+          <button
+            type="button"
+            onClick={onBack}
+            aria-label="رجوع"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sand/80 transition hover:bg-sand/10"
+          >
+            <IconChevron className="h-5 w-5 rotate-180" />
+          </button>
+        ) : (
+          <span className="h-10 w-10 shrink-0" />
+        )}
+        <div className="min-w-0 flex-1 text-center">
+          <h1 className="truncate font-quran text-[20px] leading-tight">{title}</h1>
+          {sub ? <p className="mt-0.5 truncate text-[10.5px] text-sand/70">{sub}</p> : null}
+        </div>
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center">{action}</div>
+      </div>
+    </div>
+  );
+}
+
+/** صفُّ إعدادٍ: أيقونةٌ وعنوانٌ وقيمةٌ وسهم — كشاشة الإعدادات في المواصفة */
+export function SettingRow({
+  icon,
+  title,
+  value,
+  onClick,
+  right,
+}: {
+  icon?: ReactNode;
+  title: string;
+  value?: ReactNode;
+  onClick?: () => void;
+  right?: ReactNode;
+}) {
+  const body = (
+    <>
+      {icon ? (
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-500/[0.08] text-brand-500">{icon}</span>
+      ) : null}
+      <span className="min-w-0 flex-1 text-start">
+        <span className="block truncate text-[12.5px] font-semibold text-slate-100">{title}</span>
+        {value ? <span className="mt-0.5 block truncate text-[10.5px] text-slate-400">{value}</span> : null}
+      </span>
+      {right ?? (onClick ? <IconChevron className="h-4 w-4 shrink-0 text-slate-400" /> : null)}
+    </>
+  );
+  const cls = 'flex w-full items-center gap-3 px-3.5 py-3 text-start transition';
+  return onClick ? (
+    <button type="button" onClick={onClick} className={`${cls} hover:bg-brand-500/[0.05]`}>
+      {body}
+    </button>
+  ) : (
+    <div className={cls}>{body}</div>
+  );
+}
+
+/** مفتاحُ تشغيلٍ/إطفاء بأسلوب الهويّة */
+export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      aria-label={label}
+      onClick={() => onChange(!on)}
+      className={`relative h-6 w-11 shrink-0 rounded-full transition ${on ? 'bg-mint-400' : 'bg-ink-700'}`}
+    >
+      <span
+        className={`absolute top-0.5 h-5 w-5 rounded-full bg-ink-900 shadow transition-all ${on ? 'start-[22px]' : 'start-0.5'}`}
+      />
+    </button>
+  );
+}
+
+/** قائمةٌ من الصفوف داخل بطاقةٍ واحدة بفواصلَ رفيعة */
+export function RowGroup({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return (
+    <div className={`overflow-hidden rounded-2xl border border-line bg-ink-900 shadow-panel [&>*+*]:border-t [&>*+*]:border-line ${className}`}>
+      {children}
+    </div>
+  );
+}
+
+/** تبويباتٌ داخل شاشة (الكلّ · الجزء · المفضّلة) */
+export function Segmented<T extends string>({
+  value,
+  onChange,
+  options,
+  className = '',
+}: {
+  value: T;
+  onChange: (v: T) => void;
+  options: { id: T; label: string }[];
+  className?: string;
+}) {
+  return (
+    <div role="tablist" className={`grid gap-1.5 rounded-2xl border border-line bg-ink-850 p-1.5 ${className}`} style={{ gridTemplateColumns: `repeat(${options.length},minmax(0,1fr))` }}>
+      {options.map((o) => (
+        <button
+          key={o.id}
+          role="tab"
+          aria-selected={value === o.id}
+          onClick={() => onChange(o.id)}
+          className={`rounded-xl px-2 py-2 text-[11.5px] font-semibold transition ${
+            value === o.id ? 'bg-brand-500 text-sand shadow-raise' : 'text-slate-300 hover:bg-ink-800'
+          }`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
   );
 }
