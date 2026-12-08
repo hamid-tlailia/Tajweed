@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { PASS_SCORE } from '@/lib/types';
 import { useTahqiq } from '@/store';
 import { useAyahAudio } from './ReciterListen';
-import { LuCheck, LuPause, LuPlay, LuSettings, LuSkipBack, LuSkipFwd, LuSquare, LuMic } from './icons';
+import { LuPause, LuPlay, LuSettings, LuSkipBack, LuSkipFwd, LuSquare, LuMic } from './icons';
+import { arabicDigits, AyahMarker, MushafPageFrame, QuranHeader } from './ornaments';
 import { Button, ScreenHeader } from './ui';
 
 /**
@@ -84,10 +85,15 @@ export default function MushafPanel() {
           ))}
         </div>
 
-        {/* لوحُ المصحف */}
-        <div className="relative overflow-hidden rounded-3xl border border-gold-500/35 bg-ink-900 shadow-panel">
-          <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-l from-transparent via-gold-500 to-transparent" />
-          <ul className="max-h-[52vh] overflow-y-auto px-3.5 py-4" dir="rtl">
+        {/* لوحُ المصحف — بإطاره وزخارفه وعنوانِ السورة ووردةِ رقم الآية */}
+        <MushafPageFrame>
+          <QuranHeader
+            name={data.meta.name}
+            meta={`${data.meta.revelationType === 'Meccan' ? 'مكّيّة' : 'مدنيّة'} — ${arabicDigits(data.meta.numberOfAyahs)} آية`}
+            showBasmala={data.id !== 1 && data.id !== 9}
+            fontPx={Math.round(18 * fontScale)}
+          />
+          <ul className="max-h-[46vh] overflow-y-auto px-1" dir="rtl">
             {ayahs.map((a) => {
               const on = a.numberInSurah === selectedAyah;
               const rec = recs[a.numberInSurah];
@@ -95,25 +101,22 @@ export default function MushafPanel() {
                 <li
                   key={a.numberInSurah}
                   ref={on ? rowRef : null}
-                  className={`rounded-2xl px-2.5 py-2 transition ${on ? 'bg-gold-500/[0.12] ring-1 ring-gold-500/40' : ''}`}
+                  className={`rounded-2xl px-2.5 py-2 transition ${on ? 'bg-gold-500/[0.14] ring-1 ring-gold-500/45' : ''}`}
                 >
                   <button type="button" onClick={() => selectAyah(a.numberInSurah)} className="block w-full text-start">
                     <span
-                      className={`font-quran leading-[2.1] ${on ? 'text-slate-50' : 'text-slate-200'}`}
+                      className={`font-quran leading-[2.2] ${on ? 'text-slate-50' : 'text-slate-200'}`}
                       style={{ fontSize: `${Math.round(21 * fontScale)}px` }}
                     >
-                      {a.text.replace(/[ ⁠‌﻿]/g, '').trim()}
-                      <span className="mx-1.5 inline-flex items-center gap-1 align-middle font-brand text-[11px] text-gold-300" dir="ltr">
-                        ﴿{a.numberInSurah}﴾
-                      </span>
-                      {rec?.passed ? <LuCheck className="inline h-4 w-4 align-middle text-mint-400" /> : null}
+                      {a.text.replace(/[\u00a0\u2060\u200c\ufeff]/g, '').trim()}{' '}
+                      <AyahMarker n={a.numberInSurah} size={Math.round(26 * fontScale)} tone={rec?.passed ? 'mint' : 'gold'} />
                     </span>
                   </button>
                 </li>
               );
             })}
           </ul>
-        </div>
+        </MushafPageFrame>
 
         {/* الاستماع إلى القارئ المعتمد */}
         <div className="rounded-3xl border border-line bg-ink-900 p-3.5 shadow-panel">

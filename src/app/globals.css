@@ -314,6 +314,44 @@ body {
   transition: background-color 0.35s ease;
 }
 
+/* ==================================================================
+   الشاشاتُ الداكنة — كما في التصميم المرجعي
+   ------------------------------------------------------------------
+   الرئيسيةُ والمصحفُ والتلاوةُ وتصحيحُ الأخطاء وتقريرُ الجلسة والمخارج:
+   أرضيّتُها خضراءُ داكنةٌ وبطاقاتُها عاجيّة. ولأنّ كلَّ الألوان متغيّراتٌ
+   بقنوات RGB يكفي قلبُ أرضيّة الصفحة ولونِ النصِّ عليها دون مسِّ البطاقات.
+   ================================================================== */
+html.screen-dark {
+  --page-bg: #052b22;
+  --glow-gold: rgba(200, 169, 107, 0.1);
+  --glow-mint: rgba(8, 61, 46, 0.35);
+}
+
+/* النصُّ الحرُّ (خارج البطاقات) يُقرأ على الأخضر الداكن */
+html.screen-dark body {
+  color: rgb(var(--c-sand));
+  background-color: var(--page-bg) !important;
+}
+
+html.screen-dark .on-canvas {
+  color: rgb(var(--c-sand));
+}
+html.screen-dark .on-canvas-dim {
+  color: rgb(var(--c-sand) / 0.72);
+}
+.on-canvas {
+  color: rgb(var(--c-slate-100));
+}
+.on-canvas-dim {
+  color: rgb(var(--c-slate-400));
+}
+
+/* الذيلُ والفواصلُ على الأرضيّة الداكنة */
+html.screen-dark footer {
+  color: rgb(var(--c-sand) / 0.55);
+  border-color: rgb(var(--c-sand) / 0.12);
+}
+
 /* ---------- scrollbars ---------- */
 *::-webkit-scrollbar {
   width: 10px;

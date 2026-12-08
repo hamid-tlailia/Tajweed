@@ -26,6 +26,9 @@ import { useTahqiq } from '@/store';
  * (SECTION_OF) فلا تُكتب الحالةُ النشطة يدويًّا. وكلُّ شاشةٍ داخلية لها زرُّ
  * رجوعٍ إلى قسمها.
  */
+/** الشاشاتُ التي أرضيّتُها خضراءُ داكنةٌ في التصميم المرجعي (١ و٣ و٤ و٥ و٧) */
+const DARK_SCREENS = new Set(['mushaf', 'errors', 'result', 'articulation']);
+
 export default function Home() {
   const init = useTahqiq((s) => s.init);
   const surahsStatus = useTahqiq((s) => s.surahsStatus);
@@ -60,6 +63,8 @@ export default function Home() {
       window.history.replaceState(null, '', `#${screen}`);
     }
     document.documentElement.setAttribute('data-screen', screen);
+    // الشاشاتُ ذاتُ الأرضيّة الخضراء الداكنة كما في التصميم المرجعي
+    document.documentElement.classList.toggle('screen-dark', DARK_SCREENS.has(screen));
   }, [screen]);
 
   const SCREENS: Record<string, React.ReactNode> = {
