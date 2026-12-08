@@ -56,7 +56,10 @@ export default function ErrorsPanel() {
     for (const d of result.asrDiffs ?? []) if (d.heard) heardOf.set(d.expected, d.heard);
     for (const w of result.words) {
       for (const l of w.lahn ?? []) {
-        const kind: Kind = l.kind.includes('حرف') || l.kind.includes('الشدّة') ? 'letter' : l.kind.includes('مدّ') ? 'madd' : 'harakah';
+        /** بابُ الخطأ: يُقرأ من عنوان العَلامة بالعربية، أو من اسمها الخام إن جاء كذلك */
+        const k = l.kind || '';
+        const kind: Kind =
+          /حرف|الشدّة|letter|del|shadda/.test(k) ? 'letter' : /مدّ|madd|lengthen/.test(k) ? 'madd' : 'harakah';
         out.push({
           word: w.word,
           index: w.index,
@@ -246,9 +249,9 @@ export default function ErrorsPanel() {
           </Button>
         ) : null}
 
-        <p className="flex items-start gap-2 px-1 text-[10.5px] leading-relaxed text-slate-400">
+        <p className="on-canvas-dim flex items-start gap-2 px-1 text-[10.5px] leading-relaxed">
           <LuInfo className="mt-0.5 h-4 w-4 shrink-0" />
-          كلُّ خطأٍ هنا **مقيسٌ** في صوتك: الحروفُ والحركات بنموذج التجويد، والمدودُ والأحكام بزمن الكلمة مقابلَ
+          كلُّ خطأٍ هنا مقيسٌ في صوتك: الحروفُ والحركات بنموذج التجويد، والمدودُ والأحكام بزمن الكلمة مقابلَ
           أوجهها الجائزة في مرتبتك. ولا يُعرض خطأٌ لم يُقَس.
         </p>
       </div>

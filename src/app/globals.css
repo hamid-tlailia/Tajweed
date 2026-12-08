@@ -346,10 +346,26 @@ html.screen-dark .on-canvas-dim {
   color: rgb(var(--c-slate-400));
 }
 
+/* الأزرارُ الثانوية على الأرضيّة الداكنة: نصُّها عاجيٌّ وحاشيتُها ذهبية */
+html.screen-dark .btn-ghost,
+html.screen-dark .btn-quiet {
+  color: rgb(var(--c-sand));
+  border-color: rgb(var(--c-gold-500) / 0.45);
+  background-color: rgb(var(--c-sand) / 0.07);
+}
+html.screen-dark .btn-ghost:hover,
+html.screen-dark .btn-quiet:hover {
+  background-color: rgb(var(--c-sand) / 0.14);
+}
+
 /* الذيلُ والفواصلُ على الأرضيّة الداكنة */
-html.screen-dark footer {
-  color: rgb(var(--c-sand) / 0.55);
+html.screen-dark footer,
+html.screen-dark footer * {
+  color: rgb(var(--c-sand) / 0.6);
   border-color: rgb(var(--c-sand) / 0.12);
+}
+html.screen-dark footer .font-quran {
+  color: rgb(var(--c-gold-500));
 }
 
 /* ---------- scrollbars ---------- */

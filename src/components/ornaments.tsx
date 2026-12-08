@@ -246,3 +246,35 @@ export function QuranHeader({
     </header>
   );
 }
+
+/**
+ * `OrnateNumber` — رقمٌ في طبقٍ مثمَّنٍ بحاشيةٍ ذهبية، كأرقام السور في فهارس
+ * المصاحف. يُستعمل في قائمة السور وفي رؤوس الدروس.
+ */
+export function OrnateNumber({ n, size = 40, selected = false }: { n: number; size?: number; selected?: boolean }) {
+  const r = size / 2;
+  const pts: string[] = [];
+  for (let i = 0; i < 8; i++) {
+    const a = (Math.PI / 4) * i + Math.PI / 8;
+    pts.push(`${(r + (r - 1) * Math.cos(a)).toFixed(2)},${(r + (r - 1) * Math.sin(a)).toFixed(2)}`);
+  }
+  return (
+    <span className="relative inline-flex shrink-0 items-center justify-center" style={{ width: size, height: size }}>
+      <svg viewBox={`0 0 ${size} ${size}`} className="absolute inset-0 h-full w-full" aria-hidden focusable="false">
+        <polygon
+          points={pts.join(' ')}
+          fill={selected ? 'rgb(var(--c-brand-500))' : 'rgb(var(--c-gold-500) / 0.10)'}
+          stroke={selected ? 'rgb(var(--c-gold-500))' : 'rgb(var(--c-gold-500) / 0.55)'}
+          strokeWidth="1.1"
+        />
+      </svg>
+      <span
+        className={`relative font-brand font-bold leading-none ${selected ? 'text-sand' : 'text-brand-500'}`}
+        style={{ fontSize: Math.max(10, size * 0.33) }}
+        dir="ltr"
+      >
+        {n}
+      </span>
+    </span>
+  );
+}

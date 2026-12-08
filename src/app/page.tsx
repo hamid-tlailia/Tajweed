@@ -38,6 +38,17 @@ export default function Home() {
     void init();
   }, [init]);
 
+  /**
+   * مِفتاحُ فحصٍ للمطوّر: `?debug=1` يكشف المخزنَ في `window.__tahqiq` ليُعاين
+   * شكلُ الشاشات في حالاتٍ يصعب بلوغُها يدويًّا (نتيجةٌ فيها لحن، أو امتناعٌ عن
+   * الحكم). لا يُغيّر شيئًا في التطبيق، ولا يُفتح إلا بطلبٍ صريحٍ في العنوان.
+   */
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (!new URLSearchParams(window.location.search).has('debug')) return;
+    (window as unknown as { __tahqiq?: typeof useTahqiq }).__tahqiq = useTahqiq;
+  }, []);
+
   // كلُّ تبديلِ شاشةٍ يبدأ من أعلى الصفحة
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });

@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { PASS_SCORE } from '@/lib/types';
 import { useTahqiq } from '@/store';
 import { LuCheck, LuChevronLeft, LuPlay, LuSearch, LuStar } from './icons';
+import { OrnateNumber } from './ornaments';
 import { Button, ScreenHeader, Segmented } from './ui';
 
 type Filter = 'all' | 'juz' | 'fav';
@@ -115,14 +116,7 @@ export default function SurahPicker() {
                           {passed ? ` · اجتزت ${passed}` : ''}
                         </span>
                       </span>
-                      <span
-                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-brand text-[13px] font-bold ${
-                          sel ? 'bg-brand-500 text-sand' : 'border border-gold-500/40 bg-gold-500/10 text-brand-500'
-                        }`}
-                        dir="ltr"
-                      >
-                        {s.id}
-                      </span>
+                      <OrnateNumber n={s.id} selected={sel} />
                     </button>
 
                     {sel ? (

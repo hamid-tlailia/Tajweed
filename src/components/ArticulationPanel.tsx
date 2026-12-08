@@ -101,11 +101,11 @@ export default function ArticulationPanel() {
       <div className="mx-auto max-w-[640px] space-y-3">
         {!letter ? (
           <>
-            <Card tone="brand">
-              <p className="text-[12px] leading-relaxed text-slate-200">
+            <div className="rounded-3xl border border-gold-500/30 bg-sand/[0.06] p-4">
+              <p className="text-[12px] leading-relaxed text-sand/90">
                 اختر حرفًا لترى مخرجَه وصفاتِه، ثم تتلو كلمةً قرآنيةً فيه فيقيس التطبيقُ نطقَك له في موضعه.
               </p>
-            </Card>
+            </div>
             <div className="grid grid-cols-5 gap-2 sm:grid-cols-7">
               {letters.map((c) => (
                 <button
