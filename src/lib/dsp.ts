@@ -54,6 +54,10 @@ export interface SpectralFrame {
   high: number;
   /** أعلى ارتباطٍ ذاتيٍّ في مدى النبرة (٧٠–٤٠٠ هرتز) — المصوَّت ≥ ٠٫٤ */
   voicing: number;
+  /** طاقةُ قطب المُرنّة الأنفيّة (١٥٠–٣٥٠ هرتز) */
+  nasalPole: number;
+  /** طاقةُ موضع الصفر الأنفيّ (٨٠٠–١٦٠٠ هرتز) — تنخفض في الغُنّة */
+  nasalZero: number;
 }
 
 const FRAME_MS = 25;
@@ -81,6 +85,10 @@ export function spectralFrames(x: Float32Array, from: number, to: number, sr = 1
   const im = new Float64Array(NFFT);
   const binHz = sr / NFFT;
   const bandOf = (f: number) => Math.max(1, Math.min(NFFT / 2 - 1, Math.round(f / binHz)));
+  const b150 = bandOf(150);
+  const b350 = bandOf(350);
+  const b800 = bandOf(800);
+  const b1600 = bandOf(1600);
   const b400 = bandOf(400);
   const b1000 = bandOf(1000);
   const b2500 = bandOf(2500);
@@ -101,14 +109,28 @@ export function spectralFrames(x: Float32Array, from: number, to: number, sr = 1
     let lowMid = 0;
     let mid = 0;
     let high = 0;
+    let nasalPole = 0;
+    let nasalZero = 0;
     for (let k = 1; k < NFFT / 2; k++) {
       const p = re[k] * re[k] + im[k] * im[k];
       if (k < b400) low += p;
       else if (k < b1000) lowMid += p;
       else if (k < b2500) mid += p;
       else if (k < b7500) high += p;
+      if (k >= b150 && k < b350) nasalPole += p;
+      if (k >= b800 && k < b1600) nasalZero += p;
     }
-    out.push({ tMs: ((s + frame / 2) / sr) * 1000, rms, low, lowMid, mid, high, voicing: autocorrPeak(x, s, frame, sr) });
+    out.push({
+      tMs: ((s + frame / 2) / sr) * 1000,
+      rms,
+      low,
+      lowMid,
+      mid,
+      high,
+      nasalPole,
+      nasalZero,
+      voicing: autocorrPeak(x, s, frame, sr),
+    });
   }
   return out;
 }

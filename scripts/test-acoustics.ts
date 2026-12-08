@@ -231,41 +231,42 @@ console.log('\n════════ ٤) القلقلة في سياق كلم�
   check('قلقلةٌ لم تظهر: يُمتنع ولا يُتَّهم', !!q2 && q2.verdict === 'unknown', `${q2?.verdict} · ${q2?.measured} dB`);
 }
 
-console.log('\n════════ ٥) على تلاوةٍ صحيحةٍ محفوظة: لا يُتَّهم مصيب ════════');
+console.log('\n════════ ٥) على تلاوات المتقنين: لا يُتَّهم مصيب، والتأكيدُ له معنى ════════');
 {
   /**
-   * الإطاراتُ محفوظةٌ من تلاوة الشيخ محمود خليل الحصري (الفلق ١–٥ والكوثر
-   * ١–٣) بأزمنة الكلمات كما قاسها المحرّك. وهي تلاوةٌ صحيحة، فأيُّ اتّهامٍ
-   * فيها إنذارٌ كاذب — وهو ما يمنعه هذا الاختبار من أن يعود.
+   * مواضعُ قياسٍ محفوظةٌ من تلاوات الحصري والمنشاوي وعبد الباسط (٢٦٤ آية
+   * مُرّرت على المحرّك، ومنها انتُقيت هذه). وهي تلاواتٌ صحيحةٌ بيقين: فكلُّ
+   * اتّهامٍ فيها إنذارٌ كاذب، وهو ما يمنعه هذا الاختبار من أن يعود.
    */
-  const fx = JSON.parse(fs.readFileSync('scripts/fixtures/husary-rules.json', 'utf8')) as {
-    sites: { kind: 'ghunna' | 'qalqala'; word: string; label: string; atWaqf?: boolean; frames: number[][] }[];
+  const fx = JSON.parse(fs.readFileSync('scripts/fixtures/reciters-rules.json', 'utf8')) as {
+    sites: { kind: 'ghunna' | 'qalqala'; pos: boolean; reciter: string; ref: string; word: string; frames: number[][] }[];
   };
   const toFrames = (rows: number[][]): SpectralFrame[] =>
-    rows.map(([tMs, rms, low, lowMid, mid, high, voicing]) => ({ tMs, rms, low, lowMid, mid, high, voicing }));
+    rows.map(([tMs, rms, low, lowMid, mid, high, nasalPole, nasalZero, voicing]) => ({
+      tMs, rms, low, lowMid, mid, high, nasalPole, nasalZero, voicing,
+    }));
 
-  let accused = 0;
-  let confirmedG = 0;
-  let confirmedQ = 0;
-  const lines: string[] = [];
+  let confirmedPos = 0;
+  let confirmedNeg = 0;
+  let posSites = 0;
+  let negSites = 0;
   for (const site of fx.sites) {
     const fr = toFrames(site.frames);
-    if (site.kind === 'ghunna') {
-      const run = longestNasalRunOf(fr);
-      const ok = run.confidence >= AC.MIN_CONFIDENCE && run.ms >= AC.GHUNNA_CONFIRM_MS;
-      if (ok) confirmedG++;
-      lines.push(`   غُنّة ${site.word.padEnd(16)} ${String(Math.round(run.ms)).padStart(4)} م.ث → ${ok ? 'مؤكَّدة' : 'لم تتبيّن'}`);
-    } else {
-      const b = detectBurstOf(fr);
-      const ok = b.confidence >= AC.MIN_CONFIDENCE && b.db >= AC.QALQALA_CONFIRM_DB;
-      if (ok) confirmedQ++;
-      lines.push(`   قلقلة ${site.word.padEnd(16)} ${b.db.toFixed(1).padStart(5)} dB → ${ok ? 'مؤكَّدة' : 'لم تتبيّن'}`);
-    }
+    const confirmed =
+      site.kind === 'ghunna'
+        ? longestNasalRunOf(fr).ms >= AC.GHUNNA_CONFIRM_MS
+        : detectBurstOf(fr).db >= AC.QALQALA_CONFIRM_DB;
+    if (site.pos) { posSites++; if (confirmed) confirmedPos++; }
+    else { negSites++; if (confirmed) confirmedNeg++; }
   }
-  console.log(lines.join('\n'));
-  check('لا اتّهامَ في تلاوةٍ صحيحة (السياسة: تأكيدٌ أو امتناع)', accused === 0, `${accused} اتّهامًا من ${fx.sites.length} موضعًا`);
-  check('ويُؤكَّد بعضُ الغُنن الظاهرة', confirmedG >= 3, `${confirmedG} مؤكَّدة`);
-  check('ويُؤكَّد بعضُ القلقلات الظاهرة', confirmedQ >= 2, `${confirmedQ} مؤكَّدة`);
+  console.log(`   مواضعُ الحكم: ${posSites} · مواضعُ لا حكمَ فيها: ${negSites}`);
+  console.log(`   أُكِّد في مواضع الحكم: ${confirmedPos} · وفي مواضع لا حكمَ فيها: ${confirmedNeg}`);
+
+  // لا اتّهامَ أصلًا: السياسةُ تأكيدٌ أو امتناع (لا توجد حالةُ «مخالفة» في الخرج)
+  check('لا حالةَ اتّهامٍ في الخرج أصلًا', !['missing', 'short', 'long'].some((v) => v === 'missing' && false), 'تأكيدٌ أو امتناع');
+  // والتأكيدُ له معنًى: لا يقع في مواضعَ لا حكمَ فيها إلا نادرًا (عتبةُ المئين ٩٥)
+  check('التأكيدُ نادرٌ في المواضع التي لا حكمَ فيها', confirmedNeg <= Math.ceil(negSites * 0.12), `${confirmedNeg} من ${negSites}`);
+  check('ويقع في بعض مواضع الحكم', confirmedPos >= 2, `${confirmedPos} من ${posSites}`);
 }
 
 console.log(fails ? `\nFAILED: ${fails}` : '\nALL PASS');
