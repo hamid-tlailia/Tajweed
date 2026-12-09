@@ -9,7 +9,7 @@
 
 import fs from 'node:fs';
 import { formantsAt } from '../src/lib/dsp';
-import { findRaaSites } from '../src/lib/emphasis';
+import { EMPH_TARQEEQ_ERR, findRaaSites } from '../src/lib/emphasis';
 import { raaExpectOf } from '../src/lib/tajweed';
 
 let fails = 0;
@@ -114,7 +114,7 @@ console.log('\n════════ ٤) المواضعُ المقيسة ال
     `${bad.length}/${cor.length}`,
   );
   const r = cor.map((s) => s.ratio).sort((a, b) => a - b);
-  check('وتوزيعُه منفصلٌ عن حدِّ الاتّهام', r[r.length - 1] < 0.85, `المدى ${r[0].toFixed(2)}–${r[r.length - 1].toFixed(2)}`);
+  check('وتوزيعُه منفصلٌ عن حدِّ الاتّهام', r[r.length - 1] < EMPH_TARQEEQ_ERR, `المدى ${r[0].toFixed(2)}–${r[r.length - 1].toFixed(2)} والحدُّ ${EMPH_TARQEEQ_ERR}`);
   console.log(`     صحيحٌ بيقين n=${cor.length} · أدنى ${r[0].toFixed(2)} · وسيط ${q(r, 50).toFixed(2)} · أقصى ${r[r.length - 1].toFixed(2)}`);
 
   /** ولا يُتَّهم في غيره البتّة */
