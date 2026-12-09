@@ -916,7 +916,7 @@ export default function AlignmentConsole() {
                   <span className="font-quran text-xl leading-tight text-brand-100">{w.word}</span>
                   {newAyah ? <span className="ms-2 font-brand text-[9px] text-slate-500">آية {w.ayah}</span> : null}
                 </span>
-                <StatusBadge status={w.status} unheard={w.textHeard === false} unverified={textUnavailable} />
+                <StatusBadge status={w.status} unheard={w.textHeard === false} unverified={textUnavailable || !!w.timingUnmeasured} />
               </div>
               <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-slate-400">
                 <span className="font-brand" dir="ltr">
@@ -1015,7 +1015,7 @@ export default function AlignmentConsole() {
                   </div>
                 </td>
                 <td className="px-3 py-2">
-                  <StatusBadge status={w.status} unheard={w.textHeard === false} unverified={textUnavailable} />
+                  <StatusBadge status={w.status} unheard={w.textHeard === false} unverified={textUnavailable || !!w.timingUnmeasured} />
                 </td>
                 <td className="px-3 py-2">
                   {openRow === i ? (
