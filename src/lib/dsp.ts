@@ -160,3 +160,88 @@ export function autocorrPeak(x: Float32Array, s: number, frame: number, sr = 160
   }
   return best;
 }
+
+/* ------------------------------------------------------------------ */
+/* الصِّيَغُ الرنينيّة (formants) — لقياس التفخيم والترقيق                */
+/* ------------------------------------------------------------------ */
+
+/**
+ * مُعامِلاتُ التنبّؤ الخطّيّ (LPC) بطريقة ليفنسون–ديربن.
+ * ترجع `a` حيث A(z) = 1 − Σ a[k] z^−k.
+ */
+function lpcCoeffs(x: Float64Array, order: number): Float64Array {
+  const r = new Float64Array(order + 1);
+  for (let k = 0; k <= order; k++) {
+    let s = 0;
+    for (let i = k; i < x.length; i++) s += x[i] * x[i - k];
+    r[k] = s;
+  }
+  const a = new Float64Array(order + 1);
+  if (r[0] <= 0) return a;
+  a[0] = 1;
+  let e = r[0];
+  for (let i = 1; i <= order; i++) {
+    let acc = r[i];
+    for (let j = 1; j < i; j++) acc -= a[j] * r[i - j];
+    const k = acc / e;
+    const prev = a.slice();
+    for (let j = 1; j < i; j++) a[j] = prev[j] - k * prev[i - j];
+    a[i] = k;
+    e *= 1 - k * k;
+    if (e <= 0) break;
+  }
+  return a;
+}
+
+const LPC_ORDER = 12;
+/** نصفُ نافذة التحليل (م.ث): أقصرُ منها لا يكفي لرتبة ١٢ */
+const FORMANT_HALF_MS = 16;
+/** أدنى جذرِ متوسّطِ مربّعاتٍ يُقاس معه (دون ذلك صمتٌ أو همس) */
+const FORMANT_MIN_RMS = 0.004;
+
+/**
+ * قمّتا الصيغتين الأولى والثانية في نافذةٍ مركزُها `midMs`.
+ *
+ * والطريقةُ: تمهيدٌ أوّليٌّ (pre-emphasis) ثمّ نافذةُ هان، ثمّ غلافُ طيف LPC
+ * من الرتبة ١٢ يُقوَّم على شبكةٍ ٥ هرتز حتى ٣ ك.هرتز، ثمّ تُنتقى أوّلُ قمّةٍ
+ * في مدى الصيغة الأولى (٢٥٠–١٠٠٠) وأوّلُ قمّةٍ بعدها في مدى الثانية
+ * (٨٥٠–٢٦٠٠). و`f2 === 0` معناه أنّ القياسَ لم يتبيّن.
+ */
+export function formantsAt(x: Float32Array, midMs: number, sr = 16000): { f1: number; f2: number } {
+  const half = (FORMANT_HALF_MS / 1000) * sr;
+  const c = (midMs / 1000) * sr;
+  const a = Math.max(0, Math.round(c - half));
+  const z = Math.min(x.length, Math.round(c + half));
+  const n = z - a;
+  if (n < 256) return { f1: 0, f2: 0 };
+  let energy = 0;
+  const w = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    const cur = x[a + i] ?? 0;
+    energy += cur * cur;
+    w[i] = (cur - 0.97 * (x[a + i - 1] ?? 0)) * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (n - 1)));
+  }
+  if (Math.sqrt(energy / n) < FORMANT_MIN_RMS) return { f1: 0, f2: 0 };
+  const coef = lpcCoeffs(w, LPC_ORDER);
+  if (!coef[0]) return { f1: 0, f2: 0 };
+  const N = 600;
+  const maxHz = 3000;
+  const env = new Float64Array(N);
+  for (let i = 0; i < N; i++) {
+    const f = ((i + 1) * maxHz) / N;
+    const wr = (2 * Math.PI * f) / sr;
+    let re = 1;
+    let im = 0;
+    for (let k = 1; k <= LPC_ORDER; k++) {
+      re -= coef[k] * Math.cos(wr * k);
+      im += coef[k] * Math.sin(wr * k);
+    }
+    env[i] = 1 / Math.max(1e-12, re * re + im * im);
+  }
+  const hz = (i: number) => ((i + 1) * maxHz) / N;
+  const peaks: number[] = [];
+  for (let i = 1; i < N - 1; i++) if (env[i] > env[i - 1] && env[i] >= env[i + 1] && hz(i) > 180) peaks.push(i);
+  const f1i = peaks.find((i) => hz(i) >= 250 && hz(i) <= 1000);
+  const f2i = peaks.find((i) => hz(i) >= 850 && hz(i) <= 2600 && (f1i == null || i > f1i));
+  return { f1: f1i != null ? Math.round(hz(f1i)) : 0, f2: f2i != null ? Math.round(hz(f2i)) : 0 };
+}

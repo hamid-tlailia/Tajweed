@@ -802,6 +802,31 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
             stops: stopWords,
           });
 
+  /**
+   * تأكيدُ تفخيم الراء من الصيغة الثانية (emphasis.ts) — يُضاف إلى الأحكام
+   * المقيسة، ولا يُتَّهم به ولا يُنقص درجةً. ولا يُعرض منه ما لم يتبيّن،
+   * فمواضعُ الراء كثيرةٌ ولا فائدةَ في «لم يتبيّن» مكرَّرًا.
+   */
+  const emphasis =
+    input.harakat && !input.demo && 'flags' in input.harakat ? (input.harakat.emphasis ?? []) : [];
+  if (!input.demo && textOk) {
+    for (const e of emphasis) {
+      if (e.verdict !== 'ok') continue;
+      const word = ayahWords[e.wordIndex]?.word ?? '';
+      ruleChecks.push({
+        index: e.wordIndex,
+        word,
+        rule: 'emphasis',
+        label: 'راءٌ مفخَّمة',
+        verdict: 'ok',
+        measured: e.f2,
+        expected: e.ruler,
+        confidence: Math.round(e.ratio * 100) / 100,
+        note: `تفخيمُ الراء ظاهرٌ في «${word}»: انخفضت الصيغةُ الثانية إلى ${e.f2} هرتز، ومسطرةُ هذه الحركة في تلاوتك ${e.ruler} هرتز (${Math.round(e.ratio * 100)}٪).`,
+      });
+    }
+  }
+
   const asrOk = matchSource === 'transcript' && textOk;
   let overallScore = Math.round(100 * (asrOk ? 0.4 * meanConf + 0.6 * meanTj : 0.2 * meanConf + 0.8 * meanTj));
   if (textCheck === 'weak' || textCheck === 'mismatch') {

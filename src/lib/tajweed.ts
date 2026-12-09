@@ -558,6 +558,24 @@ function raRule(toks: Tok[]): RuleBadge | null {
   return null;
 }
 
+/**
+ * حكمُ راءِ الكلمة من رسمها، لطبقة قياس التفخيم (`emphasis.ts`).
+ *
+ * و`raaCount` عددُ الراءات في الرسم: تُطابَق به راءاتُ الرسم الصوتيّ، فإن
+ * اختلف العددان فقد أُدغمت راءٌ فيُمتنع عن القياس. و`raRule` يحكم على **أوّل**
+ * راءٍ في الكلمة، فلذلك يُقاس أوّلُها وحده.
+ */
+export function raaExpectOf(word: string): { expect: 'tafkheem' | 'tarqeeq' | 'both'; raaCount: number } | null {
+  if (!word) return null;
+  const raaCount = (word.match(/\u0631/g) ?? []).length;
+  if (!raaCount) return null;
+  const badge = raRule(tokenize(word));
+  if (!badge) return null;
+  const expect =
+    badge.label === 'راء مرقَّقة' ? 'tarqeeq' : badge.label === 'راء مفخَّمة' ? 'tafkheem' : 'both';
+  return { expect, raaCount };
+}
+
 /* ------------------------------------------------------------------ */
 /* التحليل الرئيس                                                      */
 /* ------------------------------------------------------------------ */

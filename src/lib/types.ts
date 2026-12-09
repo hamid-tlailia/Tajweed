@@ -468,7 +468,7 @@ export interface AlignmentResult {
   ruleChecks?: {
     index: number;
     word: string;
-    rule: 'ghunna' | 'qalqala' | 'madd' | 'izhar';
+    rule: 'ghunna' | 'qalqala' | 'madd' | 'izhar' | 'emphasis';
     label: string;
     verdict: 'ok' | 'short' | 'missing' | 'long' | 'unknown';
     measured: number;

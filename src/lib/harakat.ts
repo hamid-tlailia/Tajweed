@@ -77,6 +77,11 @@ export interface HarakatResult {
   sites?: import('./rule-measure').SiteMeasure[];
   /** مسطرةُ التلاوة: زمنُ حركتين عند هذا القارئ في هذا التسجيل (م.ث) */
   madd2Ms?: number;
+  /**
+   * قياسُ تفخيم الراء وترقيقِها من الصيغة الثانية — انظر emphasis.ts.
+   * تأكيدٌ أو امتناع، ولا اتّهامَ بعد.
+   */
+  emphasis?: import('./emphasis').EmphasisMeasure[];
   /** عددُ الحركات التي حُكم عليها فعلًا (لا حركةَ وقفٍ ولا موضعَ وصل) */
   judged: number;
   /** عددُ مواضع الحروف التي فُحصت */

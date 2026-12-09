@@ -22,6 +22,8 @@ import {
   type HarakatOutcome,
 } from './harakat';
 import { findRuleSites, measureSites, type SiteMeasure } from './rule-measure';
+import { findRaaSites, measureEmphasis, type EmphasisMeasure } from './emphasis';
+import { raaExpectOf } from './tajweed';
 import { dropTrailingNoise, loadQuranAsr, quranAsrDecode, quranAsrDecodeLong, quranAsrStatus, type AsrResult } from './quran-asr';
 import type { AlignmentResult, ModelSize } from './types';
 import type { EngineRequest, EngineResponse } from './engine.worker';
@@ -242,6 +244,7 @@ async function judgeLetters(
      */
     let sites: SiteMeasure[] | undefined;
     let madd2Ms: number | undefined;
+    let emphasis: EmphasisMeasure[] | undefined;
     if (!r.skipped) {
       try {
         hooks.stage('قياسُ الغُنّة والمدّ على حروفها…');
@@ -254,13 +257,24 @@ async function judgeLetters(
               sites = m.measures;
               madd2Ms = m.madd2Ms;
             }
+            /**
+             * التفخيمُ والترقيق: حكمُ الراء من رسم الكلمة (`raRule` في
+             * `tajweed.ts`)، وقياسُه من الصيغة الثانية في الحركة المجاورة
+             * منسوبةً إلى مسطرة تلك الحركة عند هذا القارئ. تأكيدٌ أو امتناع.
+             */
+            emphasis = measureEmphasis(
+              align,
+              findRaaSites(req.script, req.words, req.optional, (wi) => raaExpectOf(opts.target.words[wi]?.word ?? '')),
+              req.script,
+              samples,
+            );
           }
         }
       } catch (e) {
         console.warn('[TAHQIQQ] char alignment unavailable:', e);
       }
     }
-    return { ...r, sites, madd2Ms, offset: req.optional };
+    return { ...r, sites, madd2Ms, emphasis, offset: req.optional };
   } catch (e: any) {
     console.warn('[TAHQIQQ] harakat check unavailable:', e);
     return { skipped: 'failed', reason: `تعذّر فحصُ الحروف: ${e?.message ?? e}` };
