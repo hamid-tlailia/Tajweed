@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import type { LiveSnapshot, LiveTextCheck, TextCheck, WordTajweed } from '@/lib/types';
 import { fmtSec } from '@/lib/util';
+import ProgressiveWord from './ProgressiveWord';
 import RuleBadges from './RuleBadges';
 import { useTahqiq } from '@/store';
 import { Badge } from './ui';
@@ -273,6 +274,14 @@ export default function LiveCoach({
   const over = expMs > 0 && snapshot.currentVoicedMs > stretchMs * 1.12;
   const ranged = maxMs > minMs * 1.12;
 
+  /**
+   * نسبةُ ما قُرئ من الكلمة الجارية — منها موضعُ الحرف في التتبّع الحرفيّ.
+   * مصدرُها المتتبِّعُ الحيّ (زمنٌ مصوَّت مقيسٌ إلى أعلى أوجه الكلمة)، فإن لم
+   * تصل (لقطةٌ قديمة) حُسبت هنا بالقاعدة نفسها — ولا يُقدَّر بالساعة ألبتّة.
+   */
+  const letterRatio =
+    snapshot.currentLetterRatio ?? (expMs ? Math.min(1, snapshot.currentVoicedMs / Math.max(expMs, maxMs, stretchMs)) : 0);
+
   const alert = snapshot.lastAlert;
   const alertFresh = !snapshot.finished && alert && Date.now() - alert.at < 4500 ? alert : null;
 
@@ -327,8 +336,10 @@ export default function LiveCoach({
         <div className="mt-3 rounded-xl border border-brand-500/40 bg-ink-850/70 p-3.5">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className="text-[10px] text-slate-400">الكلمة الجارية — احكُ لها زمنها</p>
-              <p className="mt-0.5 font-quran text-3xl leading-snug text-brand-100">{curWord?.word}</p>
+              <p className="text-[10px] text-slate-400">الكلمة الجارية — يسير الضوءُ على حروفها مع صوتك</p>
+              <p className="mt-0.5 font-quran text-3xl leading-snug text-brand-100">
+                {curWord ? <ProgressiveWord word={curWord.word} ratio={letterRatio} /> : null}
+              </p>
             </div>
             <div className="shrink-0 text-end font-brand text-[10px] leading-relaxed text-slate-400">
               <div dir="ltr">
@@ -428,7 +439,7 @@ export default function LiveCoach({
                 className={`inline-flex min-w-[3.2rem] flex-col items-stretch rounded-lg border px-2.5 pb-1 pt-1.5 transition ${chipClass(isCur ? 'current' : st)}`}
               >
                 <span className="text-center font-quran leading-none" style={{ fontSize: `${Math.round(17 * fontScale)}px` }}>
-                  {words[i].word}
+                  {isCur ? <ProgressiveWord word={words[i].word} ratio={letterRatio} /> : words[i].word}
                 </span>
                 {isCur ? (
                   <WordLine ms={snapshot.currentVoicedMs} minMs={minMs} maxMs={maxMs} tone="live" />

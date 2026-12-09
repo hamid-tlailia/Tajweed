@@ -531,9 +531,24 @@ console.log('\n──── الضوء مع القارئ لحظةً بلحظة �
   for (let i = 0; i < 300; i++, tt += 10) trk.feed(0.3, tt); // صوتٌ متصل بلا حدّ
   const before = trk.snapshot().cursor;
   trk.noteHeard(3);
-  check('السماع الذكي يرفع الضوء إلى ما ثبت أنه قُرئ', before < 3 && trk.snapshot().cursor === 3, `${before} ← ${trk.snapshot().cursor}`);
+  /**
+   * تبدّلت السياسة: السماعُ الذكيّ لا يُركِب الضوءَ على القارئ.
+   *
+   * كان هذا الاختبار يُثبت أنّ شهادةَ السماع تُقدِّم الضوء إلى عددها كلِّه
+   * (٠ ← ٣). وتبيّن في التجربة أنّ هذا أصلُ «التطبيق يُتمّ الآية وأنا في
+   * أوّلها»: المفرِّغُ الآليّ يُتمّ الآيةَ من أوّلها (مسموعُه نموذجُ لغةٍ لا
+   * قياسُ زمن)، فيشهد بالآية كلِّها والقارئُ في كلمتها الثانية. فصارت
+   * شهادتُه تُنجي الضوءَ من التخلّف كلمةً واحدة فحسب، ولا تقفز به.
+   */
+  const after = trk.snapshot().cursor;
+  check('السماع الذكي يُنجي الضوءَ من التخلّف كلمةً واحدة', after === before + 1, `${before} ← ${after}`);
+  check('ولا يقفز بالضوء إلى عدده كلِّه (لا يسبق القارئ)', after < 3, `المؤشّر ${after} والشهادة ٣`);
   const sn = trk.snapshot();
-  check('الكلمات المتجاوَزة بلا حكمٍ بعد تُعرض «قُرئت»', sn.words.slice(0, 3).every((w) => w.status === 'read' || w.status === 'ok' || w.status === 'excellent' || w.status === 'short' || w.status === 'long'), sn.words.slice(0, 3).map((w) => w.status).join('،'));
+  check(
+    'الكلمات المتجاوَزة بلا حكمٍ بعد تُعرض «قُرئت»',
+    sn.words.slice(0, after).every((w) => w.status === 'read' || w.status === 'ok' || w.status === 'excellent' || w.status === 'short' || w.status === 'long'),
+    sn.words.slice(0, Math.max(1, after)).map((w) => w.status).join('،'),
+  );
   check('لكل كلمة مقدارها ونافذتها (لخطّها تحتها)', sn.words.every((w) => (w.expectedMs ?? 0) > 0 && (w.maxMs ?? 0) >= (w.minMs ?? 0)));
 }
 
