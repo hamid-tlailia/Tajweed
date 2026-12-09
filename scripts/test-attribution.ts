@@ -19,7 +19,7 @@
 import fs from 'node:fs';
 import { RULE_LABEL } from '../src/lib/rule-measure';
 import type { RuleName } from '../src/lib/rule-measure';
-import { ghunnaLabelOf, judgeSite, ruleState } from '../src/lib/tajweed-acoustics';
+import { RULE_TH, ghunnaLabelOf, judgeSite, ruleState } from '../src/lib/tajweed-acoustics';
 import { analyzeWords } from '../src/lib/tajweed';
 import type { RuleState } from '../src/lib/tajweed-acoustics';
 
@@ -41,6 +41,7 @@ interface Site {
   fitPeak?: number;
   kubra?: boolean;
   atPause?: boolean;
+  aaridh?: boolean;
 }
 
 let fail = 0;
@@ -246,7 +247,7 @@ const BASELINE: Record<string, { fp: number; tp: number; pos: number }> = {
   ikhfa: { fp: 0, tp: 4, pos: 4 },
   'ikhfa-shafawi': { fp: 0, tp: 2, pos: 2 },
   izhar: { fp: 0, tp: 2, pos: 2 },
-  madd: { fp: 1, tp: 1, pos: 1 },
+  madd: { fp: 0, tp: 1, pos: 1 },
   'madd-leen': { fp: 0, tp: 0, pos: 4 },
   qalqala: { fp: 0, tp: 3, pos: 4 },
   'shadda-ghunna': { fp: 0, tp: 2, pos: 2 },
@@ -264,6 +265,49 @@ for (const [n, b] of Object.entries(BASELINE)) {
     `كاذب ${fp} · مكشوف ${tp}/${pos.length}`,
   );
 }
+
+// ───────────────────────────────────────────────────────────────────
+/**
+ * **٩) ثباتُ عتبة المدّ مع تعريف قياسه** — ضمانةٌ طلبها صاحبُ التطبيق.
+ *
+ * العتبةُ معناها موضعٌ من توزيعٍ، لا رقمٌ قائمٌ بنفسه. فإن تغيّر تعريفُ
+ * القياس تغيّر التوزيعُ ولزم أن تُراجَع العتبةُ معه. وهذا الاختبارُ يُمسك
+ * الثلاثةَ معًا، فإن تحرّك أحدُها سقط ووجب عرضُ القياس قبل أيِّ تعديل:
+ *
+ *   أدنى ما قِيس عند المتقنين  >  العتبة  >  الخطأُ المصرَّحُ به
+ *            ٠٫٦٨٨            >  ٠٫٦٥   >        ٠٫٦٢٥
+ *
+ * و٠٫٦٨٨ **أدنى ما رُصد** لا ضمانٌ بأنّ قارئًا لن ينزل عنه: هو حدُّ ما
+ * شهدته ٤٣٧٢ موضعًا من ثلاثة متقنين، ولو وُسِّعت المجموعةُ فنزل، وجب خفضُ
+ * العتبة بالقياس لا بالتقدير.
+ */
+console.log('\n════════ ٩) ثباتُ عتبة المدّ مع تعريف قياسه ════════');
+/** مقدارُ المدِّ المنتظَر: العارضُ للسكون أدنى جائزه، وما سواه بقدر رموزه */
+const maddExpected = (s: Site) => (s.aaridh ? Math.min(1, s.symbols / 2) : s.symbols / 2);
+const maddRel = (s: Site) => s.ratio / Math.max(0.5, maddExpected(s));
+const maddCorrect = sites.filter((s) => s.name === 'madd' && s.truth === 'correct' && s.prob >= RULE_TH.MIN_PROB);
+const minCorrect = Math.min(...maddCorrect.map(maddRel));
+const innaa = sites.find((s) => s.name === 'madd' && s.truth === 'dropped' && s.src === 'kawthar-no-madd');
+const innaaRel = innaa ? maddRel(innaa) : NaN;
+/** لقطةُ المعايرة يومَ أُقِرَّت — وتحرّكُها يعني أنّ تعريفَ القياس تغيّر */
+const SNAPSHOT = { minCorrect: 0.688, innaa: 0.625, n: 4372, tol: 0.02 };
+
+check(
+  'العتبةُ تحت أدنى ما قِيس عند المتقنين',
+  minCorrect > RULE_TH.MADD_SHORT_REL,
+  `أدنى ${minCorrect.toFixed(3)} > عتبة ${RULE_TH.MADD_SHORT_REL} (هامش ${(minCorrect - RULE_TH.MADD_SHORT_REL).toFixed(3)})`,
+);
+check(
+  'والعتبةُ فوق الخطأ المصرَّح به في ﴿إِنَّاۤ﴾',
+  innaaRel < RULE_TH.MADD_SHORT_REL && accused(innaa as never),
+  `${innaaRel.toFixed(3)} < ${RULE_TH.MADD_SHORT_REL} (هامش ${(RULE_TH.MADD_SHORT_REL - innaaRel).toFixed(3)}) · الحكمُ ${(innaa as never as { verdict: string })?.verdict}`,
+);
+check(
+  'ولم يتغيّر تعريفُ القياس عمّا عُويِرت عليه',
+  Math.abs(minCorrect - SNAPSHOT.minCorrect) <= SNAPSHOT.tol && Math.abs(innaaRel - SNAPSHOT.innaa) <= SNAPSHOT.tol,
+  `أدنى ${minCorrect.toFixed(3)} (لقطة ${SNAPSHOT.minCorrect}) · ﴿إِنَّاۤ﴾ ${innaaRel.toFixed(3)} (لقطة ${SNAPSHOT.innaa})`,
+);
+check('ومجموعةُ المعايرة لم تنقص', maddCorrect.length >= SNAPSHOT.n, `${maddCorrect.length} ≥ ${SNAPSHOT.n}`);
 
 console.log(fail ? `\nFAILED: ${fail}` : '\nALL PASS');
 process.exit(fail ? 1 : 0);
