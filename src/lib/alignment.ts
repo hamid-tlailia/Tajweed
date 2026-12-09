@@ -736,6 +736,13 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
             .map((s) => {
             const w = ayahWords[s.wordIndex];
             const { verdict, expectedRatio } = judgeSite(s);
+            /**
+             * اسمُ الحكم: يُؤخذ من تحليل رسمِ الكلمة إن كان فيها غُنّةٌ
+             * واحدة، فالرسمُ الصوتيُّ لا يفرِّق بين حكمين يتَّحد رمزُهما —
+             * «۾» للإقلاب والإخفاء الشفويّ جميعًا — والرسمُ العربيُّ يفرِّق.
+             * وإلّا فاسمُ الرمز.
+             */
+            const tj = tjs[s.wordIndex + prefixCount];
             const label =
               s.kind === 'qalqala'
                 ? s.kubra
@@ -743,7 +750,11 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
                   : 'قلقلةٌ صغرى'
                 : s.name === 'madd'
                   ? `مدٌّ بمقدار ${s.symbols} رموز`
-                  : (RULE_LABEL[s.name] ?? 'حكمٌ');
+                  : s.kind === 'ghunna' &&
+                      tj?.ghunnaType &&
+                      (tj.rules ?? []).filter((b) => /غُن/.test(b.label)).length === 1
+                    ? tj.ghunnaType
+                    : (RULE_LABEL[s.name] ?? 'حكمٌ');
             const word = w?.word ?? '';
             const note =
               s.kind === 'izhar'
