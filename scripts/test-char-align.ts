@@ -9,6 +9,7 @@
 
 import fs from 'node:fs';
 import { ctcForcedAlign, PHONEMES, PHONEME_ID, spanOf } from '../src/lib/char-align';
+import { stitchLogprobs, type LogprobPart } from '../src/lib/harakat';
 
 let fails = 0;
 function check(name: string, cond: boolean, extra = '') {
@@ -76,6 +77,72 @@ console.log('\n════════ ٣) لا تُختلق حدودٌ ══�
   check('نصٌّ أطولُ من الإطارات: لا محاذاة', ctcForcedAlign(lp, T, V, 'نَنَنَنَ', { stepMs: 20 }) === null);
   check('رمزٌ ليس من الجدول: لا محاذاة', ctcForcedAlign(lp, T, V, 'نXن', { stepMs: 20 }) === null);
   check('نصٌّ فارغ: لا محاذاة', ctcForcedAlign(lp, T, V, '', { stepMs: 20 }) === null);
+}
+
+
+
+/* ================================================================== */
+/* خَصفُ النوافذ للتسجيل الطويل — stitchLogprobs                        */
+/* ================================================================== */
+{
+  const SR = 16000;
+  const LEAD_MS = 400;
+  const V = 3;
+  const STEP = 20;
+  const chunk = SR * 24;
+  const overlap = SR * 3;
+  const hop = chunk - overlap;
+  const totalSamples = SR * 50; // خمسون ثانية: ثلاث نوافذ
+
+  /**
+   * كلُّ نافذةٍ تُعلِّم إطاراتَها برقمها، فنعرف من أين أُخذت كلُّ لحظة.
+   * والقيمةُ الثانية هي زمنُ الإطار داخل النافذة، فنتحقّق أنّ الزمنَ صحيح.
+   */
+  const parts: LogprobPart[] = [];
+  for (let from = 0, i = 0; from < totalSamples; from += hop, i++) {
+    const to = Math.min(totalSamples, from + chunk);
+    const lenMs = ((to - from) / SR) * 1000 + 2 * LEAD_MS;
+    const T = Math.round(lenMs / STEP);
+    const lp = new Float32Array(T * V);
+    for (let t = 0; t < T; t++) {
+      lp[t * V] = i; // رقمُ النافذة
+      lp[t * V + 1] = t * STEP - LEAD_MS; // زمنُه داخل النافذة بعد طرح الحشو
+    }
+    parts.push({ from, lp, T, V, stepMs: lenMs / T });
+    if (to >= totalSamples) break;
+  }
+  check('ثلاثُ نوافذ لخمسين ثانية', parts.length === 3, `${parts.length}`);
+
+  const st = stitchLogprobs(parts, totalSamples, chunk, overlap, SR);
+  check('الخَصفُ نجح', !!st);
+  if (st) {
+    const wantT = Math.ceil((((totalSamples / SR) * 1000) + 2 * LEAD_MS) / STEP);
+    check('عددُ الإطارات يغطّي التسجيل كلَّه', st.T === wantT, `${st.T} والمنتظَر ${wantT}`);
+
+    /** زمنُ الإطار العامّ يساوي زمنَه المحليَّ المنقولَ — أي لا إزاحةَ في الخَصف */
+    let maxDrift = 0;
+    let fromPart: number[] = [0, 0, 0];
+    for (let t = 0; t < st.T; t++) {
+      const gMs = t * st.stepMs - LEAD_MS;
+      const pi = st.lp[t * V];
+      const localMs = st.lp[t * V + 1] + (parts[pi].from / SR) * 1000;
+      maxDrift = Math.max(maxDrift, Math.abs(localMs - gMs));
+      fromPart[pi]++;
+    }
+    check('لا إزاحةَ زمنيّةَ تُذكر', maxDrift <= STEP, `أقصى فرقٍ ${maxDrift.toFixed(1)} م.ث`);
+    check('كلُّ نافذةٍ أسهمت بإطاراتها', fromPart.every((n) => n > 0), fromPart.join(' · '));
+
+    /** الحدودُ: أوّلُ الوقت من النافذة الأولى وآخرُه من الأخيرة */
+    check('أوّلُ التسجيل من النافذة الأولى', st.lp[0] === 0);
+    check('آخرُ التسجيل من النافذة الأخيرة', st.lp[(st.T - 1) * V] === parts.length - 1);
+  }
+
+  check('نافذةٌ واحدةٌ تُرجع كما هي', stitchLogprobs([parts[0]], SR * 10, chunk, overlap, SR) === parts[0]);
+  check('لا نوافذَ فلا خَصف', stitchLogprobs([], totalSamples, chunk, overlap, SR) === null);
+  check(
+    'اختلافُ حجم المفردات يُسقط الخَصف',
+    stitchLogprobs([parts[0], { ...parts[1], V: 4 }], totalSamples, chunk, overlap, SR) === null,
+  );
 }
 
 console.log(fails ? `\nFAILED: ${fails}` : '\nALL PASS');
