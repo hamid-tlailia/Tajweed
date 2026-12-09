@@ -5,12 +5,14 @@ import { energyEnvelope } from '@/lib/audio';
 import { resultPulse, wordViolation } from '@/lib/haptics';
 import { HARAKA_MS, TAJWEED_SOURCES, TEMPO_META, timingTraceAt } from '@/lib/tajweed';
 import { PASS_SCORE } from '@/lib/types';
-import type { Tempo } from '@/lib/types';
+import type { AlignmentResult, Tempo } from '@/lib/types';
+import { findingTally, wordFindings } from '@/lib/findings';
 import { ayahLabel } from '@/lib/corpus';
 import { TEXT_GATE_OK } from '@/lib/match';
 import { fmtSec, fmtTime, waveThemeColors } from '@/lib/util';
 import { useTahqiq } from '@/store';
 import RuleBadges from './RuleBadges';
+import WordFindingCard from './WordFindingCard';
 import { LuAlert, LuCalendar, LuChart, LuCheck, LuTarget } from './icons';
 import { Badge, IconPause, IconPlay, IconWaveEmpty, Panel, Ring, ScreenHeader, Stat, StatusBadge } from './ui';
 
@@ -64,6 +66,24 @@ export default function AlignmentConsole() {
   const advanceAyah = useTahqiq((s) => s.advanceAyah);
   const selectedAyah = useTahqiq((s) => s.selectedAyah);
   const data = useTahqiq((s) => s.surahCache[s.selectedSurahId] ?? null);
+  /**
+   * أسماءُ الأحكام التي قِيست من الصوت في كلِّ كلمة — تُوسَم بنقطةٍ في
+   * شاراتها، فيُعلم المقيسُ من المعروض تعليمًا.
+   */
+  const measuredLabels = useMemo(() => {
+    const m = new Map<number, Set<string>>();
+    for (const r of result?.ruleChecks ?? []) {
+      if (!m.has(r.index)) m.set(r.index, new Set());
+      m.get(r.index)!.add(r.label);
+    }
+    return m;
+  }, [result]);
+  /** نصائحُ المدرّب بعد طرح ما له بطاقةُ نتيجةٍ في الأسفل */
+  const coachTips = useMemo(() => {
+    if (!result) return [];
+    const carded = new Set(wordFindings(result).map((f) => f.index));
+    return result.tips.filter((t) => !carded.has(t.index));
+  }, [result]);
   const scope = useTahqiq((s) => s.scope);
   const riwayah = useTahqiq((s) => s.riwayah);
 
@@ -525,16 +545,21 @@ export default function AlignmentConsole() {
             ) : null}
           </div>
         </div>
-        {result.tips.length ? (
+        {/*
+          * نصائحُ المدرّب: لا تُعاد هنا كلمةٌ لها بطاقةُ نتيجةٍ أسفلَ الصفحة،
+          * فبطاقتُها أدقُّ منها وأوفى — وإنّما كانت تُعرَض مرّتين فيظنُّ
+          * القارئُ أنّهما ملاحظتان.
+          */}
+        {coachTips.length ? (
           <ul className="mt-3 space-y-1.5">
-            {result.tips.slice(0, 5).map((t) => (
+            {coachTips.slice(0, 4).map((t) => (
               <li key={t.index} className="rounded-lg border border-line/70 bg-ink-900/50 px-3 py-2 text-[11px] leading-relaxed text-slate-200">
                 <span className="font-semibold text-brand-200">{t.title} — «{t.word}»</span>
                 <span className="mt-0.5 block text-slate-400">{t.action}</span>
               </li>
             ))}
-            {result.tips.length > 5 ? (
-              <li className="text-[10px] text-slate-500">و{result.tips.length - 5} ملاحظات أخرى في بطاقات الكلمات.</li>
+            {coachTips.length > 4 ? (
+              <li className="text-[10px] text-slate-500">و{coachTips.length - 4} ملاحظةً أخرى في بطاقات الكلمات أدناه.</li>
             ) : null}
           </ul>
         ) : (
@@ -567,67 +592,8 @@ export default function AlignmentConsole() {
         ) : null}
       </div>
 
-      {/* أحكامُ التجويد المقيسة من الصوت: الغُنّةُ زمنًا، والقلقلةُ انفجارًا */}
-      {result.ruleChecks && result.ruleChecks.length ? (
-        <div className="mt-3 rounded-xl border border-line bg-ink-850/60 p-3.5">
-          <h4 className="text-[11.5px] font-semibold text-slate-100">
-            أحكامُ التجويد المقيسة من صوتك
-            <span className="ms-2 text-[10px] font-normal text-slate-400">
-              {result.ruleChecks.filter((r) => r.state === 'correct').length} موفّاةً ·{' '}
-              {result.ruleChecks.filter((r) => r.state === 'error').length} مخالفةً ·{' '}
-              {result.ruleChecks.filter((r) => r.state === 'insufficient').length} امتنع عن الحكم
-            </span>
-          </h4>
-          <ul className="mt-2 space-y-1.5">
-            {result.ruleChecks.map((r, i) => (
-              <li
-                key={i}
-                className={`flex flex-wrap items-baseline gap-x-2 gap-y-1 rounded-lg border px-2.5 py-1.5 ${
-                  r.verdict === 'missing'
-                    ? 'border-danger-500/45 bg-danger-500/[0.07]'
-                    : r.verdict === 'short' || r.verdict === 'long'
-                      ? 'border-warn-500/45 bg-warn-500/[0.07]'
-                      : r.state === 'insufficient'
-                        ? 'border-line bg-ink-900/50'
-                        : 'border-mint-500/40 bg-mint-500/[0.06]'
-                }`}
-              >
-                <span className="font-quran text-[17px] text-slate-100">{r.word}</span>
-                <Badge
-                  tone={
-                    r.verdict === 'missing'
-                      ? 'danger'
-                      : r.verdict === 'short' || r.verdict === 'long'
-                        ? 'warn'
-                        : r.state === 'insufficient'
-                          ? 'slate'
-                          : 'mint'
-                  }
-                >
-                  {r.label}
-                </Badge>
-                <span className="w-full text-[11px] leading-relaxed text-slate-300">{r.note}</span>
-                {(r.rule === 'ghunna' || r.rule === 'madd' || r.rule === 'izhar') && r.verdict !== 'unknown' ? (
-                  <span className="font-brand text-[9.5px] text-slate-400" dir="ltr">
-                    {r.measured} / {r.expected} ms · conf {r.confidence}
-                  </span>
-                ) : null}
-                {r.rule === 'qalqala' && r.verdict !== 'unknown' ? (
-                  <span className="font-brand text-[9.5px] text-slate-400" dir="ltr">
-                    burst {r.measured} dB (min {r.expected})
-                  </span>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-2 text-[10px] leading-relaxed text-slate-400">
-            تُقاس الغُنّةُ والمدُّ على <b className="text-slate-200">رموزهما في النصّ الصوتيّ</b> بعد محاذاة حروف
-            تلاوتك على الصوت، ويُقارَن المقيسُ بمسطرةٍ من تلاوتك نفسِها (زمنُ مدٍّ طبيعيٍّ عندك = حركتان) — فلا
-            تُحاكَم إلى سرعة غيرك. وقد عُوير ذلك على ١١٤ آيةً لثلاثةٍ من المتقنين (٦٠٠ موضعٍ صحيح) فلم يقع اتّهامٌ
-            كاذبٌ واحد. وأمّا القلقلةُ فتُقاس ولا يُحكم بها بعد.
-          </p>
-        </div>
-      ) : null}
+      {/* أحكامُ التجويد المقيسة من الصوت، مجموعةً بالكلمة لا مسطَّحة */}
+      <RuleFindings result={result} />
 
       {/* جودةُ التسجيل حين تكون على ضعفٍ: يُقال ما قد يُضعف الحكم */}
       {result.audio && result.audio.verdict === 'fair' && !result.abstained ? (
@@ -949,7 +915,7 @@ export default function AlignmentConsole() {
               ) : null}
               {tip ? <p className="mt-2 rounded-lg bg-ink-950/40 px-2.5 py-1.5 text-[11px] leading-relaxed text-slate-200">{tip.action}</p> : null}
               <div className="mt-2">
-                <RuleBadges rules={w.tajweed.rules} max={4} />
+                <RuleBadges rules={w.tajweed.rules} max={4} measured={measuredLabels.get(w.index)} />
               </div>
             </div>
           );
@@ -1170,6 +1136,75 @@ function SessionTrend() {
           return <circle key={i} cx={x} cy={y} r="2.6" fill="rgb(var(--c-gold-500))" />;
         })}
       </svg>
+    </div>
+  );
+}
+
+/**
+ * أحكامُ الأداء المقيسةُ من الصوت، **كلمةً كلمة**.
+ *
+ * وكانت تُعرض قائمةً مسطَّحةً فيها كلُّ موضعٍ على حِدَة — فتطول حتّى تبلغ
+ * عشراتِ الأسطر في السورة الواحدة، وتظهر الكلمةُ الواحدةُ فيها مرّتين.
+ * فصارت الكلمةُ هي الوحدة، ولا يُعرض بادئَ الأمر إلا ما وقعت فيه مخالفة؛
+ * وما صحَّ وما امتُنع عنه خلف زرٍّ، لأنّ أكثرَه تأكيدٌ لا يحتاج القارئُ
+ * إلى قراءته سطرًا سطرًا.
+ */
+function RuleFindings({ result }: { result: AlignmentResult }) {
+  const [all, setAll] = useState(false);
+  const findings = useMemo(() => wordFindings(result), [result]);
+  if (!findings.length) return null;
+  const tally = findingTally(findings);
+  const shown = all ? findings : findings.filter((f) => f.state === 'error');
+
+  return (
+    <div className="mt-3 rounded-xl border border-line bg-ink-850/60 p-3.5">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h4 className="text-[11.5px] font-semibold text-slate-100">أحكامُ التجويد المقيسة من صوتك</h4>
+        <span className="text-[10px] text-slate-400">
+          <b className="text-danger-400">{tally.error}</b> مخالفةً ·{' '}
+          <b className="text-mint-300">{tally.correct}</b> موفّاةً ·{' '}
+          <b className="text-slate-300">{tally.insufficient}</b> امتنع عن الحكم
+        </span>
+      </div>
+
+      {shown.length ? (
+        <div className="mt-2.5 space-y-2">
+          {shown.map((f) => (
+            <WordFindingCard key={f.index} f={f} compact />
+          ))}
+        </div>
+      ) : (
+        <p className="mt-2 text-[11.5px] text-mint-300">لم تقع مخالفةٌ في حكمٍ مقيس.</p>
+      )}
+
+      {findings.length > shown.length || all ? (
+        <button
+          type="button"
+          onClick={() => setAll((v) => !v)}
+          className="mt-2.5 text-[10.5px] text-slate-400 transition hover:text-slate-200"
+        >
+          {all ? 'الاقتصارُ على المخالفات' : `عرضُ الكلمات كلِّها (${findings.length})`}
+        </button>
+      ) : null}
+
+      <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-slate-400">
+        <span className="inline-flex items-center gap-1">
+          <span aria-hidden className="inline-block h-1.5 w-1.5 rounded-full bg-mint-400" /> مقيسٌ من صوتك
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <span className="rounded bg-gold-500/15 px-1 text-gold-500">تجريبيّ</span> يُقاس ولم يُقَس كشفُه بعد
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <span className="rounded bg-ink-800 px-1 text-slate-400">بلا علامة</span> يُعرض تعليمًا ولا يُقاس
+        </span>
+      </p>
+      <p className="mt-2 text-[10px] leading-relaxed text-slate-400">
+        تُقاس الغُنّةُ والمدُّ على <b className="text-slate-200">رموزهما في النصّ الصوتيّ</b> بعد محاذاة حروف
+        تلاوتك على الصوت، ويُقارَن المقيسُ بمسطرةٍ من تلاوتك نفسِها — فلا تُحاكَم إلى سرعة غيرك. وقد عُويِر ذلك
+        على ٧٤٩٠ موضعًا صحيحًا بيقين من ١١٧٠ تلاوةً لثلاثةٍ من المتقنين، فلم يقع اتّهامٌ كاذبٌ في الأحكام
+        السبعة المحكومِ بها. وما لم يُقَس كشفُه بعدُ يُعرض موسومًا بـ«تجريبيّ»، وما لا يُقاس أصلًا يُعرض
+        تعليمًا لا حكمًا.
+      </p>
     </div>
   );
 }

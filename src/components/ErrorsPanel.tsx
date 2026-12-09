@@ -4,29 +4,24 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { addFeedback, hasFeedback, loadFeedback, type FeedbackRecord } from '@/lib/feedback';
 import { useTahqiq } from '@/store';
 import { useAyahAudio } from './ReciterListen';
-import { LuAlert, LuCheck, LuInfo, LuPause, LuPlay, LuRefresh, LuTarget, LuThumbDown, LuX } from './icons';
+import { LuCheck, LuInfo, LuPause, LuPlay, LuRefresh, LuTarget, LuThumbDown, LuX } from './icons';
+import WordFindingCard from './WordFindingCard';
+import { wordFindings } from '@/lib/findings';
 import { Button, Card, ScreenHeader } from './ui';
-
-type Kind = 'letter' | 'harakah' | 'madd' | 'rule';
-
-const KIND_AR: Record<Kind, string> = {
-  letter: 'إبدال حرف',
-  harakah: 'تغيير حركة',
-  madd: 'مدٌّ غيرُ مستوفًى',
-  rule: 'حكمُ تجويد',
-};
-const KIND_TONE: Record<Kind, 'danger' | 'warn'> = { letter: 'danger', harakah: 'warn', madd: 'warn', rule: 'warn' };
 
 /**
  * ٠٤ — تصحيح الأخطاء.
  *
- * تعرض أخطاءَ آخر تلاوةٍ واحدًا واحدًا: الكلمةُ بالرسم العثماني، وموضعُ الحرف،
- * وبابُ الخطأ، وشرحُه، وسماعُ النطق الصحيح بصوت القارئ المعتمد، ثم إعادةُ
- * المحاولة أو تدريبٌ مكثَّف على مخرج الحرف.
+ * تعرض أخطاءَ آخر تلاوةٍ **كلمةً كلمة**: الكلمةُ بالرسم العثماني وقد أُبرز
+ * حرفُها المعنيّ، وما وقع فيها من مخالفةٍ أصليّةٍ وما يتبعها، وسماعُ النطق
+ * الصحيح بصوت القارئ المعتمد ونطقِك أنت، ثمّ إعادةُ المحاولة أو تدريبٌ
+ * مكثَّفٌ على مخرج الحرف.
  *
  * ولا يُصنَّف خطأٌ إلا بما قاسه المحرّك: الحروفُ والحركات من `words[].lahn`
- * (نموذج tajweed-v2)، والمدودُ والأحكام من حالة الكلمة الزمنيّة. فإن لم يكن
- * في التلاوة خطأٌ مقيس قيل ذلك — ولا تُختلق أخطاء.
+ * (نموذج tajweed-v2)، والمدودُ والأحكام من حالة الكلمة الزمنيّة وأحكامِ
+ * الأداء المقيسة. فإن لم يكن في التلاوة خطأٌ مقيس قيل ذلك — ولا تُختلق
+ * أخطاء. وكلُّ ما وقع في كلمةٍ واحدةٍ يُجمع في بطاقةٍ واحدة، فلا تتكرّر
+ * الكلمةُ ولا يُظَنُّ تكرارُها خطأً جديدًا.
  */
 export default function ErrorsPanel() {
   const result = useTahqiq((s) => s.result);
@@ -36,84 +31,7 @@ export default function ErrorsPanel() {
   const { play, stop, state, available } = useAyahAudio();
   const [i, setI] = useState(0);
 
-  const errors = useMemo(() => {
-    if (!result) return [];
-    const out: {
-      word: string;
-      index: number;
-      kind: Kind;
-      title: string;
-      note: string;
-      at: number | null;
-      letter?: string;
-      /** ما سمعه محرّكُ التلاوة مكانَ الكلمة (إن تبيّن) */
-      heard?: string;
-      startMs: number;
-      endMs: number;
-      spanMs: number;
-    }[] = [];
-    const heardOf = new Map<string, string>();
-    for (const d of result.asrDiffs ?? []) if (d.heard) heardOf.set(d.expected, d.heard);
-    for (const w of result.words) {
-      for (const l of w.lahn ?? []) {
-        /** بابُ الخطأ: يُقرأ من عنوان العَلامة بالعربية، أو من اسمها الخام إن جاء كذلك */
-        const k = l.kind || '';
-        const kind: Kind =
-          /حرف|الشدّة|letter|del|shadda/.test(k) ? 'letter' : /مدّ|madd|lengthen/.test(k) ? 'madd' : 'harakah';
-        out.push({
-          word: w.word,
-          index: w.index,
-          kind,
-          title: l.kind,
-          note: l.note,
-          at: l.at,
-          letter: l.letter,
-          heard: heardOf.get(w.word),
-          startMs: w.startMs,
-          endMs: w.endMs,
-          spanMs: Math.max(0, w.endMs - w.startMs),
-        });
-      }
-      if (!(w.lahn ?? []).length && (w.status === 'short' || w.status === 'long' || w.status === 'silent')) {
-        const rule = w.tajweed?.rules?.[0]?.label;
-        out.push({
-          word: w.word,
-          index: w.index,
-          kind: w.tajweed?.isMadd ? 'madd' : 'rule',
-          title: w.status === 'silent' ? 'لم تُسمع' : w.status === 'short' ? 'أقصرُ من المقدار' : 'أطولُ من المقدار',
-          note:
-            w.status === 'silent'
-              ? 'لم يُسمع لهذه الكلمة صوتٌ في تسجيلك.'
-              : `${rule ? `${rule}: ` : ''}قِيس زمنُها ${(Math.max(0, w.endMs - w.startMs) / 1000).toFixed(2)} ث، والمقدارُ الجائز ${(w.tajweed.minMs / 1000).toFixed(2)}–${(w.tajweed.maxMs / 1000).toFixed(2)} ث بمرتبتك.`,
-          at: null,
-          heard: heardOf.get(w.word),
-          startMs: w.startMs,
-          endMs: w.endMs,
-          spanMs: Math.max(0, w.endMs - w.startMs),
-        });
-      }
-    }
-    /**
-     * مخالفاتُ أحكام الأداء المقيسة على رموزها (الغُنّة والمدّ) — تُعرض
-     * كغيرها من المخالفات، ولا يُعرض منها ما تعذّر قياسُه.
-     */
-    for (const r of result.ruleChecks ?? []) {
-      if (r.verdict !== 'missing' && r.verdict !== 'short') continue;
-      const w = result.words[r.index];
-      out.push({
-        word: r.word,
-        index: r.index,
-        kind: 'rule',
-        title: r.label,
-        note: r.note,
-        at: null,
-        startMs: w?.startMs ?? 0,
-        endMs: w?.endMs ?? 0,
-        spanMs: Math.max(0, (w?.endMs ?? 0) - (w?.startMs ?? 0)),
-      });
-    }
-    return out;
-  }, [result]);
+  const errors = useMemo(() => (result ? wordFindings(result, 'error') : []), [result]);
 
   if (!result) {
     return (
@@ -149,13 +67,12 @@ export default function ErrorsPanel() {
   }
 
   const e = errors[Math.min(i, errors.length - 1)];
-  const tone = KIND_TONE[e.kind];
 
   return (
     <div className="fade-up">
       <ScreenHeader
         title="تصحيح الأخطاء"
-        sub={`${i + 1} من ${errors.length} · ${result.targetLabel}`}
+        sub={`الكلمة ${i + 1} من ${errors.length} · ${result.targetLabel}`}
         onBack={() => go('result')}
         action={
           <button type="button" onClick={() => go('result')} aria-label="إغلاق" className="text-sand/80 transition hover:text-sand">
@@ -165,31 +82,9 @@ export default function ErrorsPanel() {
       />
 
       <div className="mx-auto max-w-[640px] space-y-3">
-        <Card className="relative overflow-visible pt-7 text-center">
-          {/* شارةُ باب الخطأ معلّقةٌ على حافّة البطاقة كما في التصميم */}
-          <span
-            className={`absolute -top-4 right-1/2 inline-flex translate-x-1/2 items-center gap-2 rounded-full px-4 py-2 text-[12px] font-semibold shadow-raise ${
-              tone === 'danger' ? 'bg-danger-500 text-sand' : 'bg-warn-500 text-sand'
-            }`}
-          >
-            <LuAlert className="h-4 w-4" /> {e.kind === 'letter' ? 'خطأٌ في النطق' : e.kind === 'harakah' ? 'خطأٌ في الحركة' : 'خطأٌ في المقدار'}
-          </span>
-
-          <p className="font-quran text-[40px] leading-tight text-slate-100">{e.word}</p>
-          {e.heard ? (
-            <p className="mt-1.5 text-[12.5px] text-danger-400">
-              الذي سُمع: <span className="font-quran text-[20px]">{e.heard}</span>
-            </p>
-          ) : null}
-          <p className="mt-1.5 text-[11px] text-slate-400">
-            الكلمة {e.index + 1}
-            {e.at ? ` · الحرف ${e.at}` : ''}
-            {e.letter ? ` · «${e.letter}»` : ''}
-          </p>
-
-          <div className="mt-4 space-y-2 text-start">
-            <Row icon={<LuInfo className="h-4 w-4" />} label="نوعُ الخطأ" value={KIND_AR[e.kind]} />
-
+        {/* بطاقةُ الكلمة: ما وقع فيها كلُّه في موضعٍ واحد */}
+        <WordFindingCard f={e}>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {/* النطقُ الصحيح — بصوت القارئ المعتمد */}
             <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-ink-850 px-3 py-2.5">
               <span className="text-[11.5px] font-semibold text-slate-300">النطقُ الصحيح</span>
@@ -207,26 +102,14 @@ export default function ErrorsPanel() {
 
             {/* نطقُك أنت — المقطعُ نفسُه من تسجيلك بحدوده المقيسة */}
             <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-ink-850 px-3 py-2.5">
-              <span className="min-w-0 text-[11.5px] font-semibold text-slate-300">
-                نطقُك
-                {e.spanMs ? (
-                  <span className="ms-1.5 font-brand text-[9.5px] text-slate-400" dir="ltr">
-                    {(e.spanMs / 1000).toFixed(2)}s
-                  </span>
-                ) : null}
-              </span>
+              <span className="min-w-0 text-[11.5px] font-semibold text-slate-300">نطقُك</span>
               <SelfClip url={result.audioUrl ?? undefined} startMs={e.startMs} endMs={e.endMs} />
             </div>
-
-            <div className="rounded-2xl border border-line bg-ink-850 px-3 py-2.5">
-              <p className="text-[11.5px] font-semibold text-slate-300">الشرح</p>
-              <p className="mt-1 text-[12.5px] leading-relaxed text-slate-200">{e.note}</p>
-            </div>
           </div>
-        </Card>
+        </WordFindingCard>
 
         {/* بلاغُ المستعمل: هذا ليس خطأً — يُحفظ على الجهاز ولا يُغيّر الحكم تلقائيًّا */}
-        <FeedbackRow result={result} e={e} />
+        <FeedbackRow result={result} e={{ index: e.index, word: e.word, title: e.primary.label }} />
 
         {/* التنقّل بين الأخطاء */}
         {errors.length > 1 ? (
@@ -254,17 +137,17 @@ export default function ErrorsPanel() {
           <LuRefresh className="h-[18px] w-[18px]" /> إعادة المحاولة
         </Button>
 
-        {e.letter ? (
+        {e.primary.letter ? (
           <Button
             variant="ghost"
             size="lg"
             className="w-full"
             onClick={() => {
-              setArticulationLetter(e.letter!);
+              setArticulationLetter(e.primary.letter!);
               go('articulation');
             }}
           >
-            <LuTarget className="h-[18px] w-[18px]" /> تدريبٌ مكثَّف على «{e.letter}»
+            <LuTarget className="h-[18px] w-[18px]" /> تدريبٌ مكثَّف على «{e.primary.letter}»
           </Button>
         ) : null}
 

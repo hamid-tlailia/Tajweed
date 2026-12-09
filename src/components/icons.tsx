@@ -86,6 +86,12 @@ export const LuChevronRight = (p: IconProps) => (
     <path d="M9 5.5 15.5 12 9 18.5" />
   </Svg>
 );
+/** سهمٌ إلى أسفل — لفتح التفصيل وطيِّه */
+export const LuChevronDown = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M5.5 9 12 15.5 18.5 9" />
+  </Svg>
+);
 export const LuPlay = (p: IconProps) => (
   <Svg {...p}>
     <path d="M7 4.8 19 12 7 19.2V4.8Z" />

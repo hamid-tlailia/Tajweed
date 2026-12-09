@@ -913,6 +913,7 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
     textUnavailable,
     noSpeech: noSpeechGate,
     ruleChecks,
+    ruleChecksCharLevel: charSites.length > 0,
     audio: audioQ
       ? {
           verdict: audioQ.verdict,
