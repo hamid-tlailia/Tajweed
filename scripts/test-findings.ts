@@ -1,0 +1,148 @@
+// TAHQĪQ — اختبارُ جمع النتائج بالكلمة
+//
+//   npm run test:findings
+//
+// يمتحن طبقةَ العرض وحدَها (`src/lib/findings.ts`): أنّ الكلمةَ لا تتكرّر،
+// وأنّ الحكمَ الواحدَ لا يُعاد في الكلمة، وأنّ الأصليَّ أبرزُ ما وقع، وأنّ
+// درجةَ التحقّق من كلِّ حكمٍ معروضةٌ صريحة. ولا يمسُّ هذا المحرّكَ ولا
+// عتبةً من عتباته.
+
+import { RULE_SUPPORT, findingTally, ruleLetterIn, supportOf, wordFindings } from '../src/lib/findings';
+import type { AlignmentResult } from '../src/lib/types';
+
+let fail = 0;
+const check = (name: string, ok: boolean, info = '') => {
+  if (!ok) fail++;
+  console.log(`${ok ? '✔' : '✘'} ${name}${info ? '  →  ' + info : ''}`);
+};
+
+const word = (index: number, w: string, extra: Record<string, unknown> = {}) => ({
+  index,
+  word: w,
+  startMs: 1000 * index,
+  endMs: 1000 * index + 400,
+  status: 'ok',
+  lahn: [],
+  tajweed: { rules: [], isMadd: false, minMs: 300, maxMs: 700 },
+  ...extra,
+});
+
+const make = (words: unknown[], ruleChecks: unknown[] = []): AlignmentResult =>
+  ({ words, ruleChecks, asrDiffs: [], targetKey: '1:0:1', targetLabel: 'ت' }) as unknown as AlignmentResult;
+
+/* ────────────────────────────────────────────────────────── */
+console.log('════════ ١) الكلمةُ وحدةُ النتيجة ════════');
+{
+  /** كلمةٌ فيها حكمان مختلفان — كانا بطاقتين فصارا بطاقةً واحدة */
+  const r = make(
+    [word(0, 'لَيُنۢبَذَنَّ'), word(1, 'فِی')],
+    [
+      { index: 0, word: 'لَيُنۢبَذَنَّ', rule: 'ghunna', label: 'غُنَّة الإقلاب', verdict: 'missing', state: 'error', measured: 220, expected: 480, confidence: 0.9, note: 'لم تُؤدِّ غُنّةَ الإقلاب: قِيس زمنُها ٢٢٠ م.ث، ومقدارُها حركتان.' },
+      { index: 0, word: 'لَيُنۢبَذَنَّ', rule: 'ghunna', label: 'غُنّة مَدِّية', verdict: 'short', state: 'error', measured: 260, expected: 480, confidence: 0.5, note: 'غُنّةُ المشدَّد مقصورة: ٢٦٠ م.ث، وتمامُها حركتان.' },
+    ],
+  );
+  const f = wordFindings(r, 'error');
+  check('كلمةٌ واحدةٌ فيها حكمان → بطاقةٌ واحدة', f.length === 1, `${f.length} بطاقة`);
+  check('وفيها الأصليُّ وما يتبعه', f[0].secondary.length === 1, `ثانويّ ${f[0].secondary.length}`);
+  check('والأصليُّ أشدُّهما (تركٌ قبل قِصَر)', f[0].primary.label === 'غُنَّة الإقلاب', f[0].primary.label);
+  check('ولكلِّ واحدٍ اسمُه، فلا يُظَنُّ تكرارًا', f[0].primary.label !== f[0].secondary[0].label);
+}
+
+{
+  /** الحكمُ الواحدُ لا يُعاد في الكلمة وإن تكرّر في الخَرج */
+  const same = { index: 0, word: 'مِن', rule: 'ghunna', label: 'غُنَّة الإخفاء', verdict: 'missing', state: 'error', measured: 260, expected: 480, confidence: 0.9, note: 'ن' };
+  const f = wordFindings(make([word(0, 'مِن')], [same, { ...same }]), 'error');
+  check('الحكمُ المكرَّرُ يُطوى', f.length === 1 && f[0].secondary.length === 0, `ثانويّ ${f[0]?.secondary.length}`);
+}
+
+{
+  /** لحنُ الحروف والحكمُ المقيس في كلمةٍ واحدةٍ يجتمعان */
+  const r = make(
+    [word(0, 'ٱلصِّرَٰطَ', { lahn: [{ kind: 'إبدال حرف', note: 'نطقتَ الصادَ سينًا: الصادُ مُطبقة.', at: 2, letter: 'ص' }] })],
+    [{ index: 0, word: 'ٱلصِّرَٰطَ', rule: 'madd', label: 'مدٌّ طبيعيّ', verdict: 'short', state: 'error', measured: 100, expected: 160, confidence: 0.9, note: 'قصّرتَ المدّ.' }],
+  );
+  const f = wordFindings(r, 'error');
+  check('اللحنُ والحكمُ المقيسُ في بطاقةٍ واحدة', f.length === 1 && f[0].secondary.length === 1);
+  check('واللحنُ الجليُّ هو الأصليّ', f[0].primary.label === 'إبدال حرف', f[0].primary.label);
+  check('ويُعرف حرفُه لإبرازه', f[0].primary.letter === 'ص' && f[0].primary.at === 2);
+}
+
+/* ────────────────────────────────────────────────────────── */
+console.log('\n════════ ٢) الحالاتُ الثلاثُ تُعَدُّ على الكلمات ════════');
+{
+  const r = make(
+    [word(0, 'أ'), word(1, 'ب'), word(2, 'ج')],
+    [
+      { index: 0, word: 'أ', rule: 'ghunna', label: 'غُنّة', verdict: 'missing', state: 'error', measured: 1, expected: 2, confidence: 1, note: 'ن' },
+      { index: 1, word: 'ب', rule: 'ghunna', label: 'غُنّة', verdict: 'ok', state: 'correct', measured: 2, expected: 2, confidence: 1, note: 'ن' },
+      { index: 2, word: 'ج', rule: 'ghunna', label: 'غُنّة', verdict: 'unknown', state: 'insufficient', measured: 2, expected: 2, confidence: 0.1, note: 'ن' },
+    ],
+  );
+  const t = findingTally(wordFindings(r));
+  check('خطأٌ وصحيحٌ وامتناع', t.error === 1 && t.correct === 1 && t.insufficient === 1, JSON.stringify(t));
+}
+
+/* ────────────────────────────────────────────────────────── */
+console.log('\n════════ ٣) درجةُ التحقّق معروضةٌ صريحة ════════');
+check('الغُنّةُ والمدُّ والقلقلةُ والإظهارُ مُتحقَّقٌ منها', ['ghunna', 'madd', 'qalqala', 'izhar'].every((r) => supportOf(r) === 'supported'));
+check('والتفخيمُ تجريبيّ', supportOf('emphasis') === 'experimental');
+check('وما لا مقياسَ له يُعرض تعليمًا لا حكمًا', supportOf('lam-jalala') === 'taught' && supportOf('istila') === 'taught');
+check('ولا حكمَ في الجدول بلا درجة', Object.values(RULE_SUPPORT).every((v) => ['supported', 'experimental', 'taught'].includes(v)));
+
+{
+  /** الحكمُ التجريبيُّ يُعرض موسومًا، ولا يُقدَّم على المُتحقَّق منه */
+  const r = make(
+    [word(0, 'بِرَبِّ')],
+    [
+      { index: 0, word: 'بِرَبِّ', rule: 'emphasis', label: 'راءٌ مفخَّمة', verdict: 'long', state: 'error', measured: 1800, expected: 1500, confidence: 1.1, note: 'رقَّقتَ الراء.' },
+      { index: 0, word: 'بِرَبِّ', rule: 'ghunna', label: 'غُنَّة الإخفاء', verdict: 'missing', state: 'error', measured: 1, expected: 2, confidence: 1, note: 'ن' },
+    ],
+  );
+  const f = wordFindings(r, 'error')[0];
+  check('المُتحقَّقُ منه أصليٌّ والتجريبيُّ تابع', f.primary.rule === 'ghunna' && f.secondary[0].rule === 'emphasis', `${f.primary.rule} ثمّ ${f.secondary[0]?.rule}`);
+  check('والتجريبيُّ موسومٌ بدرجته', f.secondary[0].support === 'experimental');
+}
+
+/* ────────────────────────────────────────────────────────── */
+console.log('\n════════ ٤) لا شرحَ مكرَّرٌ في البطاقة ════════');
+{
+  const r = make(
+    [word(0, 'مِن')],
+    [{ index: 0, word: 'مِن', rule: 'ghunna', label: 'غُنَّة الإخفاء', verdict: 'missing', state: 'error', measured: 260, expected: 480, confidence: 0.9, note: 'لم تُؤدِّ غُنّةَ الإخفاء في «مِن»: قِيس زمنُها ٢٦٠ م.ث، ومقدارُها حركتان — نحو ٤٨٠ م.ث بسرعتك.' }],
+  );
+  const f = wordFindings(r, 'error')[0];
+  check('ما وقع وكيف يُصحَّح مفصولان', !!f.primary.fix && f.primary.fix !== f.primary.what, `${f.primary.what} || ${f.primary.fix}`);
+  check('والقياسُ في التفصيل لا في الشرح', !!f.primary.detail && !/ثقة/.test(f.primary.what));
+}
+
+/* ────────────────────────────────────────────────────────── */
+console.log('\n════════ ٥) زمنُ الكلمة مؤشِّرٌ لا اتّهام متى قامت الطبقةُ المعايَرة ════════');
+{
+  const w = word(0, 'وَيۡلࣱ', { status: 'short', tajweed: { rules: [{ label: 'إدغام بغير غُنّة' }], isMadd: false, minMs: 620, maxMs: 620 } });
+  const withChar = { ...make([w], []), ruleChecksCharLevel: true } as AlignmentResult;
+  const noChar = { ...make([w], []), ruleChecksCharLevel: false } as AlignmentResult;
+  check('مع الطبقة المعايَرة: يُمتنع عن الحكم', wordFindings(withChar, 'error').length === 0 && wordFindings(withChar)[0].state === 'insufficient');
+  check('وبدونها: يبقى اتّهامًا كما كان', wordFindings(noChar, 'error').length === 1);
+  check('ولا يُقدَّم على حكمٍ مقيسٍ في الكلمة نفسِها', (() => {
+    const r = { ...make([w], [{ index: 0, word: 'وَيۡلࣱ', rule: 'ghunna', label: 'غُنّة', verdict: 'missing', state: 'error', measured: 1, expected: 2, confidence: 1, note: 'ن' }]), ruleChecksCharLevel: true } as AlignmentResult;
+    const f = wordFindings(r, 'error')[0];
+    return f.primary.rule === 'ghunna';
+  })());
+  check('وسببُ الامتناع مكتوبٌ للقارئ', /\u062a\u0642\u0631\u064a\u0628\u064a/.test(wordFindings(withChar)[0].primary.fix ?? ''));
+}
+
+/* ────────────────────────────────────────────────────────── */
+console.log('\n════════ ٦) حرفُ الحكم يُستخرج من الرسم لا من النصّ الصوتيّ ════════');
+const L: [string, string, string, string | undefined][] = [
+  ['لَيُنۢبَذَنَّ', 'ghunna', 'غُنَّة الإقلاب', 'ن'],
+  ['تَرۡمِیهِم', 'ghunna', 'غُنَّة الإخفاء الشفوي', 'م'],
+  ['مِن', 'ghunna', 'غُنَّة الإخفاء', 'ن'],
+  ['ٱلۡفَلَقِ', 'qalqala', 'قلقلةٌ كبرى', 'ق'],
+  ['بِرَبِّ', 'emphasis', 'راءٌ مفخَّمة', 'ر'],
+  ['رَبِّی', 'madd', 'مدٌّ طبيعيّ', undefined],
+];
+for (const [w, r, lab, want] of L) check(`${w} · ${lab}`, ruleLetterIn(w, r, lab) === want, String(ruleLetterIn(w, r, lab)));
+check('ولا يُبرَز بالظنّ حيث لا حرفَ معلوم', ruleLetterIn('رَبِّی', 'rule', 'شيء') === undefined);
+
+console.log(fail ? `\nFAILED: ${fail}` : '\nALL PASS');
+process.exit(fail ? 1 : 0);

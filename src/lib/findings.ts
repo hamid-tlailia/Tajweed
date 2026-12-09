@@ -1,0 +1,285 @@
+// TAHQĪQ — جمعُ ما وقع في الكلمة الواحدة في نتيجةٍ واحدة
+//
+// **لِمَ**: المحرّكُ يُخرج ملاحظاتِه من ثلاثة أبواب — لحنُ الحروف والحركات
+// من نموذج التلاوة، وحالةُ الكلمة الزمنيّة، وأحكامُ الأداء المقيسةُ على
+// رموزها. وكانت تُعرض مصفوفةً مسطَّحةً، فتظهر الكلمةُ الواحدةُ مرّتين أو
+// ثلاثًا في بطاقاتٍ متفرّقة — فيظنُّ القارئُ أنّها أخطاءٌ متعدّدة، أو
+// يحسبها تكرارًا لخطأٍ واحد. وهنا تُجمع كلُّها في **نتيجةٍ واحدةٍ لكلِّ
+// كلمة**، فيها خطأٌ أصليٌّ وما يتبعه.
+//
+// وهذه الطبقةُ **عرضٌ محض**: لا تُنشئ حكمًا ولا تُلغيه ولا تمسُّ عتبةً،
+// إنّما ترتِّب ما حكم به المحرّك.
+
+import type { AlignmentResult } from './types';
+
+/** درجةُ التحقّق من الحكم — تُعرض للقارئ صراحةً فلا يُظَنُّ المقيسُ غيرَ المقيس */
+export type RuleSupport = 'supported' | 'experimental' | 'taught';
+
+export const SUPPORT_AR: Record<RuleSupport, string> = {
+  supported: 'مُتحقَّقٌ منه',
+  experimental: 'تجريبيّ',
+  taught: 'تعليميٌّ لا يُقاس',
+};
+
+export const SUPPORT_NOTE: Record<RuleSupport, string> = {
+  supported: 'هذا الحكمُ يُقاس من صوتك، وقد عُويِر على تلاوات المتقنين فلم يقع فيه اتّهامٌ كاذب.',
+  experimental: 'هذا الحكمُ يُقاس من صوتك، ولم يُقَس بعدُ كشفُه للخطأ على تسجيلاتٍ مصنَّفة — فهو مؤشِّرٌ لا حكمٌ قاطع.',
+  taught: 'هذا الحكمُ يُعرض تعليمًا على الكلمة، ولا يُقاس من صوتك ولا يُحكم بوقوعه أو تركه.',
+};
+
+/**
+ * درجةُ كلِّ بابٍ من أبواب الحكم. وما ليس هنا فتعليميٌّ لا يُقاس.
+ *
+ * والمقيسُ منها سبعة، اتّهامُها الكاذب صفرٌ على ٧٤٩٠ موضعًا صحيحًا بيقين
+ * (انظر `docs/CALIBRATION.md`). والتفخيمُ تجريبيٌّ: اتّهامُه الكاذب صفرٌ
+ * من ٩٦ ولم يُقَس كشفُه بعد.
+ */
+export const RULE_SUPPORT: Record<string, RuleSupport> = {
+  ghunna: 'supported',
+  madd: 'supported',
+  qalqala: 'supported',
+  izhar: 'supported',
+  letter: 'supported',
+  harakah: 'supported',
+  emphasis: 'experimental',
+};
+
+export function supportOf(rule: string): RuleSupport {
+  return RULE_SUPPORT[rule] ?? 'taught';
+}
+
+export type FindingKind = 'letter' | 'harakah' | 'madd' | 'rule';
+
+export interface Finding {
+  /** بابُ الحكم كما يُخرجه المحرّك */
+  rule: string;
+  kind: FindingKind;
+  /** اسمُ الحكم كما يُعرض (غُنّةُ الإقلاب · مدٌّ متّصل …) */
+  label: string;
+  state: 'error' | 'correct' | 'insufficient';
+  /** ما وقع، في سطرٍ واحد */
+  what: string;
+  /** كيف يُصحَّح، في سطرٍ واحد — ولا يُكرَّر إن كان نصَّ `what` نفسَه */
+  fix?: string;
+  /** التفصيلُ التقنيُّ: المقيسُ والمنتظَرُ والثقة — لا يُعرض إلا بطلب */
+  detail?: string;
+  letter?: string;
+  at?: number | null;
+  support: RuleSupport;
+  /** ما سمعه نموذجُ التلاوة مكانَ الكلمة، إن تبيّن */
+  heard?: string;
+  /** للترتيب: الأعلى أوّلًا */
+  weight: number;
+}
+
+export interface WordFinding {
+  index: number;
+  word: string;
+  startMs: number;
+  endMs: number;
+  spanMs: number;
+  /** أبرزُ ما وقع في الكلمة */
+  primary: Finding;
+  /** وما يتبعه فيها — وقد يكون فارغًا */
+  secondary: Finding[];
+  state: 'error' | 'correct' | 'insufficient';
+}
+
+/** ترتيبُ الأبواب: اللحنُ الجليُّ أوّلًا، ثمّ تركُ الحكم، ثمّ قصرُه */
+const WEIGHT: Record<string, number> = { letter: 100, harakah: 90, missing: 70, short: 60, long: 55 };
+
+const trim = (s: string | undefined) => (s ?? '').replace(/\s+/g, ' ').trim();
+
+/**
+ * يقسم شرحَ المحرّك إلى ﻿«ما وقع» و﻿«كيف يُصحَّح»: المحرّكُ يكتب جملةً
+ * واحدةً فيها الأمران مفصولين بـ﻿«:» أو ﻿«—»، فيُؤخذ صدرُها للأوّل وعجزُها
+ * للثاني. وإن لم ينفصلا عُرض النصُّ كلُّه في ﻿«ما وقع» ولم يُكرَّر.
+ */
+function splitNote(note: string): { what: string; fix?: string } {
+  const n = trim(note);
+  const m = n.match(/^(.*?[:：])\s*(.+)$/s);
+  if (m && m[1].length > 12 && m[2].length > 12) return { what: trim(m[1]).replace(/[:：]$/, ''), fix: trim(m[2]) };
+  return { what: n };
+}
+
+/**
+ * حرفُ الحكم في رسم الكلمة — لإبرازه للقارئ.
+ *
+ * والنصُّ الصوتيُّ المرجعيُّ لا يُطابق الرسمَ العثمانيَّ حرفًا بحرف، فلا
+ * يُنقل موضعُ الرمز إليه. وإنّما يُستخرج الحرفُ من الرسم بباب الحكم:
+ * فالإقلابُ والإخفاءُ والإدغامُ على نونٍ أو تنوينٍ أو ميم، والقلقلةُ على
+ * أحد حروفها، والتفخيمُ على الراء. وإن لم يتبيّن لم يُبرَز شيء — ولا
+ * يُبرَز بالظنّ.
+ */
+export function ruleLetterIn(word: string, rule: string, label: string): string | undefined {
+  const bare = [...word].filter((c) => !/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/.test(c));
+  const last = (set: string) => {
+    for (let i = bare.length - 1; i >= 0; i--) if (set.includes(bare[i])) return bare[i];
+    return undefined;
+  };
+  if (rule === 'qalqala') return last('قطبجد');
+  if (rule === 'emphasis') return 'ر';
+  if (rule === 'izhar') return last('نم');
+  if (rule === 'ghunna') {
+    if (/شفوي|إقلاب/.test(label)) return last('نم');
+    if (/إدغام/.test(label)) return last('ن') ?? last('نم');
+    return last('نم');
+  }
+  return undefined;
+}
+
+/** يحذف ذكرَ الكلمة من الشرح، فهي معروضةٌ فوقه بالخطّ الكبير */
+function dropWord(note: string, word: string): string {
+  return note.replace(new RegExp(`\\s*(?:في|من)?\\s*«${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}»`, 'g'), '').replace(/\s{2,}/g, ' ').trim();
+}
+
+/**
+ * نتائجُ التلاوة مجموعةً بالكلمة.
+ *
+ * `only` يحصر المُخرَج في حالةٍ بعينها (الخطأ وحدَه في شاشة التصحيح).
+ * ولا تُعاد كلمةٌ مرّتين البتّة، ولا يُعاد في الكلمة حكمان اسمُهما واحد.
+ */
+export function wordFindings(result: AlignmentResult, only?: 'error'): WordFinding[] {
+  const heardOf = new Map<string, string>();
+  for (const d of result.asrDiffs ?? []) if (d.heard) heardOf.set(d.expected, d.heard);
+
+  const byWord = new Map<number, { word: string; startMs: number; endMs: number; items: Finding[] }>();
+  const slot = (index: number, word: string, startMs: number, endMs: number) => {
+    let s = byWord.get(index);
+    if (!s) {
+      s = { word, startMs, endMs, items: [] };
+      byWord.set(index, s);
+    }
+    return s;
+  };
+
+  for (const w of result.words) {
+    /* ١) لحنُ الحروف والحركات — من نموذج التلاوة */
+    for (const l of w.lahn ?? []) {
+      const k = l.kind || '';
+      const kind: FindingKind = /حرف|الشدّة|letter|del|shadda/.test(k)
+        ? 'letter'
+        : /مدّ|madd|lengthen/.test(k)
+          ? 'madd'
+          : 'harakah';
+      const { what, fix } = splitNote(l.note);
+      slot(w.index, w.word, w.startMs, w.endMs).items.push({
+        rule: kind === 'letter' ? 'letter' : kind === 'madd' ? 'madd' : 'harakah',
+        kind,
+        label: l.kind,
+        state: 'error',
+        what,
+        fix,
+        letter: l.letter,
+        at: l.at,
+        heard: heardOf.get(w.word),
+        support: supportOf(kind === 'letter' ? 'letter' : kind === 'madd' ? 'madd' : 'harakah'),
+        weight: WEIGHT[kind] ?? 80,
+      });
+    }
+
+    /*
+     * ٢) حالةُ الكلمة الزمنيّة.
+     *
+     * وهي قياسٌ **تقريبيٌّ على الكلمة كلِّها**: زمنُها في مقابل نافذة
+     * أوجهها الجائزة. ومتى قامت الطبقةُ المعايَرةُ (أحكامٌ مقيسةٌ على
+     * رموزها بعد محاذاة الحروف) لم يُتَّهم بهذه، بل تُعرض مؤشِّرًا
+     * ويُمتنع عن الحكم بها — لأنّها تقيس الكلمةَ لا الحرف، وقد رُصد
+     * أنّها تَسِم ثماني كلماتٍ من ﴿الفلق﴾ المقروءةِ صحيحةً ولم تقع فيها
+     * مخالفةٌ واحدةٌ في الطبقة المعايَرة. ولا يتغيّر بهذا حكمُ المحرّك
+     * ولا درجتُه، إنّما يتغيّر ما يُعرض اتّهامًا.
+     */
+    if (!(w.lahn ?? []).length && (w.status === 'short' || w.status === 'long' || w.status === 'silent')) {
+      const rule = w.tajweed?.rules?.[0]?.label;
+      const coarse = result.ruleChecksCharLevel === true && w.status !== 'silent';
+      slot(w.index, w.word, w.startMs, w.endMs).items.push({
+        rule: w.tajweed?.isMadd ? 'madd' : 'rule',
+        kind: w.tajweed?.isMadd ? 'madd' : 'rule',
+        label: w.status === 'silent' ? 'لم تُسمع' : w.status === 'short' ? 'أقصرُ من المقدار' : 'أطولُ من المقدار',
+        state: coarse ? 'insufficient' : 'error',
+        what:
+          w.status === 'silent'
+            ? 'لم يُسمع لهذه الكلمة صوتٌ في تسجيلك.'
+            : `${rule ? `${rule}: ` : ''}زمنُ الكلمة خارجُ مقدارها الجائز.`,
+        fix:
+          w.status === 'silent'
+            ? undefined
+            : coarse
+              ? 'قياسٌ تقريبيٌّ على الكلمة كلِّها، والحكمُ المعتمدُ ما قِيس على الحرف نفسِه.'
+              : `المقدارُ الجائز ${(w.tajweed.minMs / 1000).toFixed(2)}–${(w.tajweed.maxMs / 1000).toFixed(2)} ثانيةً بمرتبتك.`,
+        detail: `قِيس ${((w.endMs - w.startMs) / 1000).toFixed(2)} ث · الجائز ${(w.tajweed.minMs / 1000).toFixed(2)}–${(w.tajweed.maxMs / 1000).toFixed(2)} ث`,
+        heard: heardOf.get(w.word),
+        support: coarse ? 'experimental' : supportOf('madd'),
+        weight: coarse ? 5 : (WEIGHT[w.status === 'silent' ? 'missing' : w.status] ?? 50),
+      });
+    }
+  }
+
+  /* ٣) أحكامُ الأداء المقيسةُ على رموزها */
+  for (const r of result.ruleChecks ?? []) {
+    const w = result.words[r.index];
+    const { what, fix } = splitNote(dropWord(r.note, r.word));
+    const detail =
+      r.rule === 'qalqala'
+        ? `إطباق ${r.measured} د.ب (أدنى ${r.expected})`
+        : r.rule === 'emphasis'
+          ? `الصيغة الثانية ${r.measured} هرتز · مسطرةُ الحركة ${r.expected}`
+          : `قِيس ${r.measured} م.ث · المنتظَر ${r.expected} · ثقةُ المحاذاة ${r.confidence}`;
+    slot(r.index, r.word, w?.startMs ?? 0, w?.endMs ?? 0).items.push({
+      rule: r.rule,
+      kind: r.rule === 'madd' ? 'madd' : 'rule',
+      label: r.label,
+      state: r.state,
+      what,
+      fix,
+      detail,
+      letter: ruleLetterIn(r.word, r.rule, r.label),
+      support: supportOf(r.rule),
+      weight: WEIGHT[r.verdict] ?? (r.state === 'error' ? 50 : 10),
+    });
+  }
+
+  const out: WordFinding[] = [];
+  for (const [index, s] of byWord) {
+    /** لا يُعاد في الكلمة حكمان اسمُهما وبابُهما واحد */
+    const seen = new Set<string>();
+    const items = s.items
+      .filter((f) => {
+        const k = `${f.rule}|${f.label}|${f.state}`;
+        if (seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      })
+      .sort((a, b) => b.weight - a.weight);
+    if (!items.length) continue;
+    const errs = items.filter((f) => f.state === 'error');
+    const state: WordFinding['state'] = errs.length
+      ? 'error'
+      : items.some((f) => f.state === 'correct')
+        ? 'correct'
+        : 'insufficient';
+    if (only && state !== only) continue;
+    /** الأصليُّ أبرزُ ما وقع؛ وإن لم يقع خطأٌ فأوّلُ ما قِيس */
+    const ordered = errs.length ? [...errs, ...items.filter((f) => f.state !== 'error')] : items;
+    out.push({
+      index,
+      word: s.word,
+      startMs: s.startMs,
+      endMs: s.endMs,
+      spanMs: Math.max(0, s.endMs - s.startMs),
+      primary: ordered[0],
+      secondary: ordered.slice(1),
+      state,
+    });
+  }
+  return out.sort((a, b) => a.index - b.index);
+}
+
+/** عددُ الكلمات في كلِّ حالة — للعنوان المختصر */
+export function findingTally(list: WordFinding[]) {
+  return {
+    error: list.filter((x) => x.state === 'error').length,
+    correct: list.filter((x) => x.state === 'correct').length,
+    insufficient: list.filter((x) => x.state === 'insufficient').length,
+  };
+}

@@ -9,13 +9,20 @@ import { Badge } from './ui';
  * شارات أحكام التجويد مع شرح داخل البطاقة (لا تطفو خارج الشاشة).
  * على الجوّال لا يوجد مرور بالمؤشر؛ الشرح يُفتح بضغطة ويبقى ضمن حدود البطاقة.
  */
+/**
+ * `measured` أسماءُ الأحكام التي **قِيست من صوت القارئ** في هذه التلاوة.
+ * وما سواها يُعرض تعليمًا على الكلمة ولا يُحكم بوقوعه ولا بتركه — ولولا
+ * هذا التمييزُ لظُنَّ المعروضُ كلُّه متحقَّقًا منه صوتيًّا.
+ */
 export default function RuleBadges({
   rules,
   max = 3,
+  measured,
 }: {
   rules: RuleBadge[];
   max?: number;
   align?: 'start' | 'center';
+  measured?: Set<string>;
 }) {
   const [open, setOpen] = useState<number | null>(null);
   const boxRef = useRef<HTMLSpanElement | null>(null);
@@ -47,6 +54,9 @@ export default function RuleBadges({
             className={`rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/70 ${r.note ? 'active:scale-[0.97]' : ''}`}
           >
             <Badge tone={r.tone}>
+              {measured?.has(r.label) ? (
+                <span aria-hidden title="مقيسٌ من صوتك في هذه التلاوة" className="me-1 inline-block h-1.5 w-1.5 rounded-full bg-mint-400 align-middle" />
+              ) : null}
               {r.label}
               {r.note ? (
                 <span aria-hidden className="ms-0.5 text-[9px] opacity-70">
