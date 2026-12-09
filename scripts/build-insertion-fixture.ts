@@ -81,6 +81,15 @@ function rows(dir: string) {
       const self = spanAt(s.to);
       const nx = spanAt(s.to + 1);
       const atPause = !self || !nx || (nx.from - self.to) * d.stepMs >= KUBRA_PAUSE_MS;
+      /**
+       * وقفَ القارئُ على **كلمة** الموضع: فمدُّ آخرِ الآية عارضٌ للسكون
+       * يُمَدُّ أطولَ من مرجعه، والتنوينُ عند الوقف يسقط — فالموضعُ كلُّه
+       * خارجُ القياس وإن كان بعد رمزِه رمزٌ موصول.
+       */
+      const wi = (d.words as [number, number][]).findIndex(([x, y]) => s.to >= x && s.to < y);
+      const wEnd = wi >= 0 ? spanAt((d.words as [number, number][])[wi][1] - 1) : null;
+      const wNext = wi >= 0 ? spanAt((d.words as [number, number][])[wi][1]) : null;
+      const wordAtPause = !wEnd || !wNext || (wNext.from - wEnd.to) * d.stepMs >= KUBRA_PAUSE_MS;
       out.push({
         src: id,
         name: s.name,
@@ -90,6 +99,7 @@ function rows(dir: string) {
         peak: lf.peak,
         fit: lf.fit,
         ...(atPause ? { atPause: true } : {}),
+        ...(wordAtPause ? { wordAtPause: true } : {}),
         ...(lf.inserted.length ? { inserted: lf.inserted.map((x) => `${x.ch}×${x.frames}`) } : {}),
       });
     }
@@ -127,7 +137,7 @@ fs.writeFileSync(
   'scripts/fixtures/insertion-sites.json',
   JSON.stringify({
     note: 'الفتُّ الموضعيُّ على مواضع الأحكام — بُعدُ إطارات الموضع عن أحسن ما يسمعه النموذجُ بلا إلزامٍ بالنصّ',
-    fields: ['src', 'truth', 'name', 'word', 'ayah', 'frames', 'peak', 'fit', 'atPause', 'inserted'],
+    fields: ['src', 'truth', 'name', 'word', 'ayah', 'frames', 'peak', 'fit', 'atPause', 'wordAtPause', 'inserted'],
     sites,
   }),
 );
