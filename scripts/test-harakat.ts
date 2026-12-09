@@ -224,5 +224,46 @@ riwayahSection().then(() => {
     console.error(`\nFAILED: ${fails}`);
     process.exit(1);
   }
-  console.log('\nALL PASS');
+  console.log('\n════════ فحصُ الحروف في «السورة كاملة» ════════');
+{
+  /**
+   * كان الفحصُ لا يعمل إلا في تسميع آيةٍ واحدة، فمن سمّع سورةً كاملةً لم
+   * تُفحَص حروفُه البتّة. وهذه الفقرةُ تُثبّت أنّ رسالةَ السورة تُبنى صحيحةً:
+   * نصٌّ صوتيٌّ موصول، وحدودُ كلماتٍ مُزاحة، وآخرُ كلّ آيةٍ موضعُ وقف.
+   */
+  const check2 = (name: string, cond: boolean, extra = '') => check(name, cond, extra);
+  for (const surahId of [113, 108, 1]) {
+    const data = surah(surahId);
+    const target = buildTarget(data, 'surah', 1);
+    const ayahs = [...new Set(target.words.map((w) => w.ayah))];
+    let script = '';
+    const words: [number, number][] = [];
+    const ends: number[] = [];
+    let optional = 0;
+    let ok = true;
+    for (const ayah of ayahs) {
+      const list = target.words.filter((w) => w.ayah === ayah);
+      const item = data.ayahs.find((a) => a.numberInSurah === ayah)!;
+      const basmala = surahId !== 1 ? phonetic(1)['1'] : undefined;
+      const req = buildHarakatRequest(phonetic(surahId)[String(ayah)], item.text, list.length, basmala, { surahId });
+      if (!req) { ok = false; break; }
+      const sShift = script.length;
+      const wShift = words.length;
+      if (!words.length) optional = req.optional;
+      script += req.script;
+      for (const [a, b] of req.words) words.push(a < 0 ? [-1, -1] : [a + sShift, b + sShift]);
+      for (const e of req.ends) ends.push(e + wShift);
+      ends.push(words.length - 1);
+    }
+    check2(`سورة ${surahId}: تُبنى رسالةُ السورة كاملة`, ok, ok ? 'بُنيت' : 'تعذّرت');
+    if (!ok) continue;
+    check2(`سورة ${surahId}: الكلماتُ تُقابل كلماتِ الهدف (مع بسملةٍ جائزةِ الترك)`,
+      words.length === target.words.length + optional, `${words.length} = ${target.words.length} + ${optional}`);
+    check2(`سورة ${surahId}: حدودُ كلّ كلمةٍ داخل النصّ الموصول`,
+      words.every(([a, b]) => a < 0 || (a >= 0 && b <= script.length && a < b)), `${script.length} رمزًا`);
+    check2(`سورة ${surahId}: آخرُ كلّ آيةٍ موضعُ وقف`, ends.includes(words.length - 1) && ends.length >= ayahs.length, `${ends.length} موضعًا`);
+  }
+}
+
+console.log('\nALL PASS');
 });
