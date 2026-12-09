@@ -126,7 +126,7 @@ for (const f of fs.readdirSync(SRC).filter((x) => x.endsWith('.json')).sort()) {
     frames: 0,
     fit: d.fit,
   };
-  const m = measureSites(align, findRuleSites(d.script, d.words, d.optional), { samples: x, words: d.words });
+  const m = measureSites(align, findRuleSites(d.script, d.words, d.optional), { samples: x, words: d.words, script: d.script });
   if (!m || !m.madd2Ms) continue;
 
   for (const site of m.measures) {

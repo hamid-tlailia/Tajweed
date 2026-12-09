@@ -122,7 +122,7 @@ function rows(charDir: string, audioDir: string, file: string, src: string, fitD
   }
   const sites = findRuleSites(d.script, d.words, d.optional);
   const align = toAlign(d);
-  const m = measureSites(align, sites, { samples, words: d.words });
+  const m = measureSites(align, sites, { samples, words: d.words, script: d.script });
   if (!m) return [];
   const fa = fitAlign(fitDir, file.replace('.json', ''));
   if (fa) {
@@ -150,6 +150,8 @@ function rows(charDir: string, audioDir: string, file: string, src: string, fitD
     ...(x.fitPeak != null ? { fitPeak: x.fitPeak } : {}),
     ...(x.kubra != null ? { kubra: x.kubra } : {}),
     ...(x.atPause ? { atPause: true } : {}),
+    ...(x.wordAtPause ? { wordAtPause: true } : {}),
+    ...(x.aaridh ? { aaridh: true } : {}),
     _m: x,
   }));
 }
@@ -198,9 +200,16 @@ for (const f of fs.readdirSync(OWN).filter((x) => x.endsWith('.json'))) {
  * المقياسُ على ما صنّفه هو. وإنّما تدخل في تقرير الإسناد وحده.
  */
 const pairOf = (src: string) => `${src.split('-')[0]}-correct`;
-/** المقدارُ الواجبُ من المسطرة: الغُنّةُ حركتان، والمدُّ بقدر رموزه */
+/**
+ * المقدارُ الواجبُ من المسطرة: الغُنّةُ حركتان، والمدُّ بقدر رموزه —
+ * إلّا العارضَ للسكون فأدنى الجائز فيه القصرُ (حركتان)، كما في `judgeSite`.
+ * ولزم أن تتّفق المراجعةُ والحكمُ في هذا، وإلّا صنّفت المراجعةُ خطأً ما
+ * ليس بخطأ.
+ */
 const required = (r: Record<string, unknown>) =>
-  r.name === 'madd' || r.name === 'madd-leen' ? ((r.symbols as number) / 2) * 0.6 : 2;
+  r.name === 'madd' || r.name === 'madd-leen'
+    ? Math.min(r.aaridh ? 1 : Infinity, (r.symbols as number) / 2) * 0.6
+    : 2;
 /**
  * ومفتاحُ المقابلة يشمل عددَ الرموز وترتيبَ الموضع في الكلمة: فالكلمةُ
  * الواحدةُ قد يكون فيها موضعان من الحكم نفسِه (﴿أَبَابِيلَ﴾ فيها مدّان،
@@ -245,7 +254,7 @@ fs.writeFileSync(
   'scripts/fixtures/rule-sites.json',
   JSON.stringify({
     note: 'مواضعُ أحكامٍ مقيسةٌ بالمحاذاة على مستوى الحرف — من تلاوات الحصري والمنشاوي وعبد الباسط (صحيحةٌ بيقين) ومن تلاوات صاحب التطبيق (صحيحةٌ ومتعمَّدةُ الخطأ بتصريحه)',
-    fields: ['src', 'truth', 'kind', 'name', 'word', 'ayah', 'symbols', 'ratio', 'prob', 'ms', 'startMs', 'pairRatio', 'dipDb', 'gapDb', 'gapMs', 'fitPeak', 'dipRel', 'kubra', 'atPause'],
+    fields: ['src', 'truth', 'kind', 'name', 'word', 'ayah', 'symbols', 'ratio', 'prob', 'ms', 'startMs', 'pairRatio', 'dipDb', 'gapDb', 'gapMs', 'fitPeak', 'dipRel', 'kubra', 'atPause', 'wordAtPause', 'aaridh'],
     sites: out,
   }),
 );

@@ -359,6 +359,18 @@ export interface SiteMeasure extends RuleSite {
    * عند الوقف أصلًا، فالموضعُ حينها ليس موضعَ حكم.
    */
   atPause?: boolean;
+  /**
+   * وقف القارئُ على **كلمة** الموضع (لا على رمزه). ويلزم في المدّ خاصّةً:
+   * فالمدُّ العارضُ للسكون يجوز فيه القصرُ والتوسّطُ والإشباع، والرسمُ
+   * الصوتيُّ يكتب وجهًا واحدًا — فمن قصَره لم يُخطئ.
+   */
+  wordAtPause?: boolean;
+  /**
+   * مدٌّ **عارضٌ للسكون**: حرفُ المدِّ يليه حرفٌ واحدٌ هو آخرُ الكلمة
+   * (وليس همزةً، فتلك متّصل)، وقد وقف القارئُ على الكلمة. وحكمُه أنّ فيه
+   * ثلاثةَ أوجهٍ جائزة: القصرُ حركتان والتوسّطُ أربعٌ والإشباعُ ستّ.
+   */
+  aaridh?: boolean;
   /** طاقةُ الفجوة التي تلي الموضع منسوبةً إلى مسطرة طاقة التلاوة (د.ب) */
   gapDb?: number;
   /** طولُ تلك الفجوة (م.ث) */
@@ -382,10 +394,11 @@ export interface SiteMeasure extends RuleSite {
 export function measureSites(
   align: CharAlignment,
   sites: RuleSite[],
-  opts: { samples?: Float32Array; words?: [number, number][]; sampleRate?: number } = {},
+  opts: { samples?: Float32Array; words?: [number, number][]; sampleRate?: number; script?: string } = {},
 ): { measures: SiteMeasure[]; madd2Ms: number } | null {
   const pace = paceUnit(align, sites);
   if (!pace || pace.madd2Ms <= 0) return null;
+  const scriptSyms = opts.script ? [...opts.script] : null;
   const spanAt = (pos: number) => align.spans.find((x) => x.pos === pos);
   const sr = opts.sampleRate ?? 16000;
   const ruler = opts.samples ? energyRuler(opts.samples, align.spans, sr) : null;
@@ -462,6 +475,27 @@ export function measureSites(
      * وأمّا الإظهارُ فالفجوةُ بعده ليست من حكمه، فيبقى فيه حدُّ السكتة
      * مع شرط الهمهمة.
      */
+    const wi2 = (opts.words ?? []).findIndex(([a, b]) => s.to >= a && s.to < b);
+    if (wi2 >= 0) {
+      const wEnd = spanAt((opts.words as [number, number][])[wi2][1] - 1);
+      const wNext = spanAt((opts.words as [number, number][])[wi2][1]);
+      m.wordAtPause = !wEnd || !wNext || wNext.startMs - wEnd.endMs >= KUBRA_PAUSE_MS;
+    }
+    if (s.kind === 'madd' && wi2 >= 0) {
+      /**
+       * ما بقي من الكلمة بعد حرف المدّ، بعد طرح رمز القلقلة «ڇ» فإنّه
+       * علامةُ أداءٍ لا حرف. فإن كان حرفًا واحدًا وليس همزةً فالمدُّ
+       * عارضٌ للسكون (﴿بَعِیدࣱ﴾ ← «بَعِۦۦۦۦدڇ»)، وإن كان همزةً فمتّصلٌ
+       * لا قصرَ فيه.
+       */
+      const [, wEndPos] = (opts.words as [number, number][])[wi2];
+      const rest = (
+        scriptSyms
+          ? scriptSyms.slice(s.to + 1, wEndPos)
+          : align.spans.filter((x) => x.pos > s.to && x.pos < wEndPos).map((x) => x.ch)
+      ).filter((c) => c !== SYM.qalqala);
+      m.aaridh = m.wordAtPause === true && rest.length === 1 && rest[0] !== '\u0621';
+    }
     m.atPause =
       !nextSp ||
       (s.kind === 'ghunna'

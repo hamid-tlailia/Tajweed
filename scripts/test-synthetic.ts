@@ -85,7 +85,7 @@ for (const dir of process.argv.slice(2)) {
       skipped++;
       continue;
     }
-    const m = measureSites(align, findRuleSites(d.script, d.words, d.optional), { samples, words: d.words });
+    const m = measureSites(align, findRuleSites(d.script, d.words, d.optional), { samples, words: d.words, script: d.script });
     if (!m) {
       skipped++;
       continue;

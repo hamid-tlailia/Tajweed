@@ -252,7 +252,7 @@ async function judgeLetters(
         if (lp) {
           const align = ctcForcedAlign(lp.lp, lp.T, lp.V, req.script, { stepMs: lp.stepMs, startMs: -HARAKAT_LEAD_MS });
           if (align && align.fit <= 0.35) {
-            const m = measureSites(align, findRuleSites(req.script, req.words, req.optional), { samples, words: req.words });
+            const m = measureSites(align, findRuleSites(req.script, req.words, req.optional), { samples, words: req.words, script: req.script });
             if (m) {
               sites = m.measures;
               madd2Ms = m.madd2Ms;
