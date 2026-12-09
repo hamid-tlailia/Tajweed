@@ -7,6 +7,7 @@
 //
 // التشغيل: npm run test:emphasis
 
+import fs from 'node:fs';
 import { formantsAt } from '../src/lib/dsp';
 import { findRaaSites } from '../src/lib/emphasis';
 import { raaExpectOf } from '../src/lib/tajweed';
@@ -85,6 +86,56 @@ console.log('\n════════ ٣) وصلُ حكم الراء بالر�
   check('اختلافُ عدد الراءات يُسقط الموضع (إدغام)', none.length === 0);
   const skipped = findRaaSites(script, words, 1, (wi) => (wi === 0 ? { expect: 'tarqeeq', raaCount: 1 } : null));
   check('البسملةُ الجائزةُ لا يُحكم عليها', skipped.length === 1 && skipped[0].wordIndex === 0);
+}
+
+console.log('\n════════ ٤) المواضعُ المقيسة المحفوظة ════════');
+{
+  type Site = {
+    src: string;
+    truth: 'correct' | 'dropped' | 'other';
+    word: string;
+    expect: 'tafkheem' | 'tarqeeq' | 'both';
+    sakin: boolean;
+    haraka: string;
+    ratio: number;
+    atEnd: boolean;
+    verdict: 'ok' | 'long' | 'unknown';
+  };
+  const fx = JSON.parse(fs.readFileSync('scripts/fixtures/emphasis-sites.json', 'utf8')) as { sites: Site[] };
+  const q = (a: number[], p: number) => a[Math.min(a.length - 1, Math.floor((p / 100) * a.length))];
+
+  /** الموضعُ الوحيد الذي يُتَّهم فيه: راءٌ متحرّكةٌ مفتوحةٌ في الوصل */
+  const judgeable = fx.sites.filter((s) => !s.sakin && !s.atEnd && s.haraka === '\u064E' && s.expect === 'tafkheem');
+  const cor = judgeable.filter((s) => s.truth === 'correct');
+  const bad = cor.filter((s) => s.verdict === 'long');
+  check(
+    'الاتّهامُ الكاذب في موضع الحكم دون ١٪',
+    cor.length >= 40 && bad.length / Math.max(1, cor.length) <= 0.01,
+    `${bad.length}/${cor.length}`,
+  );
+  const r = cor.map((s) => s.ratio).sort((a, b) => a - b);
+  check('وتوزيعُه منفصلٌ عن حدِّ الاتّهام', r[r.length - 1] < 0.85, `المدى ${r[0].toFixed(2)}–${r[r.length - 1].toFixed(2)}`);
+  console.log(`     صحيحٌ بيقين n=${cor.length} · أدنى ${r[0].toFixed(2)} · وسيط ${q(r, 50).toFixed(2)} · أقصى ${r[r.length - 1].toFixed(2)}`);
+
+  /** ولا يُتَّهم في غيره البتّة */
+  const elsewhere = fx.sites.filter((s) => !judgeable.includes(s) && s.verdict === 'long');
+  check('لا اتّهامَ خارج موضع الحكم', elsewhere.length === 0, `${elsewhere.length}`);
+
+  /** الساكنةُ والواقفةُ يُمتنع عن اتّهامهما، وتُذكر أرقامُهما للتوثيق */
+  for (const [name, sel] of [
+    ['ساكنةٌ مفخَّمة', (s: Site) => s.sakin && s.expect === 'tafkheem' && s.haraka === '\u064E'],
+    ['مرقَّقةٌ متحرّكة', (s: Site) => !s.sakin && s.expect === 'tarqeeq'],
+  ] as [string, (s: Site) => boolean][]) {
+    const g = fx.sites.filter((s) => s.truth === 'correct' && sel(s)).map((s) => s.ratio).sort((a, b) => a - b);
+    if (!g.length) continue;
+    console.log(`     ${name}: n=${g.length} · ${g[0].toFixed(2)}–${g[g.length - 1].toFixed(2)} · وسيط ${q(g, 50).toFixed(2)} (يُمتنع عن اتّهامها)`);
+  }
+
+  const dropped = fx.sites.filter((s) => s.truth === 'dropped');
+  console.log(
+    `     متعمَّدةُ الترقيق: ${dropped.map((s) => `${s.word} ${s.ratio.toFixed(2)} (${s.atEnd ? 'عند وقف' : 'وصل'} · ${s.verdict})`).join(' · ')}`,
+  );
+  console.log('     واستدعاءُ الكاشف لم يُقَس بعد: ليس في المواضع المصنَّفة ترقيقٌ متعمَّدٌ لراءٍ متحرّكةٍ في الوصل.');
 }
 
 console.log(fails ? `\nFAILED: ${fails}` : '\nALL PASS');

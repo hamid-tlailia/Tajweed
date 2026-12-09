@@ -41,14 +41,91 @@ import type { CharAlignment } from './char-align';
 
 /** الحركاتُ القصيرة في الرسم الصوتيّ */
 const SHORT_VOWELS = new Set(['َ', 'ُ', 'ِ']);
+/**
+ * الحركاتُ التي يُقاس عليها: الفتحةُ والكسرة.
+ *
+ * والضمّةُ تُستثنى بالقياس لا بالتقدير: صيغتُها الأولى والثانيةُ متقاربتان
+ * منخفضتان، فيدمجهما غلافُ LPC في قمّةٍ واحدة فيأخذ المنتقي الثالثةَ مكانَ
+ * الثانية — فخرجت مسطرةُ الضمّة عند الثلاثة ١٨١٠ و٢٢٧٥ و٢٤١٥ هرتز، وصيغةُ
+ * الضمّة الثانيةُ نحوُ ألفٍ ومئتين. ولذلك لا أثرَ للتفخيم في قياسها: وسيطُ
+ * الراء المفخَّمة المضمومة ٠٫٩٦ أي لا انخفاضَ البتّة (والمفتوحةُ ٠٫٧٢).
+ */
+const MEASURED_VOWELS = new Set(['\u064E', '\u0650']);
 /** حروفُ الاستعلاء — تُستثنى حركاتُها من المسطرة لأنّها مفخَّمةٌ بذاتها */
 const ISTI_LA = new Set(['خ', 'ص', 'ض', 'ط', 'ظ', 'غ', 'ق']);
 /** أدنى عددِ حركاتٍ محيَّدةٍ تُبنى عليها مسطرةُ الحركة */
 export const EMPH_MIN_RULER = 8;
 /** حدُّ تأكيد التفخيم: نسبةُ F2 إلى مسطرة الحركة */
 export const EMPH_TAFKHEEM_OK = 0.9;
+/**
+ * حدُّ الاتّهام بترقيق راءٍ مفخَّمة — ولا يُتَّهم به إلا في موضعٍ واحدٍ
+ * انفصل توزيعُه انفصالًا تامًّا: **راءٌ متحرّكةٌ مفتوحةٌ في الوصل**.
+ *
+ *   المتقنون (٢٦٤+١٠٤ آية)   n=٥٢   ٠٫٦٢–٠٫٧٨
+ *   صاحبُ التطبيق صحيحةً     n=٣    ٠٫٦٢ · ٠٫٧٢ · ٠٫٧٥
+ *   متعمَّدةُ الترقيق         n=٢    ١٫٠٦ · ١٫١١  (عند وقف)
+ *
+ * فالحدُّ ٠٫٨٥: فوق أقصى الصحيح بسبعٍ من مئة، ودون أدنى المتعمَّد بإحدى
+ * وعشرين. والاتّهامُ الكاذبُ مقيسٌ بصفرٍ من ٥٥ موضعًا.
+ *
+ * وأمّا الراءُ الساكنةُ وما كان عند وقفٍ فيُمتنع عنهما: الساكنةُ تُقاس على
+ * الحركة التي قبلها فتوزيعُها واسع (٠٫٦٥–١٫٣٨)، وليس في مواضع المتقنين
+ * المقيسة راءٌ عند وقفٍ أصلًا فلا يُدرى مداها.
+ */
+export const EMPH_TARQEEQ_ERR = 0.85;
+/**
+ * الصيغةُ الثانية تُقاس في ثلاثة مواضعَ من الحركة ويُؤخذ وسيطُها، ويُمتنع
+ * إن تباعدت القياسات. فالقياسُ في نقطةٍ واحدةٍ يُخطئ أحيانًا فيأخذ الصيغةَ
+ * الثالثة مكانَ الثانية، وهو مصدرُ الأذناب التي أفسدت التوزيع (ستّةُ مواضعَ
+ * من ١١٩ فوق ١٫٢ وأقصاها ١٫٧٦).
+ */
+const EMPH_PROBES = [0.3, 0.5, 0.7];
+/** أقصى تباعدٍ بين أعلى قياسٍ وأدناه، نسبةً إلى الوسيط */
+const EMPH_MAX_SPREAD = 0.3;
+/**
+ * مدى الصيغة الثانية الممكنُ لكلِّ حركة في الحلق البشريّ — لا عتبةُ حكم.
+ *
+ * والحاجةُ إليه مقيسة: بقيت في توزيع الفتحة المفخَّمة أذنابٌ عند ١٫٦١ و١٫٧٦
+ * من المسطرة، أي نحوُ ٢٦٠٠ هرتز وهو **سقفُ مدى البحث نفسُه** — فالمنتقي
+ * أخذ الصيغةَ الثالثة مكانَ الثانية، واتّفقت القياساتُ الثلاثةُ على الخطأ
+ * فلم يَكشفه التباعد. وصيغةُ الفتحة الثانيةُ في الصوت الرجاليّ نحوُ
+ * ١١٠٠–١٩٠٠ هرتز، والكسرةِ ١٨٠٠–٢٦٠٠. فما خرج عن مدى حركته قياسٌ فاسد
+ * يُمتنع عنه، لا نطقٌ غريب.
+ */
+const F2_RANGE: Record<string, [number, number]> = {
+  '\u064E': [1000, 2100],
+  '\u0650': [1600, 2700],
+};
 /** أدنى ثقةِ محاذاةٍ يُقاس معها مقطعُ الحركة */
 const EMPH_MIN_PROB = 0.4;
+
+/**
+ * الصيغةُ الثانية في مقطعِ حركةٍ: وسيطُ ثلاثة قياساتٍ فيه، ويُمتنع (صفر) إن
+ * تباعدت — فالتباعدُ علامةُ خطأٍ في انتقاء القمّة لا علامةُ شيءٍ في النطق.
+ */
+export function robustF2(
+  samples: Float32Array,
+  startMs: number,
+  endMs: number,
+  sampleRate = 16000,
+  haraka?: string,
+): number {
+  const span = endMs - startMs;
+  if (span <= 0) return 0;
+  const got: number[] = [];
+  for (const at of EMPH_PROBES) {
+    const { f2 } = formantsAt(samples, startMs + span * at, sampleRate);
+    if (f2 > 0) got.push(f2);
+  }
+  if (got.length < 2) return 0;
+  got.sort((a, b) => a - b);
+  const med = got.length % 2 ? got[(got.length - 1) / 2] : (got[got.length / 2 - 1] + got[got.length / 2]) / 2;
+  if (!med) return 0;
+  if ((got[got.length - 1] - got[0]) / med > EMPH_MAX_SPREAD) return 0;
+  const range = haraka ? F2_RANGE[haraka] : undefined;
+  if (range && (med < range[0] || med > range[1])) return 0;
+  return Math.round(med);
+}
 
 export type EmphasisExpect = 'tafkheem' | 'tarqeeq' | 'both';
 
@@ -72,27 +149,42 @@ export interface EmphasisMeasure extends EmphasisSite {
   ruler: number;
   /** النسبةُ إليها */
   ratio: number;
-  /** `ok` تأكيدُ تفخيمٍ ظاهر، و`unknown` امتناع. ولا اتّهامَ بعد. */
-  verdict: 'ok' | 'unknown';
+  /** أعند وقفٍ هذه الراء؟ (آخرُ الكلام أو بعدها سكتةٌ نصفُ ثانيةٍ فأكثر) */
+  atEnd: boolean;
+  /**
+   * `ok` تأكيدُ تفخيمٍ ظاهر · `long` ترقيقُ راءٍ مفخَّمة · `unknown` امتناع.
+   * ولا اتّهامَ إلا في الراء المتحرّكة المفتوحة في الوصل.
+   */
+  verdict: 'ok' | 'long' | 'unknown';
 }
 
 /**
  * مسطرةُ القارئ لكلِّ حركة: وسيطُ F2 في الحركات القصيرة التي لا تجاور
  * مُفخَّمًا (حرفَ استعلاءٍ أو راءً أو لامَ جلالة).
  */
-export function vowelRuler(align: CharAlignment, script: string, samples: Float32Array, sampleRate = 16000): Record<string, number> {
+export function neutralVowelF2(
+  align: CharAlignment,
+  script: string,
+  samples: Float32Array,
+  sampleRate = 16000,
+): Record<string, number[]> {
   const syms = [...script];
   const byHaraka: Record<string, number[]> = {};
   for (const sp of align.spans) {
     const c = syms[sp.pos];
-    if (!SHORT_VOWELS.has(c) || sp.prob < 0.5) continue;
+    if (!MEASURED_VOWELS.has(c) || sp.prob < 0.5) continue;
     const prev = syms[sp.pos - 1] ?? '';
     const next = syms[sp.pos + 1] ?? '';
     if (ISTI_LA.has(prev) || ISTI_LA.has(next) || prev === 'ر' || next === 'ر') continue;
     if (prev === 'ل' && syms[sp.pos - 2] === 'ل') continue; // لامُ الجلالة
-    const { f2 } = formantsAt(samples, (sp.startMs + sp.endMs) / 2, sampleRate);
+    const f2 = robustF2(samples, sp.startMs, sp.endMs, sampleRate, c);
     if (f2 > 0) (byHaraka[c] ??= []).push(f2);
   }
+  return byHaraka;
+}
+
+/** وسيطُ كلِّ حركةٍ من قياساتها، ولا تُعتدُّ حركةٌ دون `EMPH_MIN_RULER` موضعًا */
+export function rulersFrom(byHaraka: Record<string, number[]>): Record<string, number> {
   const out: Record<string, number> = {};
   for (const [h, v] of Object.entries(byHaraka)) {
     if (v.length < EMPH_MIN_RULER) continue;
@@ -100,6 +192,16 @@ export function vowelRuler(align: CharAlignment, script: string, samples: Float3
     out[h] = s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
   }
   return out;
+}
+
+/** مسطرةُ هذا التسجيل وحدَه */
+export function vowelRuler(
+  align: CharAlignment,
+  script: string,
+  samples: Float32Array,
+  sampleRate = 16000,
+): Record<string, number> {
+  return rulersFrom(neutralVowelF2(align, script, samples, sampleRate));
 }
 
 /**
@@ -170,20 +272,38 @@ export function measureEmphasis(
   script: string,
   samples: Float32Array,
   sampleRate = 16000,
+  /**
+   * مسطرةٌ جاهزة. تُمرَّر في المعايرة حيث تلاواتُ المتقنين محفوظةٌ **آيةً
+   * آية** من تلاوةٍ واحدةٍ متّصلة، فتُجمَع حركاتُ القارئ من آياته كلِّها
+   * (وهو حالُ التلاوة الطويلة نفسُه: صوتٌ واحدٌ ومايكٌ واحد). وفي التطبيق
+   * تُحسب من التسجيل وحدَه.
+   */
+  rulersOverride?: Record<string, number>,
 ): EmphasisMeasure[] {
   if (!sites.length) return [];
-  const rulers = vowelRuler(align, script, samples, sampleRate);
+  const rulers = rulersOverride ?? vowelRuler(align, script, samples, sampleRate);
   const out: EmphasisMeasure[] = [];
   for (const s of sites) {
     const ruler = rulers[s.haraka];
     if (!ruler) continue;
     const sp = align.spans.find((x) => x.pos === s.segPos);
     if (!sp || sp.prob < EMPH_MIN_PROB) continue;
-    const { f2 } = formantsAt(samples, (sp.startMs + sp.endMs) / 2, sampleRate);
+    const f2 = robustF2(samples, sp.startMs, sp.endMs, sampleRate, s.haraka);
     if (!f2) continue;
     const ratio = f2 / ruler;
-    const verdict: 'ok' | 'unknown' = s.expect === 'tafkheem' && ratio <= EMPH_TAFKHEEM_OK ? 'ok' : 'unknown';
-    out.push({ ...s, f2, ruler: Math.round(ruler), ratio: Math.round(ratio * 1000) / 1000, verdict });
+    /** أعند وقفٍ هذه الراء؟ آخرُ الكلام أو بعدها سكتةٌ نصفُ ثانيةٍ فأكثر */
+    const self = align.spans.find((x) => x.pos === s.pos);
+    const nxt = align.spans.find((x) => x.pos === s.pos + 1);
+    const atEnd = !nxt || (self ? nxt.startMs - self.endMs >= 500 : false);
+    /** الموضعُ الذي انفصل توزيعُه فجاز الاتّهامُ فيه */
+    const judgeable = !s.sakin && !atEnd && s.haraka === '\u064E' && s.expect === 'tafkheem';
+    const verdict: EmphasisMeasure['verdict'] =
+      judgeable && ratio >= EMPH_TARQEEQ_ERR
+        ? 'long'
+        : s.expect === 'tafkheem' && ratio <= EMPH_TAFKHEEM_OK
+          ? 'ok'
+          : 'unknown';
+    out.push({ ...s, f2, ruler: Math.round(ruler), ratio: Math.round(ratio * 1000) / 1000, atEnd, verdict });
   }
   return out;
 }

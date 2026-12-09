@@ -811,18 +811,22 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
     input.harakat && !input.demo && 'flags' in input.harakat ? (input.harakat.emphasis ?? []) : [];
   if (!input.demo && textOk) {
     for (const e of emphasis) {
-      if (e.verdict !== 'ok') continue;
+      if (e.verdict === 'unknown') continue;
       const word = ayahWords[e.wordIndex]?.word ?? '';
+      const pct = Math.round(e.ratio * 100);
       ruleChecks.push({
         index: e.wordIndex,
         word,
         rule: 'emphasis',
         label: 'راءٌ مفخَّمة',
-        verdict: 'ok',
+        verdict: e.verdict,
         measured: e.f2,
         expected: e.ruler,
         confidence: Math.round(e.ratio * 100) / 100,
-        note: `تفخيمُ الراء ظاهرٌ في «${word}»: انخفضت الصيغةُ الثانية إلى ${e.f2} هرتز، ومسطرةُ هذه الحركة في تلاوتك ${e.ruler} هرتز (${Math.round(e.ratio * 100)}٪).`,
+        note:
+          e.verdict === 'long'
+            ? `رقَّقتَ الراءَ في «${word}» وحكمُها التفخيم: التفخيمُ يُخفِض الصيغةَ الثانية، ولم تنخفض — ${e.f2} هرتز ومسطرةُ الفتحة في تلاوتك ${e.ruler} هرتز (${pct}٪)، والمنتظَر دون ٨٥٪.`
+            : `تفخيمُ الراء ظاهرٌ في «${word}»: انخفضت الصيغةُ الثانية إلى ${e.f2} هرتز، ومسطرةُ هذه الحركة في تلاوتك ${e.ruler} هرتز (${pct}٪).`,
       });
     }
   }
