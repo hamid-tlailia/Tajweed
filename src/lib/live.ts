@@ -95,6 +95,12 @@ const MODEL_HARD_ADD = 700;
 const CUE_DEDUPE_V = 45;
 /** أدنى ذيلٍ صوتي عند الإيقاف يُعدّ كلمة (دونه لا تُختلق كلمة) */
 const TAIL_MIN_MS = 90;
+/**
+ * أقصى ما يتقدّم به ضوءُ المرافقة على الجبهة الصوتيّة بشهادة السماع الذكيّ
+ * وحدَها (كلمةٌ واحدة): فالمفرِّغ الآليّ يُتمّ الآية من أوّلها، فلو صُدِّق على
+ * عدده قفز الضوءُ إلى آخر الآية والقارئُ في أوّلها. انظر displayIdx.
+ */
+const ASR_LEAD_WORDS = 1;
 
 /* ------------------------------------------------------------------ */
 /* معاملات المطابقة (البرمجة الدينامية)                               */
@@ -671,6 +677,29 @@ export class LiveTajweedTracker {
         continue;
       }
       if (a < 0 || a > limit) break;
+      /**
+       * الإشارةُ التقديريّة (model) لا تُبتّ كلمةً أثناء التلاوة إلا أن يكون
+       * **بعدها** حدٌّ مسموعٌ حقيقيّ:
+       *
+       * كانت هذه أصلَ شكوى «التطبيق يسبقني فيُتمّ الآية وأنا في أوّلها»:
+       * الإشارةُ التقديريّة تُصنع بمضيّ الزمن وحده (بعد ٢٫٦ من مقدار الكلمة
+       * بلا حدٍّ مسموع)، فكانت تُبتّ الكلمةَ وتُقدِّم الجبهة بلا دليلٍ من
+       * الصوت — فيمضي الضوء في الكلمات والقارئ في كلمته. فالآن لا يتقدّم
+       * المتتبِّعُ بمضيّ الزمن ألبتّة: إن سُمع بعدها حدٌّ حقيقيّ فالصوتُ قد
+       * جاوز هذا الموضع فعلًا، والإشارةُ التقديريّة إنما تُقسم به المقطعَ بين
+       * كلمتين لم يُسمع بينهما حدّ (ولا يُحكم على كلمةٍ حدُّها تقديريّ بقصرٍ
+       * ولا طول — انظر commitWord). وإلّا انتظر المتتبِّعُ صوتَ القارئ.
+       */
+      if (!final && this.cues[a].kind === 'model') {
+        let laterReal = false;
+        for (let q = a + 1; q < this.cues.length; q++) {
+          if (this.cues[q].kind !== 'model') {
+            laterReal = true;
+            break;
+          }
+        }
+        if (!laterReal) break;
+      }
       const endV = this.cues[a].v;
       this.commitWord(absIdx, Math.max(0, endV - this.lastCommitV), this.cues[a].kind, { final, cut: !!this.cues[a].cut });
       this.lastCommitV = endV;
@@ -758,10 +787,21 @@ export class LiveTajweedTracker {
     this.asrHeard = Math.max(this.asrHeard, Math.max(0, Math.floor(count)));
   }
 
-  /** الكلمة التي يُضاء عليها الآن (بفهرس القائمة كاملةً، بما فيها البادئة) */
+  /**
+   * الكلمة التي يُضاء عليها الآن (بفهرس القائمة كاملةً، بما فيها البادئة).
+   *
+   * والجبهةُ الصوتيّة (المُبتَّت + ما تقدّم عليه بحدٍّ مسموع) هي الأصل. وأمّا
+   * شهادةُ السماع الذكيّ (asrHeard) فلا تُقدِّم الضوءَ عليها إلا كلمةً واحدة:
+   * فالمفرِّغُ الآليّ — ولا سيّما في القرآن — **يُتمّ الآية** من أوّلها (مسموعُه
+   * نموذجُ لغةٍ لا قياسَ زمن)، فكان يُشهد بالآية كلّها والقارئُ في كلمتها
+   * الثانية فيقفز الضوءُ إلى آخرها. فشهادتُه الآن تُنجي الضوءَ من التخلّف في
+   * التلاوة المتّصلة (حيث لا حدَّ مسموعًا)، ولا تُركِبه على القارئ.
+   */
   private displayIdx(): number {
     const n = this.tjs.length;
-    return clamp(Math.max(this.committed + this.displayAhead, this.prefixCount + this.asrHeard), 0, n);
+    const acoustic = this.committed + this.displayAhead;
+    const heard = Math.min(this.prefixCount + this.asrHeard, acoustic + ASR_LEAD_WORDS);
+    return clamp(Math.max(acoustic, heard), 0, n);
   }
 
   /**
@@ -1265,6 +1305,14 @@ export class LiveTajweedTracker {
           ? this.displayEndV
           : this.lastCueV();
     const curV = this.voicedTotal - fromV;
+    /**
+     * نسبةُ ما قُرئ من الكلمة الجارية — منها يُستنبَط موضعُ الحرف الجاري
+     * (انظر letters.ts). وتُقاس إلى **أعلى** أوجه الكلمة الجائزة (ومَطِّ
+     * المدّ اللازم) لا إلى وسطها: فينحى بالضوء إلى التأخّر عن القارئ لا
+     * التقدّم عليه، ومن أطال المدَّ لم يُقطع عليه قبل حدّه. والبسطُ زمنٌ
+     * **مصوَّت** لا زمنُ ساعة: فإن سكت القارئ وقف الضوءُ حيث هو.
+     */
+    const letterDen = Math.max(1, this.expectedOf(cur), win.maxMs, win.stretchMs ?? 0);
     // العدّادات لكلمات الآية وحدها (لا البادئة)
     const vis = this.results.slice(P);
     const judged = (st: LiveWordStatus) => st !== 'pending' && st !== 'current';
@@ -1291,6 +1339,7 @@ export class LiveTajweedTracker {
       currentMaxMs: inWord ? win.maxMs : 0,
       currentStretchMs: inWord ? (win.stretchMs ?? 0) : 0,
       currentHarakat: inWord ? (this.tjs[cur]?.harakat ?? 0) : 0,
+      currentLetterRatio: inWord ? clamp(curV / letterDen, 0, 1) : 0,
       stalledMs: Math.max(0, Math.round(stalled)),
       lastAlert: this.lastAlert && this.lastAlert.index >= P ? { ...this.lastAlert, index: this.lastAlert.index - P } : null,
       lastBoundary: this.lastBoundary,

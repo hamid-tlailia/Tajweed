@@ -11,6 +11,7 @@
     "icons": "node scripts/make-icons.mjs",
     "test:rules": "tsx scripts/test-tajweed.ts",
     "test:live": "tsx scripts/test-live.ts",
+    "test:sync": "tsx scripts/test-live-sync.ts",
     "test:compare": "tsx scripts/test-compare.ts",
     "test:score": "tsx scripts/test-score.ts",
     "test:text": "tsx scripts/test-text.ts",
