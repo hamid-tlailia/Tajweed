@@ -256,6 +256,51 @@ export function qalqalaDip(samples: Float32Array, startMs: number, endMs: number
   return db(peak) - db(low);
 }
 
+/**
+ * أدنى فجوةٍ بين رمزين تُقاس طاقتُها (ما دونها ملتبسٌ بحدود المحاذاة).
+ */
+export const GAP_MIN_MS = 120;
+
+/**
+ * الفجوةُ المجهورة: حدُّ طاقةِ الفجوة منسوبةً إلى **وسيط طاقة رموز التلاوة
+ * نفسِها** (مسطرةٌ داخليّة كمسطرة المدّ والإطباق).
+ *
+ * وسببُه مقيس: في الإخفاء الشفويّ تُطبق الشفتان على الميم ثم تُفتح بالباء،
+ * والغُنّةُ تجري في أثناء الإطباق. والمحاذاةُ لا تضع هناك رمزًا، فتظهر
+ * «فجوة» وسيطُها ٦٤١ م.ث — وهي الغُنّةُ نفسُها لا سكوتًا: طاقتُها عند
+ * المتقنين (٤٨٩ موضعًا) وسيطُها −٢٫٨ د.ب والخمسُ الأدنى −٦٫٥ د.ب.
+ * وأمّا الوقفُ على التنوين عند علامة ﻿«ۖ» (٦ مواضع) فطاقةُ فجوته
+ * −١٤٫٥ إلى −٢٢٫٩ د.ب. فالحدُّ −١٠ يفصل بينهما، وهو منتصفُ ما بين
+ * الطرفين المقيسين.
+ */
+export const GAP_VOICED_DB = -10;
+
+/** وسيطُ طاقة الرموز المحاذاة: مسطرةُ الطاقة في التلاوة الواحدة */
+function energyRuler(samples: Float32Array, spans: { startMs: number; endMs: number }[], sr: number): number | null {
+  const v: number[] = [];
+  for (const sp of spans) {
+    const i0 = Math.max(0, Math.round((sp.startMs / 1000) * sr));
+    const i1 = Math.min(samples.length, Math.round((sp.endMs / 1000) * sr));
+    if (i1 - i0 < 80) continue;
+    let a = 0;
+    for (let i = i0; i < i1; i++) a += samples[i] * samples[i];
+    v.push(Math.sqrt(a / (i1 - i0)));
+  }
+  if (v.length < 10) return null;
+  v.sort((a, b) => a - b);
+  return v[v.length >> 1];
+}
+
+/** طاقةُ مدًى زمنيٍّ منسوبةً إلى مسطرة الطاقة (د.ب) */
+function windowDb(samples: Float32Array, aMs: number, bMs: number, ref: number, sr: number): number | null {
+  const i0 = Math.max(0, Math.round((aMs / 1000) * sr));
+  const i1 = Math.min(samples.length, Math.round((bMs / 1000) * sr));
+  if (i1 - i0 < 80) return null;
+  let a = 0;
+  for (let i = i0; i < i1; i++) a += samples[i] * samples[i];
+  return 20 * Math.log10(Math.max(Math.sqrt(a / (i1 - i0)), 1e-9) / Math.max(ref, 1e-9));
+}
+
 /** أدنى عددِ قلقلاتٍ كبرى في التلاوة يُبنى عليها مسطرةُ الإطباق */
 export const QALQALA_MIN_KUBRA = 3;
 
@@ -301,6 +346,16 @@ export interface SiteMeasure extends RuleSite {
   dipRel?: number;
   /** القلقلةُ وحدها: أهي كبرى (عند وقف)؟ */
   kubra?: boolean;
+  /**
+   * آخرُ رموز الموضع يليه سكوتٌ `KUBRA_PAUSE_MS` فأكثر (أو آخرُ المقطع):
+   * أي أنّ القارئ وقف هنا. وأحكامُ الوصل (إخفاءُ التنوين وغُنّتُه) لا تقع
+   * عند الوقف أصلًا، فالموضعُ حينها ليس موضعَ حكم.
+   */
+  atPause?: boolean;
+  /** طاقةُ الفجوة التي تلي الموضع منسوبةً إلى مسطرة طاقة التلاوة (د.ب) */
+  gapDb?: number;
+  /** زمنُ إطباقٍ مجهورٍ أُضيف إلى زمن الموضع (م.ث) — الإخفاءُ الشفويّ */
+  closureMs?: number;
   /** زمنُ رموز الحكم (م.ث) */
   ms: number;
   /** نسبتُه إلى مسطرة التلاوة (زمنِ حركتين) */
@@ -317,6 +372,8 @@ export function measureSites(
   const pace = paceUnit(align, sites);
   if (!pace || pace.madd2Ms <= 0) return null;
   const spanAt = (pos: number) => align.spans.find((x) => x.pos === pos);
+  const sr = opts.sampleRate ?? 16000;
+  const ruler = opts.samples ? energyRuler(opts.samples, align.spans, sr) : null;
   const measures: SiteMeasure[] = [];
   for (const s of sites) {
     const sp = align.spans.filter((x) => x.pos >= s.from && x.pos <= s.to);
@@ -325,6 +382,35 @@ export function measureSites(
     const endMs = Math.max(...sp.map((x) => x.endMs));
     const ms = endMs - startMs;
     const m: SiteMeasure = { ...s, ms, ratio: ms / pace.madd2Ms, prob: sp.reduce((a, x) => a + x.prob, 0) / sp.length };
+    /**
+     * الفجوةُ التي تلي الموضع: إمّا غُنّةٌ تجري في إطباقٍ لا يضع فيه المحاذي
+     * رمزًا (الإخفاءُ الشفويّ)، وإمّا سكوتُ وقفٍ فلا حكمَ أصلًا. ويُفصَل
+     * بينهما بطاقة الفجوة منسوبةً إلى مسطرة التلاوة نفسِها. وعند انعدام
+     * الصوت الخامّ: الإخفاءُ الشفويُّ يُحمل على الإطباق (وسيطُه ٦٤١ م.ث
+     * مجهورة)، وغيرُه على الوقف.
+     */
+    const nextSp = spanAt(s.to + 1);
+    const gapMs = nextSp ? nextSp.startMs - endMs : Infinity;
+    let voiced = false;
+    if (nextSp && gapMs >= GAP_MIN_MS) {
+      const db = ruler != null ? windowDb(opts.samples as Float32Array, endMs, nextSp.startMs, ruler, sr) : null;
+      if (db != null) m.gapDb = Math.round(db * 10) / 10;
+      voiced = db != null ? db >= GAP_VOICED_DB : s.name === 'ikhfa-shafawi';
+    }
+    /**
+     * ولا يُضَمُّ الإطباقُ إلا إلى الغُنَن المُمسَكة (الإخفاءُ والإدغامُ
+     * والمشدَّد والإخفاءُ الشفويّ): حكمُها في الفقه إمساكُ الغُنّة حركتين،
+     * فزمنُ الإطباق منها. وأمّا الإظهارُ فحكمُه ألّا تُمسَك، وما بعد نونِه
+     * أو ميمِه من سكوتٍ هو إطباقُ الحرف التالي لا غُنّةٌ — وقد قِيس: ضمُّه
+     * إليه يرفع نسبتَه فوق عتبة الزيادة فيُتَّهم ٦٢٫٨٪ من الصحيح.
+     */
+    const held = voiced && s.kind === 'ghunna';
+    if (held) {
+      m.closureMs = Math.round(gapMs);
+      m.ms = endMs + gapMs - startMs;
+      m.ratio = m.ms / pace.madd2Ms;
+    }
+    m.atPause = !nextSp || (gapMs >= KUBRA_PAUSE_MS && !held);
     if (s.kind === 'qalqala' && opts.samples) {
       /**
        * الكبرى: الحرفُ آخرُ كلمته ويُوقَف عليه. فيُشترط أن يكون آخرَ رموز
@@ -335,10 +421,9 @@ export function measureSites(
        */
       const wi = (opts.words ?? []).findIndex(([a, b]) => s.to >= a && s.to < b);
       const wordFinal = wi >= 0 && s.to === (opts.words as [number, number][])[wi][1] - 1;
-      const next = spanAt(s.to + 1);
-      const kubra = wordFinal && (!next || next.startMs - endMs >= KUBRA_PAUSE_MS);
+      const kubra = wordFinal && m.atPause === true;
       m.kubra = kubra;
-      const dip = qalqalaDip(opts.samples, startMs, endMs, opts.sampleRate ?? 16000);
+      const dip = qalqalaDip(opts.samples, startMs, endMs, sr);
       if (dip != null) m.dipDb = Math.round(dip * 10) / 10;
     }
     measures.push(m);

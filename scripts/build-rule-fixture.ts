@@ -86,6 +86,7 @@ function rows(charDir: string, audioDir: string, file: string, src: string) {
     ms: Math.round(x.ms),
     ...(x.dipDb != null ? { dipDb: x.dipDb } : {}),
     ...(x.kubra != null ? { kubra: x.kubra } : {}),
+    ...(x.atPause ? { atPause: true } : {}),
     _m: x,
   }));
 }
@@ -136,7 +137,7 @@ fs.writeFileSync(
   'scripts/fixtures/rule-sites.json',
   JSON.stringify({
     note: 'مواضعُ أحكامٍ مقيسةٌ بالمحاذاة على مستوى الحرف — من تلاوات الحصري والمنشاوي وعبد الباسط (صحيحةٌ بيقين) ومن تلاوات صاحب التطبيق (صحيحةٌ ومتعمَّدةُ الخطأ بتصريحه)',
-    fields: ['src', 'truth', 'kind', 'name', 'word', 'ayah', 'symbols', 'ratio', 'prob', 'ms', 'dipDb', 'dipRel', 'kubra'],
+    fields: ['src', 'truth', 'kind', 'name', 'word', 'ayah', 'symbols', 'ratio', 'prob', 'ms', 'dipDb', 'dipRel', 'kubra', 'atPause'],
     sites: out,
   }),
 );
