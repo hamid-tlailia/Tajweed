@@ -573,8 +573,9 @@ export default function AlignmentConsole() {
           <h4 className="text-[11.5px] font-semibold text-slate-100">
             أحكامُ التجويد المقيسة من صوتك
             <span className="ms-2 text-[10px] font-normal text-slate-400">
-              {result.ruleChecks.filter((r) => r.verdict === 'ok').length} مؤكَّدةً ·{' '}
-              {result.ruleChecks.filter((r) => r.verdict === 'unknown').length} لم تتبيّن
+              {result.ruleChecks.filter((r) => r.state === 'correct').length} موفّاةً ·{' '}
+              {result.ruleChecks.filter((r) => r.state === 'error').length} مخالفةً ·{' '}
+              {result.ruleChecks.filter((r) => r.state === 'insufficient').length} امتنع عن الحكم
             </span>
           </h4>
           <ul className="mt-2 space-y-1.5">
@@ -584,19 +585,29 @@ export default function AlignmentConsole() {
                 className={`flex flex-wrap items-baseline gap-x-2 gap-y-1 rounded-lg border px-2.5 py-1.5 ${
                   r.verdict === 'missing'
                     ? 'border-danger-500/45 bg-danger-500/[0.07]'
-                    : r.verdict === 'short'
+                    : r.verdict === 'short' || r.verdict === 'long'
                       ? 'border-warn-500/45 bg-warn-500/[0.07]'
-                      : r.verdict === 'unknown'
+                      : r.state === 'insufficient'
                         ? 'border-line bg-ink-900/50'
                         : 'border-mint-500/40 bg-mint-500/[0.06]'
                 }`}
               >
                 <span className="font-quran text-[17px] text-slate-100">{r.word}</span>
-                <Badge tone={r.verdict === 'missing' ? 'danger' : r.verdict === 'short' ? 'warn' : r.verdict === 'unknown' ? 'slate' : 'mint'}>
+                <Badge
+                  tone={
+                    r.verdict === 'missing'
+                      ? 'danger'
+                      : r.verdict === 'short' || r.verdict === 'long'
+                        ? 'warn'
+                        : r.state === 'insufficient'
+                          ? 'slate'
+                          : 'mint'
+                  }
+                >
                   {r.label}
                 </Badge>
                 <span className="w-full text-[11px] leading-relaxed text-slate-300">{r.note}</span>
-                {r.rule === 'ghunna' && r.verdict !== 'unknown' ? (
+                {(r.rule === 'ghunna' || r.rule === 'madd' || r.rule === 'izhar') && r.verdict !== 'unknown' ? (
                   <span className="font-brand text-[9.5px] text-slate-400" dir="ltr">
                     {r.measured} / {r.expected} ms · conf {r.confidence}
                   </span>
@@ -610,9 +621,10 @@ export default function AlignmentConsole() {
             ))}
           </ul>
           <p className="mt-2 text-[10px] leading-relaxed text-slate-400">
-            الغُنّةُ يُقاس زمنُ الصوت الأنفيّ فيها، والقلقلةُ يُقاس انفجارُ الحرف الساكن بعد إطباقه. وهذا القياسُ
-            <b className="text-slate-200"> يُؤكّد ولا يتّهم</b>: عُوير على تلاوةِ الشيخ الحصري فتبيّن أنّ غيابَ
-            الدليل الصوتيّ لا يدلّ على تركِ الحكم — فما لم يظهر يُقال «لم يتبيّن»، ولا يُنسب إليك خطأ ولا تُنقص درجتُك.
+            تُقاس الغُنّةُ والمدُّ على <b className="text-slate-200">رموزهما في النصّ الصوتيّ</b> بعد محاذاة حروف
+            تلاوتك على الصوت، ويُقارَن المقيسُ بمسطرةٍ من تلاوتك نفسِها (زمنُ مدٍّ طبيعيٍّ عندك = حركتان) — فلا
+            تُحاكَم إلى سرعة غيرك. وقد عُوير ذلك على ١١٤ آيةً لثلاثةٍ من المتقنين (٦٠٠ موضعٍ صحيح) فلم يقع اتّهامٌ
+            كاذبٌ واحد. وأمّا القلقلةُ فتُقاس ولا يُحكم بها بعد.
           </p>
         </div>
       ) : null}

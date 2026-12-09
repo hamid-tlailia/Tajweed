@@ -10,7 +10,8 @@ import { LAHN_JALIY, LAHN_KIND, harakatNote, harakatSkipReason, lahnLetterIndex,
 import { mapAsrToTarget, type AsrResult, type AsrSpan } from './quran-asr';
 import { energyEnvelope, speechPresence } from './audio';
 import { analyzeAudioQuality, shouldAbstain } from './audio-quality';
-import { measureRules } from './tajweed-acoustics';
+import { RULE_TH, ghunnaLabelOf, judgeSite, measureRules, ruleState } from './tajweed-acoustics';
+import { RULE_LABEL } from './rule-measure';
 import { buildCoach } from './coach';
 import { ayahLabel, classifyUtterance, loadCorpus, utteranceTokens } from './corpus';
 import { editClose, normalizeForMatch, scoreTranscriptMatch, textCheckOf } from './match';
@@ -718,14 +719,116 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
   );
   stopWords.add(alignWords.length - 1);
 
-  const ruleChecks =
+  /**
+   * قياسُ أحكام الأداء على رموزها (المحاذاة على مستوى الحرف) — إن حضرت.
+   * وإلّا فالطبقةُ الطيفيّةُ القديمة، وهي تُؤكّد ولا تتّهم.
+   */
+  const charSites =
+    input.harakat && !input.demo && 'flags' in input.harakat ? (input.harakat.sites ?? []) : [];
+  const ruleChecks: NonNullable<AlignmentResult['ruleChecks']> =
     input.demo || !textOk
       ? []
-      : measureRules(samples, alignWords, tjs, {
-          tempoScale,
-          audioQuality: audioQ?.verdict ?? 'good',
-          stops: stopWords,
-        });
+      : charSites.length
+        ? charSites
+            // الإظهارُ مواضعُه كثيرةٌ جدًّا (نحوُ نصفِ مواضع الأحكام)، فلا
+            // يُعرض منه إلا ما فيه زيادةُ غُنّةٍ — وإلّا غرق ما سواه.
+            .filter((s) => s.kind !== 'izhar' || judgeSite(s).verdict === 'long')
+            .map((s) => {
+            const w = ayahWords[s.wordIndex];
+            const { verdict, expectedRatio } = judgeSite(s);
+            /**
+             * اسمُ الحكم: يُؤخذ من تحليل رسمِ الكلمة إن كان فيها غُنّةٌ
+             * واحدة، فالرسمُ الصوتيُّ لا يفرِّق بين حكمين يتَّحد رمزُهما —
+             * «۾» للإقلاب والإخفاء الشفويّ جميعًا — والرسمُ العربيُّ يفرِّق.
+             * وإلّا فاسمُ الرمز.
+             */
+            const tj = tjs[s.wordIndex + prefixCount];
+            const label =
+              s.kind === 'qalqala'
+                ? s.kubra
+                  ? 'قلقلةٌ كبرى'
+                  : 'قلقلةٌ صغرى'
+                : s.name === 'madd'
+                  ? `مدٌّ بمقدار ${s.symbols} رموز`
+                  : (s.kind === 'ghunna' ? ghunnaLabelOf(s.name, tj) : null) ??
+                      (RULE_LABEL[s.name] ?? 'حكمٌ');
+            const word = w?.word ?? '';
+            const note =
+              s.kind === 'izhar'
+                ? `زِدتَ غُنّةً في «${word}» حيث لا غُنّة: ${label} حكمُه أن تُنطق خالصةً، وقِيس زمنُها ${Math.round(s.ms)} م.ث.`
+                : s.kind === 'ghunna'
+                ? verdict === 'missing'
+                  ? `لم تُؤدِّ ${label} في «${word}»: قِيس زمنُها ${Math.round(s.ms)} م.ث، ومقدارُها حركتان — نحو ${Math.round(expectedRatio * (s.ms / Math.max(0.01, s.ratio)))} م.ث بسرعتك.`
+                  : verdict === 'short'
+                    ? `${label} في «${word}» مقصورة: ${Math.round(s.ms)} م.ث، وتمامُها حركتان.`
+                    : verdict === 'ok'
+                      ? `${label} موفّاةٌ في «${word}» (${Math.round(s.ms)} م.ث).`
+                      : `لم يتبيّن قياسُ ${label} في «${word}».`
+                : s.kind === 'madd'
+                  ? verdict === 'short'
+                    ? `قصّرتَ المدّ في «${word}»: قِيس ${Math.round(s.ms)} م.ث، والمنتظَر نحو ${Math.round(expectedRatio * (s.ms / Math.max(0.01, s.ratio)))} م.ث بسرعتك.`
+                    : verdict === 'ok'
+                      ? `مدٌّ موفًّى في «${word}» (${Math.round(s.ms)} م.ث).`
+                      : `لم يتبيّن قياسُ المدّ في «${word}».`
+                  : verdict === 'missing'
+                    ? `لم تُقلقِل «${word}»: حرفُ القلقلة يُطبَق عليه فينقطع الصوت ثم يُطلق بنبرةٍ تُسمع — ولم يظهر الإطباقُ في صوتك (${s.dipDb} ديسيبل).`
+                    : verdict === 'ok'
+                      ? `قلقلةٌ ظاهرةٌ في «${word}» (إطباقٌ ${s.dipDb} ديسيبل).`
+                      : s.kubra === false
+                        ? `قلقلةٌ صغرى في «${word}» — لا يُحكم عليها بعد.`
+                        : `لم يتبيّن قياسُ القلقلة في «${word}».`;
+            return {
+              index: s.wordIndex,
+              word,
+              rule: s.kind,
+              label,
+              verdict,
+              state: ruleState(verdict),
+              // القلقلةُ تُقاس بالديسيبل لا بالمِلِّي ثانية، فالمعروضُ عمقُ إطباقها
+              measured: s.kind === 'qalqala' ? Math.round(s.dipDb ?? 0) : Math.round(s.ms),
+              expected:
+                s.kind === 'qalqala'
+                  ? RULE_TH.QALQALA_MISSING_DB
+                  : Math.round(expectedRatio * (s.ms / Math.max(0.01, s.ratio))),
+              confidence: Math.round(s.prob * 100) / 100,
+              note,
+            };
+          })
+        : measureRules(samples, alignWords, tjs, {
+            tempoScale,
+            audioQuality: audioQ?.verdict ?? 'good',
+            stops: stopWords,
+          });
+
+  /**
+   * تأكيدُ تفخيم الراء من الصيغة الثانية (emphasis.ts) — يُضاف إلى الأحكام
+   * المقيسة، ولا يُتَّهم به ولا يُنقص درجةً. ولا يُعرض منه ما لم يتبيّن،
+   * فمواضعُ الراء كثيرةٌ ولا فائدةَ في «لم يتبيّن» مكرَّرًا.
+   */
+  const emphasis =
+    input.harakat && !input.demo && 'flags' in input.harakat ? (input.harakat.emphasis ?? []) : [];
+  if (!input.demo && textOk) {
+    for (const e of emphasis) {
+      if (e.verdict === 'unknown') continue;
+      const word = ayahWords[e.wordIndex]?.word ?? '';
+      const pct = Math.round(e.ratio * 100);
+      ruleChecks.push({
+        index: e.wordIndex,
+        word,
+        rule: 'emphasis',
+        label: 'راءٌ مفخَّمة',
+        verdict: e.verdict,
+        state: ruleState(e.verdict),
+        measured: e.f2,
+        expected: e.ruler,
+        confidence: Math.round(e.ratio * 100) / 100,
+        note:
+          e.verdict === 'long'
+            ? `رقَّقتَ الراءَ في «${word}» وحكمُها التفخيم: التفخيمُ يُخفِض الصيغةَ الثانية، ولم تنخفض — ${e.f2} هرتز ومسطرةُ الفتحة في تلاوتك ${e.ruler} هرتز (${pct}٪)، والمنتظَر دون ٩٠٪.`
+            : `تفخيمُ الراء ظاهرٌ في «${word}»: انخفضت الصيغةُ الثانية إلى ${e.f2} هرتز، ومسطرةُ هذه الحركة في تلاوتك ${e.ruler} هرتز (${pct}٪).`,
+      });
+    }
+  }
 
   const asrOk = matchSource === 'transcript' && textOk;
   let overallScore = Math.round(100 * (asrOk ? 0.4 * meanConf + 0.6 * meanTj : 0.2 * meanConf + 0.8 * meanTj));
@@ -738,13 +841,24 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
     overallScore = Math.min(overallScore, 20);
   }
   /**
-   * أحكامُ التجويد المقيسة لا تنقص الدرجة اليوم.
+   * أثرُ أحكام الأداء المقيسة في الدرجة.
    *
-   * عُوير الكاشفُ على تلاوة الحصري (انظر tajweed-acoustics.ts) فتبيّن أنّ
-   * غيابَ الدليل الصوتيّ لا يدلّ على تركِ الحكم. فالطبقةُ تُؤكّد ما ظهر ولا
-   * تتّهم بما خفي، ولا تُبنى عليها عقوبةٌ في الدرجة حتى تُعاير على تسجيلاتٍ
-   * مُصنَّفة.
+   * لا تُحتسب إلا حين تُقاس على رموزها بالمحاذاة على مستوى الحرف (المعايرةُ
+   * في tajweed-acoustics.ts: RULE_TH). والمتروكُ ينقص خمسًا والمقصورُ ثلاثًا،
+   * ولا يتجاوز المجموعُ عشرين — فلا تُردّ تلاوةٌ بهذه الطبقة وحدَها.
+   * وزيادةُ الغُنّة في موضع الإظهار (`long`) لا تُنقص درجةً: كاشفُها لم
+   * يُقَس استدعاؤه على تلاوةٍ متعمَّدةٍ بعد، فيُنبَّه عليها ولا يُحكم بها.
+   * وأمّا الطبقةُ الطيفيّة القديمة (حين لا تحضر المحاذاة) فتُؤكّد ولا تتّهم،
+   * فلا نقصَ معها.
    */
+  const rulePenalty = charSites.length
+    ? Math.min(
+        20,
+        ruleChecks.filter((r) => r.verdict === 'missing').length * 5 +
+          ruleChecks.filter((r) => r.verdict === 'short').length * 3,
+      )
+    : 0;
+  if (rulePenalty) overallScore = Math.max(0, overallScore - rulePenalty);
   // واللحنُ الجليّ يُقيّد الدرجة: لا تبلغ حدَّ الاجتياز بحرفٍ أُحيل إلى غيره
   if (lahnJaliySure.length) overallScore = Math.min(overallScore, 55);
   // الامتناع: لا درجةَ تُعرض ولا اجتياز — التسجيلُ نفسُه لا يصلح للحكم

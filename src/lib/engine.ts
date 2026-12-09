@@ -9,7 +9,21 @@
 // مباشرةً (عشرات الملّي ثانية) ولا ينتظران طابور العامل.
 
 import type { AlignHooks, AlignInput, AlignOpts } from './alignment';
-import { checkHarakat, harakatPieces, harakatRequestFor, harakatSkipReason, harakatStatus, loadHarakat, type HarakatOutcome } from './harakat';
+import { ctcForcedAlign } from './char-align';
+import {
+  checkHarakat,
+  harakatLogprobs,
+  harakatPieces,
+  harakatRequestFor,
+  harakatSkipReason,
+  harakatStatus,
+  HARAKAT_LEAD_MS,
+  loadHarakat,
+  type HarakatOutcome,
+} from './harakat';
+import { findRuleSites, measureSites, type SiteMeasure } from './rule-measure';
+import { findRaaSites, measureEmphasis, type EmphasisMeasure } from './emphasis';
+import { raaExpectOf } from './tajweed';
 import { dropTrailingNoise, loadQuranAsr, quranAsrDecode, quranAsrDecodeLong, quranAsrStatus, type AsrResult } from './quran-asr';
 import type { AlignmentResult, ModelSize } from './types';
 import type { EngineRequest, EngineResponse } from './engine.worker';
@@ -221,7 +235,46 @@ async function judgeLetters(
     hooks.stage('فحصُ الحروف والحركات…');
     const r = await checkHarakat(samples, req, harakatPieces(samples));
     if (!r) return { skipped: 'failed', reason: 'لم يُجب محرّكُ الحروف — فلم تُفحص حروفُك ولا حركاتُك.' };
-    return { ...r, offset: req.optional };
+
+    /**
+     * قياسُ أحكام الأداء على رموزها: تُطلب احتمالاتُ النموذج لكلّ إطار، ثم
+     * تُحاذى رموزُ النصّ الصوتيّ على الصوت (CTC Viterbi)، فيصير لكلّ غُنّةٍ
+     * ومدٍّ وقلقلةٍ حدٌّ زمنيٌّ خاصٌّ به. ولا يُقاس إن كان المسموعُ ليس هذا
+     * النصَّ (`skipped`) أو كان التسجيل أطولَ ممّا يسع النموذج.
+     */
+    let sites: SiteMeasure[] | undefined;
+    let madd2Ms: number | undefined;
+    let emphasis: EmphasisMeasure[] | undefined;
+    if (!r.skipped) {
+      try {
+        hooks.stage('قياسُ الغُنّة والمدّ على حروفها…');
+        const lp = await harakatLogprobs(samples);
+        if (lp) {
+          const align = ctcForcedAlign(lp.lp, lp.T, lp.V, req.script, { stepMs: lp.stepMs, startMs: -HARAKAT_LEAD_MS });
+          if (align && align.fit <= 0.35) {
+            const m = measureSites(align, findRuleSites(req.script, req.words, req.optional), { samples, words: req.words, script: req.script });
+            if (m) {
+              sites = m.measures;
+              madd2Ms = m.madd2Ms;
+            }
+            /**
+             * التفخيمُ والترقيق: حكمُ الراء من رسم الكلمة (`raRule` في
+             * `tajweed.ts`)، وقياسُه من الصيغة الثانية في الحركة المجاورة
+             * منسوبةً إلى مسطرة تلك الحركة عند هذا القارئ. تأكيدٌ أو امتناع.
+             */
+            emphasis = measureEmphasis(
+              align,
+              findRaaSites(req.script, req.words, req.optional, (wi) => raaExpectOf(opts.target.words[wi]?.word ?? '')),
+              req.script,
+              samples,
+            );
+          }
+        }
+      } catch (e) {
+        console.warn('[TAHQIQQ] char alignment unavailable:', e);
+      }
+    }
+    return { ...r, sites, madd2Ms, emphasis, offset: req.optional };
   } catch (e: any) {
     console.warn('[TAHQIQQ] harakat check unavailable:', e);
     return { skipped: 'failed', reason: `تعذّر فحصُ الحروف: ${e?.message ?? e}` };

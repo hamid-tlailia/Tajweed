@@ -70,6 +70,18 @@ export type HarakatOutcome = (HarakatResult & { offset: number }) | { skipped: s
 
 export interface HarakatResult {
   flags: HarakatFlag[];
+  /**
+   * قياسُ أحكام الأداء على رموزها في النصّ الصوتيّ (غُنّة · مدّ · قلقلة) —
+   * يُبنى من المحاذاة على مستوى الحرف. انظر rule-measure.ts.
+   */
+  sites?: import('./rule-measure').SiteMeasure[];
+  /** مسطرةُ التلاوة: زمنُ حركتين عند هذا القارئ في هذا التسجيل (م.ث) */
+  madd2Ms?: number;
+  /**
+   * قياسُ تفخيم الراء وترقيقِها من الصيغة الثانية — انظر emphasis.ts.
+   * تأكيدٌ أو امتناع، ولا اتّهامَ بعد.
+   */
+  emphasis?: import('./emphasis').EmphasisMeasure[];
   /** عددُ الحركات التي حُكم عليها فعلًا (لا حركةَ وقفٍ ولا موضعَ وصل) */
   judged: number;
   /** عددُ مواضع الحروف التي فُحصت */
@@ -446,6 +458,144 @@ export async function checkHarakat(
     noisy: !!r.noisy,
   };
 }
+
+/**
+ * احتمالاتُ النموذج لكلّ إطار — مادّةُ المحاذاة على مستوى الحرف.
+ *
+ * العاملُ يُجيب `type: 'logprobs'` بمصفوفة [T × V] كما هي، فنُحاذي بها رموزَ
+ * النصّ الصوتيّ في شيفرتنا (`char-align.ts`). ولا يُمَسّ العاملُ نفسُه.
+ *
+ * وحدُّ النموذج ٣٠٠٠ إطارِ مِل (٣٠ ثانية تقريبًا)، فما طال عن ذلك يُردّ null
+ * ويُمتنع عن القياس بدل أن يُقاس نصفُ التلاوة ويُحكم به على كلّها.
+ */
+/** أقصى ما يسع النموذجَ في نداءٍ واحد (ثانية) */
+const LP_MAX_SEC = 29;
+/** نافذةُ التقطيع للتسجيل الأطول، وتداخلُها (ثانية) */
+const LP_CHUNK_SEC = 24;
+const LP_OVERLAP_SEC = 3;
+/** أقصى تسجيلٍ يُقطَّع — فوقه لا يُقاس (نحوُ خمس دقائق) */
+const LP_HARD_MAX_SEC = 300;
+const LEAD_SAMPLES = Math.round(0.4 * 16000);
+
+/** نداءٌ واحدٌ للنموذج على مقطعٍ يسعه */
+async function logprobsChunk(
+  samples: Float32Array,
+): Promise<{ lp: Float32Array; T: number; V: number; stepMs: number } | null> {
+  const w = worker;
+  if (!w) return null;
+  const id = ++seq;
+  const copy = samples.slice();
+  const run = chain.then(
+    () =>
+      new Promise<any>((resolve, reject) => {
+        pending.set(id, { resolve, reject });
+        w.postMessage({ type: 'logprobs', id, samples: copy }, [copy.buffer]);
+      }),
+  );
+  chain = run.catch(() => {});
+  const r = await run;
+  if (!r || !r.lp || !r.T || !r.V) return null;
+  /**
+   * خطوةُ الإطار: العاملُ يحشو التسجيل بأربعِ أعشار الثانية من الصمت في كلّ
+   * طرف (LEAD)، ثم يُخرج T إطارًا للمجموع. فالخطوةُ = المجموع ÷ T، وزمنُ
+   * الإطار في التسجيل الأصلي يُزاح بمقدار الحشو.
+   */
+  const paddedMs = ((samples.length + 2 * LEAD_SAMPLES) / 16000) * 1000;
+  return { lp: r.lp as Float32Array, T: r.T as number, V: r.V as number, stepMs: paddedMs / r.T };
+}
+
+/** نافذةٌ من نوافذ التقطيع: إطاراتُها وموضعُ أوّلها من التسجيل (بالعيّنات) */
+export interface LogprobPart {
+  from: number;
+  lp: Float32Array;
+  T: number;
+  V: number;
+  stepMs: number;
+}
+
+/**
+ * خَصفُ إطارات النوافذ على شبكةٍ واحدة.
+ *
+ * كلُّ لحظةٍ تُؤخذ من النافذة التي هي في وسطها: فنصفُ التداخل يُقتسَم بين كلِّ
+ * جارتين، وتُهمَل أطرافُ النوافذ حيث يكون سياقُ النموذج ناقصًا. والشبكةُ
+ * بخطوة النافذة الأولى، وزمنُ الإطار `t` هو `t*step − lead` من أوّل التسجيل —
+ * كما في النداء الواحد، فلا يتغيّر شيءٌ في `ctcForcedAlign`.
+ */
+export function stitchLogprobs(
+  parts: LogprobPart[],
+  totalSamples: number,
+  chunk: number,
+  overlap: number,
+  sampleRate = 16000,
+): { lp: Float32Array; T: number; V: number; stepMs: number } | null {
+  if (!parts.length) return null;
+  if (parts.length === 1) return parts[0];
+  const V = parts[0].V;
+  if (parts.some((p) => p.V !== V || p.T <= 0)) return null;
+  const step = parts[0].stepMs;
+  if (!(step > 0)) return null;
+  const leadMs = (LEAD_SAMPLES / sampleRate) * 1000;
+  const totalMs = (totalSamples / sampleRate) * 1000;
+  const T = Math.max(1, Math.ceil((totalMs + 2 * leadMs) / step));
+  const lp = new Float32Array(T * V);
+  const half = ((overlap / sampleRate) * 1000) / 2;
+  const own = parts.map((p, i) => {
+    const startMs = (p.from / sampleRate) * 1000;
+    const endMs = (Math.min(totalSamples, p.from + chunk) / sampleRate) * 1000;
+    return {
+      startMs: i === 0 ? -Infinity : startMs + half,
+      endMs: i === parts.length - 1 ? Infinity : endMs - half,
+    };
+  });
+  for (let t = 0; t < T; t++) {
+    const tMs = t * step - leadMs;
+    let pi = own.findIndex((o) => tMs >= o.startMs && tMs < o.endMs);
+    if (pi < 0) pi = tMs < 0 ? 0 : parts.length - 1;
+    const p = parts[pi];
+    const localMs = tMs - (p.from / sampleRate) * 1000 + leadMs;
+    const f = Math.max(0, Math.min(p.T - 1, Math.round(localMs / p.stepMs)));
+    lp.set(p.lp.subarray(f * V, f * V + V), t * V);
+  }
+  return { lp, T, V, stepMs: step };
+}
+
+/**
+ * لوغاريتماتُ احتمال النموذج لكلّ إطار — ولو طال التسجيل.
+ *
+ * والنموذجُ لا يسع في النداء الواحد أكثرَ من ٢٩ ثانية، فكانت الفاتحةُ كاملةً
+ * بالترتيل تُردّ فلا تُحاذى حروفُها ولا تُقاس أحكامُها على رموزها. فصار
+ * الأطولُ يُقطَّع نوافذَ أربعٍ وعشرين ثانيةً بتداخل ثلاث، ثمّ تُخصَف
+ * الإطاراتُ على شبكةٍ واحدة: كلُّ لحظةٍ تُؤخذ من النافذة التي هي في وسطها،
+ * فتُهمَل أطرافُ النوافذ حيث تكون أضعفَ (سياقُ النموذج هناك ناقص). ويبقى
+ * زمنُ الإطار منسوبًا إلى أوّل التسجيل مزاحًا بالحشو، كما في النداء الواحد،
+ * فلا يتغيّر شيءٌ في `ctcForcedAlign`.
+ */
+export async function harakatLogprobs(
+  samples: Float32Array,
+): Promise<{ lp: Float32Array; T: number; V: number; stepMs: number } | null> {
+  if (samples.length > 16000 * LP_HARD_MAX_SEC) return null;
+  if (!(await loadHarakat())) return null;
+  if (samples.length <= 16000 * LP_MAX_SEC) return logprobsChunk(samples);
+
+  const chunk = 16000 * LP_CHUNK_SEC;
+  const overlap = 16000 * LP_OVERLAP_SEC;
+  const hop = chunk - overlap;
+  const parts: LogprobPart[] = [];
+  for (let from = 0; from < samples.length; from += hop) {
+    const to = Math.min(samples.length, from + chunk);
+    const r = await logprobsChunk(samples.subarray(from, to));
+    if (!r) return null;
+    parts.push({ from, ...r });
+    if (to >= samples.length) break;
+  }
+  if (!parts.length) return null;
+  if (parts.length === 1) return parts[0];
+
+  return stitchLogprobs(parts, samples.length, chunk, overlap);
+}
+
+/** مقدارُ الحشو الذي يضيفه العامل قبل الصوت (م.ث) — يُطرح من أزمنة الإطارات */
+export const HARAKAT_LEAD_MS = 400;
 
 /* ───────────────────────── المرجعُ الصوتيّ ───────────────────────── */
 

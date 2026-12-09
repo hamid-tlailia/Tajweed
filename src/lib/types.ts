@@ -468,9 +468,14 @@ export interface AlignmentResult {
   ruleChecks?: {
     index: number;
     word: string;
-    rule: 'ghunna' | 'qalqala' | 'madd';
+    rule: 'ghunna' | 'qalqala' | 'madd' | 'izhar' | 'emphasis';
     label: string;
     verdict: 'ok' | 'short' | 'missing' | 'long' | 'unknown';
+    /**
+     * الحالةُ المعروضة، لا رابعَ لها: `error` خطأٌ مؤكَّدٌ بدليل ·
+     * `correct` أداءٌ صحيحٌ بدليل · `insufficient` امتناعٌ لضعف الدليل.
+     */
+    state: 'error' | 'correct' | 'insufficient';
     measured: number;
     expected: number;
     confidence: number;
