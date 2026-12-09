@@ -10,7 +10,7 @@ import { LAHN_JALIY, LAHN_KIND, harakatNote, harakatSkipReason, lahnLetterIndex,
 import { mapAsrToTarget, type AsrResult, type AsrSpan } from './quran-asr';
 import { energyEnvelope, speechPresence } from './audio';
 import { analyzeAudioQuality, shouldAbstain } from './audio-quality';
-import { measureRules } from './tajweed-acoustics';
+import { judgeSite, measureRules } from './tajweed-acoustics';
 import { buildCoach } from './coach';
 import { ayahLabel, classifyUtterance, loadCorpus, utteranceTokens } from './corpus';
 import { editClose, normalizeForMatch, scoreTranscriptMatch, textCheckOf } from './match';
@@ -718,14 +718,61 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
   );
   stopWords.add(alignWords.length - 1);
 
-  const ruleChecks =
+  /**
+   * قياسُ أحكام الأداء على رموزها (المحاذاة على مستوى الحرف) — إن حضرت.
+   * وإلّا فالطبقةُ الطيفيّةُ القديمة، وهي تُؤكّد ولا تتّهم.
+   */
+  const charSites =
+    input.harakat && !input.demo && 'flags' in input.harakat ? (input.harakat.sites ?? []) : [];
+  const ruleChecks: NonNullable<AlignmentResult['ruleChecks']> =
     input.demo || !textOk
       ? []
-      : measureRules(samples, alignWords, tjs, {
-          tempoScale,
-          audioQuality: audioQ?.verdict ?? 'good',
-          stops: stopWords,
-        });
+      : charSites.length
+        ? charSites.map((s) => {
+            const w = ayahWords[s.wordIndex];
+            const { verdict, expectedRatio } = judgeSite(s);
+            const label =
+              s.kind === 'ghunna'
+                ? s.ch === 'ں'
+                  ? 'غُنّةُ الإخفاء'
+                  : 'غُنّةُ المشدَّد'
+                : s.kind === 'madd'
+                  ? `مدٌّ بمقدار ${s.symbols} رموز`
+                  : 'قلقلة';
+            const word = w?.word ?? '';
+            const note =
+              s.kind === 'ghunna'
+                ? verdict === 'missing'
+                  ? `لم تُؤدِّ الغُنّة في «${word}»: قِيس زمنُها ${Math.round(s.ms)} م.ث، ومقدارُها حركتان — نحو ${Math.round(expectedRatio * (s.ms / Math.max(0.01, s.ratio)))} م.ث بسرعتك.`
+                  : verdict === 'short'
+                    ? `غُنّتُك في «${word}» مقصورة: ${Math.round(s.ms)} م.ث، وتمامُها حركتان.`
+                    : verdict === 'ok'
+                      ? `غُنّةٌ موفّاةٌ في «${word}» (${Math.round(s.ms)} م.ث).`
+                      : `لم يتبيّن قياسُ الغُنّة في «${word}».`
+                : s.kind === 'madd'
+                  ? verdict === 'short'
+                    ? `قصّرتَ المدّ في «${word}»: قِيس ${Math.round(s.ms)} م.ث، والمنتظَر نحو ${Math.round(expectedRatio * (s.ms / Math.max(0.01, s.ratio)))} م.ث بسرعتك.`
+                    : verdict === 'ok'
+                      ? `مدٌّ موفًّى في «${word}» (${Math.round(s.ms)} م.ث).`
+                      : `لم يتبيّن قياسُ المدّ في «${word}».`
+                  : `قلقلةٌ قِيس زمنُها ${Math.round(s.ms)} م.ث — ولا يُحكم بها بعد.`;
+            return {
+              index: s.wordIndex,
+              word,
+              rule: s.kind,
+              label,
+              verdict,
+              measured: Math.round(s.ms),
+              expected: Math.round(expectedRatio * (s.ms / Math.max(0.01, s.ratio))),
+              confidence: Math.round(s.prob * 100) / 100,
+              note,
+            };
+          })
+        : measureRules(samples, alignWords, tjs, {
+            tempoScale,
+            audioQuality: audioQ?.verdict ?? 'good',
+            stops: stopWords,
+          });
 
   const asrOk = matchSource === 'transcript' && textOk;
   let overallScore = Math.round(100 * (asrOk ? 0.4 * meanConf + 0.6 * meanTj : 0.2 * meanConf + 0.8 * meanTj));
@@ -738,13 +785,22 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
     overallScore = Math.min(overallScore, 20);
   }
   /**
-   * أحكامُ التجويد المقيسة لا تنقص الدرجة اليوم.
+   * أثرُ أحكام الأداء المقيسة في الدرجة.
    *
-   * عُوير الكاشفُ على تلاوة الحصري (انظر tajweed-acoustics.ts) فتبيّن أنّ
-   * غيابَ الدليل الصوتيّ لا يدلّ على تركِ الحكم. فالطبقةُ تُؤكّد ما ظهر ولا
-   * تتّهم بما خفي، ولا تُبنى عليها عقوبةٌ في الدرجة حتى تُعاير على تسجيلاتٍ
-   * مُصنَّفة.
+   * لا تُحتسب إلا حين تُقاس على رموزها بالمحاذاة على مستوى الحرف (المعايرةُ
+   * في tajweed-acoustics.ts: RULE_TH). والمتروكُ ينقص خمسًا والمقصورُ ثلاثًا،
+   * ولا يتجاوز المجموعُ عشرين — فلا تُردّ تلاوةٌ بهذه الطبقة وحدَها.
+   * وأمّا الطبقةُ الطيفيّة القديمة (حين لا تحضر المحاذاة) فتُؤكّد ولا تتّهم،
+   * فلا نقصَ معها.
    */
+  const rulePenalty = charSites.length
+    ? Math.min(
+        20,
+        ruleChecks.filter((r) => r.verdict === 'missing').length * 5 +
+          ruleChecks.filter((r) => r.verdict === 'short').length * 3,
+      )
+    : 0;
+  if (rulePenalty) overallScore = Math.max(0, overallScore - rulePenalty);
   // واللحنُ الجليّ يُقيّد الدرجة: لا تبلغ حدَّ الاجتياز بحرفٍ أُحيل إلى غيره
   if (lahnJaliySure.length) overallScore = Math.min(overallScore, 55);
   // الامتناع: لا درجةَ تُعرض ولا اجتياز — التسجيلُ نفسُه لا يصلح للحكم

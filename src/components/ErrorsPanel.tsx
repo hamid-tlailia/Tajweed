@@ -93,6 +93,25 @@ export default function ErrorsPanel() {
         });
       }
     }
+    /**
+     * مخالفاتُ أحكام الأداء المقيسة على رموزها (الغُنّة والمدّ) — تُعرض
+     * كغيرها من المخالفات، ولا يُعرض منها ما تعذّر قياسُه.
+     */
+    for (const r of result.ruleChecks ?? []) {
+      if (r.verdict !== 'missing' && r.verdict !== 'short') continue;
+      const w = result.words[r.index];
+      out.push({
+        word: r.word,
+        index: r.index,
+        kind: 'rule',
+        title: r.label,
+        note: r.note,
+        at: null,
+        startMs: w?.startMs ?? 0,
+        endMs: w?.endMs ?? 0,
+        spanMs: Math.max(0, (w?.endMs ?? 0) - (w?.startMs ?? 0)),
+      });
+    }
     return out;
   }, [result]);
 

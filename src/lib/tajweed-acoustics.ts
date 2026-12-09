@@ -357,3 +357,73 @@ export function rulesSummary(list: RuleMeasurement[]): {
     unknown: list.filter((r) => r.verdict === 'unknown').length,
   };
 }
+
+/* ================================================================== */
+/* قياسُ الأحكام على رموزها (المحاذاة على مستوى الحرف)                  */
+/* ================================================================== */
+
+/**
+ * عتباتُ الحكم على أحكام الأداء، مقيسةً إلى **مسطرة التلاوة نفسِها**
+ * (زمنُ مدٍّ طبيعيٍّ = حركتان عند هذا القارئ في هذا التسجيل).
+ *
+ * مُعايَرةٌ على تلاوات المتقنين (مواضعُ صحيحةٌ بيقين) وعلى تلاواتٍ تُرك فيها
+ * الحكمُ عمدًا بصوتٍ واحد:
+ *
+ *                        صحيحةٌ (متقنون + صاحب التطبيق)   متروكةٌ عمدًا
+ *   غُنّةُ الإخفاء (ںںں)        ٣٫٠٩ – ٤٫٣٣                 ١٫٤٤ · ١٫٦٧
+ *   غُنّةُ المشدَّد (نننن)      ٣٫٣٦ – ١١٫٨                  ١٫٨٩
+ *   المدُّ بأربعة رموز         ١٫١٧ – ٦٫٧٣                  ٠٫٩٠
+ *
+ * فالعتباتُ دون أدنى الصحيح وفوق أعلى المتروك، وما بينهما يُردّ «لم يتبيّن».
+ */
+export const RULE_TH = {
+  /** الغُنّة: دون هذا تُعدّ متروكةً أو مبتورة */
+  GHUNNA_MISSING: 2.2,
+  /** وبين هذا وذاك: مقصورة */
+  GHUNNA_SHORT: 2.7,
+  /** وفوقه: موفّاة */
+  GHUNNA_OK: 2.9,
+  /** المدّ: نسبةُ المقيس إلى المنتظَر (رموزُه ÷ ٢) — دون هذا مقصور */
+  MADD_SHORT_REL: 0.6,
+  /** وفوقه: موفًّى (وما بينهما لم يتبيّن) */
+  MADD_OK_REL: 0.75,
+  /** أدنى ثقةِ محاذاةٍ يُحكم معها */
+  MIN_PROB: 0.3,
+} as const;
+
+/** حكمُ موضعٍ واحدٍ من مواضع الأداء */
+export function judgeSite(s: {
+  kind: 'ghunna' | 'qalqala' | 'madd';
+  symbols: number;
+  ratio: number;
+  prob: number;
+}): { verdict: RuleVerdict; expectedRatio: number } {
+  if (s.kind === 'ghunna') {
+    const expectedRatio = RULE_TH.GHUNNA_OK;
+    /**
+     * ضعفُ ثقة المحاذاة في رموز الغُنّة ليس جهلًا بها، بل شهادةٌ أخرى: النموذجُ
+     * لا يكاد يرى صوتًا أنفيًّا هناك. فإن انضمّ إليه قِصَرُ الزمن فالغُنّةُ
+     * متروكةٌ يقينًا. وإنّما يُمتنع حين يكون الزمنُ وافيًا والثقةُ ضعيفة —
+     * فذاك موضعُ الشكّ.
+     */
+    if (s.ratio < RULE_TH.GHUNNA_MISSING) return { verdict: 'missing', expectedRatio };
+    if (s.prob < RULE_TH.MIN_PROB) return { verdict: 'unknown', expectedRatio };
+    if (s.ratio < RULE_TH.GHUNNA_SHORT) return { verdict: 'short', expectedRatio };
+    if (s.ratio >= RULE_TH.GHUNNA_OK) return { verdict: 'ok', expectedRatio };
+    return { verdict: 'unknown', expectedRatio };
+  }
+  if (s.kind === 'madd') {
+    const expectedRatio = s.symbols / 2;
+    /**
+     * المدُّ بخلاف الغُنّة: ضعفُ الثقة فيه علامةُ ابتلاعِ المحاذاة لحرف المدّ
+     * (يُنسب زمنُه إلى جاره)، لا علامةُ قصرٍ من القارئ — فيُمتنع عن الحكم.
+     */
+    if (s.prob < RULE_TH.MIN_PROB) return { verdict: 'unknown', expectedRatio };
+    const rel = s.ratio / Math.max(0.5, expectedRatio);
+    if (rel < RULE_TH.MADD_SHORT_REL) return { verdict: 'short', expectedRatio };
+    if (rel >= RULE_TH.MADD_OK_REL) return { verdict: 'ok', expectedRatio };
+    return { verdict: 'unknown', expectedRatio };
+  }
+  // القلقلة: لم يُبلغ بها حدُّ الحكم بعد — تُقاس وتُعرض ولا يُتَّهم بها
+  return { verdict: 'unknown', expectedRatio: 0 };
+}

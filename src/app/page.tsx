@@ -46,7 +46,36 @@ export default function Home() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (!new URLSearchParams(window.location.search).has('debug')) return;
-    (window as unknown as { __tahqiq?: typeof useTahqiq }).__tahqiq = useTahqiq;
+    const w = window as unknown as Record<string, unknown>;
+    w.__tahqiq = useTahqiq;
+    /**
+     * محاذاةُ الحروف للمعايرة: تُعطى العيّناتِ والنصَّ الصوتيّ فتُرجع حدَّ كلّ
+     * رمز. تُستعمل في قياس أحكام الأداء على تسجيلاتٍ معلومةِ الصواب.
+     */
+    w.__tahqiqCharAlign = async (samples: Float32Array, script: string) => {
+      const [{ harakatLogprobs, HARAKAT_LEAD_MS }, { ctcForcedAlign }] = await Promise.all([
+        import('@/lib/harakat'),
+        import('@/lib/char-align'),
+      ]);
+      const r = await harakatLogprobs(samples);
+      if (!r) return null;
+      return ctcForcedAlign(r.lp, r.T, r.V, script, { stepMs: r.stepMs, startMs: -HARAKAT_LEAD_MS });
+    };
+    /** رسالةُ الفحص (النصّ الصوتيّ وحدودُ كلماته) للهدف المختار حاليًّا */
+    w.__tahqiqRequest = async () => {
+      const { harakatRequestFor } = await import('@/lib/harakat');
+      const { buildTarget } = await import('@/lib/quran');
+      const st = useTahqiq.getState();
+      const data = st.surahCache[st.selectedSurahId];
+      if (!data) return null;
+      const target = buildTarget(data, st.scope, st.selectedAyah);
+      const text =
+        st.scope === 'ayah'
+          ? (data.ayahs.find((a) => a.numberInSurah === st.selectedAyah)?.text ?? '')
+          : data.ayahs.map((a) => a.text).join(' ');
+      const req = await harakatRequestFor(target, text);
+      return req ? { ...req, words: req.words, targetWords: target.words } : null;
+    };
   }, []);
 
   // كلُّ تبديلِ شاشةٍ يبدأ من أعلى الصفحة

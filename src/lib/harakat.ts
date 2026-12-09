@@ -70,6 +70,13 @@ export type HarakatOutcome = (HarakatResult & { offset: number }) | { skipped: s
 
 export interface HarakatResult {
   flags: HarakatFlag[];
+  /**
+   * قياسُ أحكام الأداء على رموزها في النصّ الصوتيّ (غُنّة · مدّ · قلقلة) —
+   * يُبنى من المحاذاة على مستوى الحرف. انظر rule-measure.ts.
+   */
+  sites?: import('./rule-measure').SiteMeasure[];
+  /** مسطرةُ التلاوة: زمنُ حركتين عند هذا القارئ في هذا التسجيل (م.ث) */
+  madd2Ms?: number;
   /** عددُ الحركات التي حُكم عليها فعلًا (لا حركةَ وقفٍ ولا موضعَ وصل) */
   judged: number;
   /** عددُ مواضع الحروف التي فُحصت */
@@ -446,6 +453,46 @@ export async function checkHarakat(
     noisy: !!r.noisy,
   };
 }
+
+/**
+ * احتمالاتُ النموذج لكلّ إطار — مادّةُ المحاذاة على مستوى الحرف.
+ *
+ * العاملُ يُجيب `type: 'logprobs'` بمصفوفة [T × V] كما هي، فنُحاذي بها رموزَ
+ * النصّ الصوتيّ في شيفرتنا (`char-align.ts`). ولا يُمَسّ العاملُ نفسُه.
+ *
+ * وحدُّ النموذج ٣٠٠٠ إطارِ مِل (٣٠ ثانية تقريبًا)، فما طال عن ذلك يُردّ null
+ * ويُمتنع عن القياس بدل أن يُقاس نصفُ التلاوة ويُحكم به على كلّها.
+ */
+export async function harakatLogprobs(
+  samples: Float32Array,
+): Promise<{ lp: Float32Array; T: number; V: number; stepMs: number } | null> {
+  if (samples.length > 16000 * 29) return null;
+  if (!(await loadHarakat())) return null;
+  const w = worker;
+  if (!w) return null;
+  const id = ++seq;
+  const copy = samples.slice();
+  const run = chain.then(
+    () =>
+      new Promise<any>((resolve, reject) => {
+        pending.set(id, { resolve, reject });
+        w.postMessage({ type: 'logprobs', id, samples: copy }, [copy.buffer]);
+      }),
+  );
+  chain = run.catch(() => {});
+  const r = await run;
+  if (!r || !r.lp || !r.T || !r.V) return null;
+  /**
+   * خطوةُ الإطار: العاملُ يحشو التسجيل بأربعِ أعشار الثانية من الصمت في كلّ
+   * طرف (LEAD)، ثم يُخرج T إطارًا للمجموع. فالخطوةُ = المجموع ÷ T، وزمنُ
+   * الإطار في التسجيل الأصلي يُزاح بمقدار الحشو.
+   */
+  const paddedMs = ((samples.length + 2 * Math.round(0.4 * 16000)) / 16000) * 1000;
+  return { lp: r.lp as Float32Array, T: r.T as number, V: r.V as number, stepMs: paddedMs / r.T };
+}
+
+/** مقدارُ الحشو الذي يضيفه العامل قبل الصوت (م.ث) — يُطرح من أزمنة الإطارات */
+export const HARAKAT_LEAD_MS = 400;
 
 /* ───────────────────────── المرجعُ الصوتيّ ───────────────────────── */
 

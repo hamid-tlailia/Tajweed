@@ -23,6 +23,8 @@
     "test:harakat": "tsx scripts/test-harakat.ts",
     "test:regression": "tsx scripts/test-regression.ts",
     "test:acoustics": "tsx scripts/test-acoustics.ts",
+    "test:char-align": "tsx scripts/test-char-align.ts",
+    "test:rules-eval": "tsx scripts/test-rules-eval.ts",
     "lessons": "tsx scripts/build-lessons.mjs"
   },
   "dependencies": {

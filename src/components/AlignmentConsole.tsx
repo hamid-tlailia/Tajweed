@@ -573,7 +573,8 @@ export default function AlignmentConsole() {
           <h4 className="text-[11.5px] font-semibold text-slate-100">
             أحكامُ التجويد المقيسة من صوتك
             <span className="ms-2 text-[10px] font-normal text-slate-400">
-              {result.ruleChecks.filter((r) => r.verdict === 'ok').length} مؤكَّدةً ·{' '}
+              {result.ruleChecks.filter((r) => r.verdict === 'ok').length} موفّاةً ·{' '}
+              {result.ruleChecks.filter((r) => r.verdict === 'missing' || r.verdict === 'short').length} مخالفةً ·{' '}
               {result.ruleChecks.filter((r) => r.verdict === 'unknown').length} لم تتبيّن
             </span>
           </h4>
@@ -610,9 +611,10 @@ export default function AlignmentConsole() {
             ))}
           </ul>
           <p className="mt-2 text-[10px] leading-relaxed text-slate-400">
-            الغُنّةُ يُقاس زمنُ الصوت الأنفيّ فيها، والقلقلةُ يُقاس انفجارُ الحرف الساكن بعد إطباقه. وهذا القياسُ
-            <b className="text-slate-200"> يُؤكّد ولا يتّهم</b>: عُوير على تلاوةِ الشيخ الحصري فتبيّن أنّ غيابَ
-            الدليل الصوتيّ لا يدلّ على تركِ الحكم — فما لم يظهر يُقال «لم يتبيّن»، ولا يُنسب إليك خطأ ولا تُنقص درجتُك.
+            تُقاس الغُنّةُ والمدُّ على <b className="text-slate-200">رموزهما في النصّ الصوتيّ</b> بعد محاذاة حروف
+            تلاوتك على الصوت، ويُقارَن المقيسُ بمسطرةٍ من تلاوتك نفسِها (زمنُ مدٍّ طبيعيٍّ عندك = حركتان) — فلا
+            تُحاكَم إلى سرعة غيرك. وقد عُوير ذلك على ١١٤ آيةً لثلاثةٍ من المتقنين (٦٠٠ موضعٍ صحيح) فلم يقع اتّهامٌ
+            كاذبٌ واحد. وأمّا القلقلةُ فتُقاس ولا يُحكم بها بعد.
           </p>
         </div>
       ) : null}
