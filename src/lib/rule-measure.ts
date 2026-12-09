@@ -308,6 +308,19 @@ function windowDb(samples: Float32Array, aMs: number, bMs: number, ref: number, 
   return 20 * Math.log10(Math.max(Math.sqrt(a / (i1 - i0)), 1e-9) / Math.max(ref, 1e-9));
 }
 
+/**
+ * حدُّ ﻿«الصائتِ الممتدّ» في المدّ: طاقةُ الإطار منسوبةً إلى وسيط إطارات
+ * التلاوة، وجهرُه.
+ *
+ * **ولِمَ عاد القياسُ بالطاقة هنا وقد رُفض في الغُنّة؟** لأنّ السؤالين
+ * مختلفان: هناك ﻿«أهذه الهمهمةُ الخافتةُ قويّةٌ بما يكفي؟» وفرقُها عن الحدّ
+ * أجزاءٌ من الديسيبل. وهنا ﻿«أهذا صائتٌ أم سكوت؟» وبينهما عشرون ديسيبلًا
+ * فأكثر. ودليلُ المتانة أنّ النتيجةَ لم تتغيّر البتّةَ بين −١٥ و−٢٠ د.ب.
+ */
+export const VOWEL_FLOOR_DB = -15;
+/** أدنى جهرٍ يُعَدُّ معه الإطارُ صائتًا */
+export const VOWEL_VOICING = 0.5;
+
 /** أدنى عددِ قلقلاتٍ كبرى في التلاوة يُبنى عليها مسطرةُ الإطباق */
 export const QALQALA_MIN_KUBRA = 3;
 
@@ -402,6 +415,30 @@ export function measureSites(
   const spanAt = (pos: number) => align.spans.find((x) => x.pos === pos);
   const sr = opts.sampleRate ?? 16000;
   const ruler = opts.samples ? energyRuler(opts.samples, align.spans, sr) : null;
+  /**
+   * إطاراتُ التلاوة كلِّها ووسيطُ طاقتها — تُحسب مرّةً واحدةً عند الحاجة،
+   * ويُمَدُّ بها الصائتُ في المدّ إلى حيث ينقطع.
+   */
+  let frames: { tMs: number; rms: number; voicing: number }[] | null = null;
+  let frameRef = 0;
+  const vowelEnd = (fromMs: number, limitMs: number): number => {
+    if (!opts.samples || limitMs <= fromMs) return fromMs;
+    if (!frames) {
+      frames = spectralFrames(opts.samples, 0, opts.samples.length, sr);
+      const v = frames.map((f) => f.rms).sort((a, b) => a - b);
+      frameRef = v.length ? v[v.length >> 1] : 0;
+    }
+    if (!frames.length || frameRef <= 0) return fromMs;
+    const step = frames.length > 1 ? frames[1].tMs - frames[0].tMs : 10;
+    let end = fromMs;
+    for (let t = fromMs; t < limitMs; t += step) {
+      const f = frames[Math.max(0, Math.min(frames.length - 1, Math.round((t - frames[0].tMs) / step)))];
+      if (!f) break;
+      if (20 * Math.log10(Math.max(f.rms, 1e-9) / frameRef) < VOWEL_FLOOR_DB || f.voicing < VOWEL_VOICING) break;
+      end = t + step;
+    }
+    return Math.min(end, limitMs);
+  };
   const measures: SiteMeasure[] = [];
   for (const s of sites) {
     const sp = align.spans.filter((x) => x.pos >= s.from && x.pos <= s.to);
@@ -480,6 +517,27 @@ export function measureSites(
       const wEnd = spanAt((opts.words as [number, number][])[wi2][1] - 1);
       const wNext = spanAt((opts.words as [number, number][])[wi2][1]);
       m.wordAtPause = !wEnd || !wNext || wNext.startMs - wEnd.endMs >= KUBRA_PAUSE_MS;
+    }
+    /**
+     * **المدُّ يمتدُّ إلى حيث ينقطع الصائت، لا إلى آخر نبرةٍ يُخرجها النموذج.**
+     *
+     * فنموذجُ CTC ناتئٌ: يُخرج رمزَ المدِّ نبراتٍ متفرّقةً عشرينَ ملي ثانيةً
+     * ثمّ يصمت والصائتُ ممتدّ. ورُصد ذلك في ﴿أَبَابِیلَ﴾: نبراتُها
+     * ١٨٦٨٠→١٨٨٤٠ والحرفُ التالي عند ١٨٩٤٠، والصائتُ مقيسًا من الصوت الخامِّ
+     * ٣٧٠ م.ث — فكان المحرَّكُ يقيس ١٦٠ ويتّهم.
+     *
+     * ولا يُبتلع السكوت: الامتدادُ يقف عند انقطاع الصائت. ولو ضُمَّ ما إلى
+     * الرمز التالي بلا شرطٍ (كما في الغُنّة) لسقط خطأٌ مصرَّحٌ به: ﴿إِنَّاۤ﴾
+     * قُرئت ١٤٨٠ م.ث صحيحةً و١٨٠ في تسجيل ترك المدّ، ثمانيةَ أضعاف — فلا
+     * يجوز لعلاجٍ أن يُعميَ عنه.
+     */
+    if (s.kind === 'madd' && s.name !== 'madd-leen' && opts.samples) {
+      const nx2 = spanAt(s.to + 1);
+      const grown = vowelEnd(endMs, nx2 ? nx2.startMs : endMs);
+      if (grown > endMs) {
+        m.ms = grown - startMs;
+        m.ratio = m.ms / pace.madd2Ms;
+      }
     }
     if (s.kind === 'madd' && wi2 >= 0) {
       /**
