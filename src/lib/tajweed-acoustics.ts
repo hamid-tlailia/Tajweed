@@ -389,6 +389,13 @@ export const RULE_TH = {
   MADD_OK_REL: 0.75,
   /** أدنى ثقةِ محاذاةٍ يُحكم معها */
   MIN_PROB: 0.3,
+  /**
+   * القلقلةُ الكبرى (عند الوقف): عمقُ الإطباق بالديسيبل.
+   * قِيس على ٨٧ موضعًا لثلاثةٍ من المتقنين: أدناها ١٢٫٨ والوسيط ٢٠٫٨.
+   * وفي تلاوةٍ تُركت فيها عمدًا: ٦٫٧ و٨٫٨. فالحدُّ بينهما بهامشٍ من الطرفين.
+   */
+  QALQALA_MISSING_DB: 11,
+  QALQALA_OK_DB: 14,
 } as const;
 
 /** حكمُ موضعٍ واحدٍ من مواضع الأداء */
@@ -397,6 +404,9 @@ export function judgeSite(s: {
   symbols: number;
   ratio: number;
   prob: number;
+  /** القلقلةُ وحدها */
+  dipDb?: number;
+  kubra?: boolean;
 }): { verdict: RuleVerdict; expectedRatio: number } {
   if (s.kind === 'ghunna') {
     const expectedRatio = RULE_TH.GHUNNA_OK;
@@ -424,6 +434,13 @@ export function judgeSite(s: {
     if (rel >= RULE_TH.MADD_OK_REL) return { verdict: 'ok', expectedRatio };
     return { verdict: 'unknown', expectedRatio };
   }
-  // القلقلة: لم يُبلغ بها حدُّ الحكم بعد — تُقاس وتُعرض ولا يُتَّهم بها
+  /**
+   * القلقلة: يُحكم بها عند الوقف وحده (الكبرى)، فعمقُ إطباقها هناك مفصولٌ
+   * عن تركِها. وأمّا الصغرى (وسطَ الكلمة) فتوزيعُها متداخل، فيُمتنع عنها.
+   */
+  if (s.kubra && typeof s.dipDb === 'number') {
+    if (s.dipDb < RULE_TH.QALQALA_MISSING_DB) return { verdict: 'missing', expectedRatio: 0 };
+    if (s.dipDb >= RULE_TH.QALQALA_OK_DB) return { verdict: 'ok', expectedRatio: 0 };
+  }
   return { verdict: 'unknown', expectedRatio: 0 };
 }

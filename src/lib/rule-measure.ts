@@ -25,6 +25,7 @@
  */
 
 import type { CharAlignment } from './char-align';
+import { spectralFrames } from './dsp';
 
 /** رموزُ النصّ الصوتيّ الخاصّة بالأحكام */
 export const SYM = {
@@ -136,8 +137,31 @@ export function paceUnit(align: CharAlignment, sites: RuleSite[]): { madd2Ms: nu
   return null;
 }
 
+/**
+ * قياسُ القلقلة: عمقُ الإطباق بالديسيبل في نافذةٍ حول رمزها «ڇ».
+ *
+ * القلقلةُ في الأداء: يُطبَق على الحرف فينقطع الصوت لحظةً، ثم يُطلق بنبرةٍ
+ * تُسمع. فأبينُ ما فيها **الإطباق**: خفوتٌ عميقٌ قبل الإطلاق. وقِيس على
+ * ثلاثةٍ من المتقنين: عمقُ الإطباق عند الوقف لا ينزل عن ١٢٫٨ ديسيبل
+ * (وسيطُه ٢٠٫٨)، وفي تلاوةٍ تُركت فيها القلقلة عمدًا كان ٦٫٧ و٨٫٨.
+ */
+export function qalqalaDip(samples: Float32Array, startMs: number, endMs: number, sr = 16000): number | null {
+  const a = Math.max(0, ((startMs - 120) / 1000) * sr);
+  const z = Math.min(samples.length, ((endMs + 200) / 1000) * sr);
+  const fr = spectralFrames(samples, a, z, sr);
+  if (fr.length < 4) return null;
+  const db = (v: number) => 20 * Math.log10(Math.max(v, 1e-9));
+  const peak = Math.max(...fr.map((f) => f.rms));
+  const low = Math.min(...fr.map((f) => f.rms));
+  return db(peak) - db(low);
+}
+
 /** قياسُ موضعٍ واحد */
 export interface SiteMeasure extends RuleSite {
+  /** القلقلةُ وحدها: عمقُ الإطباق (dB) */
+  dipDb?: number;
+  /** القلقلةُ وحدها: أهي كبرى (عند وقف)؟ */
+  kubra?: boolean;
   /** زمنُ رموز الحكم (م.ث) */
   ms: number;
   /** نسبتُه إلى مسطرة التلاوة (زمنِ حركتين) */
@@ -146,15 +170,39 @@ export interface SiteMeasure extends RuleSite {
   prob: number;
 }
 
-export function measureSites(align: CharAlignment, sites: RuleSite[]): { measures: SiteMeasure[]; madd2Ms: number } | null {
+export function measureSites(
+  align: CharAlignment,
+  sites: RuleSite[],
+  opts: { samples?: Float32Array; words?: [number, number][]; sampleRate?: number } = {},
+): { measures: SiteMeasure[]; madd2Ms: number } | null {
   const pace = paceUnit(align, sites);
   if (!pace || pace.madd2Ms <= 0) return null;
+  const spanAt = (pos: number) => align.spans.find((x) => x.pos === pos);
   const measures: SiteMeasure[] = [];
   for (const s of sites) {
     const sp = align.spans.filter((x) => x.pos >= s.from && x.pos <= s.to);
     if (!sp.length) continue;
-    const ms = Math.max(...sp.map((x) => x.endMs)) - Math.min(...sp.map((x) => x.startMs));
-    measures.push({ ...s, ms, ratio: ms / pace.madd2Ms, prob: sp.reduce((a, x) => a + x.prob, 0) / sp.length });
+    const startMs = Math.min(...sp.map((x) => x.startMs));
+    const endMs = Math.max(...sp.map((x) => x.endMs));
+    const ms = endMs - startMs;
+    const m: SiteMeasure = { ...s, ms, ratio: ms / pace.madd2Ms, prob: sp.reduce((a, x) => a + x.prob, 0) / sp.length };
+    if (s.kind === 'qalqala' && opts.samples) {
+      /**
+       * الكبرى: الحرفُ آخرُ كلمته ويُوقَف عليه. فيُشترط أن يكون آخرَ رموز
+       * الكلمة، وأن يكون آخرَ المقطع أو بعده سكتةٌ ١٢٠ م.ث فأكثر. وأمّا
+       * الصغرى (سكونٌ وسطَ الكلمة) فتوزيعُ إطباقها متداخلٌ مع تركِها، فلا
+       * يُحكم عليها — وقد قِيس ذلك: أدنى إطباقٍ للكبرى عند المتقنين ١٢ ديسيبل،
+       * وللصغرى ٦٫٩.
+       */
+      const wi = (opts.words ?? []).findIndex(([a, b]) => s.to >= a && s.to < b);
+      const wordFinal = wi >= 0 && s.to === (opts.words as [number, number][])[wi][1] - 1;
+      const next = spanAt(s.to + 1);
+      const kubra = wordFinal && (!next || next.startMs - endMs >= 120);
+      m.kubra = kubra;
+      const dip = qalqalaDip(opts.samples, startMs, endMs, opts.sampleRate ?? 16000);
+      if (dip != null) m.dipDb = Math.round(dip * 10) / 10;
+    }
+    measures.push(m);
   }
   return { measures, madd2Ms: pace.madd2Ms };
 }

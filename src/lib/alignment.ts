@@ -738,7 +738,9 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
                   : 'غُنّةُ المشدَّد'
                 : s.kind === 'madd'
                   ? `مدٌّ بمقدار ${s.symbols} رموز`
-                  : 'قلقلة';
+                  : s.kubra
+                    ? 'قلقلة كبرى'
+                    : 'قلقلة صغرى';
             const word = w?.word ?? '';
             const note =
               s.kind === 'ghunna'
@@ -755,7 +757,13 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
                     : verdict === 'ok'
                       ? `مدٌّ موفًّى في «${word}» (${Math.round(s.ms)} م.ث).`
                       : `لم يتبيّن قياسُ المدّ في «${word}».`
-                  : `قلقلةٌ قِيس زمنُها ${Math.round(s.ms)} م.ث — ولا يُحكم بها بعد.`;
+                  : verdict === 'missing'
+                    ? `لم تُقلقِل «${word}»: حرفُ القلقلة يُطبَق عليه فينقطع الصوت ثم يُطلق بنبرةٍ تُسمع — ولم يظهر الإطباقُ في صوتك (${s.dipDb} ديسيبل).`
+                    : verdict === 'ok'
+                      ? `قلقلةٌ ظاهرةٌ في «${word}» (إطباقٌ ${s.dipDb} ديسيبل).`
+                      : s.kubra === false
+                        ? `قلقلةٌ صغرى في «${word}» — لا يُحكم عليها بعد.`
+                        : `لم يتبيّن قياسُ القلقلة في «${word}».`;
             return {
               index: s.wordIndex,
               word,
