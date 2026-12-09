@@ -456,6 +456,19 @@ export const RULE_TH = {
   QALQALA_MISSING_DB: 10,
   QALQALA_REL_MISSING: 0.42,
   QALQALA_OK_DB: 14,
+  /**
+   * شاهدٌ ثانٍ للقلقلة الكبرى: الفتُّ الموضعيُّ (`insertion.ts`).
+   *
+   * وعلّتُه نقصٌ موثَّقٌ في المقياس الأوّل: ﴿وَقَبَ﴾ المتروكةُ عمدًا عمقُ
+   * إطباقها ٢٦٫٣ د.ب، لأنّ الباءَ آخرُ الكلمة وبعدها وقفٌ طويل، فانحدارُ
+   * الطاقة عند الوقف لا يُفرَّق عن انحدار القلقلة. وأمّا الفتُّ فيراها:
+   * النموذجُ يسمع هناك باءً ساكنةً لا رمزَ قلقلة.
+   *
+   * وقِيس على ٢٩١ موضعَ قلقلةٍ كبرى عند المتقنين: فتُّ ٢٩٠ منها **صفرٌ**
+   * وواحدٌ ٥٫٤٩، و﴿وَقَبَ﴾ ٨٫٦٢. فالحدُّ ٧ بينهما. ولا يُعمل به إلا في
+   * الكبرى، فموضعٌ موصولٌ عند المنشاويِّ فتُّه ١٣٫٧ وهو صحيح.
+   */
+  QALQALA_FIT_MISSING: 7,
 } as const;
 
 /** الأحكامُ التي لم يُقَس استدعاؤها بعد على تلاوةٍ متعمَّدةِ الخطأ */
@@ -483,6 +496,8 @@ export function judgeSite(s: {
   dipDb?: number;
   dipRel?: number;
   kubra?: boolean;
+  /** أقصى بُعدِ إطارٍ عن أحسن حرفٍ يسمعه النموذج (الفتُّ الموضعيّ) */
+  fitPeak?: number;
   /** وقف القارئُ على الموضع (سكوتٌ غيرُ مجهور بعده أو آخرُ المقطع) */
   atPause?: boolean;
 }): { verdict: RuleVerdict; expectedRatio: number } {
@@ -557,6 +572,9 @@ export function judgeSite(s: {
   if (s.kubra && typeof s.dipDb === 'number') {
     if (s.dipDb < RULE_TH.QALQALA_MISSING_DB) return { verdict: 'missing', expectedRatio: 0 };
     if (typeof s.dipRel === 'number' && s.dipRel < RULE_TH.QALQALA_REL_MISSING) {
+      return { verdict: 'missing', expectedRatio: 0 };
+    }
+    if (typeof s.fitPeak === 'number' && s.fitPeak >= RULE_TH.QALQALA_FIT_MISSING) {
       return { verdict: 'missing', expectedRatio: 0 };
     }
     if (s.dipDb >= RULE_TH.QALQALA_OK_DB) return { verdict: 'ok', expectedRatio: 0 };

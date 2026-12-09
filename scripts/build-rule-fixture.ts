@@ -13,8 +13,35 @@
 
 import fs from 'node:fs';
 import { applyQalqalaRef, findRuleSites, measureSites } from '../src/lib/rule-measure';
+import { siteFit } from '../src/lib/insertion';
 import type { SiteMeasure } from '../src/lib/rule-measure';
 import type { CharAlignment } from '../src/lib/char-align';
+
+/**
+ * الفتُّ الموضعيُّ يحتاج `frameFit` و`freeTop` وحدودَ الرموز **بالإطارات**،
+ * وهي محفوظةٌ في مجلَّدٍ موازٍ (`char-fit`) بالأسماء نفسِها. فإن وُجد
+ * للتلاوة ملفُّ فتٍّ أُلحقت به محاذاتُه لتُحسب `fitPeak`.
+ */
+function fitAlign(dir: string | undefined, id: string): CharAlignment | null {
+  if (!dir) return null;
+  const jp = `${dir}/${id}.json`;
+  if (!fs.existsSync(jp) || !fs.existsSync(`${dir}/${id}.fit`) || !fs.existsSync(`${dir}/${id}.top`)) return null;
+  const d = JSON.parse(fs.readFileSync(jp, 'utf8'));
+  const fb = fs.readFileSync(`${dir}/${id}.fit`);
+  const tb = fs.readFileSync(`${dir}/${id}.top`);
+  const qq = new Int16Array(fb.buffer, fb.byteOffset, fb.byteLength / 2);
+  const top = new Int16Array(tb.buffer, tb.byteOffset, tb.byteLength / 2);
+  return {
+    spans: d.spans.map((x: (string | number)[]) => ({
+      pos: x[0] as number, ch: x[1] as string,
+      from: (x.length > 5 ? x[5] : x[2]) as number, to: (x.length > 5 ? x[6] : x[3]) as number,
+      startMs: 0, endMs: 0, prob: x[4] as number,
+    })),
+    stepMs: d.stepMs, frames: d.frames, fit: d.fit,
+    frameFit: Float32Array.from(qq, (x) => x / 100),
+    freeTop: Int32Array.from(top),
+  };
+}
 
 const toAlign = (d: Record<string, any>): CharAlignment => ({
   spans: d.spans.map((s: [number, string, number, number, number]) => ({
@@ -84,7 +111,7 @@ const reciterOf = (src: string) => src.split('-')[0];
 
 const raw: SiteMeasure[] = [];
 
-function rows(charDir: string, audioDir: string, file: string, src: string) {
+function rows(charDir: string, audioDir: string, file: string, src: string, fitDir?: string) {
   const d = JSON.parse(fs.readFileSync(`${charDir}/${file}`, 'utf8'));
   if ((d.textCheck && d.textCheck !== 'ok') || d.fit > 0.35) return [];
   const wav = `${audioDir}/${file.replace('.json', '.f32')}`;
@@ -93,8 +120,16 @@ function rows(charDir: string, audioDir: string, file: string, src: string) {
     const b = fs.readFileSync(wav);
     samples = new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4);
   }
-  const m = measureSites(toAlign(d), findRuleSites(d.script, d.words, d.optional), { samples, words: d.words });
+  const sites = findRuleSites(d.script, d.words, d.optional);
+  const m = measureSites(toAlign(d), sites, { samples, words: d.words });
   if (!m) return [];
+  const fa = fitAlign(fitDir, file.replace('.json', ''));
+  if (fa) {
+    for (const x of m.measures) {
+      const lf = siteFit(fa, x.from, x.to);
+      if (lf) x.fitPeak = lf.peak;
+    }
+  }
   raw.push(...m.measures);
   return m.measures.map((x) => ({
     src,
@@ -110,13 +145,14 @@ function rows(charDir: string, audioDir: string, file: string, src: string) {
     ...(x.dipDb != null ? { dipDb: x.dipDb } : {}),
     ...(x.gapDb != null ? { gapDb: x.gapDb } : {}),
     ...(x.gapMs != null ? { gapMs: x.gapMs } : {}),
+    ...(x.fitPeak != null ? { fitPeak: x.fitPeak } : {}),
     ...(x.kubra != null ? { kubra: x.kubra } : {}),
     ...(x.atPause ? { atPause: true } : {}),
     _m: x,
   }));
 }
 
-const [MASTERS, MASTERS_AUDIO, OWN, OWN_AUDIO] = process.argv.slice(2);
+const [MASTERS, MASTERS_AUDIO, OWN, OWN_AUDIO, MASTERS_FIT, OWN_FIT] = process.argv.slice(2);
 if (!MASTERS || !OWN) {
   console.error('usage: build-rule-fixture.ts <masters-align> <masters-audio> <own-align> <own-audio>');
   process.exit(2);
@@ -125,7 +161,7 @@ const out: Record<string, unknown>[] = [];
 const masterRows: Record<string, unknown>[] = [];
 for (const f of fs.readdirSync(MASTERS).filter((x) => x.endsWith('.json'))) {
   const src = f.replace('.json', '');
-  for (const r of rows(MASTERS, MASTERS_AUDIO ?? MASTERS, f, src)) masterRows.push({ ...r, truth: 'correct' });
+  for (const r of rows(MASTERS, MASTERS_AUDIO ?? MASTERS, f, src, MASTERS_FIT)) masterRows.push({ ...r, truth: 'correct' });
 }
 // مسطرةُ الإطباق لكلِّ قارئٍ من آياته كلِّها
 for (const rec of new Set(masterRows.map((r) => reciterOf(r.src as string)))) {
@@ -136,7 +172,7 @@ out.push(...masterRows);
 for (const f of fs.readdirSync(OWN).filter((x) => x.endsWith('.json'))) {
   const src = f.replace('.json', '');
   const err = ERRORS[src] ?? [];
-  for (const r of rows(OWN, OWN_AUDIO ?? OWN, f, src)) {
+  for (const r of rows(OWN, OWN_AUDIO ?? OWN, f, src, OWN_FIT)) {
     const isErr = err.some(([n, w, a]) => n === r.name && bare(w) === bare(r.word) && a === r.ayah);
     out.push({ ...r, truth: isErr ? 'dropped' : src.includes('correct') ? 'correct' : 'other' });
   }
@@ -162,7 +198,7 @@ fs.writeFileSync(
   'scripts/fixtures/rule-sites.json',
   JSON.stringify({
     note: 'مواضعُ أحكامٍ مقيسةٌ بالمحاذاة على مستوى الحرف — من تلاوات الحصري والمنشاوي وعبد الباسط (صحيحةٌ بيقين) ومن تلاوات صاحب التطبيق (صحيحةٌ ومتعمَّدةُ الخطأ بتصريحه)',
-    fields: ['src', 'truth', 'kind', 'name', 'word', 'ayah', 'symbols', 'ratio', 'prob', 'ms', 'dipDb', 'gapDb', 'gapMs', 'dipRel', 'kubra', 'atPause'],
+    fields: ['src', 'truth', 'kind', 'name', 'word', 'ayah', 'symbols', 'ratio', 'prob', 'ms', 'dipDb', 'gapDb', 'gapMs', 'fitPeak', 'dipRel', 'kubra', 'atPause'],
     sites: out,
   }),
 );

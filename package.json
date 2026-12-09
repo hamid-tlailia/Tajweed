@@ -26,6 +26,9 @@
     "test:char-align": "tsx scripts/test-char-align.ts",
     "test:rules-eval": "tsx scripts/test-rules-eval.ts",
     "test:emphasis": "tsx scripts/test-emphasis.ts",
+    "test:synthetic": "tsx scripts/test-synthetic.ts",
+    "build:insertion-fixture": "tsx scripts/build-insertion-fixture.ts",
+    "make:synthetic": "tsx scripts/make-synthetic-errors.ts",
     "build:emphasis-fixture": "tsx scripts/build-emphasis-fixture.ts",
     "build:rule-fixture": "tsx scripts/build-rule-fixture.ts",
     "lessons": "tsx scripts/build-lessons.mjs"

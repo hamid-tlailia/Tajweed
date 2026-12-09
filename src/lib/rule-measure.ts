@@ -25,6 +25,7 @@
  */
 
 import type { CharAlignment } from './char-align';
+import { siteFit } from './insertion';
 import { spectralFrames } from './dsp';
 
 /**
@@ -368,6 +369,12 @@ export interface SiteMeasure extends RuleSite {
   gapDb?: number;
   /** طولُ تلك الفجوة (م.ث) */
   gapMs?: number;
+  /**
+   * أقصى بُعدٍ لإطارٍ من إطارات الموضع عن أحسن حرفٍ يسمعه النموذجُ بلا
+   * إلزامٍ بالنصّ (`insertion.ts`). ولا يُحسب إلا إذا حملت المحاذاةُ
+   * `frameFit` — وهو شاهدٌ على **الإبدال والزيادة** لا على النقص.
+   */
+  fitPeak?: number;
   /** زمنُ إطباقٍ مجهورٍ أُضيف إلى زمن الموضع (م.ث) — الإخفاءُ الشفويّ */
   closureMs?: number;
   /** زمنُ رموز الحكم (م.ث) */
@@ -450,6 +457,10 @@ export function measureSites(
       m.kubra = kubra;
       const dip = qalqalaDip(opts.samples, startMs, endMs, sr);
       if (dip != null) m.dipDb = Math.round(dip * 10) / 10;
+    }
+    if (align.frameFit && align.freeTop) {
+      const lf = siteFit(align, s.from, s.to);
+      if (lf) m.fitPeak = lf.peak;
     }
     measures.push(m);
   }
