@@ -11,6 +11,17 @@
 //
 // **وشاهدا الضبط**: الإخفاءُ والمشدَّد كشفُهما مقيسٌ على خطأٍ بشريٍّ مصرَّحٍ
 // به، فإن خالفت النتيجةُ الصناعيّةُ البشريّةَ فالمنهجُ مردود.
+//
+// **والعبرةُ بالمقدار الواقع لا المقصود**: التحريفُ يُستهدف به مقدارٌ ثمّ
+// تُعاد المحاذاةُ فيقع غيرُه أحيانًا — تُقصَّر غُنّةٌ مقدارُها ٨٫٧٥ حركةً
+// إلى حركةٍ واحدةٍ فتقع ٢٫٥، لأنّ الغُنّةَ تمتدُّ خارجَ رموزها فتُستدرَك.
+// فالتصنيفُ بما وقع: ما نزل عن حركتين فهو ناقصٌ بيقينٍ يجب كشفُه، وما بقي
+// فوقهما فليس خطأً أصلًا ولا يُحتسب فوتًا.
+//
+// **والإظهارُ لا يُصنَع**: أُطيل موضعُه بتكرار صوت النون نفسِه، فوقع نونًا
+// بيّنةً أطول لا غُنّةً — والمحاذاةُ لا تضمُّ الزيادةَ إلى رمز النون أصلًا
+// (وقع المقدارُ ٠٫١٣–٠٫٤٢ وهو أقلُّ من أصله). فالغُنّةُ المزيدةُ لها جرسٌ
+// آخرُ لا يُحاكى بالتكرار، وقياسُ الإظهار إنّما هو من تسجيلٍ بشريّ.
 
 import fs from 'node:fs';
 import { applyQalqalaRef, findRuleSites, measureSites } from '../src/lib/rule-measure';
@@ -28,6 +39,8 @@ interface Row {
   target: number;
   /** مقدارُه قبل التحريف */
   was: number;
+  /** عددُ رموز الموضع (لحساب الواجب في المدّ) */
+  symbols: number;
   hit: boolean;
   verdict: string;
   ratio: number;
@@ -93,6 +106,7 @@ for (const dir of process.argv.slice(2)) {
       name: t.name,
       target: t.targetRatio,
       was: t.wasRatio,
+      symbols: self.symbols,
       hit: ACCUSE.has(v.verdict),
       verdict: v.verdict,
       ratio: Math.round(self.ratio * 100) / 100,
@@ -107,45 +121,54 @@ const check = (name: string, ok: boolean, info = '') => {
   console.log(`${ok ? '✔' : '✘'} ${name}${info ? '  →  ' + info : ''}`);
 };
 
-console.log(`\n════════ الاستدعاء على ${rows.length} خطأً معلومًا (أُسقط ${skipped}) ════════`);
-const names = [...new Set(rows.map((r) => r.name))].sort();
+/** المقدارُ الواجبُ من المسطرة: الغُنّةُ حركتان، والمدُّ بعدد رموزه */
+const required = (r: Row) => (r.name === 'madd' ? r.symbols / 2 : 2);
+/** ما وقع ناقصًا بيقين: دون الواجب */
+const deficient = rows.filter((r) => r.name !== 'izhar' && r.ratio < required(r));
+const failedEdit = rows.filter((r) => r.name !== 'izhar' && r.ratio >= required(r));
+const izhar = rows.filter((r) => r.name === 'izhar');
+
+console.log(`\n════════ ${rows.length} تحريفًا معلومًا (أُسقط ${skipped}) ════════`);
+console.log(`   وقع ناقصًا بيقين: ${deficient.length} · لم ينقص فلا يُحتسب: ${failedEdit.length} · إظهارٌ لا يُصنَع: ${izhar.length}`);
+
+const BANDS: [string, number, number][] = [
+  ['دون ١', 0, 1],
+  ['١–١٫٥', 1, 1.5],
+  ['١٫٥–٢', 1.5, 2],
+];
+const names = [...new Set(deficient.map((r) => r.name))].sort();
+console.log('\n   الاستدعاءُ بحسب ما وقع من المقدار:');
 for (const n of names) {
-  const g = rows.filter((r) => r.name === n);
-  const byT = [...new Set(g.map((r) => r.target))].sort((a, b) => a - b);
-  const parts = byT.map((k) => {
-    const gg = g.filter((r) => r.target === k);
-    return `${k} حركة: ${gg.filter((r) => r.hit).length}/${gg.length}`;
+  const g = deficient.filter((r) => r.name === n);
+  const parts = BANDS.map(([lab, lo, hi]) => {
+    const gg = g.filter((r) => r.ratio >= lo && r.ratio < hi);
+    return gg.length ? `${lab}: ${gg.filter((r) => r.hit).length}/${gg.length}` : `${lab}: —`;
   });
   console.log(`   ${(RULE_LABEL[n] ?? n).padEnd(22)} ${parts.join(' · ')}`);
 }
 
 /** الطهارة: التحريفُ موضعيٌّ فلا يجوز أن يُحدث اتّهامًا في غيره */
 const dirty = rows.filter((r) => r.others > 0);
-check(
-  'لا يُحدث التحريفُ اتّهامًا في غير موضعه',
-  dirty.length / Math.max(1, rows.length) <= 0.02,
-  `${dirty.length}/${rows.length}`,
-);
+check('لا يُحدث التحريفُ اتّهامًا في غير موضعه', dirty.length / Math.max(1, rows.length) <= 0.02, `${dirty.length}/${rows.length}`);
 
 /**
- * شاهدا الضبط: الإخفاءُ والمشدَّد كُشف فيهما الخطأُ البشريُّ المصرَّحُ به
- * كاملًا، فيلزم أن يُكشف الصناعيُّ الأشدُّ (يبقى ٣٥٪) كذلك.
+ * شاهدا الضبط: الإخفاءُ والمشدَّد كُشف فيهما الخطأُ البشريُّ كاملًا، فيلزم
+ * أن يُكشف الصناعيُّ الواقعُ دون حركةٍ ونصف.
  */
 for (const n of ['ikhfa', 'shadda-ghunna'] as RuleName[]) {
-  const g = rows.filter((r) => r.name === n && r.target <= 1.0);
+  const g = deficient.filter((r) => r.name === n && r.ratio < 1.5);
   if (!g.length) continue;
   const hit = g.filter((r) => r.hit).length;
-  check(`شاهدُ ضبطٍ: ${RULE_LABEL[n]} تُكشف غُنّةُ حركةٍ واحدة`, hit / g.length >= 0.9, `${hit}/${g.length}`);
+  check(`شاهدُ ضبطٍ: ${RULE_LABEL[n]} تُكشف دون حركةٍ ونصف`, hit / g.length >= 0.9, `${hit}/${g.length}`);
 }
 
+/** وما وقع ناقصًا ولم يُكشف: يُعرض صراحةً لا يُطوى */
 for (const n of names) {
-  const g = rows.filter((r) => r.name === n && (n === 'izhar' ? r.target >= 2.5 : r.target <= 1.0));
-  if (!g.length) continue;
+  const g = deficient.filter((r) => r.name === n);
   const miss = g.filter((r) => !r.hit);
-  if (miss.length) {
-    console.log(`     ما فات في ${RULE_LABEL[n] ?? n} (الأشدّ): ${miss.length}/${g.length}`);
-    for (const r of miss.slice(0, 4)) console.log(`        ${r.base} · كان ${r.was} فصار ${r.ratio} → ${r.verdict}`);
-  }
+  if (!miss.length) continue;
+  const hi = Math.max(...miss.map((r) => r.ratio));
+  console.log(`     فات في ${RULE_LABEL[n] ?? n}: ${miss.length}/${g.length} · أعلاها ${hi.toFixed(2)} حركة`);
 }
 
 console.log(fail ? `\nFAILED: ${fail}` : '\nALL PASS');

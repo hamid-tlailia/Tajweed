@@ -28,7 +28,8 @@ const bare = (x: string) =>
   x
     .replace(/[ً-ْٰۖ-ۭـ]/g, '')
     .replace(/[ٱآأإ]/g, 'ا')
-    .replace(/ى/g, 'ي')
+    .replace(/[ىی]/g, 'ي')
+    .replace(/ک/g, 'ك')
     .replace(/ة/g, 'ه')
     .replace(/[^ء-ي]/g, '');
 
@@ -47,6 +48,28 @@ const ERRORS: Record<string, [string, string, number][]> = {
   'falaq-no-qalqala-ikhfa': [['ikhfa', 'من', 2], ['qalqala', 'وقب', 3]],
   'falaq-no-ghunna': [['shadda-ghunna', 'ٱلنَّفّـٰثَـٰتِ', 4]],
   'kawthar-no-madd': [['madd', 'انا', 1]],
+  // الدفعةُ الثانية (١٣ تسجيلًا) — وبها قِيس كشفُ الإدغام والإخفاء الشفويّ
+  // والإقلاب والإظهار لأوّل مرّة
+  'zalzala-no-idgham': [
+    ['idgham-ghunna', 'يعمل', 7],
+    ['idgham-ghunna', 'يره', 7],
+    ['idgham-ghunna', 'يعمل', 8],
+    ['idgham-ghunna', 'يره', 8],
+  ],
+  'fil-no-ikhfa-shafawi': [['ikhfa-shafawi', 'ترميهم', 4]],
+  // الإقلابُ يُكتب في النصّ الصوتيِّ كالإخفاء الشفويّ (۾×٣)، فهو موضعُه
+  'humaza-no-iqlab': [['ikhfa-shafawi', 'لينبذن', 4]],
+  'falaq-extra-ghunna': [
+    ['izhar', 'غاسق', 3],
+    ['izhar', 'حاسد', 5],
+  ],
+  'quraysh-no-leen': [
+    ['madd-leen', 'قريش', 1],
+    ['madd-leen', 'والصيف', 2],
+    ['madd-leen', 'البيت', 3],
+    ['madd-leen', 'خوف', 4],
+  ],
+  'fil-no-qalqala-sughra': [['qalqala', 'يجعل', 2]],
 };
 
 /**
@@ -85,6 +108,8 @@ function rows(charDir: string, audioDir: string, file: string, src: string) {
     prob: Math.round(x.prob * 1000) / 1000,
     ms: Math.round(x.ms),
     ...(x.dipDb != null ? { dipDb: x.dipDb } : {}),
+    ...(x.gapDb != null ? { gapDb: x.gapDb } : {}),
+    ...(x.gapMs != null ? { gapMs: x.gapMs } : {}),
     ...(x.kubra != null ? { kubra: x.kubra } : {}),
     ...(x.atPause ? { atPause: true } : {}),
     _m: x,
@@ -137,7 +162,7 @@ fs.writeFileSync(
   'scripts/fixtures/rule-sites.json',
   JSON.stringify({
     note: 'مواضعُ أحكامٍ مقيسةٌ بالمحاذاة على مستوى الحرف — من تلاوات الحصري والمنشاوي وعبد الباسط (صحيحةٌ بيقين) ومن تلاوات صاحب التطبيق (صحيحةٌ ومتعمَّدةُ الخطأ بتصريحه)',
-    fields: ['src', 'truth', 'kind', 'name', 'word', 'ayah', 'symbols', 'ratio', 'prob', 'ms', 'dipDb', 'dipRel', 'kubra', 'atPause'],
+    fields: ['src', 'truth', 'kind', 'name', 'word', 'ayah', 'symbols', 'ratio', 'prob', 'ms', 'dipDb', 'gapDb', 'gapMs', 'dipRel', 'kubra', 'atPause'],
     sites: out,
   }),
 );

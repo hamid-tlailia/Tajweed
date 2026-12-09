@@ -45,10 +45,16 @@ type Site = {
 const KNOWN_MISSES: Record<string, string> = {
   'falaq-no-qalqala-ikhfa/وَقَبَ':
     'الباءُ في آخر الكلمة وبعدها وقفٌ طويل، فانحدارُ الطاقة عند الوقف (٢٦ د.ب) لا يُفرَّق عن انحدار القلقلة',
+  'fil-no-qalqala-sughra/یَجۡعَلۡ':
+    'قلقلةٌ صغرى، ويُمتنع عنها بالتصميم. والتسجيلُ يُبيّن لِمَ: إطباقُها عند تركها ٤٤ د.ب وعند أدائها ٢١ — أي أعمقُ عند التركِ لا أضعف، لأنّ تاركَها يُطيل سكونَ الحرف بلا إطلاق',
+  'quraysh-no-leen/قُرَیۡشٍ': 'مدُّ لِينٍ، ويُمتنع عنه. وما قِيس لا يفصل: الصحيحُ ١٫٠٠–٢٫٨٨ والمتروكُ ٠٫٦٣–١٫٣٨، ومنها موضعان لم يَقصُرا أصلًا',
+  'quraysh-no-leen/وَٱلصَّیۡفِ': 'مدُّ لِينٍ، ويُمتنع عنه',
+  'quraysh-no-leen/ٱلۡبَیۡتِ': 'مدُّ لِينٍ، ويُمتنع عنه',
+  'quraysh-no-leen/خَوۡفِۭ': 'مدُّ لِينٍ، ويُمتنع عنه — وهذا الموضعُ طال فيه المدُّ لا قصُر (١٫٣٨ في مقابل ١٫٠٠ صحيحًا)',
 };
 
 /** أحكامٌ لم تُجرَّب عليها تلاوةٌ متعمَّدةُ الخطأ بعد: يُقاس فيها الاتّهامُ الكاذب وحده */
-const NO_POSITIVES: RuleName[] = ['ikhfa-shafawi', 'idgham-ghunna', 'izhar'];
+const NO_POSITIVES: RuleName[] = [];
 
 const fx = JSON.parse(fs.readFileSync('scripts/fixtures/rule-sites.json', 'utf8')) as { sites: Site[] };
 const judged = fx.sites.map((s) => ({ ...s, verdict: judgeSite(s).verdict }));
@@ -116,7 +122,9 @@ console.log('\n════════ ٤) كشفُ ما تُرك عمدًا �
     const any = dropped.some((d) => d.name === name);
     if (any) console.log(`     (${RULE_LABEL[name]}: صار له موضعٌ متعمَّد — فيُرفع من NO_POSITIVES ويُقاس استدعاؤه)`);
   }
-  console.log(`     استدعاءٌ لم يُقَس بعد (لا موضعَ متعمَّدًا): ${NO_POSITIVES.map((n) => RULE_LABEL[n]).join(' · ')}`);
+  if (NO_POSITIVES.length)
+    console.log(`     استدعاءٌ لم يُقَس بعد (لا موضعَ متعمَّدًا): ${NO_POSITIVES.map((n) => RULE_LABEL[n]).join(' · ')}`);
+  else console.log('     وكلُّ حكمٍ يُحكم به صار له موضعٌ متعمَّدٌ مصنَّف');
 }
 
 console.log('\n════════ ٥) الأرقام ════════');

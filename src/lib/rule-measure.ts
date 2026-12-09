@@ -275,6 +275,18 @@ export const GAP_MIN_MS = 120;
  */
 export const GAP_VOICED_DB = -10;
 
+/**
+ * حدُّ ﻿«الفجوةِ التي هي غُنّةٌ لا وقف» في الأحكام الأنفيّة — أشدُّ من
+ * `GAP_VOICED_DB` لأنّ المطلوبَ هنا غيرُ المطلوب هناك: ذاك يسأل ﻿«أفيها صوتٌ
+ * أصلًا؟» وهذا يسأل ﻿«أهي غُنّةٌ ممسوكةٌ بقوّة الكلام؟».
+ *
+ * وقِيس: موضعُ إظهارٍ زِيدت فيه الغُنّةُ عمدًا ففجوتُه ٤٢٠ و٥٠١ م.ث بطاقة
+ * −٠٫٨ و−٠٫٣ د.ب؛ وموضعُ إظهارٍ صحيحٍ وقف عليه المنشاويُّ ففجوتُه ٩٦٠ م.ث
+ * بطاقة −٩٫٣ — نَفَسٌ لا غُنّة. فالحدُّ −٥ بينهما، وبه صار الاتّهامُ
+ * الكاذبُ في الإظهار صفرًا من ٦٩٠.
+ */
+export const GAP_HUM_DB = -5;
+
 /** وسيطُ طاقة الرموز المحاذاة: مسطرةُ الطاقة في التلاوة الواحدة */
 function energyRuler(samples: Float32Array, spans: { startMs: number; endMs: number }[], sr: number): number | null {
   const v: number[] = [];
@@ -354,6 +366,8 @@ export interface SiteMeasure extends RuleSite {
   atPause?: boolean;
   /** طاقةُ الفجوة التي تلي الموضع منسوبةً إلى مسطرة طاقة التلاوة (د.ب) */
   gapDb?: number;
+  /** طولُ تلك الفجوة (م.ث) */
+  gapMs?: number;
   /** زمنُ إطباقٍ مجهورٍ أُضيف إلى زمن الموضع (م.ث) — الإخفاءُ الشفويّ */
   closureMs?: number;
   /** زمنُ رموز الحكم (م.ث) */
@@ -395,6 +409,7 @@ export function measureSites(
     if (nextSp && gapMs >= GAP_MIN_MS) {
       const db = ruler != null ? windowDb(opts.samples as Float32Array, endMs, nextSp.startMs, ruler, sr) : null;
       if (db != null) m.gapDb = Math.round(db * 10) / 10;
+      m.gapMs = Math.round(gapMs);
       voiced = db != null ? db >= GAP_VOICED_DB : s.name === 'ikhfa-shafawi';
     }
     /**
@@ -410,7 +425,17 @@ export function measureSites(
       m.ms = endMs + gapMs - startMs;
       m.ratio = m.ms / pace.madd2Ms;
     }
-    m.atPause = !nextSp || (gapMs >= KUBRA_PAUSE_MS && !held);
+    /**
+     * وما يُعَدُّ وقفًا يختلف باختلاف الحكم: في أحكام الغُنّة والإظهار
+     * الفجوةُ المجهورةُ غُنّةٌ لا سكوت، فليست وقفًا وإن طالت — وقد رُصد
+     * موضعُ إظهارٍ زِيدت فيه الغُنّةُ عمدًا ففجوتُه ٥٠١ م.ث بطاقة −٠٫٣ د.ب،
+     * فلو عُدَّ وقفًا لسقط عن الحكم وهو عينُ الخطأ المطلوب كشفُه. وأمّا
+     * القلقلةُ والمدُّ فالفجوةُ بعدهما إطباقُ حرفٍ أو سكوت، وطاقتُها ملتبسةٌ
+     * بنبرة الإطلاق — فيُكتفى فيهما بطول السكتة.
+     */
+    const nasal = s.kind === 'ghunna' || s.kind === 'izhar';
+    const hum = nasal && m.gapDb != null && m.gapDb >= GAP_HUM_DB;
+    m.atPause = !nextSp || (gapMs >= KUBRA_PAUSE_MS && !(nasal ? hum : held));
     if (s.kind === 'qalqala' && opts.samples) {
       /**
        * الكبرى: الحرفُ آخرُ كلمته ويُوقَف عليه. فيُشترط أن يكون آخرَ رموز
