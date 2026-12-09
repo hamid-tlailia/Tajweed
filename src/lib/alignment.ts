@@ -10,7 +10,8 @@ import { LAHN_JALIY, LAHN_KIND, harakatNote, harakatSkipReason, lahnLetterIndex,
 import { mapAsrToTarget, type AsrResult, type AsrSpan } from './quran-asr';
 import { energyEnvelope, speechPresence } from './audio';
 import { analyzeAudioQuality, shouldAbstain } from './audio-quality';
-import { judgeSite, measureRules } from './tajweed-acoustics';
+import { RULE_TH, judgeSite, measureRules } from './tajweed-acoustics';
+import { RULE_LABEL } from './rule-measure';
 import { buildCoach } from './coach';
 import { ayahLabel, classifyUtterance, loadCorpus, utteranceTokens } from './corpus';
 import { editClose, normalizeForMatch, scoreTranscriptMatch, textCheckOf } from './match';
@@ -728,29 +729,33 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
     input.demo || !textOk
       ? []
       : charSites.length
-        ? charSites.map((s) => {
+        ? charSites
+            // الإظهارُ مواضعُه كثيرةٌ جدًّا (نحوُ نصفِ مواضع الأحكام)، فلا
+            // يُعرض منه إلا ما فيه زيادةُ غُنّةٍ — وإلّا غرق ما سواه.
+            .filter((s) => s.kind !== 'izhar' || judgeSite(s).verdict === 'long')
+            .map((s) => {
             const w = ayahWords[s.wordIndex];
             const { verdict, expectedRatio } = judgeSite(s);
             const label =
-              s.kind === 'ghunna'
-                ? s.ch === 'ں'
-                  ? 'غُنّةُ الإخفاء'
-                  : 'غُنّةُ المشدَّد'
-                : s.kind === 'madd'
+              s.kind === 'qalqala'
+                ? s.kubra
+                  ? 'قلقلةٌ كبرى'
+                  : 'قلقلةٌ صغرى'
+                : s.name === 'madd'
                   ? `مدٌّ بمقدار ${s.symbols} رموز`
-                  : s.kubra
-                    ? 'قلقلة كبرى'
-                    : 'قلقلة صغرى';
+                  : (RULE_LABEL[s.name] ?? 'حكمٌ');
             const word = w?.word ?? '';
             const note =
-              s.kind === 'ghunna'
+              s.kind === 'izhar'
+                ? `زِدتَ غُنّةً في «${word}» حيث لا غُنّة: ${label} حكمُه أن تُنطق خالصةً، وقِيس زمنُها ${Math.round(s.ms)} م.ث.`
+                : s.kind === 'ghunna'
                 ? verdict === 'missing'
-                  ? `لم تُؤدِّ الغُنّة في «${word}»: قِيس زمنُها ${Math.round(s.ms)} م.ث، ومقدارُها حركتان — نحو ${Math.round(expectedRatio * (s.ms / Math.max(0.01, s.ratio)))} م.ث بسرعتك.`
+                  ? `لم تُؤدِّ ${label} في «${word}»: قِيس زمنُها ${Math.round(s.ms)} م.ث، ومقدارُها حركتان — نحو ${Math.round(expectedRatio * (s.ms / Math.max(0.01, s.ratio)))} م.ث بسرعتك.`
                   : verdict === 'short'
-                    ? `غُنّتُك في «${word}» مقصورة: ${Math.round(s.ms)} م.ث، وتمامُها حركتان.`
+                    ? `${label} في «${word}» مقصورة: ${Math.round(s.ms)} م.ث، وتمامُها حركتان.`
                     : verdict === 'ok'
-                      ? `غُنّةٌ موفّاةٌ في «${word}» (${Math.round(s.ms)} م.ث).`
-                      : `لم يتبيّن قياسُ الغُنّة في «${word}».`
+                      ? `${label} موفّاةٌ في «${word}» (${Math.round(s.ms)} م.ث).`
+                      : `لم يتبيّن قياسُ ${label} في «${word}».`
                 : s.kind === 'madd'
                   ? verdict === 'short'
                     ? `قصّرتَ المدّ في «${word}»: قِيس ${Math.round(s.ms)} م.ث، والمنتظَر نحو ${Math.round(expectedRatio * (s.ms / Math.max(0.01, s.ratio)))} م.ث بسرعتك.`
@@ -770,8 +775,12 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
               rule: s.kind,
               label,
               verdict,
-              measured: Math.round(s.ms),
-              expected: Math.round(expectedRatio * (s.ms / Math.max(0.01, s.ratio))),
+              // القلقلةُ تُقاس بالديسيبل لا بالمِلِّي ثانية، فالمعروضُ عمقُ إطباقها
+              measured: s.kind === 'qalqala' ? Math.round(s.dipDb ?? 0) : Math.round(s.ms),
+              expected:
+                s.kind === 'qalqala'
+                  ? RULE_TH.QALQALA_MISSING_DB
+                  : Math.round(expectedRatio * (s.ms / Math.max(0.01, s.ratio))),
               confidence: Math.round(s.prob * 100) / 100,
               note,
             };
@@ -798,6 +807,8 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
    * لا تُحتسب إلا حين تُقاس على رموزها بالمحاذاة على مستوى الحرف (المعايرةُ
    * في tajweed-acoustics.ts: RULE_TH). والمتروكُ ينقص خمسًا والمقصورُ ثلاثًا،
    * ولا يتجاوز المجموعُ عشرين — فلا تُردّ تلاوةٌ بهذه الطبقة وحدَها.
+   * وزيادةُ الغُنّة في موضع الإظهار (`long`) لا تُنقص درجةً: كاشفُها لم
+   * يُقَس استدعاؤه على تلاوةٍ متعمَّدةٍ بعد، فيُنبَّه عليها ولا يُحكم بها.
    * وأمّا الطبقةُ الطيفيّة القديمة (حين لا تحضر المحاذاة) فتُؤكّد ولا تتّهم،
    * فلا نقصَ معها.
    */

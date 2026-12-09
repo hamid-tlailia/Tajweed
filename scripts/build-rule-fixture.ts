@@ -1,0 +1,144 @@
+// TAHQĪQ — بناءُ مواضع الأحكام المحفوظة من محاذياتٍ مخزَّنة
+//
+// المُدخَل مجلَّدا محاذياتٍ على مستوى الحرف (خَرْجُ `ctcForcedAlign` محفوظًا
+// JSON، ومعه `.f32` للصوت الخامّ عند القلقلة):
+//   npx tsx scripts/build-rule-fixture.ts <مجلَّد المتقنين> <مجلَّد صاحب التطبيق>
+//
+// والتصنيفُ (truth):
+//   correct  موضعٌ من تلاوةٍ صحيحةٍ بيقين (المتقنون، وما صرَّح صاحبُ التطبيق
+//            بصحّته) — فأيُّ اتّهامٍ فيه اتّهامٌ كاذب
+//   dropped  موضعٌ صرَّح صاحبُ التطبيق بأنّه تركه عمدًا — فيجب كشفُه
+//   other    باقي مواضع التلاوات المتعمَّدة: لا يُدرى أصحيحٌ هو أم لا، فلا
+//            يُحتسب في الاتّهام الكاذب ولا في الاستدعاء
+
+import fs from 'node:fs';
+import { applyQalqalaRef, findRuleSites, measureSites } from '../src/lib/rule-measure';
+import type { SiteMeasure } from '../src/lib/rule-measure';
+import type { CharAlignment } from '../src/lib/char-align';
+
+const toAlign = (d: Record<string, any>): CharAlignment => ({
+  spans: d.spans.map((s: [number, string, number, number, number]) => ({
+    pos: s[0], ch: s[1], from: 0, to: 0, startMs: s[2], endMs: s[3], prob: s[4],
+  })),
+  stepMs: 20, frames: 0, fit: d.fit,
+});
+
+/** تجريدُ الكلمة للمطابقة: تُحذف الحركاتُ وتُوحَّد صورُ الألف والياء والتاء */
+const bare = (x: string) =>
+  x
+    .replace(/[ً-ْٰۖ-ۭـ]/g, '')
+    .replace(/[ٱآأإ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/[^ء-ي]/g, '');
+
+/**
+ * ما تُرك عمدًا في تلاوات صاحب التطبيق، بتصريحه (اسمُ الملفّ وبلاغُه).
+ * المفتاح: [اسمُ الحكم، الكلمةُ مجرَّدةً، رقمُ الآية].
+ *
+ * وموضعُ ﻿«النفاثات» في `falaq-no-ghunna` **مستنبَط**: الملفُّ مصرَّحٌ بأنّ
+ * فيه تركَ غُنّة، ولم يشذَّ من مواضعه إلا هذا (٢٫١٣ من مسطرة الحركتين، وهو
+ * في تلاواته الأخرى ٤٫٥٠–٤٫٨٨). فإن كان المتروكُ غيرَه فهو نقصُ تصنيفٍ لا
+ * اتّهامٌ كاذب.
+ */
+const ERRORS: Record<string, [string, string, number][]> = {
+  'falaq-no-ikhfa': [['ikhfa', 'من', 2], ['ikhfa', 'ومن', 3]],
+  'falaq-no-qalqala': [['qalqala', 'الفلق', 1], ['qalqala', 'خلق', 2]],
+  'falaq-no-qalqala-ikhfa': [['ikhfa', 'من', 2], ['qalqala', 'وقب', 3]],
+  'falaq-no-ghunna': [['shadda-ghunna', 'ٱلنَّفّـٰثَـٰتِ', 4]],
+  'kawthar-no-madd': [['madd', 'انا', 1]],
+};
+
+/**
+ * مسطرةُ الإطباق تُبنى من التلاوة الواحدة. وتلاواتُ المتقنين محفوظةٌ عندنا
+ * **آيةً آية** من تلاوةٍ واحدةٍ متّصلة لكلِّ قارئ، والآيةُ الواحدةُ قد لا
+ * يكون فيها ثلاثُ قلقلاتٍ كبرى. فتُجمَع آياتُ القارئ الواحد وتُحسب مسطرتُه
+ * منها — وهذا هو حالُ التلاوة الطويلة نفسُه: صوتٌ واحدٌ ومايكٌ واحدٌ ومجلسٌ
+ * واحد. وأمّا تلاواتُ صاحب التطبيق فكلُّ ملفٍّ منها سورةٌ كاملة، فمسطرتُه
+ * من ملفِّه وحده كما يقع في التطبيق.
+ */
+const reciterOf = (src: string) => src.split('-')[0];
+
+const raw: SiteMeasure[] = [];
+
+function rows(charDir: string, audioDir: string, file: string, src: string) {
+  const d = JSON.parse(fs.readFileSync(`${charDir}/${file}`, 'utf8'));
+  if ((d.textCheck && d.textCheck !== 'ok') || d.fit > 0.35) return [];
+  const wav = `${audioDir}/${file.replace('.json', '.f32')}`;
+  let samples: Float32Array | undefined;
+  if (fs.existsSync(wav)) {
+    const b = fs.readFileSync(wav);
+    samples = new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4);
+  }
+  const m = measureSites(toAlign(d), findRuleSites(d.script, d.words, d.optional), { samples, words: d.words });
+  if (!m) return [];
+  raw.push(...m.measures);
+  return m.measures.map((x) => ({
+    src,
+    kind: x.kind,
+    name: x.name,
+    word: d.targetWords?.[x.wordIndex]?.word ?? '?',
+    // المقطعُ قد يكون آيةً واحدةً أو سورةً كاملة، فرقمُ الآية من الكلمة نفسِها
+    ayah: d.targetWords?.[x.wordIndex]?.ayah ?? d.ayah ?? 0,
+    symbols: x.symbols,
+    ratio: Math.round(x.ratio * 1000) / 1000,
+    prob: Math.round(x.prob * 1000) / 1000,
+    ms: Math.round(x.ms),
+    ...(x.dipDb != null ? { dipDb: x.dipDb } : {}),
+    ...(x.kubra != null ? { kubra: x.kubra } : {}),
+    _m: x,
+  }));
+}
+
+const [MASTERS, MASTERS_AUDIO, OWN, OWN_AUDIO] = process.argv.slice(2);
+if (!MASTERS || !OWN) {
+  console.error('usage: build-rule-fixture.ts <masters-align> <masters-audio> <own-align> <own-audio>');
+  process.exit(2);
+}
+const out: Record<string, unknown>[] = [];
+const masterRows: Record<string, unknown>[] = [];
+for (const f of fs.readdirSync(MASTERS).filter((x) => x.endsWith('.json'))) {
+  const src = f.replace('.json', '');
+  for (const r of rows(MASTERS, MASTERS_AUDIO ?? MASTERS, f, src)) masterRows.push({ ...r, truth: 'correct' });
+}
+// مسطرةُ الإطباق لكلِّ قارئٍ من آياته كلِّها
+for (const rec of new Set(masterRows.map((r) => reciterOf(r.src as string)))) {
+  const group = masterRows.filter((r) => reciterOf(r.src as string) === rec).map((r) => r._m as SiteMeasure);
+  applyQalqalaRef(group);
+}
+out.push(...masterRows);
+for (const f of fs.readdirSync(OWN).filter((x) => x.endsWith('.json'))) {
+  const src = f.replace('.json', '');
+  const err = ERRORS[src] ?? [];
+  for (const r of rows(OWN, OWN_AUDIO ?? OWN, f, src)) {
+    const isErr = err.some(([n, w, a]) => n === r.name && bare(w) === bare(r.word) && a === r.ayah);
+    out.push({ ...r, truth: isErr ? 'dropped' : src.includes('correct') ? 'correct' : 'other' });
+  }
+}
+const declared = Object.values(ERRORS).flat().length;
+const found = out.filter((r) => r.truth === 'dropped').length;
+if (found !== declared) {
+  for (const [src, list] of Object.entries(ERRORS)) {
+    for (const [n, w, a] of list) {
+      const hit = out.some((r: any) => r.src === src && r.truth === 'dropped' && r.name === n && bare(r.word) === bare(w) && r.ayah === a);
+      if (!hit) console.error(`  لم يُوجد: ${src} · ${n} · ${w} · آية ${a}`);
+    }
+  }
+  console.error(`خطأ: المصرَّحُ به ${declared} موضعًا والموجودُ ${found} — رُوجِع جدولُ ERRORS`);
+  process.exit(1);
+}
+for (const r of out) {
+  const m = r._m as SiteMeasure;
+  if (m?.dipRel != null) r.dipRel = m.dipRel;
+  delete r._m;
+}
+fs.writeFileSync(
+  'scripts/fixtures/rule-sites.json',
+  JSON.stringify({
+    note: 'مواضعُ أحكامٍ مقيسةٌ بالمحاذاة على مستوى الحرف — من تلاوات الحصري والمنشاوي وعبد الباسط (صحيحةٌ بيقين) ومن تلاوات صاحب التطبيق (صحيحةٌ ومتعمَّدةُ الخطأ بتصريحه)',
+    fields: ['src', 'truth', 'kind', 'name', 'word', 'ayah', 'symbols', 'ratio', 'prob', 'ms', 'dipDb', 'dipRel', 'kubra'],
+    sites: out,
+  }),
+);
+const n = (t: string) => out.filter((r) => r.truth === t).length;
+console.log(`sites=${out.length} correct=${n('correct')} dropped=${n('dropped')} other=${n('other')}`);

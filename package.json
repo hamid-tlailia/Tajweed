@@ -25,6 +25,7 @@
     "test:acoustics": "tsx scripts/test-acoustics.ts",
     "test:char-align": "tsx scripts/test-char-align.ts",
     "test:rules-eval": "tsx scripts/test-rules-eval.ts",
+    "build:rule-fixture": "tsx scripts/build-rule-fixture.ts",
     "lessons": "tsx scripts/build-lessons.mjs"
   },
   "dependencies": {

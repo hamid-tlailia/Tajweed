@@ -377,12 +377,33 @@ export function rulesSummary(list: RuleMeasurement[]): {
  * فالعتباتُ دون أدنى الصحيح وفوق أعلى المتروك، وما بينهما يُردّ «لم يتبيّن».
  */
 export const RULE_TH = {
-  /** الغُنّة: دون هذا تُعدّ متروكةً أو مبتورة */
-  GHUNNA_MISSING: 2.2,
-  /** وبين هذا وذاك: مقصورة */
-  GHUNNA_SHORT: 2.7,
-  /** وفوقه: موفّاة */
-  GHUNNA_OK: 2.9,
+  /**
+   * الغُنَن: لكلِّ حكمٍ عتبتُه، لأنّ رموزَه تشمل من الصوت غيرَ ما تشمله رموزُ
+   * أخيه — فالإخفاءُ الشفويّ ميمٌ شفويّةٌ قصيرةٌ بطبعها (وسيطُها ٢٫٢٩ من
+   * مسطرة الحركتين) والإخفاءُ الحلقيُّ أطولُ منه (وسيطُه ٥٫٦٣). وعتبةُ
+   * الاتّهام في كلٍّ منها **دون أدنى ما قيس عند المتقنين** بهامش، وعتبةُ
+   * التأكيد عند أدناه. والأعدادُ مقيسةٌ على ٢٦٤ آيةً من ثلاث تلاوات متقنة:
+   *
+   *   الحكم          n    أدنى   وسيط   أقصى
+   *   إخفاء          ٨١   ٣٫٢٦   ٥٫٦٣   ١٢٫٧
+   *   إدغامٌ بغُنّة   ٣٦   ٣٫٢٥   ٧٫٩٢   ١١٫٠
+   *   غُنّةُ المشدَّد ١٥٦  ٢٫٧٥   ٦٫٨٣   ١٥٫٢
+   *   إخفاءٌ شفويّ   ١٢   ١٫٣٨   ٢٫٢٩   ٢٫٧١
+   *   إظهار         ١٢٣  ٠٫٠٨   ٠٫٣٨   ٠٫٨٣
+   */
+  GHUNNA: {
+    ikhfa: { missing: 2.4, short: 2.9, ok: 3.0 },
+    'idgham-ghunna': { missing: 2.4, short: 2.9, ok: 3.0 },
+    'shadda-ghunna': { missing: 2.0, short: 2.4, ok: 2.5 },
+    'ikhfa-shafawi': { missing: 1.0, short: 1.2, ok: 1.25 },
+  } as const,
+  /**
+   * الإظهار: الحكمُ فيه أن تُنطق النونُ أو الميمُ خالصةً **بلا غُنّة**، فلا
+   * يُقاس نقصُها بل زيادتُها. وأقصى ما قيس عند المتقنين ٠٫٨٣، فالاتّهامُ
+   * بزيادة الغُنّة من ١٫٥ (نحوَ ضِعفِ أقصاهم)، والتأكيدُ إلى ٠٫٩.
+   */
+  IZHAR_LONG: 1.5,
+  IZHAR_OK: 0.9,
   /** المدّ: نسبةُ المقيس إلى المنتظَر (رموزُه ÷ ٢) — دون هذا مقصور */
   MADD_SHORT_REL: 0.6,
   /** وفوقه: موفًّى (وما بينهما لم يتبيّن) */
@@ -390,39 +411,78 @@ export const RULE_TH = {
   /** أدنى ثقةِ محاذاةٍ يُحكم معها */
   MIN_PROB: 0.3,
   /**
-   * القلقلةُ الكبرى (عند الوقف): عمقُ الإطباق بالديسيبل.
-   * قِيس على ٨٧ موضعًا لثلاثةٍ من المتقنين: أدناها ١٢٫٨ والوسيط ٢٠٫٨.
-   * وفي تلاوةٍ تُركت فيها عمدًا: ٦٫٧ و٨٫٨. فالحدُّ بينهما بهامشٍ من الطرفين.
+   * وفي الأحكام التي لم تُجرَّب عليها تلاوةٌ متعمَّدةُ الخطأ بعد (الإخفاءُ
+   * الشفويُّ والإدغامُ والإظهار) تُشترط ثقةٌ أعلى، إذ لم يُقَس استدعاؤها —
+   * فلا يُتَّهم بها إلا على محاذاةٍ واثقة.
    */
-  QALQALA_MISSING_DB: 11,
+  MIN_PROB_UNPROVEN: 0.6,
+  /**
+   * القلقلةُ الكبرى (عند الوقف): عمقُ الإطباق بالديسيبل، ومعه نسبتُه إلى
+   * وسيط إطباقِ قلقلات التلاوة نفسِها (`applyQalqalaRef`) — فمن قلقل في
+   * تلاوته ثم تركها في موضعٍ شهد عليه سائرُ مواضعه، ولو كان مايكُه ضعيفًا.
+   *
+   * قِيس على ١٩٦ موضعًا صحيحًا بيقين: أدنى الإطباق ١١٫٠ ديسيبل والوسيط
+   * ٢١٫٢، وأدنى النسبة ٠٫٥٣. وفي موضعين تُركت فيهما القلقلةُ عمدًا:
+   * ٦٫٧ و٨٫٨ ديسيبل (نسبتهما ٠٫٣٦ و٠٫٤٧). فالحدَّان في الوسط من الطرفين.
+   */
+  QALQALA_MISSING_DB: 10,
+  QALQALA_REL_MISSING: 0.42,
   QALQALA_OK_DB: 14,
 } as const;
 
+/** الأحكامُ التي لم يُقَس استدعاؤها بعد على تلاوةٍ متعمَّدةِ الخطأ */
+const UNPROVEN = new Set(['ikhfa-shafawi', 'idgham-ghunna', 'izhar']);
+
 /** حكمُ موضعٍ واحدٍ من مواضع الأداء */
 export function judgeSite(s: {
-  kind: 'ghunna' | 'qalqala' | 'madd';
+  kind: 'ghunna' | 'qalqala' | 'madd' | 'izhar';
+  name?: string;
   symbols: number;
   ratio: number;
   prob: number;
   /** القلقلةُ وحدها */
   dipDb?: number;
+  dipRel?: number;
   kubra?: boolean;
 }): { verdict: RuleVerdict; expectedRatio: number } {
+  const minProb = UNPROVEN.has(s.name ?? '') ? RULE_TH.MIN_PROB_UNPROVEN : RULE_TH.MIN_PROB;
+  if (s.kind === 'izhar') {
+    /**
+     * الإظهار: زيادةُ غُنّةٍ حيث لا غُنّة. ولم تُجرَّب عليه تلاوةٌ متعمَّدة
+     * بعد، فالعتبةُ موضوعةٌ على بُعدٍ من أقصى ما قيس عند المتقنين، ولا يُحكم
+     * إلا على محاذاةٍ واثقة.
+     */
+    const expectedRatio = RULE_TH.IZHAR_OK;
+    if (s.prob < RULE_TH.MIN_PROB_UNPROVEN) return { verdict: 'unknown', expectedRatio };
+    if (s.ratio >= RULE_TH.IZHAR_LONG) return { verdict: 'long', expectedRatio };
+    if (s.ratio <= RULE_TH.IZHAR_OK) return { verdict: 'ok', expectedRatio };
+    return { verdict: 'unknown', expectedRatio };
+  }
   if (s.kind === 'ghunna') {
-    const expectedRatio = RULE_TH.GHUNNA_OK;
+    const th = RULE_TH.GHUNNA[(s.name ?? 'ikhfa') as keyof typeof RULE_TH.GHUNNA] ?? RULE_TH.GHUNNA.ikhfa;
+    const expectedRatio = th.ok;
     /**
      * ضعفُ ثقة المحاذاة في رموز الغُنّة ليس جهلًا بها، بل شهادةٌ أخرى: النموذجُ
      * لا يكاد يرى صوتًا أنفيًّا هناك. فإن انضمّ إليه قِصَرُ الزمن فالغُنّةُ
      * متروكةٌ يقينًا. وإنّما يُمتنع حين يكون الزمنُ وافيًا والثقةُ ضعيفة —
-     * فذاك موضعُ الشكّ.
+     * فذاك موضعُ الشكّ. وأمّا ما لم يُقَس استدعاؤه فلا يُتَّهم على ثقةٍ ضعيفة.
      */
-    if (s.ratio < RULE_TH.GHUNNA_MISSING) return { verdict: 'missing', expectedRatio };
-    if (s.prob < RULE_TH.MIN_PROB) return { verdict: 'unknown', expectedRatio };
-    if (s.ratio < RULE_TH.GHUNNA_SHORT) return { verdict: 'short', expectedRatio };
-    if (s.ratio >= RULE_TH.GHUNNA_OK) return { verdict: 'ok', expectedRatio };
+    if (s.ratio < th.missing) {
+      return UNPROVEN.has(s.name ?? '') && s.prob < minProb
+        ? { verdict: 'unknown', expectedRatio }
+        : { verdict: 'missing', expectedRatio };
+    }
+    if (s.prob < minProb) return { verdict: 'unknown', expectedRatio };
+    if (s.ratio < th.short) return { verdict: 'short', expectedRatio };
+    if (s.ratio >= th.ok) return { verdict: 'ok', expectedRatio };
     return { verdict: 'unknown', expectedRatio };
   }
   if (s.kind === 'madd') {
+    /**
+     * مدُّ اللِّين: رمزُه مشتركٌ مع الإدغام، والمحاذاةُ عليه ضعيفةُ الثقة في
+     * أكثر ما قِيس (٦ من ٩ مواضعَ دون ٠٫٥٥)، فلا يُحكم عليه بعد.
+     */
+    if (s.name === 'madd-leen') return { verdict: 'unknown', expectedRatio: s.symbols / 2 };
     const expectedRatio = s.symbols / 2;
     /**
      * المدُّ بخلاف الغُنّة: ضعفُ الثقة فيه علامةُ ابتلاعِ المحاذاة لحرف المدّ
@@ -440,6 +500,9 @@ export function judgeSite(s: {
    */
   if (s.kubra && typeof s.dipDb === 'number') {
     if (s.dipDb < RULE_TH.QALQALA_MISSING_DB) return { verdict: 'missing', expectedRatio: 0 };
+    if (typeof s.dipRel === 'number' && s.dipRel < RULE_TH.QALQALA_REL_MISSING) {
+      return { verdict: 'missing', expectedRatio: 0 };
+    }
     if (s.dipDb >= RULE_TH.QALQALA_OK_DB) return { verdict: 'ok', expectedRatio: 0 };
   }
   return { verdict: 'unknown', expectedRatio: 0 };

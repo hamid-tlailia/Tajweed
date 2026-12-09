@@ -27,10 +27,29 @@
 import type { CharAlignment } from './char-align';
 import { spectralFrames } from './dsp';
 
-/** رموزُ النصّ الصوتيّ الخاصّة بالأحكام */
+/**
+ * رموزُ النصّ الصوتيّ الخاصّة بالأحكام.
+ *
+ * ومسحُ الرسم كلِّه (٦٢٣٦ آية) أظهر أنّ **كلَّ** غُنَنِ الحرفين تُرمَّز
+ * بتكرار الرمز، وأنّ تكرارَ الثلاثة علامةُ غُنّةِ الحكم:
+ *
+ *   ں×٣ (٥٣٠٣)  إخفاءُ النون والتنوين، والإقلاب   مِن → مِںںں
+ *   ۾×٣ (١٠٥٦)  إخفاءٌ شفويّ (ميمٌ ساكنةٌ قبل باء)  عَلَيكُم بِ → كُ۾۾۾بِ
+ *   و×٣ (١٤٥٧)  إدغامٌ بغُنّة في الواو            رَحمَةً وَ → رَحمَتَوووَ
+ *   ي×٣ (٩٧٧)   إدغامٌ بغُنّة في الياء            مَن يَلعَن → مَيييَلعَن
+ *   ن/م×٤       غُنّةُ المشدَّد                    إنَّ → ءِننننَ
+ *
+ * وتكرارُ الاثنين من و/ي شَدَّةٌ لا غُنّة (بِقُوّة · يُبَيِّن · زَكَرِيّا)، فلا
+ * يُحكم عليه — وقد تُثبَّت هذه القسمةُ بالمسح: كلُّ و×٣ وي×٣ في المصحف موضعُ
+ * إدغامٍ بغُنّة، لا يشذُّ منها موضع.
+ */
 export const SYM = {
   /** نونُ الإخفاء (والإقلاب) بغُنّتها */
   ikhfa: 'ں',
+  /** الإخفاءُ الشفويّ: ميمٌ ساكنةٌ قبل باء */
+  ikhfaShafawi: '\u06FE',
+  /** الإدغامُ بغُنّة في الواو والياء */
+  idgham: new Set(['\u0648', '\u064A']),
   /** القلقلة */
   qalqala: 'ڇ',
   /** حروفُ المدّ */
@@ -40,11 +59,27 @@ export const SYM = {
   shortVowels: new Set(['َ', 'ُ', 'ِ']),
 } as const;
 
-export type RuleKind = 'ghunna' | 'qalqala' | 'madd';
+export type RuleKind = 'ghunna' | 'qalqala' | 'madd' | 'izhar';
+
+/**
+ * الحكمُ المسمَّى تحت القياس. فالقياسُ واحد (زمنُ الرموز) لكنّ العتبةَ تختلف
+ * باختلاف ما تشمله الرموزُ من صوت، ويختلف معها اسمُ الحكم في التغذية الراجعة.
+ */
+export type RuleName =
+  | 'ikhfa'
+  | 'ikhfa-shafawi'
+  | 'idgham-ghunna'
+  | 'shadda-ghunna'
+  | 'izhar'
+  | 'madd'
+  | 'madd-leen'
+  | 'qalqala';
 
 /** موضعُ حكمٍ في النصّ الصوتيّ: رموزُه ومقدارُه المرجعيّ */
 export interface RuleSite {
   kind: RuleKind;
+  /** الحكمُ المسمَّى — منه تُؤخذ العتبةُ والاسم */
+  name: RuleName;
   /** فهرسُ كلمة الهدف (بعد طرح البسملة الجائزة) */
   wordIndex: number;
   /** أوّلُ رمزٍ وآخرُه (شاملًا) */
@@ -60,6 +95,33 @@ export interface RuleSite {
  * استخراجُ مواضع الأحكام من النصّ الصوتيّ وحدودِ كلماته.
  * `optional` عددُ كلمات البسملة الجائزة في أوّل الرسالة (تُطرح من فهرس الكلمة).
  */
+/** اسمُ الحكم كما يُعرض للقارئ */
+export const RULE_LABEL: Record<RuleName, string> = {
+  ikhfa: 'غُنّةُ الإخفاء',
+  'ikhfa-shafawi': 'غُنّةُ الإخفاء الشفويّ',
+  'idgham-ghunna': 'غُنّةُ الإدغام',
+  'shadda-ghunna': 'غُنّةُ المشدَّد',
+  izhar: 'الإظهار',
+  madd: 'المدّ',
+  'madd-leen': 'مدُّ اللِّين',
+  qalqala: 'القلقلة',
+};
+
+/**
+ * أساكنٌ هذا الحرفُ؟ أي لم تَلِه حركةٌ قصيرةٌ ولا حرفُ مدّ. وآخرُ الكلمة
+ * يُنظر فيه إلى أوّل ما بعدها، فالساكنُ آخرَ الكلمة حكمُه بما يليه.
+ */
+function isSakin(syms: string[], p: number, wordEnd: number): boolean {
+  if (syms[p - 1] === syms[p] || syms[p + 1] === syms[p]) return false; // مشدَّد
+  const nx = syms[p + 1];
+  if (nx == null) return false;
+  if (SYM.shortVowels.has(nx) || SYM.madd.has(nx)) return false;
+  return p === wordEnd - 1 || CONS_RE.test(nx) || nx === SYM.ikhfa || nx === SYM.ikhfaShafawi;
+}
+
+/** الحروفُ الصامتة في الرسم الصوتيّ (ما عدا الحركاتِ ورموزِ المدّ والأحكام) */
+const CONS_RE = /[\u0621-\u064A]/;
+
 export function findRuleSites(script: string, words: [number, number][], optional = 0): RuleSite[] {
   const syms = [...script];
   const out: RuleSite[] = [];
@@ -75,28 +137,66 @@ export function findRuleSites(script: string, words: [number, number][], optiona
         while (q + 1 < b && test(syms[q + 1]) && syms[q + 1] === syms[p]) q++;
         return q;
       };
-      if (c === SYM.ikhfa) {
-        const q = run((x) => x === SYM.ikhfa);
-        out.push({ kind: 'ghunna', wordIndex, from: p, to: q, symbols: q - p + 1, ch: c });
+      if (c === SYM.ikhfa || c === SYM.ikhfaShafawi) {
+        const q = run((x) => x === c);
+        out.push({
+          kind: 'ghunna',
+          name: c === SYM.ikhfa ? 'ikhfa' : 'ikhfa-shafawi',
+          wordIndex, from: p, to: q, symbols: q - p + 1, ch: c,
+        });
         p = q + 1;
         continue;
       }
       if (c === SYM.qalqala) {
-        out.push({ kind: 'qalqala', wordIndex, from: p, to: p, symbols: 1, ch: c });
+        out.push({ kind: 'qalqala', name: 'qalqala', wordIndex, from: p, to: p, symbols: 1, ch: c });
         p++;
         continue;
       }
       if (SYM.nasal.has(c) && syms[p + 1] === c) {
         // نونٌ أو ميمٌ مشدَّدة: غُنّةٌ مقدارُها حركتان
         const q = run((x) => SYM.nasal.has(x));
-        out.push({ kind: 'ghunna', wordIndex, from: p, to: q, symbols: q - p + 1, ch: c });
+        out.push({ kind: 'ghunna', name: 'shadda-ghunna', wordIndex, from: p, to: q, symbols: q - p + 1, ch: c });
         p = q + 1;
+        continue;
+      }
+      if (SYM.idgham.has(c)) {
+        /**
+         * و/ي ثلاثًا رمزٌ مشترك، يُفرَّق بينهما بما بعد الجَرْية:
+         *   • تَلِيها حركةٌ قصيرة  → إدغامٌ بغُنّة، فالحرفُ مدغَمٌ فيه متحرّك
+         *       رَحمَةً وَ → رَحمَتَوووَ · مَن يَلعَن → مَيييَلعَن
+         *   • يَلِيها صامتٌ أو آخرُ الكلمة → مدُّ لِينٍ عند الوقف، فالحرفُ
+         *     ساكنٌ قبل ساكن
+         *       قُرَيش → قُرَيييش · خَوف → خَوووف · ٱلبَيت → لبَيييت
+         * واثنتان شَدّةٌ لا غُنّةَ فيها (بِقُوّة · يُبَيِّن · زَكَرِيّا).
+         */
+        const q = run((x) => x === c);
+        const n = q - p + 1;
+        if (n >= 3) {
+          const nx = syms[q + 1];
+          const idgham = nx != null && SYM.shortVowels.has(nx);
+          out.push(
+            idgham
+              ? { kind: 'ghunna', name: 'idgham-ghunna', wordIndex, from: p, to: q, symbols: n, ch: c }
+              : { kind: 'madd', name: 'madd-leen', wordIndex, from: p, to: q, symbols: n, ch: c },
+          );
+        }
+        p = q + 1;
+        continue;
+      }
+      if (SYM.nasal.has(c) && isSakin(syms, p, b)) {
+        /**
+         * نونٌ أو ميمٌ ساكنةٌ مفردةٌ لم يُرمَّز لها غُنّة: هذا موضعُ **إظهار**،
+         * والحكمُ فيه أن تُنطق خالصةً بلا غُنّة. فيُقاس زمنُها: من أضاف غُنّةً
+         * حيث لا غُنّةَ طال رمزُها.
+         */
+        out.push({ kind: 'izhar', name: 'izhar', wordIndex, from: p, to: p, symbols: 1, ch: c });
+        p++;
         continue;
       }
       if (SYM.madd.has(c)) {
         const q = run((x) => SYM.madd.has(x));
         const n = q - p + 1;
-        if (n >= 2) out.push({ kind: 'madd', wordIndex, from: p, to: q, symbols: n, ch: c });
+        if (n >= 2) out.push({ kind: 'madd', name: 'madd', wordIndex, from: p, to: q, symbols: n, ch: c });
         p = q + 1;
         continue;
       }
@@ -156,10 +256,49 @@ export function qalqalaDip(samples: Float32Array, startMs: number, endMs: number
   return db(peak) - db(low);
 }
 
+/** أدنى عددِ قلقلاتٍ كبرى في التلاوة يُبنى عليها مسطرةُ الإطباق */
+export const QALQALA_MIN_KUBRA = 3;
+
+/**
+ * أدنى سكتةٍ تُعدُّ وقفًا، فتكون القلقلةُ عندها كبرى.
+ *
+ * وكان الحدُّ ١٢٠ م.ث فأفسد القياس: فجواتُ المحاذاة وسطَ الآية عند المتقنين
+ * ١٤١–٣٨١ م.ث وليست وقفًا (لَقَدۡ خَلَقۡنَا · لَمۡ يَلِدۡ وَلَمۡ يُولَد ·
+ * وَٱسۡجُدۡ وَٱقۡتَرِب · لَمۡ يُخۡلَقۡ مِثۡلُهَا) — فحُسبت كبرى وهي صغرى،
+ * وإطباقُها الضعيف أفسد معايرةَ الكبرى. وأمّا الوقفُ الحقيقيُّ بين آيات
+ * السورة ففجوتُه ٥٨٠–١١٠١ م.ث. فالحدُّ ٥٠٠ يفصل بينهما فصلًا تامًّا.
+ */
+export const KUBRA_PAUSE_MS = 500;
+
+/**
+ * مسطرةُ الإطباق: وسيطُ عمقِ القلقلات الكبرى في التلاوة نفسِها.
+ *
+ * والعمقُ المطلقُ لا يفصل: أدنى ما قيس عند المتقنين ٨٫٧ ديسيبل، وأعلى ما
+ * قيس في موضعٍ تُركت فيه القلقلةُ عمدًا ٨٫٨ — فتوزيعُهما متداخل، لأنّ العمقَ
+ * يتبع المايك والصوت وشدّة التلاوة. وأمّا نسبةُ الموضع إلى وسيط التلاوة
+ * نفسِها ففاصلة: عند المتقنين لا تنزل عن ٠٫٤٢ (٢٠٣ مواضعَ)، وفي المتروكين
+ * ٠٫٢٦ و٠٫٣٤. فمن قلقل في تلاوته ثم تركها في موضعٍ شهد عليه سائرُ مواضعه.
+ *
+ * ولذلك لا يُحكم على القلقلة إلا في تلاوةٍ فيها ثلاثُ قلقلاتٍ كبرى فأكثر.
+ */
+export function applyQalqalaRef(measures: SiteMeasure[]): number | null {
+  const dips = measures.filter((m) => m.kubra && m.dipDb != null).map((m) => m.dipDb as number);
+  if (dips.length < QALQALA_MIN_KUBRA) return null;
+  const a = [...dips].sort((x, y) => x - y);
+  const ref = a.length % 2 ? a[(a.length - 1) / 2] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2;
+  if (!(ref > 0)) return null;
+  for (const m of measures) {
+    if (m.kubra && m.dipDb != null) m.dipRel = Math.round((m.dipDb / ref) * 1000) / 1000;
+  }
+  return ref;
+}
+
 /** قياسُ موضعٍ واحد */
 export interface SiteMeasure extends RuleSite {
   /** القلقلةُ وحدها: عمقُ الإطباق (dB) */
   dipDb?: number;
+  /** القلقلةُ الكبرى وحدها: نسبةُ عمقها إلى وسيط التلاوة نفسِها */
+  dipRel?: number;
   /** القلقلةُ وحدها: أهي كبرى (عند وقف)؟ */
   kubra?: boolean;
   /** زمنُ رموز الحكم (م.ث) */
@@ -189,20 +328,21 @@ export function measureSites(
     if (s.kind === 'qalqala' && opts.samples) {
       /**
        * الكبرى: الحرفُ آخرُ كلمته ويُوقَف عليه. فيُشترط أن يكون آخرَ رموز
-       * الكلمة، وأن يكون آخرَ المقطع أو بعده سكتةٌ ١٢٠ م.ث فأكثر. وأمّا
-       * الصغرى (سكونٌ وسطَ الكلمة) فتوزيعُ إطباقها متداخلٌ مع تركِها، فلا
-       * يُحكم عليها — وقد قِيس ذلك: أدنى إطباقٍ للكبرى عند المتقنين ١٢ ديسيبل،
-       * وللصغرى ٦٫٩.
+       * الكلمة، وأن يكون آخرَ المقطع أو بعده سكتةٌ `KUBRA_PAUSE_MS` فأكثر.
+       * وأمّا الصغرى (سكونٌ لا وقفَ بعده) فتوزيعُ إطباقها متداخلٌ مع تركِها،
+       * فلا يُحكم عليها — وقد قِيس ذلك: أدنى إطباقٍ للكبرى عند المتقنين ١٢
+       * ديسيبل، وللصغرى ٦٫٩.
        */
       const wi = (opts.words ?? []).findIndex(([a, b]) => s.to >= a && s.to < b);
       const wordFinal = wi >= 0 && s.to === (opts.words as [number, number][])[wi][1] - 1;
       const next = spanAt(s.to + 1);
-      const kubra = wordFinal && (!next || next.startMs - endMs >= 120);
+      const kubra = wordFinal && (!next || next.startMs - endMs >= KUBRA_PAUSE_MS);
       m.kubra = kubra;
       const dip = qalqalaDip(opts.samples, startMs, endMs, opts.sampleRate ?? 16000);
       if (dip != null) m.dipDb = Math.round(dip * 10) / 10;
     }
     measures.push(m);
   }
+  applyQalqalaRef(measures);
   return { measures, madd2Ms: pace.madd2Ms };
 }

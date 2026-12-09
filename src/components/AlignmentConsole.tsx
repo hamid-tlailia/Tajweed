@@ -574,7 +574,8 @@ export default function AlignmentConsole() {
             أحكامُ التجويد المقيسة من صوتك
             <span className="ms-2 text-[10px] font-normal text-slate-400">
               {result.ruleChecks.filter((r) => r.verdict === 'ok').length} موفّاةً ·{' '}
-              {result.ruleChecks.filter((r) => r.verdict === 'missing' || r.verdict === 'short').length} مخالفةً ·{' '}
+              {result.ruleChecks.filter((r) => r.verdict === 'missing' || r.verdict === 'short' || r.verdict === 'long').length}{' '}
+              مخالفةً ·{' '}
               {result.ruleChecks.filter((r) => r.verdict === 'unknown').length} لم تتبيّن
             </span>
           </h4>
@@ -585,7 +586,7 @@ export default function AlignmentConsole() {
                 className={`flex flex-wrap items-baseline gap-x-2 gap-y-1 rounded-lg border px-2.5 py-1.5 ${
                   r.verdict === 'missing'
                     ? 'border-danger-500/45 bg-danger-500/[0.07]'
-                    : r.verdict === 'short'
+                    : r.verdict === 'short' || r.verdict === 'long'
                       ? 'border-warn-500/45 bg-warn-500/[0.07]'
                       : r.verdict === 'unknown'
                         ? 'border-line bg-ink-900/50'
@@ -593,11 +594,21 @@ export default function AlignmentConsole() {
                 }`}
               >
                 <span className="font-quran text-[17px] text-slate-100">{r.word}</span>
-                <Badge tone={r.verdict === 'missing' ? 'danger' : r.verdict === 'short' ? 'warn' : r.verdict === 'unknown' ? 'slate' : 'mint'}>
+                <Badge
+                  tone={
+                    r.verdict === 'missing'
+                      ? 'danger'
+                      : r.verdict === 'short' || r.verdict === 'long'
+                        ? 'warn'
+                        : r.verdict === 'unknown'
+                          ? 'slate'
+                          : 'mint'
+                  }
+                >
                   {r.label}
                 </Badge>
                 <span className="w-full text-[11px] leading-relaxed text-slate-300">{r.note}</span>
-                {r.rule === 'ghunna' && r.verdict !== 'unknown' ? (
+                {(r.rule === 'ghunna' || r.rule === 'madd' || r.rule === 'izhar') && r.verdict !== 'unknown' ? (
                   <span className="font-brand text-[9.5px] text-slate-400" dir="ltr">
                     {r.measured} / {r.expected} ms · conf {r.confidence}
                   </span>
