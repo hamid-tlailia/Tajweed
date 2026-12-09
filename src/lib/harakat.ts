@@ -58,8 +58,8 @@ export function harakatSkipReason(o: {
   scope?: string;
 }): { skipped: string; reason: string } | null {
   if (!o.harakatCheck) return { skipped: 'off', reason: 'فحصُ الحروف والحركات مُطفأٌ في الإعدادات.' };
-  if (o.scope !== 'ayah' || !o.ayahText) {
-    return { skipped: 'scope', reason: 'لا يُفحص إلا تسميعُ آيةٍ واحدة — اختر «آية واحدة» لا «السورة كاملة».' };
+  if (!o.ayahText) {
+    return { skipped: 'scope', reason: 'لا نصَّ للهدف المختار، فلا مرجعَ يُقاس إليه.' };
   }
   if (o.riwayah !== 'hafs') return { skipped: 'riwayah', reason: 'مرجعُ الحروف مبنيٌّ برواية حفص وحدها.' };
   return null;
@@ -476,11 +476,78 @@ export async function harakatRequestFor(
 ): Promise<HarakatRequest | null> {
   const [sidStr, scope, ayahStr] = target.key.split(':');
   const surahId = Number(sidStr);
-  if (scope !== 'ayah' || !Number.isFinite(surahId)) return null;
+  if (!Number.isFinite(surahId)) return null;
+  if (scope === 'surah') return buildSurahRequest(surahId, target);
   const ayah = Number(ayahStr);
   const data = await loadPhonetic(surahId);
   const entry = data?.a?.[String(ayah)];
   if (!entry) return null;
   const basmala = ayah === 1 && surahId !== 1 ? (await loadPhonetic(1))?.a?.['1'] : undefined;
   return buildHarakatRequest(entry, ayahText, target.words.length, basmala, { surahId });
+}
+
+/**
+ * رسالةُ فحصٍ **للسورة كاملة**.
+ *
+ * كان فحصُ الحروف والحركات لا يعمل إلا في تسميع آيةٍ واحدة، فمن سمّع سورةً
+ * كاملة لم تُفحَص حروفُه البتّة — فتمرّ «صراط» مقروءةً بالتاء، ويمرّ قصرُ
+ * المدّ اللازم، ولا يُقال له شيء. وهذا أسوأُ ما في البابِ كلِّه.
+ *
+ * والعلاجُ أن تُوصل مراجعُ الآيات نصًّا صوتيًّا واحدًا: يُزاح نصُّ كلّ آيةٍ
+ * بطول ما قبله، وتُزاح معه حدودُ كلماتها، ويُجعل آخرُ كلّ آيةٍ موضعَ وقف.
+ * فيُحاذى التسجيلُ كلُّه مرّةً واحدة، وتُنسب كلُّ عَلامةٍ إلى كلمتها في السورة.
+ */
+async function buildSurahRequest(surahId: number, target: TargetSpec): Promise<HarakatRequest | null> {
+  const data = await loadPhonetic(surahId);
+  if (!data?.a) return null;
+  const basmala = surahId !== 1 ? (await loadPhonetic(1))?.a?.['1'] : undefined;
+
+  // كلماتُ الهدف مجموعةً بآياتها، بترتيبها
+  const byAyah = new Map<number, { word: string }[]>();
+  const order: number[] = [];
+  for (const w of target.words) {
+    if (!byAyah.has(w.ayah)) {
+      byAyah.set(w.ayah, []);
+      order.push(w.ayah);
+    }
+    byAyah.get(w.ayah)!.push(w);
+  }
+  if (!order.length) return null;
+
+  let script = '';
+  const words: [number, number][] = [];
+  const ends: number[] = [];
+  const judge: number[] = [];
+  let optional = 0;
+
+  for (const ayah of order) {
+    const entry = data.a[String(ayah)];
+    const list = byAyah.get(ayah)!;
+    if (!entry) return null;
+    const req = buildHarakatRequest(entry, ayahTextOf(target, ayah), list.length, basmala, { surahId });
+    if (!req) return null;
+    const scriptShift = script.length;
+    const wordShift = words.length;
+    if (!words.length) optional = req.optional;
+    else if (req.optional) {
+      // بسملةٌ في غير أوّل آيةٍ لا تكون؛ وإن وقعت فلا تُفحص السورةُ كاملةً
+      return null;
+    }
+    script += req.script;
+    for (const [a, b] of req.words) words.push(a < 0 ? [-1, -1] : [a + scriptShift, b + scriptShift]);
+    for (const e of req.ends) ends.push(e + wordShift);
+    for (const j of req.judge) judge.push(j + wordShift);
+    ends.push(words.length - 1); // آخرُ كلّ آيةٍ موضعُ وقف
+  }
+  /**
+   * الكلماتُ المرسلة = كلماتُ السورة، وقبلها بسملةُ أوّلِها إن كانت (أربعُ
+   * كلماتٍ جائزةُ التركِ — وهي `optional`، وبها يُزاح فهرسُ العَلامات لاحقًا).
+   */
+  if (words.length !== target.words.length + optional) return null;
+  return { script, words, ends: [...new Set(ends)], judge, optional };
+}
+
+/** نصُّ آيةٍ بعينها من كلمات الهدف (لعلامات الوقف داخلها) */
+function ayahTextOf(target: TargetSpec, ayah: number): string {
+  return target.words.filter((w) => w.ayah === ayah).map((w) => w.word).join(' ');
 }

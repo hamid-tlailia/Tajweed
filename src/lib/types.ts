@@ -300,6 +300,12 @@ export interface WordAlignment {
    * `jaliy` فيه لحنٌ جليّ: أحالَ حرفًا أو بنيةَ الكلمة، فلا يُتجاوز عنه.
    */
   lahn?: { kind: string; note: string; sure: boolean; jaliy: boolean; letter: string; at: number | null }[];
+  /**
+   * سُمعت الكلمةُ بلفظها لكنّ المحاذاة لم تُعطِها حدًّا زمنيًّا يُعتدّ به
+   * (يقع في المواضع المكرَّرة كـ«الرحمن الرحيم» في الفاتحة): فلا يُقال «لم
+   * تُسمع» — إنّما لم يُقَس زمنُها.
+   */
+  timingUnmeasured?: boolean;
 }
 
 export interface CoachTip {

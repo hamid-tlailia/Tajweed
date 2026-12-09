@@ -555,12 +555,32 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
     };
   }
 
+  /**
+   * هل تبيّن لفظُ الكلمة في المسموع؟ يُعرف من مُخرج السماع قبل بناء الكلمات
+   * (ويُعاد ضبطُه بعدُ حين تُعرف بوّابةُ النصّ).
+   */
+  const missIdx = new Set((scored?.missing ?? []).map((m) => m.index));
+  const wordHeard = (k: number): boolean | undefined =>
+    matchSource === 'transcript' && scored ? !missIdx.has(k) : undefined;
+
   const alignWords: WordAlignment[] = ayahWords.map((w, k) => {
     const i = k + prefixCount; // فهرس الكلمة في قائمة المحاذاة (بعد البسملة إن وُجدت)
     const { startMs, endMs } = spans[i];
     // لا كلام في التسجيل: أزمنةُ الكلمات اختلقها توزيعُ الضجيج على الأوزان، فكلُّ
     // كلمةٍ «لم تُسمع» — ولا يُنصح في زمنٍ لم يُقرأ.
-    const status = noSpeechGate ? 'silent' : classifyWord(measuredMs[i], refMs[i], opts.tau, refWin[i]);
+    /**
+     * كلمةٌ سُمع لفظُها بالسماع الذكي ثم لم تُعطِها المحاذاةُ حدًّا (أقلّ من
+     * ٨٠ م.ث): لا يصحّ أن يُقال «لم تُسمع». وقع ذلك في ﴿ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ﴾
+     * من الفاتحة — تتكرّر في الآية الأولى والثالثة، فتُسند الكلمتان إلى صوتِ
+     * موضعٍ واحد ويبقى الآخرُ بلا زمن. فيُعلَّم «لم يُقَس زمنُها» ولا يُتَّهم
+     * القارئُ بتركها.
+     */
+    const heardButUnmeasured = !noSpeechGate && measuredMs[i] < 80 && wordHeard(k) === true;
+    const status = noSpeechGate
+      ? 'silent'
+      : heardButUnmeasured
+        ? 'ok'
+        : classifyWord(measuredMs[i], refMs[i], opts.tau, refWin[i]);
     let conf = asrConf?.[i] ?? perWord[i].conf;
     if (engine === 'whisper-attn') conf = clamp(0.7 * conf + 0.3 * transcriptMatch, 0.05, 0.99);
     else if (engine === 'whisper-ts') conf = clamp(0.7 * conf + 0.3 * transcriptMatch, 0.05, 0.99);
@@ -574,6 +594,7 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
       endMs: Math.max(startMs + 20, endMs),
       confidence: conf,
       lahn: lahnByWord.get(k),
+      timingUnmeasured: heardButUnmeasured || undefined,
       status,
       // الزمن المرجعيّ المعروض هو نفسه الذي حُكمت به الكلمة: بعدلة سرعة القارئ
       tajweed: {

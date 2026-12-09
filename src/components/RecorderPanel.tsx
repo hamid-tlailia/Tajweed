@@ -375,7 +375,14 @@ export default function RecorderPanel() {
           mic: micSettingsRef.current ?? undefined,
           // نصُّ الآية بعلامات الوقف: منه تُعرف مواضعُ الوقف الجائز، فلا تُحكم
           // حركةُ آخر كلمةٍ وُقف عليها (الواقفُ يقرأ آخرَها على غير ما كُتب)
-          ayahText: scope === 'ayah' ? (data.ayahs.find((a) => a.numberInSurah === selectedAyah)?.text ?? '') : '',
+          /**
+           * نصُّ الهدف لفحص الحروف: آيةٌ واحدةٌ بنصِّها، والسورةُ كاملةً
+           * بنصوص آياتها موصولةً — فالفحصُ صار يعمل في الوضعين.
+           */
+          ayahText:
+            scope === 'ayah'
+              ? (data.ayahs.find((a) => a.numberInSurah === selectedAyah)?.text ?? '')
+              : data.ayahs.map((a) => a.text).join(' '),
           reference: { id: reciter.id, name: reciter.name, pace: reciter.pace },
         },
         {
