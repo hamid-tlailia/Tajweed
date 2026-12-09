@@ -573,10 +573,9 @@ export default function AlignmentConsole() {
           <h4 className="text-[11.5px] font-semibold text-slate-100">
             أحكامُ التجويد المقيسة من صوتك
             <span className="ms-2 text-[10px] font-normal text-slate-400">
-              {result.ruleChecks.filter((r) => r.verdict === 'ok').length} موفّاةً ·{' '}
-              {result.ruleChecks.filter((r) => r.verdict === 'missing' || r.verdict === 'short' || r.verdict === 'long').length}{' '}
-              مخالفةً ·{' '}
-              {result.ruleChecks.filter((r) => r.verdict === 'unknown').length} لم تتبيّن
+              {result.ruleChecks.filter((r) => r.state === 'correct').length} موفّاةً ·{' '}
+              {result.ruleChecks.filter((r) => r.state === 'error').length} مخالفةً ·{' '}
+              {result.ruleChecks.filter((r) => r.state === 'insufficient').length} امتنع عن الحكم
             </span>
           </h4>
           <ul className="mt-2 space-y-1.5">
@@ -588,7 +587,7 @@ export default function AlignmentConsole() {
                     ? 'border-danger-500/45 bg-danger-500/[0.07]'
                     : r.verdict === 'short' || r.verdict === 'long'
                       ? 'border-warn-500/45 bg-warn-500/[0.07]'
-                      : r.verdict === 'unknown'
+                      : r.state === 'insufficient'
                         ? 'border-line bg-ink-900/50'
                         : 'border-mint-500/40 bg-mint-500/[0.06]'
                 }`}
@@ -600,7 +599,7 @@ export default function AlignmentConsole() {
                       ? 'danger'
                       : r.verdict === 'short' || r.verdict === 'long'
                         ? 'warn'
-                        : r.verdict === 'unknown'
+                        : r.state === 'insufficient'
                           ? 'slate'
                           : 'mint'
                   }

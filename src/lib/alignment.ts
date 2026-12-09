@@ -10,7 +10,7 @@ import { LAHN_JALIY, LAHN_KIND, harakatNote, harakatSkipReason, lahnLetterIndex,
 import { mapAsrToTarget, type AsrResult, type AsrSpan } from './quran-asr';
 import { energyEnvelope, speechPresence } from './audio';
 import { analyzeAudioQuality, shouldAbstain } from './audio-quality';
-import { RULE_TH, judgeSite, measureRules } from './tajweed-acoustics';
+import { RULE_TH, ghunnaLabelOf, judgeSite, measureRules, ruleState } from './tajweed-acoustics';
 import { RULE_LABEL } from './rule-measure';
 import { buildCoach } from './coach';
 import { ayahLabel, classifyUtterance, loadCorpus, utteranceTokens } from './corpus';
@@ -750,11 +750,8 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
                   : 'قلقلةٌ صغرى'
                 : s.name === 'madd'
                   ? `مدٌّ بمقدار ${s.symbols} رموز`
-                  : s.kind === 'ghunna' &&
-                      tj?.ghunnaType &&
-                      (tj.rules ?? []).filter((b) => /غُن/.test(b.label)).length === 1
-                    ? tj.ghunnaType
-                    : (RULE_LABEL[s.name] ?? 'حكمٌ');
+                  : (s.kind === 'ghunna' ? ghunnaLabelOf(s.name, tj) : null) ??
+                      (RULE_LABEL[s.name] ?? 'حكمٌ');
             const word = w?.word ?? '';
             const note =
               s.kind === 'izhar'
@@ -786,6 +783,7 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
               rule: s.kind,
               label,
               verdict,
+              state: ruleState(verdict),
               // القلقلةُ تُقاس بالديسيبل لا بالمِلِّي ثانية، فالمعروضُ عمقُ إطباقها
               measured: s.kind === 'qalqala' ? Math.round(s.dipDb ?? 0) : Math.round(s.ms),
               expected:
@@ -820,12 +818,13 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
         rule: 'emphasis',
         label: 'راءٌ مفخَّمة',
         verdict: e.verdict,
+        state: ruleState(e.verdict),
         measured: e.f2,
         expected: e.ruler,
         confidence: Math.round(e.ratio * 100) / 100,
         note:
           e.verdict === 'long'
-            ? `رقَّقتَ الراءَ في «${word}» وحكمُها التفخيم: التفخيمُ يُخفِض الصيغةَ الثانية، ولم تنخفض — ${e.f2} هرتز ومسطرةُ الفتحة في تلاوتك ${e.ruler} هرتز (${pct}٪)، والمنتظَر دون ٨٥٪.`
+            ? `رقَّقتَ الراءَ في «${word}» وحكمُها التفخيم: التفخيمُ يُخفِض الصيغةَ الثانية، ولم تنخفض — ${e.f2} هرتز ومسطرةُ الفتحة في تلاوتك ${e.ruler} هرتز (${pct}٪)، والمنتظَر دون ٩٠٪.`
             : `تفخيمُ الراء ظاهرٌ في «${word}»: انخفضت الصيغةُ الثانية إلى ${e.f2} هرتز، ومسطرةُ هذه الحركة في تلاوتك ${e.ruler} هرتز (${pct}٪).`,
       });
     }

@@ -121,7 +121,8 @@ function rows(charDir: string, audioDir: string, file: string, src: string, fitD
     samples = new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4);
   }
   const sites = findRuleSites(d.script, d.words, d.optional);
-  const m = measureSites(toAlign(d), sites, { samples, words: d.words });
+  const align = toAlign(d);
+  const m = measureSites(align, sites, { samples, words: d.words });
   if (!m) return [];
   const fa = fitAlign(fitDir, file.replace('.json', ''));
   if (fa) {
@@ -142,6 +143,7 @@ function rows(charDir: string, audioDir: string, file: string, src: string, fitD
     ratio: Math.round(x.ratio * 1000) / 1000,
     prob: Math.round(x.prob * 1000) / 1000,
     ms: Math.round(x.ms),
+    startMs: Math.round(Math.min(...align.spans.filter((z) => z.pos >= x.from && z.pos <= x.to).map((z) => z.startMs))),
     ...(x.dipDb != null ? { dipDb: x.dipDb } : {}),
     ...(x.gapDb != null ? { gapDb: x.gapDb } : {}),
     ...(x.gapMs != null ? { gapMs: x.gapMs } : {}),
@@ -169,14 +171,59 @@ for (const rec of new Set(masterRows.map((r) => reciterOf(r.src as string)))) {
   applyQalqalaRef(group);
 }
 out.push(...masterRows);
+const ownRows: Record<string, unknown>[] = [];
 for (const f of fs.readdirSync(OWN).filter((x) => x.endsWith('.json'))) {
   const src = f.replace('.json', '');
   const err = ERRORS[src] ?? [];
   for (const r of rows(OWN, OWN_AUDIO ?? OWN, f, src, OWN_FIT)) {
     const isErr = err.some(([n, w, a]) => n === r.name && bare(w) === bare(r.word) && a === r.ayah);
-    out.push({ ...r, truth: isErr ? 'dropped' : src.includes('correct') ? 'correct' : 'other' });
+    ownRows.push({ ...r, truth: isErr ? 'dropped' : src.includes('correct') ? 'correct' : 'other' });
   }
 }
+
+/**
+ * **المقارنةُ المزدوجة** — وبها تُصنَّف المواضعُ التي لم يُصرِّح بها صاحبُ
+ * التطبيق تصنيفًا مستقلًّا عن حكم المحرّك.
+ *
+ * لكلِّ سورةٍ تسجيلٌ صحيحٌ بصوته ومايكه ومجلسه، فيُقابَل الموضعُ بنظيره
+ * منه: الكلمةُ نفسُها والآيةُ نفسُها والحكمُ نفسُه. والمقارنةُ **قياسٌ لا
+ * حكم**: نسبةُ الموضع في الصحيح إلى نسبته في المتعمَّد.
+ *
+ *   `reviewed-error`  الصحيحُ وافٍ (≥ حركتين) والمتعمَّدُ أقلُّ من نصفه →
+ *                     خطأٌ واقعٌ لم يُصرَّح به، فيُحتسب في الاستدعاء
+ *   `reviewed-same`   المقداران متقاربان → فإن اتُّهم فهو اتّهامٌ مشبوه
+ *   `other`           لا نظيرَ له، فلا يُدرى
+ *
+ * ولا تدخل `reviewed-error` في معايرة العتبات البتّة، لئلّا يُعايَر
+ * المقياسُ على ما صنّفه هو. وإنّما تدخل في تقرير الإسناد وحده.
+ */
+const pairOf = (src: string) => `${src.split('-')[0]}-correct`;
+/** المقدارُ الواجبُ من المسطرة: الغُنّةُ حركتان، والمدُّ بقدر رموزه */
+const required = (r: Record<string, unknown>) =>
+  r.name === 'madd' || r.name === 'madd-leen' ? ((r.symbols as number) / 2) * 0.6 : 2;
+/**
+ * ومفتاحُ المقابلة يشمل عددَ الرموز وترتيبَ الموضع في الكلمة: فالكلمةُ
+ * الواحدةُ قد يكون فيها موضعان من الحكم نفسِه (﴿أَبَابِيلَ﴾ فيها مدّان،
+ * ذو رمزين وذو أربعة)، فالمقابلةُ بالكلمة وحدَها تخلط بينهما.
+ */
+const seen = new Map<string, number>();
+for (const r of ownRows) {
+  const k = `${r.src}|${r.name}|${r.ayah}|${bare(r.word as string)}|${r.symbols}`;
+  const n = seen.get(k) ?? 0;
+  seen.set(k, n + 1);
+  r._key = `${r.name}|${r.ayah}|${bare(r.word as string)}|${r.symbols}|${n}`;
+}
+for (const r of ownRows) {
+  if (r.truth !== 'other') continue;
+  const pair = ownRows.find((x) => x.src === pairOf(r.src as string) && x._key === r._key);
+  if (!pair) continue;
+  const need = required(r);
+  r.pairRatio = pair.ratio;
+  const fell = (r.ratio as number) < need && (pair.ratio as number) >= need && (pair.ratio as number) >= (r.ratio as number) * 1.25;
+  r.truth = fell ? 'reviewed-error' : 'reviewed-same';
+}
+for (const r of ownRows) delete r._key;
+out.push(...ownRows);
 const declared = Object.values(ERRORS).flat().length;
 const found = out.filter((r) => r.truth === 'dropped').length;
 if (found !== declared) {
@@ -198,7 +245,7 @@ fs.writeFileSync(
   'scripts/fixtures/rule-sites.json',
   JSON.stringify({
     note: 'مواضعُ أحكامٍ مقيسةٌ بالمحاذاة على مستوى الحرف — من تلاوات الحصري والمنشاوي وعبد الباسط (صحيحةٌ بيقين) ومن تلاوات صاحب التطبيق (صحيحةٌ ومتعمَّدةُ الخطأ بتصريحه)',
-    fields: ['src', 'truth', 'kind', 'name', 'word', 'ayah', 'symbols', 'ratio', 'prob', 'ms', 'dipDb', 'gapDb', 'gapMs', 'fitPeak', 'dipRel', 'kubra', 'atPause'],
+    fields: ['src', 'truth', 'kind', 'name', 'word', 'ayah', 'symbols', 'ratio', 'prob', 'ms', 'startMs', 'pairRatio', 'dipDb', 'gapDb', 'gapMs', 'fitPeak', 'dipRel', 'kubra', 'atPause'],
     sites: out,
   }),
 );

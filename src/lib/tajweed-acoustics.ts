@@ -51,6 +51,25 @@ import type { WordAlignment, WordTajweed } from './types';
 
 export type RuleVerdict = 'ok' | 'short' | 'missing' | 'long' | 'unknown';
 
+/**
+ * الحالاتُ الثلاثُ التي يُعرَض بها كلُّ حكم، لا رابعَ لها:
+ *
+ *   `error`        خطأٌ مؤكَّدٌ بالدليل (نقصٌ أو زيادة)
+ *   `correct`      أداءٌ صحيحٌ مؤكَّدٌ بالدليل
+ *   `insufficient` لا دليلَ كافٍ، فيُمتنع عن الحكم
+ *
+ * و`unknown` ليست ﻿«لا شيء» بل **امتناعٌ مقصود**: الموضعُ مقيسٌ والدليلُ
+ * دونَ ما يكفي للجزم في أيِّ الجهتين. ولا يُنقَص بها من الدرجة شيء.
+ */
+export type RuleState = 'error' | 'correct' | 'insufficient';
+
+/** الحالةُ المعروضةُ من الحكم المقيس */
+export function ruleState(v: RuleVerdict): RuleState {
+  if (v === 'missing' || v === 'short' || v === 'long') return 'error';
+  if (v === 'ok') return 'correct';
+  return 'insufficient';
+}
+
 export interface RuleMeasurement {
   /** فهرسُ الكلمة في الآية */
   index: number;
@@ -60,6 +79,8 @@ export interface RuleMeasurement {
   /** عنوانُ الحكم كما يُعرض (غُنّة الإخفاء، قلقلة كبرى…) */
   label: string;
   verdict: RuleVerdict;
+  /** الحالةُ المعروضة: خطأٌ مؤكَّد · أداءٌ صحيح · امتناعٌ لضعف الدليل */
+  state: RuleState;
   /** ما قِيس (م.ث) — الغُنّةُ زمنُها، والقلقلةُ قوّةُ انفجارها بالديسيبل */
   measured: number;
   /** المنتظر (م.ث للغُنّة والمدّ) */
@@ -246,6 +267,33 @@ function ghunnaLabel(tj: WordTajweed): string | null {
   return tj.ghunnaType ?? tj.rules.find((r) => /غُنّة|غُنَّة/.test(r.label))?.label ?? 'غُنّة';
 }
 
+/**
+ * اسمُ الغُنّة التي يقع عليها موضعُ الرمز، من **رسم الكلمة** لا من الرمز.
+ *
+ * فالرسمُ الصوتيُّ لا يفرِّق بين حكمين يتَّحد رمزُهما: ﻿«۾» للإقلاب
+ * والإخفاء الشفويِّ جميعًا، و﻿«ں» للإخفاء والإقلاب. وكان المحرَّكُ يأخذ
+ * اسمَ الرمز إذا كان في الكلمة أكثرُ من غُنّة، فسمّى إقلابَ ﴿لَيُنۢبَذَنَّ﴾
+ * ﻿«غُنّةَ الإخفاء الشفويّ» — وهو خطأُ إسنادٍ في الاسم وإن صحَّ الموضعُ
+ * والقياس. والصوابُ أن يُنتقى من أحكام الكلمة ما يوافق بابَ الرمز.
+ */
+export function ghunnaLabelOf(name: string, tj: WordTajweed | undefined): string | null {
+  const all = (tj?.rules ?? []).map((r) => r.label).filter((l) => /غُنّة|غُنَّة/.test(l));
+  if (!all.length) return null;
+  /** ما يُقبل لكلِّ بابٍ من أبواب الرموز، مرتَّبًا بالأخصِّ فالأعمّ */
+  const want: Record<string, RegExp[]> = {
+    ikhfa: [/الإقلاب/, /الإخفاء(?!\s*الشفوي)/],
+    'ikhfa-shafawi': [/الإقلاب/, /الإخفاء\s*الشفوي/],
+    'idgham-ghunna': [/الإدغام/],
+    'shadda-ghunna': [/مَدِّية|مشدَّد|المشدَّد/],
+  };
+  for (const re of want[name] ?? []) {
+    const hit = all.filter((l) => re.test(l));
+    if (hit.length === 1) return hit[0];
+  }
+  // وإن لم يتبيّن: لا يُسمّى بالظنّ، فيُترك للاسم العامّ من `RULE_LABEL`
+  return all.length === 1 ? all[0] : null;
+}
+
 /** هل في أحكام الكلمة قلقلةٌ تُقاس؟ وهل هي كبرى (في آخرها)؟ */
 function qalqalaOf(tj: WordTajweed): { label: string; kubra: boolean } | null {
   const r = tj.rules.find((x) => /قَلْقَلَة/.test(x.label));
@@ -302,6 +350,7 @@ export function measureRules(
         rule: 'ghunna',
         label: gl,
         verdict,
+        state: ruleState(verdict),
         measured: Math.round(run.ms),
         expected: Math.round(expected),
         confidence: Math.round(run.confidence * 100) / 100,
@@ -330,6 +379,7 @@ export function measureRules(
         rule: 'qalqala',
         label: q.label,
         verdict,
+        state: ruleState(verdict),
         measured: Math.round(b.db * 10) / 10,
         expected: AC.QALQALA_CONFIRM_DB,
         confidence: Math.round(b.confidence * 100) / 100,
