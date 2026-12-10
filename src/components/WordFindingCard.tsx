@@ -39,7 +39,7 @@ export default function WordFindingCard({
           : 'border-line';
 
   return (
-    <div className={`rounded-2xl border bg-ink-900 shadow-panel ${ring} ${compact ? 'px-3 py-2.5' : 'px-4 py-3.5'}`}>
+    <div className={`rounded-[24px] border bg-ink-900 ${ring} ${compact ? 'px-3.5 py-3' : 'px-4 py-3.5'}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           {/* الكلمةُ بارزةً، ويُبرَز حرفُها المعنيُّ إن عُرف */}
@@ -157,7 +157,7 @@ function FindingRow({ f, primary = false }: { f: Finding; primary?: boolean }) {
  * الكلمةُ وقد أُبرز حرفُها المعنيّ. والموضعُ `at` يُعَدُّ على **الحروف**
  * لا على الرموز، فتُتخطّى الحركاتُ والعلامات عند العدّ.
  */
-function HighlightedWord({ word, letter, at }: { word: string; letter?: string; at: number | null }) {
+export function HighlightedWord({ word, letter, at, tone = 'gold' }: { word: string; letter?: string; at: number | null; tone?: 'gold' | 'err' }) {
   const chars = [...word];
   const isMark = (c: string) => /[ً-ٰٟۖ-ۭـ]/.test(c);
   let target = -1;
@@ -181,7 +181,15 @@ function HighlightedWord({ word, letter, at }: { word: string; letter?: string; 
   return (
     <>
       {chars.slice(0, target).join('')}
-      <span className="text-gold-500 underline decoration-gold-500/45 decoration-2 underline-offset-[6px]">{chars.slice(target, end).join('')}</span>
+      <span
+        className={
+          tone === 'err'
+            ? 'text-err border-b-[3px] border-current'
+            : 'text-gold-500 underline decoration-gold-500/45 decoration-2 underline-offset-[6px]'
+        }
+      >
+        {chars.slice(target, end).join('')}
+      </span>
       {chars.slice(end).join('')}
     </>
   );

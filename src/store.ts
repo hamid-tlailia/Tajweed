@@ -216,6 +216,12 @@ interface TahqiqStore {
   /** الحرفُ المطلوب تدريبُ مخرجه (يُفتح من شاشة تصحيح الأخطاء) */
   articulationLetter: string | null;
   setArticulationLetter: (c: string | null) => void;
+  /** فهرسُ الكلمة المطلوب فتحُ تصحيحها (يُضبط من صفوف شاشة النتيجة) */
+  errorFocus: number | null;
+  setErrorFocus: (i: number | null) => void;
+  /** بابُ الأكاديمية المطلوب فتحُه (يُضبط من شاشة «التعلّم») */
+  lessonChapter: string | null;
+  setLessonChapter: (id: string | null) => void;
   theme: ThemeMode;
   /** لغةُ الواجهة: العربية أصلًا والإنجليزية خيار */
   lang: Lang;
@@ -361,6 +367,8 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
   quranFontScale: 1,
   offlineMode: false,
   articulationLetter: null,
+  errorFocus: null,
+  lessonChapter: null,
   theme: 'day',
   lang: 'ar',
 
@@ -435,6 +443,8 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
     persistSettings(get);
   },
   setArticulationLetter: (articulationLetter) => set({ articulationLetter }),
+  setErrorFocus: (errorFocus) => set({ errorFocus }),
+  setLessonChapter: (lessonChapter) => set({ lessonChapter }),
   toggleFavorite: (id) => {
     const cur = get().favorites;
     set({ favorites: cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id] });

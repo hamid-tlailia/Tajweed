@@ -1,13 +1,15 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import type { SessionRecord } from '@/lib/types';
 import { PASS_SCORE } from '@/lib/types';
 import { useTahqiq } from '@/store';
-import { Bar, Card, Medallion, Panel, Ring, SectionTitle } from './ui';
+import { arabicDigits } from '@/lib/corpus';
+import { plainSurahName } from '@/lib/util';
+import { Medallion, ScreenHeader } from './ui';
 
 const DAY = 86400000;
-const DAY_AR = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const DAY_AR = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
 
 /**
  * تقاريرُ الأداء — من البيانات المحفوظة وحدها.
@@ -33,189 +35,180 @@ export default function ReportsPanel() {
   const total = data?.meta.numberOfAyahs ?? 0;
   const passedHere = data ? data.ayahs.filter((a) => recs[a.numberInSurah]?.passed).length : 0;
 
+  const header = (
+    <ScreenHeader title="تقارير أدائك" sub="من تمرينك أنت، فلا أرقام لم تصنعها" onBack={() => setActiveTab('more')} />
+  );
+
   if (!sessions.length) {
     return (
-      <Panel title="تقارير أدائك" subtitle="تُبنى من تمرينك، فتبدأ بأوّل تسميع">
-        <Card tone="brand" className="text-center">
-          <p className="font-brand text-[18px] font-bold text-brand-500">لا تمرينَ بعد</p>
-          <p className="mt-2 text-[12px] leading-relaxed text-slate-300">
-            سجّل تلاوةَ آيةٍ واحدة من تبويب <b className="text-brand-500">التمرين</b>، ثم عُد إلى هنا: تُحسب لك هذه
-            التقارير من تمرينك أنت — لا نعرض أرقامًا لم تصنعها.
+      <div className="fade-up">
+        {header}
+        <div className="card mx-auto flex max-w-[640px] flex-col items-center gap-2.5 p-6 text-center">
+          <p className="text-[17px] font-bold text-slate-100">لا تمرينَ بعد</p>
+          <p className="text-[13px] leading-relaxed text-slate-500">
+            سجّل تلاوةَ آيةٍ واحدة، ثم عُد إلى هنا: تُحسب لك هذه التقارير من تمرينك أنت.
           </p>
-        </Card>
-      </Panel>
+          <button type="button" className="btn mt-1 px-6" onClick={() => setActiveTab('recite')}>
+            ابدأ التلاوة
+          </button>
+        </div>
+      </div>
     );
   }
 
-  return (
-    <Panel
-      title="تقارير أدائك"
-      subtitle={`${r.count} جلسة تسميع · منذ ${new Date(r.first).toLocaleDateString('ar')}`}
-      className="fade-up"
-    >
-      {/* الإتقان العام */}
-      <div className="mb-5 flex flex-wrap items-center justify-center gap-5">
-        <Ring value={r.mastery} label="معدّل الإتقان" tone={r.mastery >= PASS_SCORE ? 'mint' : r.mastery >= 50 ? 'warn' : 'danger'} size={132} />
-        <div className="grid flex-1 grid-cols-2 gap-2.5" style={{ minWidth: 190 }}>
-          <Mini label="جلسات التسميع" value={r.count} />
-          <Mini label="آياتٌ اجتزتها" value={r.passedAyahs} />
-          <Mini label="أفضل درجة" value={`${r.best}%`} />
-          <Mini label="أيامُ التمرين" value={r.activeDays} />
-        </div>
-      </div>
+  const weekActive = r.week.filter((d) => d.n).length;
+  const stats: { k: string; v: ReactNode; accent?: boolean }[] = [
+    { k: 'معدّل الإتقان', v: `${arabicDigits(r.mastery)}٪`, accent: true },
+    { k: 'جلسات التسميع', v: arabicDigits(r.count) },
+    { k: 'آياتٌ اجتزتها', v: arabicDigits(r.passedAyahs) },
+    {
+      k: 'أيام التمرين',
+      v: (
+        <>
+          {arabicDigits(weekActive)} <span className="text-[13px] font-medium text-slate-500">من ٧</span>
+        </>
+      ),
+    },
+  ];
 
-      {/* تطوّر الأداء — سبعةُ أيام */}
-      <SectionTitle hint="متوسّطُ درجاتك في كل يوم من الأسبوع الماضي">تطوّر الأداء</SectionTitle>
-      <Card className="mb-5">
-        <div className="flex items-end justify-between gap-1.5" style={{ height: 132 }}>
-          {r.week.map((d) => (
-            <div key={d.key} className="flex min-w-0 flex-1 flex-col items-center justify-end gap-1.5">
-              {d.n ? (
-                <span className="font-brand text-[10px] font-semibold text-slate-300" dir="ltr">
-                  {d.avg}%
-                </span>
-              ) : null}
-              <div
-                className={`w-full rounded-t-lg transition-[height] duration-700 ${
-                  d.n ? (d.avg >= PASS_SCORE ? 'bg-brand-500' : 'bg-warn-500') : 'bg-ink-700'
-                }`}
-                style={{ height: d.n ? `${Math.max(6, (d.avg / 100) * 96)}px` : '4px' }}
-                title={d.n ? `${d.label}: ${d.avg}% من ${d.n} جلسة` : `${d.label}: لا تمرين`}
-              />
-              <span className="truncate text-[9.5px] text-slate-400">{d.label}</span>
+  return (
+    <div className="fade-up">
+      {header}
+      <div className="mx-auto flex max-w-[640px] flex-col gap-3.5">
+        <div className="grid grid-cols-2 gap-2">
+          {stats.map((c) => (
+            <div key={c.k} className="card flex flex-col gap-0.5 p-3.5">
+              <span className="text-[12px] text-slate-500">{c.k}</span>
+              <span className={`text-[26px] font-bold ${c.accent ? 'text-brand-500' : 'text-slate-100'}`}>{c.v}</span>
             </div>
           ))}
         </div>
-        <p className="mt-3 text-[10px] leading-relaxed text-slate-500">
-          العمودُ الفارغ يومٌ لم تتمرّن فيه. والأخضرُ بلغ حدّ الاجتياز ({PASS_SCORE}٪).
-        </p>
-      </Card>
 
-      {/* أكثر الأخطاء تكرارًا */}
-      <SectionTitle hint="أحكامٌ خرجت كلماتُها عن المقدار في تمرينك">أكثر ما يحتاج تدريبًا</SectionTitle>
-      {r.weak.length ? (
-        <ul className="mb-5 space-y-2">
-          {r.weak.map((w) => (
-            <li key={w.label}>
-              <Card className="py-3">
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="truncate font-quran text-[17px] text-slate-100">{w.label}</span>
-                  <span className="shrink-0 font-brand text-[11px] text-warn-300" dir="ltr">
-                    {w.miss}/{w.miss + w.ok}
-                  </span>
-                </div>
-                <Bar value={(100 * w.miss) / Math.max(1, w.miss + w.ok)} tone="warn" className="mt-2" />
-                <p className="mt-1.5 text-[10px] text-slate-400">
-                  خرجت عن المقدار {w.miss} مرّة من {w.miss + w.ok}.
-                </p>
-              </Card>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <Card tone="mint" className="mb-5">
-          <p className="text-[12px] leading-relaxed text-slate-200">لم يخرج حكمٌ عن المقدار في تمرينك بعد.</p>
-        </Card>
-      )}
-
-      {/* ما أتقنتَه */}
-      <SectionTitle hint="أحكامٌ جاءت كلماتُها في المقدار ولم تخرج عنه">أحكامٌ أتقنتَها</SectionTitle>
-      {r.strong.length ? (
-        <div className="mb-5 flex flex-wrap gap-2">
-          {r.strong.map((w) => (
-            <span
-              key={w.label}
-              className="inline-flex items-center gap-1.5 rounded-full border border-mint-500/45 bg-mint-500/10 px-3 py-1.5 text-[11px] text-mint-300"
-            >
-              <span aria-hidden>✓</span>
-              <span className="font-quran text-[14px]">{w.label}</span>
-              <span className="font-brand text-[10px] opacity-80" dir="ltr">
-                {w.ok}
-              </span>
-            </span>
-          ))}
-        </div>
-      ) : (
-        <Card className="mb-5">
-          <p className="text-[12px] leading-relaxed text-slate-300">لم يُتقَن حكمٌ بعد — تمرَّن أكثر ليظهر هنا.</p>
-        </Card>
-      )}
-
-      {/* تقدّمُ السورة المختارة */}
-      {data ? (
-        <>
-          <SectionTitle hint={`${passedHere} من ${total} آية اجتزتها في هذه السورة`}>تقدّم {data.meta.name}</SectionTitle>
-          {total > 0 && passedHere >= total ? (
-            <Card tone="mint" className="mb-3 text-center success-burst">
-              <p className="font-brand text-[18px] font-bold text-mint-300">أتممت السورة</p>
-              <p className="mt-1 text-[11px] text-slate-400">كلُّ آياتها اجتازت حدّ {PASS_SCORE}٪ — أحسنت.</p>
-            </Card>
-          ) : null}
-          <div className="mb-3 grid grid-cols-3 gap-2.5">
-            <Mini label="الآيات المُجتازة" value={`${passedHere}/${total}`} />
-            <Mini label="نسبة الإتمام" value={`${total ? Math.round((100 * passedHere) / total) : 0}%`} />
-            <Mini
-              label="متوسّط أفضل درجة"
-              value={(() => {
-                const att = data.ayahs.filter((a) => recs[a.numberInSurah]);
-                return att.length ? `${Math.round(att.reduce((n, a) => n + (recs[a.numberInSurah]?.bestScore ?? 0), 0) / att.length)}%` : '—';
-              })()}
-            />
+        {/* تطوّر الأداء: متوسّطُ كلّ يوم، وخطُّ حدّ الاجتياز */}
+        <div className="card flex flex-col gap-2.5 p-4">
+          <div className="flex items-center justify-between">
+            <span className="text-[15px] font-bold text-slate-100">تطوّر الأداء</span>
+            <span className="text-[12px] text-slate-500">متوسّط درجتك كلّ يوم</span>
           </div>
-          <Bar value={total ? (100 * passedHere) / total : 0} tone="mint" className="mb-3" />
-          <div className="flex flex-wrap gap-1.5">
-            {data.ayahs.map((a) => {
-              const rec = recs[a.numberInSurah];
+          <div className="relative flex h-[110px] items-end gap-2.5">
+            <span className="absolute inset-x-0 border-t border-dashed border-brand-600" style={{ bottom: `${PASS_SCORE}%` }} />
+            <span
+              className="absolute bg-ink-900 px-1 text-[10px] text-brand-600 ltr:right-0 rtl:left-0"
+              style={{ bottom: `${PASS_SCORE}%`, transform: 'translateY(50%)' }}
+            >
+              {arabicDigits(PASS_SCORE)} حدّ الاجتياز
+            </span>
+            {r.week.map((d, i) => (
+              <div
+                key={d.key}
+                className={`flex-1 rounded-lg ${!d.n ? 'seg' : i === 6 && d.avg >= PASS_SCORE ? 'bar-best' : d.avg >= PASS_SCORE ? 'bar-ok' : 'bar-low'}`}
+                style={{ height: d.n ? `${Math.max(4, d.avg)}%` : '3%' }}
+                title={d.n ? `${d.label}: ${d.avg}٪ من ${d.n} جلسة` : `${d.label}: لا تمرين`}
+                role="img"
+                aria-label={d.n ? `${d.label}: ${d.avg}٪` : `${d.label}: لا تمرين`}
+              />
+            ))}
+          </div>
+          <div className="flex justify-between text-[11px] text-slate-500">
+            {r.week.map((d, i) => (
+              <span key={d.key} className="flex-1 text-center">
+                {i === 6 ? 'اليوم' : d.label}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* أكثر ما يحتاج تدريبًا */}
+        <div className="card flex flex-col gap-3 p-4">
+          <span className="text-[15px] font-bold text-slate-100">أكثر ما يحتاج تدريبًا</span>
+          {r.weak.length ? (
+            r.weak.map((w) => {
+              const n = w.miss + w.ok;
               return (
-                <button
-                  key={a.numberInSurah}
-                  type="button"
-                  onClick={() => {
-                    setScope('ayah');
-                    selectAyah(a.numberInSurah);
-                    setActiveTab('recite');
-                  }}
-                  title={rec ? `أفضل درجة ${rec.bestScore}%` : 'لم تُقرأ بعد'}
-                  aria-label={`الآية ${a.numberInSurah}${rec?.passed ? ' — مجتازة' : ''}`}
-                  className={`rounded-xl p-0.5 transition ${
-                    a.numberInSurah === selectedAyah ? 'ring-2 ring-brand-400' : ''
-                  } ${rec?.passed ? 'opacity-100' : rec ? 'opacity-85' : 'opacity-55'}`}
-                >
-                  <Medallion n={a.numberInSurah} active={!!rec?.passed} />
+                <button key={w.label} type="button" onClick={() => setActiveTab('academy')} className="flex flex-col gap-1.5 text-start text-slate-100">
+                  <span className="flex justify-between gap-2 text-[14px]">
+                    <span className="font-semibold">{w.label}</span>
+                    <span className="text-[12px] text-slate-500">
+                      خرج {timesAr(w.miss)} من {arabicDigits(n)}
+                    </span>
+                  </span>
+                  <span className="block h-1.5 overflow-hidden rounded-full bg-ink-950">
+                    <span className="bar-err block h-full rounded-full" style={{ width: `${Math.round((100 * w.miss) / Math.max(1, n))}%` }} />
+                  </span>
                 </button>
               );
-            })}
-          </div>
-          <div className="mt-3 flex flex-wrap items-center gap-3 text-[10px] text-slate-500">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-sm bg-mint-500/80" /> مُجتازة
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-sm bg-warn-500/80" /> حاولتَ ولم تجتز
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-sm bg-ink-700" /> لم تُقرأ
-            </span>
-          </div>
-        </>
-      ) : null}
+            })
+          ) : (
+            <p className="m-0 text-[13px] text-slate-500">لم يخرج حكمٌ عن المقدار في تمرينك بعد.</p>
+          )}
+        </div>
 
-      <p className="mt-5 text-[10px] leading-relaxed text-slate-500">
-        كلُّ رقمٍ هنا محسوبٌ من تمرينك المحفوظ على جهازك — لا يُرفع شيءٌ منه إلى الإنترنت، ولا يُعرض رقمٌ لم تصنعه.
-      </p>
-    </Panel>
-  );
-}
-
-function Mini({ label, value }: { label: string; value: number | string }) {
-  return (
-    <div className="rounded-2xl border border-line bg-ink-850 px-3 py-2.5">
-      <div className="text-[10px] text-slate-400">{label}</div>
-      <div className="mt-1 font-brand text-[18px] font-bold leading-none text-brand-500" dir="ltr">
-        {value}
+        {/* ما وراء التصميم: الأحكامُ المتقنة وتقدّمُ السورة، مطويّة */}
+        <details className="group">
+          <summary className="cursor-pointer list-none text-center text-[12px] text-slate-500 underline underline-offset-4 [&::-webkit-details-marker]:hidden">
+            ما أتقنتَه، وتقدّمُ السورة المختارة
+          </summary>
+          <div className="mt-3 flex flex-col gap-3">
+            <div className="card flex flex-col gap-2 p-4">
+              <span className="text-[15px] font-bold text-slate-100">أحكامٌ أتقنتَها</span>
+              {r.strong.length ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {r.strong.map((w) => (
+                    <span key={w.label} className="chip tone-ok">
+                      ✓ {w.label} · {arabicDigits(w.ok)}
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <p className="m-0 text-[13px] text-slate-500">لم يُتقَن حكمٌ بعد — تمرَّن أكثر ليظهر هنا.</p>
+              )}
+            </div>
+            {data ? (
+              <div className="card flex flex-col gap-2.5 p-4">
+                <span className="flex justify-between gap-2">
+                  <span className="text-[15px] font-bold text-slate-100">تقدّم {plainSurahName(data.meta.name)}</span>
+                  <span className="text-[13px] font-semibold text-slate-300">
+                    {arabicDigits(passedHere)} من {arabicDigits(total)}
+                  </span>
+                </span>
+                <span className="seg block h-1.5 overflow-hidden rounded-full">
+                  <span className="block h-full rounded-full bg-brand-600" style={{ width: `${total ? Math.round((100 * passedHere) / total) : 0}%` }} />
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {data.ayahs.map((a) => {
+                    const rec = recs[a.numberInSurah];
+                    return (
+                      <button
+                        key={a.numberInSurah}
+                        type="button"
+                        onClick={() => {
+                          setScope('ayah');
+                          selectAyah(a.numberInSurah);
+                          setActiveTab('recite');
+                        }}
+                        title={rec ? `أفضل درجة ${rec.bestScore}%` : 'لم تُقرأ بعد'}
+                        aria-label={`الآية ${a.numberInSurah}${rec?.passed ? ' — مجتازة' : ''}`}
+                        className={`rounded-xl p-0.5 ${a.numberInSurah === selectedAyah ? 'ring-2 ring-brand-500' : ''} ${rec?.passed ? '' : rec ? 'opacity-85' : 'opacity-55'}`}
+                      >
+                        <Medallion n={a.numberInSurah} active={!!rec?.passed} />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </details>
       </div>
     </div>
   );
+}
+
+/** «مرّة» و«مرّتين» و«٣ مرّات» */
+function timesAr(n: number): string {
+  if (n === 1) return 'مرّة';
+  if (n === 2) return 'مرّتين';
+  return `${arabicDigits(n)} ${n <= 10 ? 'مرّات' : 'مرّةً'}`;
 }
 
 /* ---------------- الحساب ---------------- */

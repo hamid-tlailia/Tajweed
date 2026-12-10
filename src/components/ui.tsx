@@ -20,10 +20,10 @@ export function Panel({
   className?: string;
 }) {
   return (
-    <section className={`min-w-0 overflow-hidden rounded-3xl border border-line bg-ink-900 shadow-panel ${className}`}>
+    <section className={`min-w-0 overflow-hidden rounded-[24px] bg-ink-900 ${className}`}>
       <header className="px-5 pb-1 pt-5">
-        <h2 className="font-brand text-[17px] font-bold leading-snug text-slate-100">{title}</h2>
-        {subtitle ? <p className="mt-1 text-[12px] leading-relaxed text-slate-400">{subtitle}</p> : null}
+        <h2 className="text-[17px] font-bold leading-snug text-slate-100">{title}</h2>
+        {subtitle ? <p className="mt-1 text-[12px] leading-relaxed text-slate-500">{subtitle}</p> : null}
       </header>
       <div className="p-5 pt-4">{children}</div>
     </section>
@@ -97,13 +97,13 @@ type BtnVariant = 'primary' | 'ghost' | 'quiet' | 'danger';
 const btnBase =
   'inline-flex items-center justify-center gap-2 rounded-2xl font-semibold transition active:scale-[0.985] disabled:opacity-45 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950';
 const btnVariants: Record<BtnVariant, string> = {
-  primary: 'btn-primary bg-brand-500 text-white shadow-raise hover:bg-brand-600',
+  primary: 'btn-primary bg-brand-500 text-white hover:bg-brand-600',
   ghost: 'btn-ghost border border-transparent bg-brand-50 text-brand-500 hover:bg-brand-500/[0.14]',
-  quiet: 'btn-quiet border border-line bg-ink-900 text-slate-200 hover:bg-ink-800',
+  quiet: 'btn-quiet border border-ink-600 bg-ink-900 text-slate-100 hover:bg-ink-850',
   danger: 'border border-transparent bg-danger-500/10 text-danger-400 hover:bg-danger-500/[0.18]',
 };
 // الحجمُ المتوسّطُ ٤٨px فما فوق: هدفُ لمسٍ مريح
-const btnSizes = { sm: 'h-10 px-4 text-[12px]', md: 'h-12 px-5 text-[14px]', lg: 'h-14 px-6 text-[15px]' };
+const btnSizes = { sm: 'min-h-[40px] px-4 text-[13px]', md: 'min-h-[48px] px-5 text-[15px]', lg: 'min-h-[52px] px-6 text-[16px]' };
 
 /** زرُّ التطبيق الموحَّد — زمرّديٌّ مصمَتٌ في الأساسيّ */
 export function Button({
@@ -140,7 +140,7 @@ export function Card({
   as?: 'div' | 'li' | 'section' | 'article';
 } & HTMLAttributes<HTMLElement>) {
   const tones: Record<string, string> = {
-    plain: 'border-line bg-ink-900',
+    plain: 'border-transparent bg-ink-900',
     brand: 'border-transparent bg-brand-50',
     gold: 'border-gold-500/30 bg-gold-500/[0.08]',
     mint: 'border-transparent bg-mint-100',
@@ -148,7 +148,7 @@ export function Card({
     danger: 'border-danger-500/25 bg-danger-500/[0.07]',
   };
   return (
-    <As {...(rest as any)} className={`rounded-3xl border p-4 shadow-panel ${tones[tone]} ${className}`}>
+    <As {...(rest as any)} className={`rounded-[24px] border p-4 ${tones[tone]} ${className}`}>
       {children}
     </As>
   );
@@ -157,10 +157,10 @@ export function Card({
 /** عنوانُ قسمٍ داخل صفحة، بزخرفةٍ ذهبيّة خفيفة */
 export function SectionTitle({ children, hint, action }: { children: ReactNode; hint?: string; action?: ReactNode }) {
   return (
-    <div className="mb-3 flex items-end justify-between gap-3">
+    <div className="mb-2 flex items-end justify-between gap-3">
       <div className="min-w-0">
-        <h3 className="on-canvas font-brand text-[16px] font-bold leading-snug">{children}</h3>
-        {hint ? <p className="on-canvas-dim mt-1 text-[12px] leading-relaxed">{hint}</p> : null}
+        <h3 className="text-[15px] font-bold leading-snug text-slate-100">{children}</h3>
+        {hint ? <p className="mt-1 text-[12px] leading-relaxed text-slate-500">{hint}</p> : null}
       </div>
       {action}
     </div>
@@ -272,19 +272,19 @@ export function ListRow({
   const inner = (
     <>
       {icon ? (
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-50 font-quran text-[20px] leading-none text-brand-500">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 font-quran text-[20px] leading-none text-brand-500">
           {icon}
         </span>
       ) : null}
       <span className="min-w-0 flex-1 text-start">
-        <span className="block truncate text-[14px] font-semibold text-slate-100">{title}</span>
-        {sub ? <span className="mt-0.5 block truncate text-[12px] leading-snug text-slate-400">{sub}</span> : null}
+        <span className="block truncate text-[15px] font-semibold text-slate-100">{title}</span>
+        {sub ? <span className="mt-0.5 block truncate text-[12px] leading-snug text-slate-500">{sub}</span> : null}
       </span>
-      {left ?? <IconChevron className="h-4 w-4 shrink-0 text-slate-400" />}
+      {left ?? <IconChevron className="h-[18px] w-[18px] shrink-0 text-slate-600" />}
     </>
   );
-  const cls = `flex min-h-[64px] w-full items-center gap-3 rounded-3xl border border-line bg-ink-900 p-3 text-start shadow-panel transition duration-200 ${
-    onClick ? 'hover:border-brand-500/30 hover:bg-ink-850 active:scale-[0.99]' : ''
+  const cls = `flex min-h-[48px] w-full items-center gap-3 rounded-[24px] bg-ink-900 px-3.5 py-3 text-start transition duration-200 ${
+    onClick ? 'hover:bg-ink-850 active:scale-[0.99]' : ''
   } ${className}`;
   return onClick ? (
     <button type="button" onClick={onClick} className={cls}>
@@ -579,32 +579,49 @@ export function ScreenHeader({
   sub,
   onBack,
   action,
+  titleClass,
+  eyebrow,
 }: {
-  title: string;
-  sub?: string;
+  title: ReactNode;
+  sub?: ReactNode;
   onBack?: () => void;
   action?: ReactNode;
+  /** صنفٌ بديلٌ للعنوان (عنوانُ السورة بخطّ المصحف مثلًا) */
+  titleClass?: string;
+  /** سطرٌ صغيرٌ ملوَّنٌ فوق العنوان (باب الدرس ورقمه) */
+  eyebrow?: ReactNode;
 }) {
   const lang = useTahqiq((s) => s.lang);
-  return (
-    <div className="mb-5 pt-1">
-      <div className="mx-auto flex max-w-[640px] items-center gap-3">
-        {onBack ? (
-          <button
-            type="button"
-            onClick={onBack}
-            aria-label={lang === 'en' ? 'Back' : 'رجوع'}
-            className="screen-back flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-ink-900 text-slate-200 shadow-panel transition hover:bg-ink-800 active:scale-95"
-          >
-            <IconChevron className="h-5 w-5 rotate-180" />
-          </button>
-        ) : null}
+  // الشاشاتُ الرئيسة (بلا رجوع): عنوانٌ كبيرٌ ٢٨ بكسل كما في «المصحف» و«التعلّم» و«المزيد»
+  if (!onBack) {
+    return (
+      <div className="mx-auto mb-3.5 flex max-w-[640px] items-center gap-3 pt-2">
         <div className="min-w-0 flex-1">
-          <h1 className="on-canvas truncate font-brand text-[22px] font-bold leading-tight">{title}</h1>
-          {sub ? <p className="on-canvas-dim mt-0.5 truncate text-[12px]">{sub}</p> : null}
+          <h1 className={titleClass ?? 'm-0 truncate text-[28px] font-bold leading-tight text-slate-100'}>{title}</h1>
+          {sub ? <p className="mt-0.5 truncate text-[12px] text-slate-500">{sub}</p> : null}
         </div>
-        {action ? <div className="screen-action flex h-11 min-w-11 shrink-0 items-center justify-center">{action}</div> : null}
+        {action ? <div className="flex shrink-0 items-center">{action}</div> : null}
       </div>
+    );
+  }
+  return (
+    <div className="mx-auto mb-3.5 flex max-w-[640px] items-center gap-3">
+      <button
+        type="button"
+        onClick={onBack}
+        aria-label={lang === 'en' ? 'Back' : 'رجوع'}
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-ink-900 text-slate-100 transition active:scale-95"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden className="ltr:-scale-x-100">
+          <path d="m9 6 6 6-6 6" />
+        </svg>
+      </button>
+      <div className="flex min-w-0 flex-1 flex-col">
+        {eyebrow ? <span className="truncate text-[12px] font-semibold text-[#9F1239]">{eyebrow}</span> : null}
+        <h1 className={titleClass ?? 'm-0 truncate text-[20px] font-bold leading-snug text-slate-100'}>{title}</h1>
+        {sub ? <span className="truncate text-[12px] text-slate-500">{sub}</span> : null}
+      </div>
+      {action ? <div className="flex shrink-0 items-center">{action}</div> : null}
     </div>
   );
 }
@@ -654,11 +671,9 @@ export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boo
       aria-checked={on}
       aria-label={label}
       onClick={() => onChange(!on)}
-      className={`relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200 ${on ? 'bg-brand-500' : 'bg-ink-700'}`}
+      className={`flex h-8 w-[52px] shrink-0 items-center rounded-full p-[3px] transition-colors duration-200 ${on ? 'justify-end bg-brand-500' : 'justify-start bg-ink-600'}`}
     >
-      <span
-        className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all duration-200 ${on ? 'start-[22px]' : 'start-0.5'}`}
-      />
+      <span className="h-[26px] w-[26px] rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,.2)]" />
     </button>
   );
 }
@@ -666,7 +681,7 @@ export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boo
 /** قائمةٌ من الصفوف داخل بطاقةٍ واحدة بفواصلَ رفيعة */
 export function RowGroup({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`overflow-hidden rounded-2xl border border-line bg-ink-900 shadow-panel [&>*+*]:border-t [&>*+*]:border-line ${className}`}>
+    <div className={`overflow-hidden rounded-[24px] bg-ink-900 [&>*+*]:border-t [&>*+*]:border-ink-800 ${className}`}>
       {children}
     </div>
   );
@@ -685,15 +700,15 @@ export function Segmented<T extends string>({
   className?: string;
 }) {
   return (
-    <div role="tablist" className={`grid gap-1 rounded-2xl bg-ink-800 p-1 ${className}`} style={{ gridTemplateColumns: `repeat(${options.length},minmax(0,1fr))` }}>
+    <div role="tablist" className={`seg grid rounded-[14px] p-1 ${className}`} style={{ gridTemplateColumns: `repeat(${options.length},minmax(0,1fr))` }}>
       {options.map((o) => (
         <button
           key={o.id}
           role="tab"
           aria-selected={value === o.id}
           onClick={() => onChange(o.id)}
-          className={`min-h-[40px] rounded-xl px-2 py-2 text-[12.5px] font-semibold transition duration-200 ${
-            value === o.id ? 'bg-ink-900 text-brand-500 shadow-panel' : 'text-slate-400 hover:text-slate-200'
+          className={`h-10 rounded-[11px] px-2 text-[14px] font-semibold transition duration-200 ${
+            value === o.id ? 'bg-ink-900 text-slate-100 shadow-[0_1px_3px_rgba(0,0,0,.08)]' : 'text-slate-300 hover:text-slate-100'
           }`}
         >
           {o.label}

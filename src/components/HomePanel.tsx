@@ -1,89 +1,99 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { lessonCount, loadLessons } from '@/lib/lessons';
+import { useMemo } from 'react';
+import { arabicDigits } from '@/lib/corpus';
 import { PASS_SCORE } from '@/lib/types';
+import { plainSurahName } from '@/lib/util';
 import { useTahqiq } from '@/store';
-import { LuBell, LuBook, LuChart, LuGraduation, LuMic, LuPlay, LuStar, LuUser } from './icons';
-import { Card, Ring } from './ui';
+import { LuBook, LuChart, LuGraduation, LuMic, LuSettings } from './icons';
 
-const DAY_AR = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const DAY_AR = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
 const DAY_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-/** نصوصُ الشاشة باللغتين — ثابتةٌ في الشِّفرة */
+/** «منذ ساعتين»، «منذ ٣ أيام»… من فرق الزمن */
+function agoAr(ms: number): string {
+  const m = Math.max(1, Math.round(ms / 60000));
+  if (m < 60) return m === 1 ? 'منذ دقيقة' : m === 2 ? 'منذ دقيقتين' : `منذ ${arabicDigits(m)} ${m <= 10 ? 'دقائق' : 'دقيقة'}`;
+  const h = Math.round(m / 60);
+  if (h < 24) return h === 1 ? 'منذ ساعة' : h === 2 ? 'منذ ساعتين' : `منذ ${arabicDigits(h)} ${h <= 10 ? 'ساعات' : 'ساعة'}`;
+  const d = Math.round(h / 24);
+  return d === 1 ? 'منذ يوم' : d === 2 ? 'منذ يومين' : `منذ ${arabicDigits(d)} ${d <= 10 ? 'أيام' : 'يومًا'}`;
+}
+function agoEn(ms: number): string {
+  const m = Math.max(1, Math.round(ms / 60000));
+  if (m < 60) return `${m} min ago`;
+  const h = Math.round(m / 60);
+  if (h < 24) return `${h} hour${h === 1 ? '' : 's'} ago`;
+  const d = Math.round(h / 24);
+  return `${d} day${d === 1 ? '' : 's'} ago`;
+}
+
+/** نصوصُ الشاشة باللغتين، كما في «نور» */
 const L = {
   ar: {
     salam: 'السلام عليكم',
     welcome: 'أهلًا بك',
-    reports: 'تقاريرُ أدائك',
     settings: 'الإعدادات',
-    continue: 'تابع من حيث توقّفت',
-    wholeSurah: 'السورة كاملة',
-    ayah: (n: number) => `الآية ${n}`,
-    pickSurah: 'اختر السورة من المصحف',
-    listening: 'السماع جاهز على جهازك',
-    start: 'ابدأ التلاوة الآن',
     mastery: 'مستوى الإتقان العام',
     noPractice: 'لا تمرينَ بعد',
     firstRecite: 'سجّل أوّل تلاوةٍ ليُحسب لك',
-    great: 'ممتاز .. استمرّ في التقدّم',
-    good: 'جيّد .. وتمرينٌ أكثرُ يرفعه',
+    great: 'ممتاز، فاستمرّ في التقدّم',
+    good: 'جيّد، وتمرينٌ أكثرُ يرفعه',
     review: 'راجع ملاحظاتِ آخر تلاوة',
+    last: (name: string, ago: string) => `آخر تلاوة: ${name} · ${ago}`,
+    cont: (name: string, n: number | null) => `تابع: سورة ${name}${n == null ? ' كاملة' : ` · الآية ${arabicDigits(n)}`}`,
+    pickSurah: 'اختر السورة من المصحف',
     recite: 'التلاوة',
     tajweed: 'التجويد',
     memorize: 'التحفيظ',
-    reportsShort: 'التقارير',
+    reports: 'التقارير',
     today: 'جلسة اليوم',
-    todayValue: (a: number, m: number) => `${a} آية · ${m} دقيقة تقريبًا`,
-    notStarted: 'لم تبدأ بعد',
-    keepMemorizing: 'متابعة الحفظ',
-    week: 'نشاطُ الأسبوع',
+    aboutMin: (m: number) => (m <= 1 ? 'دقيقة تقريبًا' : m === 2 ? 'دقيقتان تقريبًا' : `${arabicDigits(m)} ${m <= 10 ? 'دقائق' : 'دقيقة'} تقريبًا`),
+    allDone: 'أتممتَها ✓',
+    surahLine: (name: string, n: number) => `سورة ${name} · ${arabicDigits(n)} ${n <= 10 ? 'آيات' : 'آية'}`,
+    ofN: (a: number, b: number) => `${arabicDigits(a)} من ${arabicDigits(b)}`,
+    week: 'نشاط الأسبوع',
     fullReport: 'التقرير الكامل',
-    sessions: 'جلسات',
-    passed: 'آياتٌ اجتزتها',
-    days: 'أيامُ تمرين',
-    noActivity: 'لا نشاطَ بعد — يُرسم هذا من تمرينك أنت، ولا نعرض أرقامًا لم تصنعها.',
-    barTitle: (d: string, avg: number, n: number) => `${d}: ${avg}% من ${n} جلسة`,
+    todayLabel: 'اليوم',
+    noActivity: 'يُرسم هذا من تمرينك أنت، ولا نعرض أرقامًا لم تصنعها.',
+    pct: (n: number) => `${arabicDigits(n)}٪`,
+    barTitle: (d: string, avg: number, n: number) => `${d}: ${arabicDigits(avg)}٪ من ${arabicDigits(n)} جلسة`,
     barEmpty: (d: string) => `${d}: لا تمرين`,
   },
   en: {
     salam: 'Assalamu alaikum',
     welcome: 'Welcome back',
-    reports: 'Your reports',
     settings: 'Settings',
-    continue: 'Continue where you left off',
-    wholeSurah: 'whole surah',
-    ayah: (n: number) => `ayah ${n}`,
-    pickSurah: 'Pick a surah from the Mushaf',
-    listening: 'Listening ready on your device',
-    start: 'Start reciting',
     mastery: 'Overall mastery',
     noPractice: 'No practice yet',
     firstRecite: 'Record your first recitation to see it',
-    great: 'Excellent, keep going',
-    good: 'Good, more practice will lift it',
+    great: 'Excellent. Keep going',
+    good: 'Good. More practice will lift it',
     review: 'Review the notes from your last recitation',
+    last: (name: string, ago: string) => `Last: ${name} · ${ago}`,
+    cont: (name: string, n: number | null) => `Continue: ${name}${n == null ? ' (whole surah)' : ` · verse ${n}`}`,
+    pickSurah: 'Pick a surah from the Mushaf',
     recite: 'Recite',
     tajweed: 'Tajweed',
     memorize: 'Memorize',
-    reportsShort: 'Reports',
+    reports: 'Reports',
     today: "Today's session",
-    todayValue: (a: number, m: number) => `${a} ayahs · about ${m} min`,
-    notStarted: 'Not started yet',
-    keepMemorizing: 'Keep memorizing',
+    aboutMin: (m: number) => `About ${Math.max(1, m)} min`,
+    allDone: 'Done ✓',
+    surahLine: (name: string, n: number) => `${name} · ${n} verses`,
+    ofN: (a: number, b: number) => `${a} of ${b}`,
     week: 'This week',
     fullReport: 'Full report',
-    sessions: 'Sessions',
-    passed: 'Ayahs passed',
-    days: 'Practice days',
-    noActivity: 'No activity yet. This chart is drawn only from your own practice.',
+    todayLabel: 'Today',
+    noActivity: 'Drawn only from your own practice.',
+    pct: (n: number) => `${n}%`,
     barTitle: (d: string, avg: number, n: number) => `${d}: ${avg}% over ${n} sessions`,
     barEmpty: (d: string) => `${d}: no practice`,
   },
 };
 
 /**
- * ٠١ — الصفحة الرئيسية.
+ * ٠١ — الرئيسية، كما رُسمت في «نور».
  *
  * كلُّ رقمٍ فيها محسوبٌ من تمرين المستعمل المحفوظ على جهازه (`sessions` و
  * `progress`). وما لم يُصنع بعدُ يُقال فيه ذلك ولا يُملأ برقمٍ من عندنا.
@@ -91,214 +101,185 @@ const L = {
 export default function HomePanel() {
   const go = useTahqiq((s) => s.setActiveTab);
   const data = useTahqiq((s) => s.surahCache[s.selectedSurahId] ?? null);
+  const selectedSurahId = useTahqiq((s) => s.selectedSurahId);
   const selectedAyah = useTahqiq((s) => s.selectedAyah);
   const scope = useTahqiq((s) => s.scope);
   const sessions = useTahqiq((s) => s.sessions);
   const progress = useTahqiq((s) => s.progress);
   const riwayah = useTahqiq((s) => s.riwayah);
-  const modelStatus = useTahqiq((s) => s.modelStatus);
   const lang = useTahqiq((s) => s.lang);
   const tx = L[lang];
-  const days = lang === 'en' ? DAY_EN : DAY_AR;
-  const [lessons, setLessons] = useState<number | null>(null);
-
-  useEffect(() => {
-    let alive = true;
-    void loadLessons().then((v) => alive && setLessons(lessonCount(v)));
-    return () => {
-      alive = false;
-    };
-  }, []);
+  const en = lang === 'en';
 
   const stat = useMemo(() => {
+    const days = en ? DAY_EN : DAY_AR;
     const n = sessions.length;
     const mastery = n ? Math.round(sessions.reduce((a, b) => a + b.score, 0) / n) : null;
+    const last = n ? sessions.reduce((a, b) => (b.at > a.at ? b : a)) : null;
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const todays = sessions.filter((s) => s.at >= today.getTime());
-    const ayahsToday = new Set(todays.map((s) => `${s.surahId}:${s.ayah}`)).size;
-    const minutesToday = Math.round(todays.length * 0.5);
     const week = Array.from({ length: 7 }, (_, i) => {
       const d = new Date(today.getTime() - (6 - i) * 86400000);
       const list = sessions.filter((s) => {
         const x = new Date(s.at);
         return x.getFullYear() === d.getFullYear() && x.getMonth() === d.getMonth() && x.getDate() === d.getDate();
       });
-      return { label: days[d.getDay()], n: list.length, avg: list.length ? Math.round(list.reduce((a, b) => a + b.score, 0) / list.length) : 0 };
+      return {
+        key: d.toDateString(),
+        label: days[d.getDay()],
+        n: list.length,
+        avg: list.length ? Math.round(list.reduce((a, b) => a + b.score, 0) / list.length) : 0,
+      };
     });
-    // الآياتُ المجتازة في كلّ السور
-    let passedAll = 0;
-    let knownAll = 0;
-    for (const [k, recs] of Object.entries(progress)) {
-      if (!k.endsWith(`:${riwayah}`)) continue;
-      for (const r of Object.values(recs)) {
-        knownAll++;
-        if (r.passed) passedAll++;
-      }
-    }
-    return { n, mastery, ayahsToday, minutesToday, week, passedAll, knownAll };
-  }, [sessions, progress, riwayah, days]);
+    return { n, mastery, last, week };
+  }, [sessions, en]);
+
+  // جلسة اليوم: السورةُ المختارة، وما اجتزتَ من آياتها
+  const total = data?.ayahs.length ?? 0;
+  const recs = progress[`${selectedSurahId}:${riwayah}`] ?? {};
+  const passedHere = data ? data.ayahs.filter((a) => recs[a.numberInSurah]?.passed).length : 0;
+  const remaining = Math.max(0, total - passedHere);
+  const name = data ? (en && data.meta.englishName ? data.meta.englishName : plainSurahName(data.meta.name)) : '';
+
+  const note =
+    stat.mastery == null ? tx.noPractice : stat.mastery >= 85 ? tx.great : stat.mastery >= PASS_SCORE ? tx.good : tx.review;
+  const ring = stat.mastery ?? 0;
+  const C = 2 * Math.PI * 34;
 
   const actions = [
-    { id: 'recite' as const, label: tx.recite, Icon: LuMic },
-    { id: 'academy' as const, label: tx.tajweed, Icon: LuGraduation, sub: lessons == null ? '' : `${lessons}` },
-    { id: 'memorize' as const, label: tx.memorize, Icon: LuStar },
-    { id: 'reports' as const, label: tx.reportsShort, Icon: LuChart },
+    { id: 'recite' as const, label: tx.recite, Icon: LuMic, tone: 'rule-ghunna' },
+    { id: 'learn' as const, label: tx.tajweed, Icon: LuGraduation, tone: 'rule-qalqala' },
+    { id: 'memorize' as const, label: tx.memorize, Icon: LuBook, tone: 'rule-ikhfa' },
+    { id: 'reports' as const, label: tx.reports, Icon: LuChart, tone: 'rule-idgham' },
   ];
 
-  const where = data
-    ? `${data.meta.name} — ${scope === 'surah' ? tx.wholeSurah : tx.ayah(selectedAyah)}`
-    : tx.pickSurah;
-  const masteryNote =
-    stat.mastery == null ? tx.firstRecite : stat.mastery >= 85 ? tx.great : stat.mastery >= PASS_SCORE ? tx.good : tx.review;
-
   return (
-    <div className="mx-auto max-w-[640px] space-y-4">
-      {/* الترحيب: على الأرضيّة نفسها، وزرّا التقارير والإعدادات دائريّان */}
-      <header className="flex items-center justify-between gap-3 pt-1">
-        <div className="min-w-0">
-          <p className="text-[13px] text-slate-400">{tx.salam}</p>
-          <h1 className="mt-0.5 font-brand text-[26px] font-bold leading-tight text-slate-100">{tx.welcome}</h1>
+    <div className="fade-up mx-auto flex max-w-[640px] flex-col gap-4">
+      {/* الترحيب */}
+      <header className="flex items-center justify-between gap-3">
+        <div className="flex flex-col gap-0.5">
+          <span className="text-[14px] text-slate-500">{tx.salam}</span>
+          <h1 className="m-0 text-[24px] font-bold text-slate-100">{tx.welcome}</h1>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            onClick={() => go('reports')}
-            aria-label={tx.reports}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-ink-900 text-slate-300 shadow-panel transition hover:bg-ink-800 active:scale-95"
-          >
-            <LuBell className="h-5 w-5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => go('settings')}
-            aria-label={tx.settings}
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-50 text-brand-500 transition hover:bg-brand-500/[0.14] active:scale-95"
-          >
-            <LuUser className="h-5 w-5" />
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => go('settings')}
+          aria-label={tx.settings}
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-ink-900 text-slate-100 transition active:scale-95"
+        >
+          <LuSettings className="h-[22px] w-[22px]" />
+        </button>
       </header>
 
-      {/* بطاقةُ المتابعة: زمرّديّةٌ داكنة، فيها موضعُ التلاوة وزرُّ البدء */}
-      <section className="relative overflow-hidden rounded-[28px] bg-brand-700 p-5 text-sand shadow-raise">
-        <span aria-hidden className="pointer-events-none absolute -end-10 -top-12 h-40 w-40 rounded-full bg-brand-500/50 blur-2xl" />
-        <span aria-hidden className="pointer-events-none absolute -bottom-16 -start-10 h-40 w-40 rounded-full bg-gold-500/15 blur-3xl" />
-        <div className="relative">
-          <p className="text-[12px] font-medium text-sand/70">{tx.continue}</p>
-          <p className="mt-1 truncate font-brand text-[19px] font-bold leading-snug">{where}</p>
-          {modelStatus === 'ready' ? (
-            <p className="mt-1.5 inline-flex items-center gap-1.5 text-[11.5px] text-sand-dim">
-              <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-sand-dim" />
-              {tx.listening}
-            </p>
-          ) : null}
-          <button
-            type="button"
-            onClick={() => go('recite')}
-            className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-white text-[14.5px] font-bold text-brand-500 transition hover:bg-brand-50 active:scale-[0.985]"
-          >
-            <LuPlay className="h-[18px] w-[18px]" /> {tx.start}
-          </button>
+      {/* بطاقة الإتقان والمتابعة: زمرّديّةٌ داكنة بحلقةٍ ذهبيّة */}
+      <section className="flex flex-col gap-4 rounded-[28px] bg-[#062E25] p-5 text-white">
+        <div className="flex items-center gap-4">
+          <div className="relative h-[84px] w-[84px] shrink-0" role="img" aria-label={`${tx.mastery}: ${tx.pct(ring)}`}>
+            <svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true">
+              <circle cx="42" cy="42" r="34" fill="none" stroke="#14513F" strokeWidth="8" />
+              {stat.mastery != null ? (
+                <circle
+                  cx="42"
+                  cy="42"
+                  r="34"
+                  fill="none"
+                  stroke="#F2C46B"
+                  strokeWidth="8"
+                  strokeLinecap="round"
+                  strokeDasharray={`${(C * ring) / 100} ${C}`}
+                  transform="rotate(-90 42 42)"
+                />
+              ) : null}
+            </svg>
+            <span className="font-en absolute inset-0 flex items-center justify-center text-[22px] font-bold" dir="ltr">
+              {stat.mastery == null ? '—' : `${ring}%`}
+            </span>
+          </div>
+          <div className="flex min-w-0 flex-col gap-1">
+            <span className="text-[13px] text-[#A7C7BC]">{tx.mastery}</span>
+            <span className="text-[18px] font-semibold leading-snug">{note}</span>
+            <span className="text-[13px] text-[#A7C7BC]">
+              {stat.last
+                ? tx.last(
+                    en ? stat.last.surahName : plainSurahName(stat.last.surahName),
+                    (en ? agoEn : agoAr)(Date.now() - stat.last.at),
+                  )
+                : tx.firstRecite}
+            </span>
+          </div>
         </div>
+        <button
+          type="button"
+          onClick={() => go(data ? 'mushaf' : 'surahs')}
+          className="btn w-full bg-[#F2C46B] text-[#062E25]"
+        >
+          {data ? tx.cont(name, scope === 'surah' ? null : selectedAyah) : tx.pickSurah}
+        </button>
       </section>
 
-      {/* إجراءاتٌ سريعة: مربّعاتٌ فاتحة بأيقونةٍ زمرّديّة */}
+      {/* إجراءاتٌ سريعة */}
       <div className="grid grid-cols-4 gap-2.5">
         {actions.map((a) => (
           <button
             key={a.id}
             type="button"
             onClick={() => go(a.id)}
-            className="flex min-h-[88px] flex-col items-center justify-center gap-2 rounded-3xl border border-line bg-ink-900 px-1 py-3 shadow-panel transition duration-200 hover:bg-ink-850 active:scale-[0.97]"
+            className="card flex flex-col items-center gap-2 px-1 py-3.5 text-[13px] font-semibold text-slate-100 transition active:scale-[0.97]"
           >
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-50 text-brand-500">
-              <a.Icon className="h-5 w-5" />
+            <span className={`flex h-[42px] w-[42px] items-center justify-center rounded-[14px] ${a.tone}`}>
+              <a.Icon className="h-[22px] w-[22px]" />
             </span>
-            <span className="text-[12px] font-semibold text-slate-200">{a.label}</span>
+            {a.label}
           </button>
         ))}
       </div>
 
-      {/* مستوى الإتقان العام */}
-      <Card className="flex items-center gap-4 p-5">
-        <Ring
-          value={stat.mastery ?? 0}
-          size={104}
-          tone={stat.mastery == null ? 'warn' : stat.mastery >= PASS_SCORE ? 'mint' : 'warn'}
-        />
-        <div className="min-w-0 flex-1">
-          <p className="text-[12.5px] font-medium text-slate-400">{tx.mastery}</p>
-          <p className="mt-1 text-[15px] font-bold leading-snug text-slate-100">
-            {stat.mastery == null ? tx.noPractice : masteryNote}
-          </p>
-          {stat.mastery == null ? <p className="mt-1 text-[12px] text-slate-400">{masteryNote}</p> : null}
-        </div>
-      </Card>
-
       {/* جلسة اليوم */}
-      <Card className="flex items-center gap-3.5">
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gold-500/15 text-gold-300">
-          <LuBook className="h-6 w-6" />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-[12px] text-slate-400">{tx.today}</p>
-          <p className="mt-0.5 text-[14px] font-semibold text-slate-100">
-            {stat.ayahsToday ? tx.todayValue(stat.ayahsToday, stat.minutesToday || 1) : tx.notStarted}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => go('memorize')}
-          className="min-h-[40px] shrink-0 rounded-xl bg-brand-50 px-3.5 py-2 text-[12px] font-semibold text-brand-500 transition hover:bg-brand-500/[0.14]"
-        >
-          {tx.keepMemorizing}
+      {data ? (
+        <button type="button" onClick={() => go('mushaf')} className="card flex flex-col gap-3 p-[18px] text-start">
+          <span className="flex w-full items-center justify-between gap-2">
+            <span className="text-[16px] font-bold text-slate-100">{tx.today}</span>
+            <span className="chip tone-ok">{remaining ? tx.aboutMin(remaining) : tx.allDone}</span>
+          </span>
+          <span className="flex w-full justify-between gap-2 text-[14px] text-slate-300">
+            <span>{tx.surahLine(name, total)}</span>
+            <span>{tx.ofN(passedHere, total)}</span>
+          </span>
+          <span className="seg block h-2 w-full overflow-hidden rounded-full">
+            <span className="block h-full rounded-full bg-brand-500" style={{ width: `${total ? (100 * passedHere) / total : 0}%` }} />
+          </span>
         </button>
-      </Card>
+      ) : null}
 
-      {/* إحصاءُ النشاط — من الجلسات المحفوظة */}
-      <Card>
-        <div className="mb-3 flex items-baseline justify-between">
-          <p className="text-[14px] font-bold text-slate-100">{tx.week}</p>
-          <button type="button" onClick={() => go('reports')} className="text-[12px] font-semibold text-brand-500">
+      {/* نشاط الأسبوع */}
+      <div className="card flex flex-col gap-3 p-[18px]">
+        <div className="flex items-center justify-between">
+          <span className="text-[16px] font-bold text-slate-100">{tx.week}</span>
+          <button type="button" onClick={() => go('reports')} className="text-[13px] font-semibold text-brand-500">
             {tx.fullReport}
           </button>
         </div>
-        {stat.n ? (
-          <>
-            <div className="flex items-end justify-between gap-1.5" style={{ height: 92 }}>
-              {stat.week.map((d, i) => (
-                <div key={i} className="flex min-w-0 flex-1 flex-col items-center justify-end gap-1">
-                  <div
-                    className={`w-full max-w-[28px] rounded-full transition-[height] duration-700 ${d.n ? (d.avg >= PASS_SCORE ? 'bg-brand-500' : 'bg-gold-500') : 'bg-ink-700'}`}
-                    style={{ height: d.n ? `${Math.max(8, (d.avg / 100) * 68)}px` : '6px' }}
-                    title={d.n ? tx.barTitle(d.label, d.avg, d.n) : tx.barEmpty(d.label)}
-                  />
-                  <span className="truncate text-[10px] text-slate-400">{d.label}</span>
-                </div>
-              ))}
-            </div>
-            <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-              <Mini label={tx.sessions} value={stat.n} />
-              <Mini label={tx.passed} value={stat.passedAll} />
-              <Mini label={tx.days} value={new Set(sessions.map((s) => new Date(s.at).toDateString())).size} />
-            </div>
-          </>
-        ) : (
-          <p className="py-3 text-center text-[12.5px] leading-relaxed text-slate-400">{tx.noActivity}</p>
-        )}
-      </Card>
-    </div>
-  );
-}
-
-function Mini({ label, value }: { label: string; value: number | string }) {
-  return (
-    <div className="rounded-2xl bg-ink-850 px-2 py-2.5">
-      <div className="font-brand text-[18px] font-bold leading-none text-brand-500" dir="ltr">
-        {value}
+        <div className="flex h-16 items-end justify-between gap-2">
+          {stat.week.map((d, i) => (
+            <div
+              key={d.key}
+              className={`flex-1 rounded-lg ${!d.n ? 'seg' : i === 6 ? 'bg-brand-500' : 'week-bar'}`}
+              style={{ height: d.n ? `${Math.max(12, d.avg)}%` : '8%' }}
+              title={d.n ? tx.barTitle(d.label, d.avg, d.n) : tx.barEmpty(d.label)}
+              role="img"
+              aria-label={d.n ? tx.barTitle(d.label, d.avg, d.n) : tx.barEmpty(d.label)}
+            />
+          ))}
+        </div>
+        <div className="flex justify-between text-[11px] text-slate-500">
+          {stat.week.map((d, i) => (
+            <span key={d.key} className={`flex-1 text-center ${i === 6 ? 'font-bold text-brand-500' : ''}`}>
+              {i === 6 ? tx.todayLabel : d.label}
+            </span>
+          ))}
+        </div>
+        {!stat.n ? <p className="m-0 text-center text-[12px] text-slate-500">{tx.noActivity}</p> : null}
       </div>
-      <div className="mt-1 text-[11px] text-slate-400">{label}</div>
     </div>
   );
 }

@@ -123,6 +123,8 @@ const config: Config = {
         ],
         brand: LOCAL_UI_STACK,
         sans: LOCAL_UI_STACK,
+        // الأرقامُ اللاتينيّة في دوائر الآيات والنِّسَب (Inter المحلّيّ) — كصنف «en» في التصميم
+        en: ['TahqiqLatin', ...LOCAL_UI_STACK],
       },
       boxShadow: {
         glow: '0 0 24px rgba(11,93,71,0.16)',

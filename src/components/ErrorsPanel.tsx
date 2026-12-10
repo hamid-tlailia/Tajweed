@@ -4,10 +4,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { addFeedback, hasFeedback, loadFeedback, type FeedbackRecord } from '@/lib/feedback';
 import { useTahqiq } from '@/store';
 import { useAyahAudio } from './ReciterListen';
-import { LuCheck, LuInfo, LuPause, LuPlay, LuRefresh, LuTarget, LuThumbDown, LuX } from './icons';
-import WordFindingCard from './WordFindingCard';
-import { wordFindings } from '@/lib/findings';
-import { Button, Card, ScreenHeader } from './ui';
+import { LuCheck } from './icons';
+import WordFindingCard, { HighlightedWord } from './WordFindingCard';
+import { wordFindings, type WordFinding } from '@/lib/findings';
+import { arabicDigits } from '@/lib/corpus';
+import type { AlignmentResult } from '@/lib/types';
+import { ruleFamily } from './RuleBadges';
+import { ScreenHeader } from './ui';
 
 /**
  * ٠٤ — تصحيح الأخطاء.
@@ -28,16 +31,26 @@ export default function ErrorsPanel() {
   const go = useTahqiq((s) => s.setActiveTab);
   const requestRerun = useTahqiq((s) => s.requestRerun);
   const setArticulationLetter = useTahqiq((s) => s.setArticulationLetter);
+  const errorFocus = useTahqiq((s) => s.errorFocus);
+  const setErrorFocus = useTahqiq((s) => s.setErrorFocus);
   const { play, stop, state, available } = useAyahAudio();
   const [i, setI] = useState(0);
 
   const errors = useMemo(() => (result ? wordFindings(result, 'error') : []), [result]);
 
+  /** الكلمةُ التي نُقر عليها في شاشة النتيجة تُفتح أوّلًا */
+  useEffect(() => {
+    if (errorFocus == null) return;
+    const at = errors.findIndex((f) => f.index === errorFocus);
+    if (at >= 0) setI(at);
+    setErrorFocus(null);
+  }, [errorFocus, errors, setErrorFocus]);
+
   if (!result) {
     return (
       <div className="fade-up">
         <ScreenHeader title="تصحيح الأخطاء" onBack={() => go('recite')} />
-        <p className="py-16 text-center text-[13px] text-slate-400">سجّل تلاوةً أولًا ليُعرض تصحيحُها.</p>
+        <div className="card mx-auto max-w-[640px] px-5 py-14 text-center text-[14px] text-slate-500">سجّل تلاوةً أولًا ليُعرض تصحيحُها.</div>
       </div>
     );
   }
@@ -45,22 +58,20 @@ export default function ErrorsPanel() {
   if (!errors.length) {
     return (
       <div className="fade-up">
-        <ScreenHeader title="تصحيح الأخطاء" sub={result.targetLabel} onBack={() => go('result')} />
-        <div className="mx-auto max-w-[640px]">
-          <Card tone="mint" className="text-center">
-            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-mint-400 text-sand">
-              <LuCheck className="h-7 w-7" />
-            </span>
-            <p className="mt-3 font-brand text-[18px] font-bold text-mint-300">لا خطأَ مقيسًا في هذه التلاوة</p>
-            <p className="mt-2 text-[12px] leading-relaxed text-slate-300">
-              {result.harakat?.skipped
-                ? 'غير أنّ حروفك لم تُفحص في هذه التلاوة — انظر تفصيلَ ذلك في تقرير الجلسة.'
-                : 'فُحصت حروفُك وحركاتُك وأزمنتُك فلم يخرج موضعٌ عن مقداره.'}
-            </p>
-            <Button variant="ghost" size="sm" className="mt-3" onClick={() => go('result')}>
-              تقرير الجلسة
-            </Button>
-          </Card>
+        <ScreenHeader title="تصحيح الأخطاء" onBack={() => go('result')} />
+        <div className="card mx-auto flex max-w-[640px] flex-col items-center gap-2.5 p-6 text-center">
+          <span className="tone-ok flex h-14 w-14 items-center justify-center rounded-full">
+            <LuCheck className="h-7 w-7" />
+          </span>
+          <p className="text-[17px] font-bold text-slate-100">لا خطأَ مقيسًا في هذه التلاوة</p>
+          <p className="text-[13px] leading-relaxed text-slate-500">
+            {result.harakat?.skipped
+              ? 'غير أنّ حروفك لم تُفحص في هذه التلاوة — انظر تفصيلَ ذلك في شاشة النتيجة.'
+              : 'فُحصت حروفُك وحركاتُك وأزمنتُك فلم يخرج موضعٌ عن مقداره.'}
+          </p>
+          <button type="button" className="btn mt-2 px-6" onClick={() => go('result')}>
+            إلى النتيجة
+          </button>
         </div>
       </div>
     );
@@ -68,114 +79,206 @@ export default function ErrorsPanel() {
 
   const e = errors[Math.min(i, errors.length - 1)];
 
+  const fam = ruleFamily(e.primary.label) ?? (e.primary.kind === 'madd' ? 'madd' : null);
+  const meter = meterOf(result, e);
+  const explain = explanationOf(result, e);
+  const isLetter = e.primary.kind === 'letter' || e.primary.kind === 'harakah';
+  const lessonLabel =
+    fam === 'madd' ? 'درس المدود' : fam === 'ghunna' || fam === 'ikhfa' || fam === 'idgham' ? 'درس الغُنّة والنون' : fam === 'qalqala' ? 'درس القلقلة' : 'أكاديمية التجويد';
+
   return (
     <div className="fade-up">
       <ScreenHeader
         title="تصحيح الأخطاء"
-        sub={`الكلمة ${i + 1} من ${errors.length} · ${result.targetLabel}`}
         onBack={() => go('result')}
-        action={
-          <button type="button" onClick={() => go('result')} aria-label="إغلاق" className="text-sand/80 transition hover:text-sand">
-            <LuX className="h-5 w-5" />
-          </button>
-        }
+        action={<span className="chip tone-gray">{arabicDigits(i + 1)} من {arabicDigits(errors.length)}</span>}
       />
 
-      <div className="mx-auto max-w-[640px] space-y-3">
-        {/* بطاقةُ الكلمة: ما وقع فيها كلُّه في موضعٍ واحد */}
-        <WordFindingCard f={e}>
-          <div className="mt-3 grid gap-2 sm:grid-cols-2">
-            {/* النطقُ الصحيح — بصوت القارئ المعتمد */}
-            <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-ink-850 px-3 py-2.5">
-              <span className="text-[11.5px] font-semibold text-slate-300">النطقُ الصحيح</span>
-              <button
-                type="button"
-                onClick={state === 'playing' ? stop : play}
-                disabled={!available}
-                aria-label="اسمع النطق الصحيح"
-                className="flex h-9 items-center gap-2 rounded-xl bg-mint-500 px-3 text-[11.5px] font-semibold text-sand transition hover:bg-mint-600 disabled:opacity-45"
-              >
-                {state === 'playing' ? <LuPause className="h-4 w-4" /> : <LuPlay className="h-4 w-4" />}
-                {available ? 'بصوت القارئ' : 'غيرُ متاح'}
-              </button>
+      <div className="mx-auto flex max-w-[640px] flex-col gap-3">
+        {/* بطاقةُ الكلمة: اسمُ الحكم، والكلمةُ وقد أُبرز موضعُ الخطأ، ثمّ مقدارُك والمطلوب */}
+        <div className="card flex flex-col items-center gap-2.5 p-5">
+          <span className={`chip ${fam ? `rule-${fam}` : 'tone-err'}`}>{e.primary.label}</span>
+          <span className="font-quran text-[46px] leading-[1.8] text-slate-100">
+            <HighlightedWord word={e.word} letter={e.primary.letter} at={e.primary.at ?? null} tone="err" />
+          </span>
+          {meter ? (
+            <div className="flex w-full flex-col gap-2.5">
+              <div className="flex justify-between text-[13px]">
+                <span className="text-slate-300">{meter.mineLabel}</span>
+                <span className="text-err font-bold">{meter.mineText}</span>
+              </div>
+              <div className="grid grid-cols-6 gap-1.5" aria-hidden>
+                {Array.from({ length: 6 }, (_, k) => (
+                  <span
+                    key={k}
+                    className={`h-3 rounded-md ${k < meter.filled ? 'bar-err' : 'bg-ink-900 outline-dashed outline-2 -outline-offset-2 outline-[#C2410C] [.theme-night_&]:outline-[#fb923c]'}`}
+                  />
+                ))}
+              </div>
+              <div className="flex justify-between text-[13px]">
+                <span className="text-slate-300">المطلوب</span>
+                <span className="font-bold text-brand-600">{meter.needText}</span>
+              </div>
             </div>
+          ) : (
+            <p className="text-center text-[13px] leading-relaxed text-slate-300">
+              {e.primary.heard ? (
+                <>
+                  سُمع منك <span className="font-quran text-err text-[20px]">{e.primary.heard}</span>
+                </>
+              ) : (
+                e.primary.what
+              )}
+            </p>
+          )}
+        </div>
 
-            {/* نطقُك أنت — المقطعُ نفسُه من تسجيلك بحدوده المقيسة */}
-            <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-ink-850 px-3 py-2.5">
-              <span className="min-w-0 text-[11.5px] font-semibold text-slate-300">نطقُك</span>
-              <SelfClip url={result.audioUrl ?? undefined} startMs={e.startMs} endMs={e.endMs} />
-            </div>
-          </div>
-        </WordFindingCard>
+        {/* النطقُ الصحيح ونطقُك أنت */}
+        <div className="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onClick={state === 'playing' ? stop : play}
+            disabled={!available}
+            aria-label="اسمع النطق الصحيح"
+            className={`card flex flex-col items-start gap-1.5 p-3.5 text-start text-slate-100 disabled:opacity-50 ${state === 'playing' ? 'outline outline-2 outline-brand-500' : ''}`}
+          >
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-700 text-white [.theme-night_&]:bg-brand-500 [.theme-night_&]:text-ink-950">
+              <PlayGlyph playing={state === 'playing'} />
+            </span>
+            <span className="text-[14px] font-semibold">النطق الصحيح</span>
+            <span className="text-[12px] text-slate-500">{!available ? 'غيرُ متاح الآن' : state === 'playing' ? 'يُسمَع الآن…' : 'بصوت القارئ المعتمد'}</span>
+          </button>
+          <SelfClip url={result.audioUrl ?? undefined} startMs={e.startMs} endMs={e.endMs} />
+        </div>
 
-        {/* بلاغُ المستعمل: هذا ليس خطأً — يُحفظ على الجهاز ولا يُغيّر الحكم تلقائيًّا */}
-        <FeedbackRow result={result} e={{ index: e.index, word: e.word, title: e.primary.label }} />
+        {/* الشرح */}
+        <div className="card p-4 text-[14px] leading-[1.8] text-slate-200">
+          {explain}
+          {e.secondary.length ? (
+            <p className="mt-2 text-[12px] text-slate-500">
+              وفي الكلمة أيضًا: {e.secondary.map((x) => x.label).join('، ')}
+            </p>
+          ) : null}
+        </div>
+
+        <div className="flex gap-2.5">
+          <button
+            type="button"
+            className="btn flex-1 border border-ink-600 !bg-ink-900 !text-slate-100"
+            onClick={() => {
+              if (isLetter && e.primary.letter) {
+                setArticulationLetter(e.primary.letter);
+                go('articulation');
+              } else go('academy');
+            }}
+          >
+            {isLetter && e.primary.letter ? `مخرج «${e.primary.letter}»` : lessonLabel}
+          </button>
+          <button
+            type="button"
+            className="btn flex-1"
+            onClick={() => {
+              requestRerun();
+              go('recite');
+            }}
+          >
+            أعد الآية
+          </button>
+        </div>
 
         {/* التنقّل بين الأخطاء */}
         {errors.length > 1 ? (
           <div className="flex items-center justify-between gap-2">
-            <Button variant="quiet" size="sm" onClick={() => setI((v) => Math.max(0, v - 1))} disabled={i === 0}>
+            <button type="button" className="seg h-10 rounded-[11px] px-4 text-[14px] font-semibold text-slate-300 disabled:opacity-40" onClick={() => setI((v) => Math.max(0, v - 1))} disabled={i === 0}>
               السابق
-            </Button>
-            <span className="font-brand text-[11px] text-slate-400" dir="ltr">
-              {i + 1} / {errors.length}
-            </span>
-            <Button variant="quiet" size="sm" onClick={() => setI((v) => Math.min(errors.length - 1, v + 1))} disabled={i >= errors.length - 1}>
+            </button>
+            <button
+              type="button"
+              className="seg h-10 rounded-[11px] px-4 text-[14px] font-semibold text-slate-300 disabled:opacity-40"
+              onClick={() => setI((v) => Math.min(errors.length - 1, v + 1))}
+              disabled={i >= errors.length - 1}
+            >
               التالي
-            </Button>
+            </button>
           </div>
         ) : null}
 
-        <Button
-          size="lg"
-          className="w-full"
-          onClick={() => {
-            requestRerun();
-            go('recite');
-          }}
-        >
-          <LuRefresh className="h-[18px] w-[18px]" /> إعادة المحاولة
-        </Button>
+        {/* بلاغُ المستعمل: هذا ليس خطأً — يُحفظ على الجهاز ولا يُغيّر الحكم تلقائيًّا */}
+        <FeedbackRow result={result} e={{ index: e.index, word: e.word, title: e.primary.label }} />
 
-        {e.primary.letter ? (
-          <Button
-            variant="ghost"
-            size="lg"
-            className="w-full"
-            onClick={() => {
-              setArticulationLetter(e.primary.letter!);
-              go('articulation');
-            }}
-          >
-            <LuTarget className="h-[18px] w-[18px]" /> تدريبٌ مكثَّف على «{e.primary.letter}»
-          </Button>
-        ) : null}
-
-        <p className="on-canvas-dim flex items-start gap-2 px-1 text-[10.5px] leading-relaxed">
-          <LuInfo className="mt-0.5 h-4 w-4 shrink-0" />
-          كلُّ خطأٍ هنا مقيسٌ في صوتك: الحروفُ والحركات بنموذج التجويد، والمدودُ والأحكام بزمن الكلمة مقابلَ
-          أوجهها الجائزة في مرتبتك. ولا يُعرض خطأٌ لم يُقَس.
-        </p>
+        {/* تفصيلُ القياس كاملًا، مطويًّا */}
+        <details className="group">
+          <summary className="cursor-pointer list-none text-center text-[12px] text-slate-500 underline underline-offset-4 [&::-webkit-details-marker]:hidden">
+            تفصيلُ القياس ومصدرُه
+          </summary>
+          <div className="mt-2">
+            <WordFindingCard f={e} compact />
+          </div>
+        </details>
       </div>
     </div>
   );
 }
 
+/** زرُّ التشغيل كما في التصميم: مثلّثٌ ممتلئ، أو علامةُ إيقاف */
+function PlayGlyph({ playing }: { playing: boolean }) {
+  return playing ? (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <rect x="6" y="5" width="4" height="14" rx="1" />
+      <rect x="14" y="5" width="4" height="14" rx="1" />
+    </svg>
+  ) : (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden className="ltr:-scale-x-100">
+      <path d="M8 5v14l11-7z" />
+    </svg>
+  );
+}
+
+const secs = (ms: number) => `${arabicDigits((ms / 1000).toFixed(2)).replace('.', '٫')} ث`;
+
+/**
+ * مقدارُك والمطلوب، من القياس نفسِه: الحكمُ المقيسُ على رمزه أوّلًا (مدٌّ
+ * أو غُنّة)، وإلّا زمنُ الكلمة مقابلَ نافذة أوجهها. ولا تُعرض حركاتٌ لم
+ * تُقَس: المحرّكُ يقيس بالثانية، فيُعرض بالثانية، والخاناتُ الستُّ نسبةٌ
+ * إلى المطلوب لا عددُ حركات.
+ */
+function meterOf(result: AlignmentResult, e: WordFinding) {
+  const rc = (result.ruleChecks ?? []).find(
+    (r) => r.index === e.index && r.state === 'error' && (r.rule === 'madd' || r.rule === 'ghunna') && r.expected > 0,
+  );
+  let mine = 0;
+  let need = 0;
+  if (rc) {
+    mine = rc.measured;
+    need = rc.expected;
+  } else {
+    const w = result.words[e.index];
+    if (!w || !w.tajweed || (w.status !== 'short' && w.status !== 'long')) return null;
+    mine = w.endMs - w.startMs;
+    need = w.status === 'short' ? w.tajweed.minMs : w.tajweed.maxMs;
+  }
+  if (!(need > 0) || !(mine >= 0)) return null;
+  const filled = Math.max(0, Math.min(6, Math.round((6 * mine) / need)));
+  return {
+    mineLabel: rc ? (rc.rule === 'madd' ? 'مقدارُ مدّك' : 'مقدارُ غُنّتك') : 'زمنُ الكلمة منك',
+    mineText: secs(mine),
+    needText: secs(need),
+    filled,
+  };
+}
+
+/** الشرحُ: شرحُ الحكم الموثَّق على الكلمة إن وُجد، ثمّ ما وقع وكيف يُصحَّح */
+function explanationOf(result: AlignmentResult, e: WordFinding): string {
+  const w = result.words[e.index];
+  const fam = ruleFamily(e.primary.label);
+  const note = fam ? w?.tajweed?.rules?.find((r) => r.note && ruleFamily(r.label) === fam)?.note : undefined;
+  const parts = [note, e.primary.what, e.primary.fix && e.primary.fix !== e.primary.what ? e.primary.fix : undefined].filter(Boolean);
+  return [...new Set(parts)].join(' ');
+}
+
 /* ------------------------------------------------------------------ */
 /* عناصرُ الشاشة                                                       */
 /* ------------------------------------------------------------------ */
-
-function Row({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
-  return (
-    <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-ink-850 px-3 py-2.5">
-      <span className="flex items-center gap-2 text-[11.5px] font-semibold text-slate-300">
-        {icon}
-        {label}
-      </span>
-      <span className="text-[12.5px] font-semibold text-slate-100">{value}</span>
-    </div>
-  );
-}
 
 /**
  * سماعُ نطقِك أنت لهذه الكلمة — المقطعُ نفسُه من تسجيلك بحدوده المقيسة من
@@ -194,9 +297,7 @@ function SelfClip({ url, startMs, endMs }: { url?: string; startMs: number; endM
   };
   useEffect(() => () => stop(), []);
 
-  if (!url || endMs <= startMs) {
-    return <span className="text-[10.5px] text-slate-400">لم يُحفظ المقطع</span>;
-  }
+  const ok = !!url && endMs > startMs;
 
   const playSlice = () => {
     const el = ref.current;
@@ -209,15 +310,19 @@ function SelfClip({ url, startMs, endMs }: { url?: string; startMs: number; endM
 
   return (
     <>
-      <audio ref={ref} src={url} preload="auto" className="hidden" onEnded={() => setOn(false)} />
+      {ok ? <audio ref={ref} src={url} preload="auto" className="hidden" onEnded={() => setOn(false)} /> : null}
       <button
         type="button"
         onClick={on ? stop : playSlice}
+        disabled={!ok}
         aria-label="اسمع نطقك لهذه الكلمة"
-        className="flex h-9 items-center gap-2 rounded-xl border border-brand-500/45 bg-brand-500/[0.08] px-3 text-[11.5px] font-semibold text-brand-500 transition hover:bg-brand-500/[0.16]"
+        className={`card flex flex-col items-start gap-1.5 p-3.5 text-start text-slate-100 disabled:opacity-50 ${on ? 'outline outline-2 outline-brand-500' : ''}`}
       >
-        {on ? <LuPause className="h-4 w-4" /> : <LuPlay className="h-4 w-4" />}
-        من تسجيلك
+        <span className="bg-err flex h-10 w-10 items-center justify-center rounded-full text-white">
+          <PlayGlyph playing={on} />
+        </span>
+        <span className="text-[14px] font-semibold">نطقُك أنت</span>
+        <span className="text-[12px] text-slate-500">{!ok ? 'لم يُحفظ المقطع' : on ? 'يُسمَع الآن…' : 'من تسجيلك'}</span>
       </button>
     </>
   );
@@ -264,7 +369,7 @@ function FeedbackRow({
 
   if (already) {
     return (
-      <p className="flex items-center justify-center gap-2 rounded-2xl border border-line bg-ink-850 px-3 py-2.5 text-[11px] text-slate-400">
+      <p className="flex items-center justify-center gap-2 rounded-[14px] bg-ink-900 px-3 py-2.5 text-[12px] text-slate-500">
         <LuCheck className="h-4 w-4 text-mint-500" /> سُجِّل بلاغُك على هذا الموضع — يُراجَع ولا يُغيّر الحكمَ تلقائيًّا.
       </p>
     );
@@ -275,15 +380,15 @@ function FeedbackRow({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex w-full items-center justify-center gap-2 rounded-2xl border border-line bg-ink-850 px-3 py-2.5 text-[11.5px] font-semibold text-slate-300 transition hover:bg-ink-800"
+        className="min-h-11 w-full text-[13px] font-medium text-slate-300 underline underline-offset-4"
       >
-        <LuThumbDown className="h-4 w-4" /> أرى أنّ هذا الحكم غيرُ صحيح
+        أرى أنّ هذا الحكم غيرُ صحيح
       </button>
     );
   }
 
   return (
-    <div className="rounded-2xl border border-line bg-ink-850 p-3.5">
+    <div className="card p-4">
       <p className="text-[11.5px] leading-relaxed text-slate-300">
         بلاغُك يُحفظ على جهازك وحده: موضعُ الكلمة وحكمُ المحرّك لا غير — بلا صوتٍ ولا رفعٍ إلى الشبكة. ولا يُعدّ
         تصحيحًا مُثبتًا حتى يُراجَع.
