@@ -74,7 +74,7 @@ export default function ModelPanel() {
                 type="button"
                 onClick={() => setTempo(id)}
                 className={`rounded-xl border p-2.5 text-start transition ${
-                  sel ? 'border-brand-500/70 bg-brand-500/10 shadow-[0_0_14px_rgba(15,95,67,0.14)]' : 'border-line bg-ink-850/60 hover:border-brand-600/40'
+                  sel ? 'border-brand-500/70 bg-brand-500/10 shadow-[0_0_14px_rgba(11,93,71,0.14)]' : 'border-line bg-ink-850/60 hover:border-brand-600/40'
                 }`}
               >
                 <span className={`block text-sm font-semibold ${sel ? 'text-brand-200' : 'text-slate-200'}`}>{meta.label}</span>
@@ -111,7 +111,7 @@ export default function ModelPanel() {
               onClick={() => setModelSize(sz.id)}
               className={`rounded-xl border p-3 text-start transition ${
                 sel
-                  ? 'border-brand-500/70 bg-brand-500/10 shadow-[0_0_14px_rgba(15,95,67,0.14)]'
+                  ? 'border-brand-500/70 bg-brand-500/10 shadow-[0_0_14px_rgba(11,93,71,0.14)]'
                   : 'border-line bg-ink-850/60 hover:border-brand-600/40'
               }`}
             >
@@ -140,7 +140,7 @@ export default function ModelPanel() {
                 onClick={() => setTau(t.value)}
                 aria-pressed={sel}
                 className={`rounded-xl border p-2.5 text-start transition ${
-                  sel ? 'border-brand-500/70 bg-brand-500/10 shadow-[0_0_14px_rgba(15,95,67,0.14)]' : 'border-line bg-ink-850/60 hover:border-brand-600/40'
+                  sel ? 'border-brand-500/70 bg-brand-500/10 shadow-[0_0_14px_rgba(11,93,71,0.14)]' : 'border-line bg-ink-850/60 hover:border-brand-600/40'
                 }`}
               >
                 <span className={`block text-sm font-semibold ${sel ? 'text-brand-200' : 'text-slate-200'}`}>{t.label}</span>

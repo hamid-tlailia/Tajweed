@@ -37,7 +37,7 @@ export default function ReportsPanel() {
     return (
       <Panel title="تقارير أدائك" subtitle="تُبنى من تمرينك، فتبدأ بأوّل تسميع">
         <Card tone="brand" className="text-center">
-          <p className="font-quran text-[20px] text-brand-500">لا تمرينَ بعد</p>
+          <p className="font-brand text-[18px] font-bold text-brand-500">لا تمرينَ بعد</p>
           <p className="mt-2 text-[12px] leading-relaxed text-slate-300">
             سجّل تلاوةَ آيةٍ واحدة من تبويب <b className="text-brand-500">التمرين</b>، ثم عُد إلى هنا: تُحسب لك هذه
             التقارير من تمرينك أنت — لا نعرض أرقامًا لم تصنعها.
@@ -147,7 +147,7 @@ export default function ReportsPanel() {
           <SectionTitle hint={`${passedHere} من ${total} آية اجتزتها في هذه السورة`}>تقدّم {data.meta.name}</SectionTitle>
           {total > 0 && passedHere >= total ? (
             <Card tone="mint" className="mb-3 text-center success-burst">
-              <p className="font-quran text-[20px] text-mint-300">أتممت السورة</p>
+              <p className="font-brand text-[18px] font-bold text-mint-300">أتممت السورة</p>
               <p className="mt-1 text-[11px] text-slate-400">كلُّ آياتها اجتازت حدّ {PASS_SCORE}٪ — أحسنت.</p>
             </Card>
           ) : null}

@@ -65,9 +65,9 @@ function drawLive(c: HTMLCanvasElement, td: Float32Array) {
   ctx.lineTo(w, h / 2);
   ctx.stroke();
   const grad = ctx.createLinearGradient(0, 0, w, 0);
-  grad.addColorStop(0, 'rgba(16,185,129,0.9)');
-  grad.addColorStop(0.5, 'rgba(15,95,67,0.95)');
-  grad.addColorStop(1, 'rgba(16,185,129,0.9)');
+  grad.addColorStop(0, 'rgba(14,122,85,0.9)');
+  grad.addColorStop(0.5, 'rgba(11,93,71,0.95)');
+  grad.addColorStop(1, 'rgba(14,122,85,0.9)');
   ctx.strokeStyle = grad;
   ctx.lineWidth = 1.6;
   ctx.beginPath();

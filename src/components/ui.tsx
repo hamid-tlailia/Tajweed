@@ -2,7 +2,7 @@
 
 import { useTahqiq } from '@/store';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from 'react';
 import type { WordStatus } from '@/lib/types';
 
@@ -21,13 +21,11 @@ export function Panel({
 }) {
   return (
     <section className={`min-w-0 overflow-hidden rounded-3xl border border-line bg-ink-900 shadow-panel ${className}`}>
-      <header className="relative border-b border-line bg-brand-500/[0.05] px-5 py-4">
-        {/* شريطٌ ذهبيٌّ رفيع: زخرفةٌ بلا مبالغة */}
-        <span aria-hidden className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-l from-transparent via-gold-500/60 to-transparent" />
-        <h2 className="font-quran text-[21px] leading-none text-brand-500">{title}</h2>
-        {subtitle ? <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400">{subtitle}</p> : null}
+      <header className="px-5 pb-1 pt-5">
+        <h2 className="font-brand text-[17px] font-bold leading-snug text-slate-100">{title}</h2>
+        {subtitle ? <p className="mt-1 text-[12px] leading-relaxed text-slate-400">{subtitle}</p> : null}
       </header>
-      <div className="p-5">{children}</div>
+      <div className="p-5 pt-4">{children}</div>
     </section>
   );
 }
@@ -35,17 +33,24 @@ export function Panel({
 /* ---------------- Badge ---------------- */
 
 const badgeTones: Record<string, string> = {
-  brand: 'border-brand-500/45 bg-brand-500/10 text-brand-500',
-  gold: 'border-gold-500/55 bg-gold-500/12 text-gold-200',
-  mint: 'border-mint-500/50 bg-mint-500/10 text-mint-300',
-  warn: 'border-warn-500/50 bg-warn-500/10 text-warn-300',
-  danger: 'border-danger-500/50 bg-danger-500/10 text-danger-300',
-  slate: 'border-line bg-ink-800 text-slate-300',
+  brand: 'border-transparent bg-brand-50 text-brand-500',
+  gold: 'border-transparent bg-gold-500/15 text-gold-200',
+  mint: 'border-transparent bg-mint-100 text-mint-300',
+  warn: 'border-transparent bg-warn-500/12 text-warn-300',
+  danger: 'border-transparent bg-danger-500/12 text-danger-300',
+  slate: 'border-transparent bg-ink-800 text-slate-300',
+  // ألوانُ الأحكام في «نور» — أزواجُ خلفيّةٍ ونصّ (globals.css)
+  madd: 'border-transparent rule-madd',
+  ghunna: 'border-transparent rule-ghunna',
+  qalqala: 'border-transparent rule-qalqala',
+  ikhfa: 'border-transparent rule-ikhfa',
+  idgham: 'border-transparent rule-idgham',
+  tafkhim: 'border-transparent rule-tafkhim',
 };
 
 export function Badge({ tone = 'slate', children, className = '' }: { tone?: string; children: ReactNode; className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-medium ${badgeTones[tone] ?? badgeTones.slate} ${className}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10.5px] font-semibold ${badgeTones[tone] ?? badgeTones.slate} ${className}`}>
       {children}
     </span>
   );
@@ -73,9 +78,9 @@ export function Stat({
     slate: 'text-slate-100',
   };
   return (
-    <div className="rounded-2xl border border-line bg-ink-850 p-3.5">
-      <div className="text-[10px] text-slate-400">{label}</div>
-      <div className={`mt-1 font-brand text-lg font-semibold leading-none ${tones[tone]}`}>{value}</div>
+    <div className="rounded-2xl bg-ink-850 p-3.5 ring-1 ring-line">
+      <div className="text-[11px] font-medium text-slate-400">{label}</div>
+      <div className={`mt-1.5 font-brand text-xl font-bold leading-none ${tones[tone]}`}>{value}</div>
       {sub ? <div className="mt-1.5 text-[10px] leading-snug text-slate-500">{sub}</div> : null}
     </div>
   );
@@ -92,14 +97,15 @@ type BtnVariant = 'primary' | 'ghost' | 'quiet' | 'danger';
 const btnBase =
   'inline-flex items-center justify-center gap-2 rounded-2xl font-semibold transition active:scale-[0.985] disabled:opacity-45 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-950';
 const btnVariants: Record<BtnVariant, string> = {
-  primary: 'bg-gradient-to-b from-brand-400 to-brand-600 text-ink-900 shadow-raise hover:from-brand-500 hover:to-brand-700',
-  ghost: 'btn-ghost border border-brand-500/45 bg-brand-500/[0.07] text-brand-500 hover:bg-brand-500/[0.13]',
-  quiet: 'btn-quiet border border-line bg-ink-850 text-slate-200 hover:bg-ink-800',
-  danger: 'border border-danger-500/50 bg-danger-500/10 text-danger-400 hover:bg-danger-500/[0.18]',
+  primary: 'btn-primary bg-brand-500 text-white shadow-raise hover:bg-brand-600',
+  ghost: 'btn-ghost border border-transparent bg-brand-50 text-brand-500 hover:bg-brand-500/[0.14]',
+  quiet: 'btn-quiet border border-line bg-ink-900 text-slate-200 hover:bg-ink-800',
+  danger: 'border border-transparent bg-danger-500/10 text-danger-400 hover:bg-danger-500/[0.18]',
 };
-const btnSizes = { sm: 'h-9 px-3.5 text-[11.5px]', md: 'h-11 px-5 text-[13px]', lg: 'h-14 px-6 text-[15px]' };
+// الحجمُ المتوسّطُ ٤٨px فما فوق: هدفُ لمسٍ مريح
+const btnSizes = { sm: 'h-10 px-4 text-[12px]', md: 'h-12 px-5 text-[14px]', lg: 'h-14 px-6 text-[15px]' };
 
-/** زرُّ التطبيق الموحَّد — بتدرّجٍ أخضر في الأساسيّ */
+/** زرُّ التطبيق الموحَّد — زمرّديٌّ مصمَتٌ في الأساسيّ */
 export function Button({
   variant = 'primary',
   size = 'md',
@@ -135,14 +141,14 @@ export function Card({
 } & HTMLAttributes<HTMLElement>) {
   const tones: Record<string, string> = {
     plain: 'border-line bg-ink-900',
-    brand: 'border-brand-500/35 bg-brand-500/[0.06]',
-    gold: 'border-gold-500/45 bg-gold-500/[0.08]',
-    mint: 'border-mint-500/40 bg-mint-500/[0.08]',
-    warn: 'border-warn-500/40 bg-warn-500/[0.08]',
-    danger: 'border-danger-500/45 bg-danger-500/[0.08]',
+    brand: 'border-transparent bg-brand-50',
+    gold: 'border-gold-500/30 bg-gold-500/[0.08]',
+    mint: 'border-transparent bg-mint-100',
+    warn: 'border-warn-500/25 bg-warn-500/[0.07]',
+    danger: 'border-danger-500/25 bg-danger-500/[0.07]',
   };
   return (
-    <As {...(rest as any)} className={`rounded-2xl border p-4 shadow-panel ${tones[tone]} ${className}`}>
+    <As {...(rest as any)} className={`rounded-3xl border p-4 shadow-panel ${tones[tone]} ${className}`}>
       {children}
     </As>
   );
@@ -153,11 +159,8 @@ export function SectionTitle({ children, hint, action }: { children: ReactNode; 
   return (
     <div className="mb-3 flex items-end justify-between gap-3">
       <div className="min-w-0">
-        <h3 className="flex items-center gap-2 font-quran text-[19px] leading-none text-brand-500">
-          <span aria-hidden className="inline-block h-4 w-[3px] rounded-full bg-gold-500" />
-          {children}
-        </h3>
-        {hint ? <p className="mt-1.5 text-[10.5px] leading-relaxed text-slate-400">{hint}</p> : null}
+        <h3 className="on-canvas font-brand text-[16px] font-bold leading-snug">{children}</h3>
+        {hint ? <p className="on-canvas-dim mt-1 text-[12px] leading-relaxed">{hint}</p> : null}
       </div>
       {action}
     </div>
@@ -184,6 +187,7 @@ export function Ring({
   onDark?: boolean;
 }) {
   const v = Math.max(0, Math.min(100, Math.round(value)));
+  const shown = useCountUp(v);
   const stroke = Math.max(7, Math.round(size * 0.075));
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
@@ -211,12 +215,42 @@ export function Ring({
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className={`font-brand text-[clamp(18px,7vw,28px)] font-bold leading-none ${onDark ? 'text-sand' : 'text-slate-100'}`} dir="ltr">
-          {v}%
+          {shown}%
         </span>
         {label ? <span className={`mt-1.5 text-[10px] leading-none ${onDark ? 'text-sand/70' : 'text-slate-400'}`}>{label}</span> : null}
       </div>
     </div>
   );
+}
+
+/**
+ * عدٌّ تصاعديٌّ للنسبة في ٦٠٠ms (حركةُ «نور»)، ويبقى الرقمُ النهائيُّ فورًا لمن
+ * طلب حركةً أقلّ في نظامه.
+ */
+function useCountUp(target: number, ms = 600): number {
+  const [n, setN] = useState(0);
+  const from = useRef(0);
+  useEffect(() => {
+    const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+      setN(target);
+      from.current = target;
+      return;
+    }
+    const start = performance.now();
+    const a = from.current;
+    let raf = 0;
+    const tick = (now: number) => {
+      const k = Math.min(1, (now - start) / ms);
+      const eased = 1 - Math.pow(1 - k, 3);
+      setN(Math.round(a + (target - a) * eased));
+      if (k < 1) raf = requestAnimationFrame(tick);
+      else from.current = target;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, ms]);
+  return n;
 }
 
 /** صفٌّ في قائمة (درسٌ، سورة…): أيقونةٌ ونصٌّ وسهم */
@@ -238,19 +272,19 @@ export function ListRow({
   const inner = (
     <>
       {icon ? (
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-gold-500/40 bg-gold-500/10 font-quran text-[19px] leading-none text-brand-500">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-50 font-quran text-[20px] leading-none text-brand-500">
           {icon}
         </span>
       ) : null}
       <span className="min-w-0 flex-1 text-start">
-        <span className="block truncate text-[13px] font-semibold text-slate-100">{title}</span>
-        {sub ? <span className="mt-0.5 block truncate text-[10.5px] leading-snug text-slate-400">{sub}</span> : null}
+        <span className="block truncate text-[14px] font-semibold text-slate-100">{title}</span>
+        {sub ? <span className="mt-0.5 block truncate text-[12px] leading-snug text-slate-400">{sub}</span> : null}
       </span>
       {left ?? <IconChevron className="h-4 w-4 shrink-0 text-slate-400" />}
     </>
   );
-  const cls = `flex w-full items-center gap-3 rounded-2xl border border-line bg-ink-900 p-3 text-start shadow-panel transition ${
-    onClick ? 'hover:border-brand-500/45 hover:bg-brand-500/[0.05] active:scale-[0.995]' : ''
+  const cls = `flex min-h-[64px] w-full items-center gap-3 rounded-3xl border border-line bg-ink-900 p-3 text-start shadow-panel transition duration-200 ${
+    onClick ? 'hover:border-brand-500/30 hover:bg-ink-850 active:scale-[0.99]' : ''
   } ${className}`;
   return onClick ? (
     <button type="button" onClick={onClick} className={cls}>
@@ -333,8 +367,8 @@ export function Medallion({ n, size = 'sm', active = false }: { n: number; size?
         className={`absolute inset-0 ${active ? 'bg-brand-500' : 'bg-gradient-to-b from-brand-500/30 to-brand-500/10'}`}
         style={{ clipPath: clip }}
       />
-      <span className={`absolute inset-[3px] ${active ? 'bg-brand-400' : 'bg-ink-900'}`} style={{ clipPath: clip }} />
-      <span className={`relative font-brand font-semibold ${txt} ${active ? 'text-ink-950' : 'text-brand-400'}`}>{n}</span>
+      <span className={`absolute inset-[3px] ${active ? 'bg-brand-500' : 'bg-ink-900'}`} style={{ clipPath: clip }} />
+      <span className={`relative font-brand font-semibold ${txt} ${active ? 'text-white' : 'text-brand-500'}`}>{n}</span>
     </span>
   );
 }
@@ -454,14 +488,15 @@ export const IconBolt = ({ className = 'h-5 w-5' }: IconProps) => (
   </svg>
 );
 
+/** يشير إلى «الأمام» في اتّجاه القراءة: يسارًا في العربية، ويمينًا في الإنجليزية */
 export const IconChevron = ({ className = 'h-5 w-5' }: IconProps) => (
-  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
+  <svg viewBox="0 0 24 24" fill="none" className={`${className} ltr:-scale-x-100`} aria-hidden>
     <path d="M15 6l-6 6 6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 
 export const IconArrowBack = ({ className = 'h-5 w-5' }: IconProps) => (
-  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
+  <svg viewBox="0 0 24 24" fill="none" className={`${className} ltr:-scale-x-100`} aria-hidden>
     <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
@@ -522,10 +557,10 @@ export function Collapsible({
         className="flex w-full items-center gap-3 px-4 py-3.5 text-start transition hover:bg-brand-500/[0.05]"
       >
         <span className="min-w-0 flex-1">
-          <span className="block font-quran text-[18px] leading-none text-brand-500">{title}</span>
-          {hint ? <span className="mt-1.5 block truncate text-[10.5px] text-slate-400">{hint}</span> : null}
+          <span className="block font-brand text-[15px] font-bold leading-snug text-slate-100">{title}</span>
+          {hint ? <span className="mt-1 block truncate text-[11.5px] text-slate-400">{hint}</span> : null}
         </span>
-        <span className={`shrink-0 text-slate-400 transition-transform ${open ? 'rotate-90' : '-rotate-90'}`}>
+        <span className={`shrink-0 text-slate-400 transition-transform duration-200 ${open ? 'rotate-90' : '-rotate-90'}`}>
           <IconChevron className="h-5 w-5" />
         </span>
       </button>
@@ -535,8 +570,9 @@ export function Collapsible({
 }
 
 /**
- * ترويسةُ شاشة — شريطٌ أخضرُ داكن بعنوانٍ في الوسط وزرٍّ على كلّ طرف،
- * كما في الشاشات ٢–٩ من المواصفة البصرية.
+ * ترويسةُ شاشة في «نور»: زرُّ رجوعٍ دائريٌّ أبيض، وعنوانٌ عريضٌ بخطّ الواجهة
+ * على الأرضيّة نفسها (لا شريطَ ملوَّن)، وزرُّ إجراءٍ في الطرف الآخر.
+ * وعلى الشاشات الداكنة يتبدّل اللونُ وحده عبر `screen-dark` في globals.css.
  */
 export function ScreenHeader({
   title,
@@ -549,26 +585,25 @@ export function ScreenHeader({
   onBack?: () => void;
   action?: ReactNode;
 }) {
+  const lang = useTahqiq((s) => s.lang);
   return (
-    <div className="-mx-4 -mt-6 mb-4 bg-brand-700 px-4 pb-5 pt-4 text-sand sm:-mx-5 sm:px-5">
-      <div className="mx-auto flex max-w-[640px] items-center gap-2">
+    <div className="mb-5 pt-1">
+      <div className="mx-auto flex max-w-[640px] items-center gap-3">
         {onBack ? (
           <button
             type="button"
             onClick={onBack}
-            aria-label="رجوع"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sand/80 transition hover:bg-sand/10"
+            aria-label={lang === 'en' ? 'Back' : 'رجوع'}
+            className="screen-back flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-ink-900 text-slate-200 shadow-panel transition hover:bg-ink-800 active:scale-95"
           >
             <IconChevron className="h-5 w-5 rotate-180" />
           </button>
-        ) : (
-          <span className="h-10 w-10 shrink-0" />
-        )}
-        <div className="min-w-0 flex-1 text-center">
-          <h1 className="truncate font-quran text-[20px] leading-tight">{title}</h1>
-          {sub ? <p className="mt-0.5 truncate text-[10.5px] text-sand/70">{sub}</p> : null}
+        ) : null}
+        <div className="min-w-0 flex-1">
+          <h1 className="on-canvas truncate font-brand text-[22px] font-bold leading-tight">{title}</h1>
+          {sub ? <p className="on-canvas-dim mt-0.5 truncate text-[12px]">{sub}</p> : null}
         </div>
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center">{action}</div>
+        {action ? <div className="screen-action flex h-11 min-w-11 shrink-0 items-center justify-center">{action}</div> : null}
       </div>
     </div>
   );
@@ -591,16 +626,16 @@ export function SettingRow({
   const body = (
     <>
       {icon ? (
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-500/[0.08] text-brand-500">{icon}</span>
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-500">{icon}</span>
       ) : null}
       <span className="min-w-0 flex-1 text-start">
-        <span className="block truncate text-[12.5px] font-semibold text-slate-100">{title}</span>
-        {value ? <span className="mt-0.5 block truncate text-[10.5px] text-slate-400">{value}</span> : null}
+        <span className="block truncate text-[14px] font-semibold text-slate-100">{title}</span>
+        {value ? <span className="mt-0.5 block truncate text-[12px] text-slate-400">{value}</span> : null}
       </span>
       {right ?? (onClick ? <IconChevron className="h-4 w-4 shrink-0 text-slate-400" /> : null)}
     </>
   );
-  const cls = 'flex w-full items-center gap-3 px-3.5 py-3 text-start transition';
+  const cls = 'flex min-h-[56px] w-full items-center gap-3 px-4 py-3 text-start transition';
   return onClick ? (
     <button type="button" onClick={onClick} className={`${cls} hover:bg-brand-500/[0.05]`}>
       {body}
@@ -619,10 +654,10 @@ export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boo
       aria-checked={on}
       aria-label={label}
       onClick={() => onChange(!on)}
-      className={`relative h-6 w-11 shrink-0 rounded-full transition ${on ? 'bg-mint-400' : 'bg-ink-700'}`}
+      className={`relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200 ${on ? 'bg-brand-500' : 'bg-ink-700'}`}
     >
       <span
-        className={`absolute top-0.5 h-5 w-5 rounded-full bg-ink-900 shadow transition-all ${on ? 'start-[22px]' : 'start-0.5'}`}
+        className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all duration-200 ${on ? 'start-[22px]' : 'start-0.5'}`}
       />
     </button>
   );
@@ -650,15 +685,15 @@ export function Segmented<T extends string>({
   className?: string;
 }) {
   return (
-    <div role="tablist" className={`grid gap-1.5 rounded-2xl border border-line bg-ink-850 p-1.5 ${className}`} style={{ gridTemplateColumns: `repeat(${options.length},minmax(0,1fr))` }}>
+    <div role="tablist" className={`grid gap-1 rounded-2xl bg-ink-800 p-1 ${className}`} style={{ gridTemplateColumns: `repeat(${options.length},minmax(0,1fr))` }}>
       {options.map((o) => (
         <button
           key={o.id}
           role="tab"
           aria-selected={value === o.id}
           onClick={() => onChange(o.id)}
-          className={`rounded-xl px-2 py-2 text-[11.5px] font-semibold transition ${
-            value === o.id ? 'bg-brand-500 text-sand shadow-raise' : 'text-slate-300 hover:bg-ink-800'
+          className={`min-h-[40px] rounded-xl px-2 py-2 text-[12.5px] font-semibold transition duration-200 ${
+            value === o.id ? 'bg-ink-900 text-brand-500 shadow-panel' : 'text-slate-400 hover:text-slate-200'
           }`}
         >
           {o.label}

@@ -22,6 +22,7 @@ import type {
   ThemeMode,
 } from '@/lib/types';
 import { PASS_SCORE, timingVerdictAllowed, toScreen } from '@/lib/types';
+import { applyLang, toLang, type Lang } from '@/lib/i18n';
 
 const surahCache = new Map<number, SurahData>();
 const fileProgress = new Map<string, number>();
@@ -80,6 +81,7 @@ type PersistedSettings = Partial<
     | 'modelSize'
     | 'alertOn'
     | 'theme'
+    | 'lang'
     | 'useReciterGate'
     | 'instantEval'
     | 'preciseTiming'
@@ -109,6 +111,8 @@ function saveSettings(s: {
   modelSize: ModelSize;
   alertOn: boolean;
   theme: ThemeMode;
+  /** لغةُ الواجهة */
+  lang: Lang;
   useReciterGate: boolean;
   instantEval: boolean;
   /** التوقيت الدقيق: محاذاةٌ قسرية بـCTC (نموذجٌ إضافي ~٢٤٠ م.ب) */
@@ -158,7 +162,7 @@ function saveRefs(r: Record<string, RefAlignment>) {
 export function applyTheme(mode: ThemeMode) {
   if (typeof document === 'undefined') return;
   document.documentElement.classList.toggle('theme-night', mode === 'night');
-  const chrome = mode === 'night' ? '#031A15' : '#083D2E';
+  const chrome = mode === 'night' ? '#062E25' : '#0B5D47';
   document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', chrome));
 }
 
@@ -213,6 +217,9 @@ interface TahqiqStore {
   articulationLetter: string | null;
   setArticulationLetter: (c: string | null) => void;
   theme: ThemeMode;
+  /** لغةُ الواجهة: العربية أصلًا والإنجليزية خيار */
+  lang: Lang;
+  setLang: (l: Lang) => void;
 
   modelSize: ModelSize;
   tau: number;
@@ -315,6 +322,7 @@ function persistSettings(get: () => TahqiqStore) {
     modelSize: s.modelSize,
     alertOn: s.alertOn,
     theme: s.theme,
+    lang: s.lang,
     useReciterGate: s.useReciterGate,
     instantEval: s.instantEval,
     preciseTiming: s.preciseTiming,
@@ -354,6 +362,7 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
   offlineMode: false,
   articulationLetter: null,
   theme: 'day',
+  lang: 'ar',
 
   // «الأدقّ» هي الأصل: بوّابة النصّ كلها قائمةٌ على تمييز الألفاظ، والنموذج الأصغر
   // يُخفق في تمييزها فتُردّ تلاوةٌ سليمة. (٨٠ م.ب تُنزَّل مرةً ثم تُخزَّن في المتصفح،
@@ -389,6 +398,12 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
   setTheme: (theme) => {
     set({ theme });
     applyTheme(theme);
+    persistSettings(get);
+  },
+  setLang: (l) => {
+    const lang = toLang(l);
+    set({ lang });
+    applyLang(lang);
     persistSettings(get);
   },
 
@@ -580,6 +595,7 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
       ...(saved.modelSize ? { modelSize: saved.modelSize } : {}),
       ...(typeof saved.alertOn === 'boolean' ? { alertOn: saved.alertOn } : {}),
       ...(saved.theme ? { theme: saved.theme } : {}),
+      lang: toLang(saved.lang),
       ...(typeof saved.useReciterGate === 'boolean' ? { useReciterGate: saved.useReciterGate } : {}),
       ...(typeof saved.instantEval === 'boolean' ? { instantEval: saved.instantEval } : {}),
       ...(typeof saved.preciseTiming === 'boolean' ? { preciseTiming: saved.preciseTiming } : {}),
@@ -593,6 +609,7 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
         : {}),
     });
     applyTheme(get().theme);
+    applyLang(get().lang);
     setReciterOffline(get().offlineMode);
     if (get().surahsStatus === 'ready') return;
     set({ surahsStatus: 'loading' });

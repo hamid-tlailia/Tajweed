@@ -1,8 +1,9 @@
 import type { Config } from 'tailwindcss';
 
-/** خطوط الواجهة: المتوفّرة في أنظمة الجوّال والحاسوب العربية أولًا */
+/** خطوط الواجهة: IBM Plex Sans Arabic المرفَق أوّلًا، ثم خطوط الأنظمة العربية */
 const LOCAL_UI_STACK = [
   'TahqiqUI',
+  'TahqiqLatin',
   '"SF Arabic"',
   '"Geeza Pro"',
   '"Segoe UI"',
@@ -25,8 +26,15 @@ const config: Config = {
   content: ['./src/**/*.{ts,tsx}'],
   theme: {
     extend: {
+      // حوافُّ «نور» الواسعة: ٢٠–٢٨px للبطاقات، و١٤px للعناصر الصغيرة
+      borderRadius: {
+        xl: '0.875rem',
+        '2xl': '1.25rem',
+        '3xl': '1.75rem',
+      },
       // مقاساتٌ وسيطة يستعملها التصميم (أيقونةُ ١٨px ومقبضُ المفتاح)
       spacing: {
+        '17': '4.25rem',
         '4.5': '1.125rem',
         '5.5': '1.375rem',
       },
@@ -117,8 +125,8 @@ const config: Config = {
         sans: LOCAL_UI_STACK,
       },
       boxShadow: {
-        glow: '0 0 24px rgba(15,95,67,0.16)',
-        'glow-sm': '0 0 12px rgba(15,95,67,0.12)',
+        glow: '0 0 24px rgba(11,93,71,0.16)',
+        'glow-sm': '0 0 12px rgba(11,93,71,0.12)',
         raise: 'var(--shadow-raise)',
         panel: 'var(--shadow-panel)',
         dock: 'var(--shadow-dock)',

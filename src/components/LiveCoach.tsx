@@ -12,14 +12,21 @@ import { Badge } from './ui';
 /** أقصى كلمات معروضة دفعةً واحدة (نافذة متحرّكة للمقاطع الطويلة) */
 const MAX_CHIPS = 90;
 
+/**
+ * حالاتُ الكلمة في «نور»: المقروءةُ صوابًا خضراء، والجاريةُ بإبرازٍ نعناعيّ،
+ * والخطأُ بخطٍّ متموّجٍ برتقاليٍّ تحتها، وما لم يُبلغ بعدُ رماديّ. واللونُ لا يحمل
+ * المعنى وحده: الخطُّ المتموّج والحركةُ يُكمّلانه لمن لا يميّز الألوان.
+ */
 function chipClass(status: string): string {
-  if (status === 'current') return 'live-word border-brand-500/70 bg-brand-500/15 text-brand-200 ring-1 ring-brand-400/60';
-  if (status === 'excellent' || status === 'ok') return 'border-mint-500/50 bg-mint-500/10 text-slate-100';
-  if (status === 'short' || status === 'long') return 'border-warn-500/60 bg-warn-500/15 text-warn-300 shake-error';
-  if (status === 'silent') return 'border-danger-500/60 bg-danger-500/15 text-danger-300 pulse-miss';
-  if (status === 'read') return 'border-line bg-ink-850/70 text-slate-200';
-  // لم يصل إليها القارئ بعد: باهتةٌ حتى يبلغها صوتُه
-  return 'border-line/50 bg-ink-850/30 text-slate-500 opacity-45';
+  if (status === 'current') return 'live-word border-transparent bg-brand-50 text-brand-500 ring-2 ring-brand-500/40';
+  if (status === 'excellent' || status === 'ok') return 'border-transparent bg-mint-100/60 text-mint-400';
+  if (status === 'short' || status === 'long')
+    return 'border-transparent bg-warn-500/[0.08] text-slate-100 underline decoration-warn-500 decoration-wavy decoration-2 underline-offset-[7px] shake-error';
+  if (status === 'silent')
+    return 'border-transparent bg-danger-500/[0.08] text-slate-100 underline decoration-danger-500 decoration-wavy decoration-2 underline-offset-[7px] pulse-miss';
+  if (status === 'read') return 'border-transparent bg-ink-850 text-slate-200';
+  // لم يصل إليها القارئ بعد: رماديّةٌ حتى يبلغها صوتُه
+  return 'border-transparent bg-transparent text-slate-500 opacity-60';
 }
 
 /** أبرز أحكام الكلمة (للعرض تحتها) */
@@ -291,7 +298,7 @@ export default function LiveCoach({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className={`h-2.5 w-2.5 rounded-full ${recording ? 'live-dot bg-danger-500' : 'bg-slate-600'}`} />
-          <h3 className="font-quran text-base text-brand-200">المرافقة الحية</h3>
+          <h3 className="font-brand text-[15px] font-bold text-brand-200">المرافقة الحية</h3>
           <span className="text-[10px] text-slate-500">تقدير لحظي أثناء القراءة — التحليل الدقيق بعد الإيقاف</span>
         </div>
         <div className="flex items-center gap-2">
@@ -436,7 +443,7 @@ export default function LiveCoach({
               <span
                 key={i}
                 ref={isCur ? curRef : undefined}
-                className={`inline-flex min-w-[3.2rem] flex-col items-stretch rounded-lg border px-2.5 pb-1 pt-1.5 transition ${chipClass(isCur ? 'current' : st)}`}
+                className={`inline-flex min-w-[3.2rem] flex-col items-stretch rounded-xl border px-2.5 pb-1 pt-1.5 transition-all duration-[120ms] ${chipClass(isCur ? 'current' : st)}`}
               >
                 <span className="text-center font-quran leading-none" style={{ fontSize: `${Math.round(17 * fontScale)}px` }}>
                   {isCur ? <ProgressiveWord word={words[i].word} ratio={letterRatio} /> : words[i].word}

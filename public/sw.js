@@ -7,7 +7,7 @@
  *   cross-origin (fonts, HF CDN models) → untouched (browser HTTP cache +
  *     transformers.js Cache API handle the Whisper model cache)
  */
-const VERSION = 'tahqiq-v2.0.0';
+const VERSION = 'tahqiq-v2.1.0';
 const STATIC_CACHE = `${VERSION}-static`;
 const DATA_CACHE = `${VERSION}-data`;
 
@@ -24,9 +24,13 @@ const CORE = [
   '/tajweed-worker.js',
   // الخطوط ومكتبةُ الدروس: يعمل التطبيق بهما دون إنترنت
   '/fonts/scheherazade.woff2',
-  '/fonts/cairo-400.woff2',
-  '/fonts/cairo-600.woff2',
-  '/fonts/cairo-700.woff2',
+  '/fonts/plex-arabic-400-arabic.woff2',
+  '/fonts/plex-arabic-500-arabic.woff2',
+  '/fonts/plex-arabic-600-arabic.woff2',
+  '/fonts/plex-arabic-700-arabic.woff2',
+  '/fonts/plex-arabic-400-latin.woff2',
+  '/fonts/plex-arabic-600-latin.woff2',
+  '/fonts/inter-latin-var.woff2',
   '/lessons.json',
 ];
 
