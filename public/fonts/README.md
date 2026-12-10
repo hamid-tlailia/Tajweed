@@ -7,12 +7,14 @@
 |---|---|---|---|
 | `scheherazade.woff2` | Scheherazade New 400 | نصّ المصحف بالرسم العثماني | SIL OFL 1.1 |
 | `amiri.woff2` | Amiri 400 | بديلٌ للمصحف | SIL OFL 1.1 |
-| `cairo-400/600/700.woff2` | Cairo | واجهة التطبيق | SIL OFL 1.1 |
+| `plex-arabic-{400,500,600,700}-{arabic,latin}.woff2` | IBM Plex Sans Arabic | واجهة التطبيق (تصميم «نور») | SIL OFL 1.1 |
+| `inter-latin-var.woff2` | Inter (متغيّر ٤٠٠–٧٠٠) | الواجهة الإنجليزية والأرقام اللاتينية | SIL OFL 1.1 |
 
-كلاهما بـ[رخصة الخطوط المفتوحة SIL OFL 1.1](https://openfontlicense.org)، تُجيز
+كلُّها بـ[رخصة الخطوط المفتوحة SIL OFL 1.1](https://openfontlicense.org)، تُجيز
 الاستعمال والتضمين وإعادة التوزيع. المصدر: حزم `@fontsource` على npm
-(`@fontsource/scheherazade-new`، `@fontsource/amiri`، `@fontsource/cairo`) — مجموعةُ
-المحارف العربية وحدها.
+(`@fontsource/scheherazade-new`، `@fontsource/amiri`) — مجموعةُ المحارف العربية
+وحدها؛ وIBM Plex Sans Arabic وInter من Google Fonts (مجموعتا العربية واللاتينية)،
+نُزِّلت مرّةً وأُرفقت هنا، فلا يُطلب شيءٌ من Google عند فتح التطبيق.
 
 > **ولم يُستعمل «أميري قرآن»** مع جماله: فهو خطٌّ **ملوَّن** (جدول COLR) يرسم علاماتِ
 > الضبط بالأحمر دائمًا، فيُلغي تلوينَ الكلمات بحسب حالتها في المرافقة الحيّة وفي

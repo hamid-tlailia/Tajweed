@@ -17,6 +17,7 @@ import Splash from '@/components/Splash';
 import SurahPicker from '@/components/SurahPicker';
 import TabBar from '@/components/TabBar';
 import { toScreen } from '@/lib/types';
+import { useT } from '@/lib/use-t';
 import { useTahqiq } from '@/store';
 
 /**
@@ -26,13 +27,17 @@ import { useTahqiq } from '@/store';
  * (SECTION_OF) فلا تُكتب الحالةُ النشطة يدويًّا. وكلُّ شاشةٍ داخلية لها زرُّ
  * رجوعٍ إلى قسمها.
  */
-/** الشاشاتُ التي أرضيّتُها خضراءُ داكنةٌ في التصميم المرجعي (١ و٣ و٤ و٥ و٧) */
-const DARK_SCREENS = new Set(['mushaf', 'errors', 'result', 'articulation']);
+/**
+ * الشاشاتُ التي أرضيّتُها ليليّةٌ زمرّديّة في «نور»: التلاوةُ غامرةٌ داكنة،
+ * ومعها المصحفُ والنتيجةُ وتصحيحُ الأخطاء والمخارج.
+ */
+const DARK_SCREENS = new Set(['recite', 'mushaf', 'errors', 'result', 'articulation']);
 
 export default function Home() {
   const init = useTahqiq((s) => s.init);
   const surahsStatus = useTahqiq((s) => s.surahsStatus);
   const screen = useTahqiq((s) => s.activeTab);
+  const t = useT();
 
   useEffect(() => {
     void init();
@@ -127,27 +132,27 @@ export default function Home() {
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip">
       <Splash />
-      <main className="mx-auto w-full max-w-[1500px] flex-1 px-4 py-6 sm:px-5">
+      <main className="mx-auto w-full max-w-[1500px] flex-1 px-4 pb-6 pt-5 sm:px-5" style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 20px)' }}>
         {surahsStatus === 'error' ? (
-          <div className="rounded-2xl border border-danger-500/40 bg-danger-500/10 p-8 text-center">
-            <p className="font-quran text-xl text-danger-400">
-              تعذّر تحميل فهرس السور — تحقق من الاتصال بالشبكة ثم أعد تحميل الصفحة.
-            </p>
+          <div className="rounded-3xl border border-danger-500/25 bg-danger-500/[0.07] p-8 text-center">
+            <p className="text-[15px] font-semibold text-danger-400">{t('error.surahs')}</p>
           </div>
         ) : (
-          (SCREENS[screen] ?? SCREENS.home)
+          // المفتاحُ بالشاشة: كلُّ انتقالٍ يُعيد حركةَ الانزلاق مع اتّجاه القراءة
+          <div key={screen} className="screen-enter">
+            {SCREENS[screen] ?? SCREENS.home}
+          </div>
         )}
       </main>
       <footer
-        className="mt-auto border-t border-line py-5 text-center text-[11px] leading-relaxed text-slate-500"
-        style={{ paddingBottom: 'calc(92px + env(safe-area-inset-bottom, 0px))' }}
+        className="mt-auto px-6 py-5 text-center text-[11.5px] leading-relaxed text-slate-500"
+        style={{ paddingBottom: 'calc(118px + env(safe-area-inset-bottom, 0px))' }}
       >
-        <span className="rule-gold mx-auto mb-4 block max-w-[220px]" />
-        <span className="font-quran text-[15px] text-brand-500">تَحَقُّق</span>
-        <span className="mx-1.5 text-gold-400">·</span>
-        تلاوةٌ أجمل .. بفهمٍ أعمق .. بإتقانٍ أكبر
+        <span className="font-brand text-[13px] font-bold text-brand-500">تَحَقُّق</span>
+        <span className="mx-1.5 text-gold-500">·</span>
+        {t('footer.tagline')}
         <br />
-        يعمل على جهازك ولا يُرفَع صوتُك إلى الإنترنت · أداةُ تمرين لا تُغني عن أستاذ التجويد والمُقرئين · رواية حفص عن عاصم
+        {t('footer.privacy')} · {t('footer.disclaimer')} · {t('footer.riwayah')}
       </footer>
       {surahsStatus !== 'error' ? <TabBar /> : null}
     </div>

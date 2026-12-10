@@ -51,7 +51,7 @@ export default function ErrorsPanel() {
             <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-mint-400 text-sand">
               <LuCheck className="h-7 w-7" />
             </span>
-            <p className="mt-3 font-quran text-[20px] text-mint-300">لا خطأَ مقيسًا في هذه التلاوة</p>
+            <p className="mt-3 font-brand text-[18px] font-bold text-mint-300">لا خطأَ مقيسًا في هذه التلاوة</p>
             <p className="mt-2 text-[12px] leading-relaxed text-slate-300">
               {result.harakat?.skipped
                 ? 'غير أنّ حروفك لم تُفحص في هذه التلاوة — انظر تفصيلَ ذلك في تقرير الجلسة.'

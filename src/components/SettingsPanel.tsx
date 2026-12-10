@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import ModelPanel from './ModelPanel';
+import { LANGS } from '@/lib/i18n';
+import { useT } from '@/lib/use-t';
 import { useTahqiq } from '@/store';
 import { LuBook, LuDatabase, LuHeadphones, LuInfo, LuMoon, LuShield, LuType, LuWifiOff } from './icons';
 import { Card, RowGroup, ScreenHeader, SectionTitle, SettingRow, Toggle } from './ui';
@@ -22,6 +24,9 @@ export default function SettingsPanel() {
   const offline = useTahqiq((s) => s.offlineMode);
   const setOffline = useTahqiq((s) => s.setOfflineMode);
   const sessions = useTahqiq((s) => s.sessions);
+  const lang = useTahqiq((s) => s.lang);
+  const setLang = useTahqiq((s) => s.setLang);
+  const t = useT();
   const [wipe, setWipe] = useState(false);
 
   return (
@@ -48,13 +53,13 @@ export default function SettingsPanel() {
         <div>
           <SectionTitle hint="تُحفظ على جهازك">العرض</SectionTitle>
           <RowGroup>
-            <div className="px-3.5 py-3">
+            <div className="px-4 py-3.5">
               <div className="flex items-center justify-between gap-3">
                 <span className="flex items-center gap-3">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-500/[0.08] text-brand-500">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-500">
                     <LuType className="h-5 w-5" />
                   </span>
-                  <span className="text-[12.5px] font-semibold text-slate-100">حجم خطّ المصحف</span>
+                  <span className="text-[14px] font-semibold text-slate-100">حجم خطّ المصحف</span>
                 </span>
                 <span className="font-brand text-[11px] text-slate-400" dir="ltr">
                   {Math.round(fontScale * 100)}%
@@ -74,10 +79,35 @@ export default function SettingsPanel() {
                 بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
               </p>
             </div>
+            {/* لغةُ الواجهة: تقلب الاتّجاه كلَّه (RTL/LTR) وتُحفظ على الجهاز */}
+            <SettingRow
+              icon={<span className="font-brand text-[13px] font-bold">ع/A</span>}
+              title={t('settings.language')}
+              value={t('settings.languageHint')}
+              right={
+                <span role="radiogroup" aria-label={t('settings.language')} className="flex shrink-0 gap-1 rounded-xl bg-ink-800 p-1">
+                  {LANGS.map((l) => (
+                    <button
+                      key={l.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={lang === l.id}
+                      lang={l.id}
+                      onClick={() => setLang(l.id)}
+                      className={`min-h-[36px] rounded-lg px-3 text-[12px] font-semibold transition ${
+                        lang === l.id ? 'bg-ink-900 text-brand-500 shadow-panel' : 'text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      {l.label}
+                    </button>
+                  ))}
+                </span>
+              }
+            />
             <SettingRow
               icon={<LuMoon className="h-5 w-5" />}
               title="الوضع الليلي"
-              value="أخضرُ داكنٌ مريحٌ للقراءة ليلًا"
+              value="زمرّديٌّ داكنٌ مريحٌ للقراءة ليلًا"
               right={<Toggle on={theme === 'night'} onChange={(v) => setTheme(v ? 'night' : 'day')} label="الوضع الليلي" />}
             />
             <SettingRow

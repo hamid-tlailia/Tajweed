@@ -42,7 +42,7 @@ function expectedLabel(tj: { expectedMs: number; minMs?: number; maxMs?: number 
 }
 
 function cardTone(status: string, active: boolean, unheard = false): string {
-  const ring = active ? 'ring-2 ring-brand-400 shadow-[0_0_18px_rgba(15,95,67,0.24)]' : '';
+  const ring = active ? 'ring-2 ring-brand-400 shadow-[0_0_18px_rgba(11,93,71,0.24)]' : '';
   if (unheard) return `border-line bg-ink-850/60 opacity-80 ${ring}`;
   if (status === 'excellent' || status === 'ok') return `border-mint-500/50 bg-mint-500/10 ${ring}`;
   if (status === 'short' || status === 'long') return `border-warn-500/55 bg-warn-500/10 shake-error ${ring}`;
@@ -239,7 +239,7 @@ export default function AlignmentConsole() {
       <Panel title="نتيجة التلاوة" subtitle="يقارن التطبيق صوتَك الآن بكل كلمة من النصّ">
         <div className="flex flex-col items-center gap-4 py-12 text-center">
           <div className="h-10 w-10 animate-spin rounded-full border-2 border-brand-500/30 border-t-gold-400" />
-          <p className="font-quran text-lg text-brand-200">جارٍ التحليل…</p>
+          <p className="font-brand text-[17px] font-bold text-brand-200">جارٍ التحليل…</p>
           <p className="text-xs text-slate-400">{stage}</p>
           <div className="h-1.5 w-64 overflow-hidden rounded-full bg-ink-700">
             <div className="shimmer h-full w-full" />
@@ -254,7 +254,7 @@ export default function AlignmentConsole() {
       <Panel title="نتيجة التلاوة" subtitle="سيظهر هنا تقييمُ تلاوتك كلمةً كلمة مع أحكام التجويد">
         <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-line py-16 text-center">
           <IconWaveEmpty className="h-10 w-28 text-slate-600" />
-          <p className="font-quran text-lg text-slate-300">لا توجد نتيجة بعد</p>
+          <p className="font-brand text-[17px] font-bold text-slate-300">لا توجد نتيجة بعد</p>
           <p className="max-w-md text-xs leading-relaxed text-slate-500">
             من تبويب التمرين اختر الآية واضغط زرّ الميكروفون — أو اضغط <b className="text-brand-300">«تجربة سريعة»</b> لترى
             مثالًا جاهزًا دون تسجيل.
@@ -518,7 +518,7 @@ export default function AlignmentConsole() {
       >
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className={`font-quran text-lg ${result.passed ? 'text-mint-300' : 'text-warn-300'}`}>
+            <p className={`font-brand text-[17px] font-bold ${result.passed ? 'text-mint-300' : 'text-warn-300'}`}>
               {passTitle}
               <span className="ms-2 font-brand text-base">
                 {result.overallScore}%

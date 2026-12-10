@@ -6,6 +6,22 @@ import type { RuleBadge } from '@/lib/types';
 import { Badge } from './ui';
 
 /**
+ * عائلةُ اللون للحكم في «نور» — للعرض وحده، من اسم الحكم. لا تمسّ المحرّكَ
+ * ولا الحكمَ نفسه؛ وما لم يُعرف يبقى بلونه القديم.
+ */
+export function ruleFamily(label: string): string | null {
+  // تُنزع علاماتُ الضبط أوّلًا: «قَلْقَلَة» و«مدٌّ» تُطابَق بلا حركاتها
+  const l = label.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '');
+  if (/قلقل/.test(l)) return 'qalqala';
+  if (/إدغام/.test(l)) return 'idgham';
+  if (/إخفاء|إقلاب/.test(l)) return 'ikhfa';
+  if (/غن/.test(l)) return 'ghunna';
+  if (/(^|\s)مد(\s|$)/.test(l)) return 'madd';
+  if (/راء|تفخيم|مفخم|مرقق|استعلاء/.test(l)) return 'tafkhim';
+  return null;
+}
+
+/**
  * شارات أحكام التجويد مع شرح داخل البطاقة (لا تطفو خارج الشاشة).
  * على الجوّال لا يوجد مرور بالمؤشر؛ الشرح يُفتح بضغطة ويبقى ضمن حدود البطاقة.
  */
@@ -53,7 +69,7 @@ export default function RuleBadges({
             aria-expanded={open === i}
             className={`rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400/70 ${r.note ? 'active:scale-[0.97]' : ''}`}
           >
-            <Badge tone={r.tone}>
+            <Badge tone={ruleFamily(r.label) ?? r.tone}>
               {measured?.has(r.label) ? (
                 <span aria-hidden title="مقيسٌ من صوتك في هذه التلاوة" className="me-1 inline-block h-1.5 w-1.5 rounded-full bg-mint-400 align-middle" />
               ) : null}

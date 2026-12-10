@@ -193,7 +193,7 @@ export default function MemorizePanel() {
             </>
           ) : (
             <Card tone="mint" className="text-center">
-              <p className="font-quran text-[18px] text-mint-300">لا مراجعةَ مستحقّة اليوم</p>
+              <p className="font-brand text-[17px] font-bold text-mint-300">لا مراجعةَ مستحقّة اليوم</p>
               <p className="mt-2 text-[12px] leading-relaxed text-slate-300">
                 {m.ayahsPassed ? 'كلُّ ما اجتزتَه سمّعتَه حديثًا — عد غدًا.' : 'اجتز آيةً أولًا ليُبنى لك جدولُ مراجعة.'}
               </p>

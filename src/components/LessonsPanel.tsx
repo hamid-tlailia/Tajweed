@@ -69,7 +69,7 @@ export default function LessonsPanel() {
         <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gold-400/20 text-gold-300">
           <LuGraduation className="h-6 w-6" />
         </span>
-        <p className="mt-3 font-quran text-[21px] leading-tight text-sand">تعلَّم أحكامَ التجويد بشواهدها</p>
+        <p className="mt-3 font-brand text-[20px] font-bold leading-tight text-sand">تعلَّم أحكامَ التجويد بشواهدها</p>
         <p className="mt-1.5 text-[12px] leading-relaxed text-sand/80">
           {lib.chapters.length} أبواب · {total} درسًا · {examples} شاهدًا قرآنيًّا
         </p>

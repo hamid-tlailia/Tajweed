@@ -124,7 +124,7 @@ export default function ArticulationPanel() {
           <>
             {/* الحرفُ كبيرًا */}
             <div className="relative overflow-hidden rounded-3xl bg-brand-700 p-6 text-center text-sand">
-              <span aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(200,169,107,0.18),transparent_60%)]" />
+              <span aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(217,154,43,0.18),transparent_60%)]" />
               <p className="relative text-[11.5px] text-sand/70">تمرين حرف</p>
               <div className="relative mx-auto mt-3 flex h-32 w-32 items-center justify-center rounded-full bg-brand-500 ring-4 ring-gold-500/35">
                 <span className="font-quran text-[64px] leading-none">{letter}</span>

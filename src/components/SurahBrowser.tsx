@@ -58,7 +58,7 @@ export default function SurahBrowser() {
               onClick={() => selectSurah(s.id)}
               className={`flex min-w-[84px] shrink-0 flex-col items-center gap-1.5 rounded-xl border px-2 py-2.5 transition sm:min-w-[94px] sm:px-2.5 ${
                 sel
-                  ? 'border-brand-500/70 bg-brand-500/10 shadow-[0_0_16px_rgba(15,95,67,0.14)]'
+                  ? 'border-brand-500/70 bg-brand-500/10 shadow-[0_0_16px_rgba(11,93,71,0.14)]'
                   : 'border-line bg-ink-850/60 hover:border-brand-600/40 hover:bg-ink-800'
               }`}
             >
@@ -162,7 +162,7 @@ export default function SurahBrowser() {
                   {showAyah ? <span className="text-[9px] text-slate-600">آية {w.ayah}</span> : null}
                   <span
                     className={`rounded-lg border px-2.5 py-1.5 transition ${statusCardClass(wa ? wa.status : null)} ${
-                      active ? 'shadow-[0_0_18px_rgba(15,95,67,0.3)] ring-2 ring-brand-400' : ''
+                      active ? 'shadow-[0_0_18px_rgba(11,93,71,0.3)] ring-2 ring-brand-400' : ''
                     }`}
                   >
                     <span className="font-quran text-lg leading-none text-slate-50">{w.word}</span>
