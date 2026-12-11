@@ -105,6 +105,23 @@ export function buildTarget(data: SurahData, scope: 'ayah' | 'surah', ayah: numb
 }
 
 /**
+ * تسميعُ **كلمةٍ واحدة** من الآية (من شاشة «تصحيح الأخطاء»): هدفٌ فيه تلك
+ * الكلمةُ وحدها، ومفتاحُه مفتاحُ الآية وبعده رقمُ الكلمة فيها (`…:w3`). فيبقى
+ * أوّلُ المفتاح كما هو (السورة، والنطاق «ayah»، والآية)، ويُعرف به أنه كلمةٌ.
+ */
+export function wordTarget(target: TargetSpec, k: number): TargetSpec | null {
+  const w = target.words[k];
+  if (!w || target.key.split(':')[1] !== 'ayah') return null;
+  return { key: `${target.key}:w${k}`, label: `${target.label} — كلمة ${w.word}`, words: [w] };
+}
+
+/** رقمُ الكلمة في آيتها إن كان الهدفُ كلمةً واحدة، وإلّا null */
+export function drillWordOf(key: string): number | null {
+  const m = /^\d+:ayah:\d+:w(\d+)$/.exec(key);
+  return m ? Number(m[1]) : null;
+}
+
+/**
  * نصّ الآية للمطابقة النصّية: بالتوحيد الإملائيّ (الألف الخنجرية → ألف …) لا
  * بـ`normalizeArabic` وحده — فذاك يُسقط الألف الخنجرية فتصير «العالمين» «العلمين»
  * ولا تُطابق ما يُخرجه السماع الآلي.

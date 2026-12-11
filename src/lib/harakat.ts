@@ -18,6 +18,7 @@
 
 import { recitationPieces } from './audio';
 import type { TargetSpec } from './types';
+import { drillWordOf } from './quran';
 
 /**
  * مواضعُ تقطيع التسجيل عند سكتاته — في audio.ts، فالسماعُ يحتاجها كذلك.
@@ -134,6 +135,11 @@ export interface HarakatRequest {
   optional: number;
   /** بياناتُ الأحكام لكلّ رمزٍ من النصّ الصوتيّ (التفخيم والترقيق ومدّ اللين) — انظر `RulesEntry` */
   rules?: HarakatRules;
+  /**
+   * رموزٌ في أوّل النصّ تُسمع ولا يُحكم عليها: همزةُ الوصل المزيدةُ في تسميع
+   * كلمةٍ وحدها (انظر withWaslHamza) — تُعين على المحاذاة ولا يُتّهم بها القارئ.
+   */
+  head?: number;
 }
 
 /**
@@ -566,7 +572,7 @@ export async function checkHarakat(
   chain = run.catch(() => {});
   const r = await run;
   return {
-    flags: Array.isArray(r.flags) ? r.flags : [],
+    flags: Array.isArray(r.flags) ? r.flags.filter((f: { pos?: number }) => !(req.head && typeof f.pos === 'number' && f.pos < req.head)) : [],
     judged: Number(r.judged ?? 0),
     letters: Number(r.letters ?? 0),
     fit: r.fit ?? null,
@@ -840,11 +846,99 @@ export async function harakatRequestFor(
   const data = await loadPhonetic(surahId);
   const entry = data?.a?.[String(ayah)];
   if (!entry) return null;
+  const drill = drillWordOf(target.key);
+  if (drill != null) return wordRequest(entry, surahId, (await loadRules(surahId))?.a?.[String(ayah)], drill, target.words[0]?.word ?? '');
   const basmala = ayah === 1 && surahId !== 1 ? (await loadPhonetic(1))?.a?.['1'] : undefined;
   const rules = (await loadRules(surahId))?.a?.[String(ayah)];
   const basmalaRules = basmala ? (await loadRules(1))?.a?.['1'] : undefined;
   return buildHarakatRequest(entry, ayahText, target.words.length, basmala, { surahId, rules, basmalaRules });
 }
+
+/**
+ * رسالةُ فحصِ **كلمةٍ واحدة** من الآية (تسميعُ الكلمة الخاطئة وحدها).
+ *
+ * تُبنى رسالةُ الآية بلا بسملتها، ثمّ يُقتطع منها نصُّ الكلمة. والقارئُ
+ * يقف على الكلمة وحدها، فيُعامَل آخرُها معاملةَ الوقف (`ends`): لا تُحكم
+ * حركتُها الأخيرة ولا ما بعد الحرف الحاملِ لها (التنوين، وما يُدغم في الكلمة
+ * التالية)، كما يفعل العاملُ عند كلّ وقف. وبيانُ التفخيم مكتوبٌ بالوصل في
+ * وسط الآية، والوقفُ قد يقلبه (راءُ «ٱلْقَدْرِ» تُفخَّم وقفًا) — فلا يُحكم
+ * بتفخيمٍ هناك إلا في آخر كلمةٍ من الآية، وبيانُها مكتوبٌ بالوقف أصلًا.
+ */
+export function wordRequest(
+  entry: PhoneticEntry,
+  surahId: number,
+  rules: RulesEntry | undefined,
+  k: number,
+  written = '',
+): HarakatRequest | null {
+  const flat = entry[1];
+  const n = flat.length / 2;
+  let lead = 0;
+  while (lead < n && flat[2 * lead] < 0) lead++;
+  const whole = buildHarakatRequest(entry, '', n - lead, undefined, { surahId, from: lead, rules });
+  if (!whole) return null;
+  const one = sliceWordRequest(whole, k, k === whole.words.length - 1);
+  return one ? withWaslHamza(one, written) : null;
+}
+
+/**
+ * همزةُ الوصل يُبتدأ بها: في وسط الآية لا تُنطق («رَبِّ ٱلْعَالَمِينَ» نصُّها
+ * الصوتيّ «لعَاالَمِين»)، والقارئُ إذا قرأ الكلمةَ وحدها ابتدأها بهمزةٍ
+ * محرَّكة («أَلْعَالَمِين»، «اِهْدِنَا»، «اُدْعُوا»). فتُزاد في أوّل نصّها كما
+ * تُكتب في أوّل الآية («ءَلحَمدُ»)، وإلّا سُمعت حركتُها زائدةً على الحرف.
+ * وحركتُها: الفتحُ في «ال»، والضمُّ إن ضُمّ ثالثُ الفعل، والكسرُ فيما سوى ذلك.
+ */
+export function withWaslHamza(req: HarakatRequest, written: string): HarakatRequest {
+  const w = written.replace(/[\u200A\u2060\u200C\uFEFF]/g, '');
+  if (!w.startsWith('ٱ') || req.script.startsWith('ء')) return req;
+  let vowel = 'ِ';
+  if (/^ٱل/.test(w)) vowel = 'َ';
+  else {
+    let letters = 0;
+    for (let i = 1; i < w.length; i++) {
+      if (!/[\u0621-\u064A]/.test(w[i])) continue;
+      letters++;
+      if (letters === 2) {
+        let j = i + 1;
+        let marks = '';
+        while (j < w.length && !/[\u0621-\u064A]/.test(w[j])) marks += w[j++];
+        if (marks.includes('ُ')) vowel = 'ُ';
+        break;
+      }
+    }
+  }
+  const add = 'ء' + vowel;
+  const out: HarakatRequest = {
+    ...req,
+    script: add + req.script,
+    words: [[0, req.words[0][1] + add.length]],
+    head: add.length,
+  };
+  if (req.rules) out.rules = { ...req.rules, taf: 'r.' + req.rules.taf, lin: '..' + req.rules.lin };
+  return out;
+}
+
+/** يقتطع من رسالةِ آيةٍ كلمتَها k وحدها، موقوفًا عليها */
+export function sliceWordRequest(req: HarakatRequest, k: number, ayahEnd: boolean): HarakatRequest | null {
+  const span = req.words[k];
+  if (!span || span[0] < 0 || span[1] <= span[0]) return null;
+  const [s, e] = span;
+  const script = req.script.slice(s, e);
+  const out: HarakatRequest = { script, words: [[0, e - s]], ends: [0], judge: [0], optional: 0 };
+  if (req.rules) {
+    let taf = req.rules.taf.slice(s, e);
+    if (!ayahEnd) {
+      let lastVowel = -1;
+      for (let p = 0; p < script.length; p++) if (VOWEL_MARKS.has(script[p])) lastVowel = p;
+      const from = Math.max(0, lastVowel - 1);
+      if (lastVowel > 0) taf = taf.slice(0, from) + '.'.repeat(taf.length - from);
+    }
+    out.rules = { taf, lin: req.rules.lin.slice(s, e), aend: [0] };
+  }
+  return out;
+}
+
+const VOWEL_MARKS = new Set(['َ', 'ُ', 'ِ']);
 
 /**
  * رسالةُ فحصٍ **للسورة كاملة**.

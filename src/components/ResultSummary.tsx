@@ -5,6 +5,7 @@ import { addFeedback, hasFeedback, loadFeedback, type FeedbackRecord } from '@/l
 import { CONFIDENCE_AR, type WordFinding } from '@/lib/findings';
 import { PASS_SCORE } from '@/lib/types';
 import type { AlignmentResult } from '@/lib/types';
+import { drillWordOf } from '@/lib/quran';
 
 /**
  * رأسُ نتيجة التلاوة — على هيئة صفحة «أخطائي» في «تدبّر»:
@@ -149,8 +150,11 @@ export default function ResultSummary(p: ResultSummaryProps) {
   /* ---- جملةُ الرأس ---- */
   const firstErr = errorFindings[0];
   const readTo = p.scope === 'surah' ? result.readTo ?? null : null;
+  const drill = drillWordOf(result.targetKey) != null;
   const where =
-    p.scope === 'ayah'
+    drill && result.words[0]
+      ? `قرأتَ كلمة «${result.words[0].word}» من الآية ${p.ayah} من سورة ${p.surahName}`
+      : p.scope === 'ayah'
       ? `قرأتَ الآية ${p.ayah} من سورة ${p.surahName}`
       : readTo == null
         ? `قرأتَ سورة ${p.surahName} كاملة`

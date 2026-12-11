@@ -10,10 +10,10 @@ import { LiveTajweedTracker } from '@/lib/live';
 import { liveTextStep } from '@/lib/live-check';
 import { FOLLOW_SHIFT_MARGIN, FOLLOW_WINDOW_WORDS, cropTarget, needsWindow, readToAyah, sliceFollowRequest, type FollowRequest } from '@/lib/follow-window';
 import { scoreTranscriptMatch } from '@/lib/match';
-import { BASMALA_WORDS, buildTarget, targetTextOf } from '@/lib/quran';
+import { BASMALA_WORDS, buildTarget, targetTextOf, wordTarget } from '@/lib/quran';
 import { TEMPO_META, TEMPO_SCALE, analyzeTargetWords, analyzeWords } from '@/lib/tajweed';
 import { priorCenter } from '@/lib/tempo';
-import type { LiveSnapshot, LiveTextCheck, ModelEvent } from '@/lib/types';
+import type { LiveSnapshot, LiveTextCheck, ModelEvent, SurahData, TargetSpec } from '@/lib/types';
 import { fmtTime, plainSurahName } from '@/lib/util';
 import { wordViolation } from '@/lib/haptics';
 import { useTahqiq } from '@/store';
@@ -72,10 +72,19 @@ type LastInput = AnalysisInput | null;
  */
 let lastInput: LastInput = null;
 
+/** الهدف: الآيةُ أو السورة، أو كلمةٌ واحدةٌ من الآية حين يُطلب تسميعُها وحدها */
+function targetOf(data: SurahData, scope: 'ayah' | 'surah', ayah: number, drillWord: number | null): TargetSpec {
+  const t = buildTarget(data, scope, ayah);
+  if (scope !== 'ayah' || drillWord == null) return t;
+  return wordTarget(t, drillWord) ?? t;
+}
+
 export default function RecorderPanel() {
   const data = useTahqiq((s) => s.surahCache[s.selectedSurahId] ?? null);
   const scope = useTahqiq((s) => s.scope);
   const selectedAyah = useTahqiq((s) => s.selectedAyah);
+  /** تسميعُ كلمةٍ واحدةٍ من الآية (من شاشة تصحيح الأخطاء) */
+  const drillWord = useTahqiq((s) => s.drillWord);
   const riwayah = useTahqiq((s) => s.riwayah);
   const tempo = useTahqiq((s) => s.tempo);
   const modelSize = useTahqiq((s) => s.modelSize);
@@ -152,7 +161,7 @@ export default function RecorderPanel() {
   /** بداية جلسة المرافقة الحية (لربط نتيجة التحليل الكامل بها) ونصّ آيتها للمطابقة */
   const [liveStartedAt, setLiveStartedAt] = useState(0);
   /** بيانات جلسة المرافقة: نصّ المقطع المستهدف ومرجعه (لمطابقة المصحف كلّه) */
-  const liveSessionRef = useRef<{ text: string; surahId: number; scope: 'ayah' | 'surah'; ayah: number }>({
+  const liveSessionRef = useRef<{ text: string; surahId: number; scope: 'ayah' | 'surah'; ayah: number; drill?: boolean }>({
     text: '',
     surahId: 0,
     scope: 'ayah',
@@ -183,7 +192,7 @@ export default function RecorderPanel() {
   );
 
   // تغيير المقاطع أثناء التسجيل → تُبنى جلسة المرافقة الحية للمقاطع الجديدة
-  const targetKey = `${data?.id ?? 0}:${scope}:${selectedAyah}:${riwayah}:${tempo}`;
+  const targetKey = `${data?.id ?? 0}:${scope}:${selectedAyah}:${drillWord ?? '-'}:${riwayah}:${tempo}`;
   useEffect(() => {
     if (recording) startLiveSession();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -198,14 +207,14 @@ export default function RecorderPanel() {
   /** بدء جلسة المرافقة الحية: متتبِّع يحكم كل كلمة لحظة انتهائها */
   function startLiveSession() {
     if (!data) return;
-    const target = buildTarget(data, scope, selectedAyah);
+    const target = targetOf(data, scope, selectedAyah, drillWord);
     if (!target.words.length) return;
     const tjs = analyzeTargetWords(target.words, riwayah, tempo);
     livePushRef.current = 0;
     reachedRef.current = -1;
     setLive(null);
     liveTextRef.current = { busy: false, lastVoiced: 0, lastEnd: 0, heard: [], strikes: 0, fails: 0, done: false, rebased: false };
-    liveSessionRef.current = { text: targetTextOf(target), surahId: data.id, scope, ayah: selectedAyah };
+    liveSessionRef.current = { text: targetTextOf(target), surahId: data.id, scope, ayah: selectedAyah, drill: drillWord != null };
     const ready = useTahqiq.getState().modelStatus === 'ready';
     setLiveText({ status: ready ? 'checking' : 'off', heard: 0, precision: 0, text: '' });
     // تهيئة فهرس المصحف للتحقّق اللحظي (هل المقروء هذه الآية أم غيرها أم كلامٌ عادي)
@@ -364,11 +373,13 @@ export default function RecorderPanel() {
       .then(async (text) => {
         if (trackerRef.current !== tracker || st.done) return;
         let corpus: Awaited<ReturnType<typeof loadCorpus>> | null = null;
-        try {
-          corpus = await loadCorpus();
-        } catch {
-          /* إن تعذّر فهرس المصحف فالدقّة تكفي */
-        }
+        // كلمةٌ واحدة: لا يُسأل «أيُّ آيةٍ هذه؟» — الكلمةُ في آياتٍ كثيرة
+        if (!sess.drill)
+          try {
+            corpus = await loadCorpus();
+          } catch {
+            /* إن تعذّر فهرس المصحف فالدقّة تكفي */
+          }
         if (trackerRef.current !== tracker || st.done) return;
         const step = liveTextStep(st, text, sess.text, {
           corpus,
@@ -409,7 +420,7 @@ export default function RecorderPanel() {
     setHasLastInput(true);
     // تسميعُ السورة وقد وقف القارئ بعد آياتٍ منها: يُحكم على ما قرأه وحده
     const readTo = scope === 'surah' ? input.readTo ?? null : null;
-    const target = cropTarget(buildTarget(data, scope, selectedAyah), readTo);
+    const target = cropTarget(targetOf(data, scope, selectedAyah, drillWord), readTo);
     setProcessing(true, input.demo ? 'محاكاة تلاوة للتجربة…' : 'تهيئة الصوت…');
     const { reciter } = referenceOf();
     const t0 = performance.now();
@@ -480,7 +491,7 @@ export default function RecorderPanel() {
     lastInputRef.current = input;
     setHasLastInput(true);
     const readTo = scope === 'surah' ? input.readTo ?? null : null;
-    const target = cropTarget(buildTarget(data, scope, selectedAyah), readTo);
+    const target = cropTarget(targetOf(data, scope, selectedAyah, drillWord), readTo);
     setProcessing(true, 'قياس لحظي للأزمنة…');
     let quick = null;
     const t0 = performance.now();
@@ -663,7 +674,7 @@ export default function RecorderPanel() {
 
   function onDemo() {
     if (!data || processing) return;
-    const target = buildTarget(data, scope, selectedAyah);
+    const target = targetOf(data, scope, selectedAyah, drillWord);
     const tjs = analyzeWords(target.words.map((w) => w.word), riwayah);
     const samples = makeDemoSamples(tjs);
     void runAnalysis({ samples, url: null, demo: true });
@@ -694,8 +705,8 @@ export default function RecorderPanel() {
 
   // كلمات الجلسة الحية (تُبنى عند البدء وتُحفظ للعرض بعد الإيقاف)
   const liveTarget = useMemo(
-    () => (data ? buildTarget(data, scope, selectedAyah) : null),
-    [data, scope, selectedAyah],
+    () => (data ? targetOf(data, scope, selectedAyah, drillWord) : null),
+    [data, scope, selectedAyah, drillWord],
   );
   const hasLive = !!liveWords;
   const liveTjs = useMemo(
@@ -726,8 +737,12 @@ export default function RecorderPanel() {
   const title = data
     ? scope === 'surah'
       ? `${plainSurahName(data.meta.name)} · السورة كاملة`
-      : `${plainSurahName(data.meta.name)} · الآية ${arabicDigits(selectedAyah)}`
+      : drillWord != null
+        ? `${plainSurahName(data.meta.name)} · كلمةٌ من الآية ${arabicDigits(selectedAyah)}`
+        : `${plainSurahName(data.meta.name)} · الآية ${arabicDigits(selectedAyah)}`
     : 'اختر سورةً أولًا';
+  const setDrillWord = useTahqiq((s) => s.setDrillWord);
+  const drilling = drillWord != null && scope === 'ayah' && liveTarget?.key.includes(':w') === true;
 
   const roundBtn =
     'flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full border-0 bg-[#0B3A2F] text-[#F1F7F4] transition hover:bg-[#0F4A3C] disabled:opacity-40';
@@ -794,14 +809,30 @@ export default function RecorderPanel() {
           <>
             <p
               className="m-0 max-h-[46vh] overflow-y-auto text-center font-quran text-[#F1F7F4]"
-              style={{ fontSize: `${Math.round(30 * fontScale)}px`, lineHeight: 2.25 }}
+              style={{ fontSize: `${Math.round((drilling ? 52 : 30) * fontScale)}px`, lineHeight: 2.25 }}
             >
               {liveTarget.words.map((w) => w.word).join(' ')}
             </p>
+            {drilling ? (
+              <p className="m-0 text-center text-[13px] leading-relaxed text-[#A7C7BC]">
+                اقرأ هذه الكلمة وحدها وقِف عليها، ويُحكم على حروفها وحركاتها كما في الآية.
+              </p>
+            ) : null}
             <div className="flex justify-center gap-2">
-              <span className="chip bg-[#0B3A2F] text-[#A7C7BC]">
-                {arabicDigits(liveTarget.words.length)} {liveTarget.words.length > 10 ? 'كلمة' : 'كلمات'}
-              </span>
+              {drilling ? (
+                <button
+                  type="button"
+                  disabled={recording || stopping || processing}
+                  onClick={() => setDrillWord(null)}
+                  className="chip bg-[#0B3A2F] text-[#F1F7F4] disabled:opacity-40"
+                >
+                  اقرأ الآية كاملة
+                </button>
+              ) : (
+                <span className="chip bg-[#0B3A2F] text-[#A7C7BC]">
+                  {arabicDigits(liveTarget.words.length)} {liveTarget.words.length > 10 ? 'كلمة' : 'كلمات'}
+                </span>
+              )}
               {audio.state === 'playing' ? <span className="chip bg-[#0B3A2F] text-[#6EE7B7]">يُتلى الآن · {audio.reciterName}</span> : null}
             </div>
           </>

@@ -16,7 +16,7 @@ import { buildCoach } from './coach';
 import { ayahLabel, classifyUtterance, loadCorpus, utteranceTokens } from './corpus';
 import { editClose, normalizeForMatch, scoreTranscriptMatch, textCheckOf } from './match';
 import type { TranscriptScore } from './match';
-import { BASMALA_WORDS, startsWithBasmalaWords, targetTextOf } from './quran';
+import { BASMALA_WORDS, drillWordOf, startsWithBasmalaWords, targetTextOf } from './quran';
 import { TEMPO_SCALE, analyzeTargetWords, classifyWord, normalizeArabic, scaledWindow, tajweedScore, verdictFor } from './tajweed';
 import { estimateTempo, lenientMin, priorCenter } from './tempo';
 import type { TextCheck } from './types';
@@ -228,7 +228,8 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
      * ماذا يشبه المسموع؟ يُقاس بالنصّ **غير الموجَّه** (raw): فالموجَّه يردّ
      * كلمات الآية حيث دلّ الصوتُ عليها، فلو قِيس به لرجَّح الآيةَ على نفسه.
      */
-    if (!sc.empty) {
+    // وتسميعُ كلمةٍ واحدة لا يُسأل عنه «أيُّ آيةٍ هذه؟»: الكلمةُ في آياتٍ كثيرة
+    if (!sc.empty && drillWordOf(opts.target.key) == null) {
       try {
         const corpus = await loadCorpus();
         const [sidStr, scopeStr, ayahStr] = opts.target.key.split(':');
@@ -315,7 +316,7 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
 
       // ماذا يشبه المسموع؟ يُقاس إلى المصحف كلّه (لا الآية وحدها) فيُقال
       // للقارئ: قرأت آيةً أخرى (وتُسمّى له)، أو ما سُمع كلامًا عاديًّا.
-      if (!sc.empty) {
+      if (!sc.empty && drillWordOf(opts.target.key) == null) {
         try {
           const corpus = await loadCorpus();
           const [sidStr, scopeStr, ayahStr] = opts.target.key.split(':');

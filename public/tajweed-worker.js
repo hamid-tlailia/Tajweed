@@ -692,7 +692,11 @@ function check({ lp, T, V, taf, rowTime, loud, band }, script, words, ends, judg
       if (dropped > llr + DROP_MARGIN) site("drop", p, dropped, { want, heard: "", ctx });
       else site("vowel", p, llr, { want, heard: best, ctx });
       // A short vowel drawn out into a long one (لَهُ read لَهُو).
-      if (p < guard) site("lengthen", p, alt((a) => a.splice(at(p) + 1, 0, ID.get(LONG_OF[want]), ID.get(LONG_OF[want]))), { want, heard: want + LONG_OF[want], ctx });
+      // Not before a hamza with a sukun (يُؤْمِنُونَ, يَأْكُلُ, بِئْسَ): the
+      // vowel glides into the closing of the throat there, and a correct
+      // reading fits a long vowel too (heard on a correct يُؤْمِنُونَ, 2:3).
+      const beforeHamzaSakin = script[p + 1] === "ء" && !VOWELS.includes(script[p + 2]);
+      if (p < guard && !beforeHamzaSakin) site("lengthen", p, alt((a) => a.splice(at(p) + 1, 0, ID.get(LONG_OF[want]), ID.get(LONG_OF[want]))), { want, heard: want + LONG_OF[want], ctx });
     }
   }
   // One error to a letter: a ص said as ز also fits a little better with the
@@ -730,6 +734,17 @@ function check({ lp, T, V, taf, rowTime, loud, band }, script, words, ends, judg
 // the reciter (the energy tracker was, 72% of the time, at hadr).
 // Before the script: silence (blank), or anything else at a cost per frame.
 const FOLLOW_PRE_COST = 1.5;
+// A word left out or one added must not stop the follow. Without these, the
+// path had to spend frames on every letter of a word that was never said, so
+// after two words left out it stayed behind for 11 s, and after three it
+// never moved again. Now, at a word's edge:
+//   - a whole word may be passed over, at a fixed cost (each word apiece);
+//   - anything else may be heard, at a cost per frame (a word added).
+// Checked on words cut from or added to his correct takes: three words left
+// out are now caught up with in 1-3 s, and on all 25 recordings as he read
+// them no word is shown ahead of the reader.
+const FOLLOW_SKIP_COST = 8;
+const FOLLOW_INS_COST = 2.5;
 let follow = null;
 const FOLLOW_MAX_SAMPLES = 12 * SR;  // one window of audio, at most
 function followStart(script, words, optional) {
@@ -744,13 +759,25 @@ function followStart(script, words, optional) {
   const S = 2 * seq.length + 1;
   const owner = new Int32Array(S + 1).fill(-1);
   words.forEach(([s, e], w) => { if (s >= 0) for (let p = 2 * s; p <= 2 * e; p++) if (p < S) owner[p] = w; });
+  // Word edges (the blank between two words) and the word-skip arcs into them.
+  const edge = new Uint8Array(S + 1);
+  const skA = new Int32Array(S + 1).fill(-1), skB = new Int32Array(S + 1).fill(-1);
+  for (const [s, e] of words) {
+    if (s < 0) continue;
+    const from = 2 * s, to = 2 * e;
+    if (to >= S) continue;
+    edge[from] = 1; edge[to] = 1;
+    // into the edge after the word, or into the next word's first letter
+    skA[to] = from; if (from > 0) skB[to] = from - 1;
+    if (to + 1 < S) { skA[to + 1] = from; if (from > 0 && seq[s - 1] !== seq[e]) skB[to + 1] = from - 1; }
+  }
   const a = new Float64Array(S + 1).fill(LOG0); a[S] = 0;
   // A basmala the reciter may leave out: the script may also be entered at the word after it.
   const enter = optional > 0 && words[optional] && words[optional][0] >= 0 ? 2 * words[optional][0] : -1;
-  follow = { seq, S, a, b: new Float64Array(S + 1), owner, enter, fedTo: 0, shown: -1, frames: 0 };
+  follow = { seq, S, a, b: new Float64Array(S + 1), owner, enter, edge, skA, skB, fedTo: 0, shown: -1, frames: 0 };
 }
 function followPush(row) {
-  const f = follow, { seq, S, a, b, enter } = f;
+  const f = follow, { seq, S, a, b, enter, edge, skA, skB } = f;
   const lab = (s) => (s & 1 ? seq[s >> 1] : 0);
   let m = LOG0; for (let v = 0; v < row.length; v++) if (row[v] > m) m = row[v];
   b[S] = a[S] + Math.max(row[0], m - FOLLOW_PRE_COST);
@@ -759,7 +786,9 @@ function followPush(row) {
     if (s > 0 && a[s - 1] > v) v = a[s - 1];
     if (s > 1 && lab(s) !== 0 && lab(s) !== lab(s - 2) && a[s - 2] > v) v = a[s - 2];
     if ((s <= 1 || s === enter || s === enter + 1) && a[S] > v) v = a[S];
-    b[s] = v + row[lab(s)];
+    if (skA[s] >= 0 && a[skA[s]] - FOLLOW_SKIP_COST > v) v = a[skA[s]] - FOLLOW_SKIP_COST;
+    if (skB[s] >= 0 && a[skB[s]] - FOLLOW_SKIP_COST > v) v = a[skB[s]] - FOLLOW_SKIP_COST;
+    b[s] = v + (edge[s] ? Math.max(row[0], m - FOLLOW_INS_COST) : row[lab(s)]);
   }
   f.a = b; f.b = a; f.frames++;
 }
