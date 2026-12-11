@@ -249,12 +249,14 @@ interface TahqiqStore {
    * المختارة، وnull للآية كلّها. ويُلغى متى اختيرت سورةٌ أو آيةٌ أو نطاقٌ آخر.
    */
   drillWord: number | null;
+  /** آخرُ الكلمات المعادة معًا (حين تُعاد الكلمةُ مع ما يتّصل بها)، وإلّا null */
+  drillTo: number | null;
   setDrillWord: (k: number | null) => void;
   /**
    * إعادةُ التسميع من شاشة تصحيح الأخطاء: تُفتح شاشةُ التسميع على الآية (أو
    * على كلمةٍ منها وحدها إن أُعطيت)، ولا تُمسح النتيجةُ السابقة حتى يُسجَّل.
    */
-  reciteAgain: (surahId: number, ayah: number, word?: number | null) => void;
+  reciteAgain: (surahId: number, ayah: number, word?: number | null, to?: number | null) => void;
   /** بابُ الأكاديمية المطلوب فتحُه (يُضبط من شاشة «التعلّم») */
   lessonChapter: string | null;
   setLessonChapter: (id: string | null) => void;
@@ -406,6 +408,7 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
   articulationLetter: null,
   errorFocus: null,
   drillWord: null,
+  drillTo: null,
   lessonChapter: null,
   theme: 'day',
   lang: 'ar',
@@ -482,17 +485,18 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
   },
   setArticulationLetter: (articulationLetter) => set({ articulationLetter }),
   setErrorFocus: (errorFocus) => set({ errorFocus }),
-  setDrillWord: (drillWord) => set({ drillWord }),
-  reciteAgain: (surahId, ayah, word = null) => {
+  setDrillWord: (drillWord) => set({ drillWord, drillTo: null }),
+  reciteAgain: (surahId, ayah, word = null, to = null) => {
     const drillWord = word != null && Number.isInteger(word) && word >= 0 ? word : null;
+    const drillTo = drillWord != null && to != null && Number.isInteger(to) && to > drillWord && to - drillWord < 3 ? to : null;
     if (get().selectedSurahId !== surahId) {
       // سورةٌ أخرى: تُختار (فتُمسح نتيجتُها) ثمّ يُضبط ما بعدها
       set({ scope: 'ayah' });
       get().selectSurah(surahId, ayah);
-      set({ drillWord, activeTab: 'recite' });
+      set({ drillWord, drillTo, activeTab: 'recite' });
       return;
     }
-    set({ scope: 'ayah', selectedAyah: ayah, drillWord, activeWord: -1, activeTab: 'recite' });
+    set({ scope: 'ayah', selectedAyah: ayah, drillWord, drillTo, activeWord: -1, activeTab: 'recite' });
     savePosition({ surahId, ayah, scope: 'ayah' });
   },
   setLessonChapter: (lessonChapter) => set({ lessonChapter }),
@@ -700,7 +704,7 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
 
   selectSurah: (id, ayah = 1) => {
     const first = Number.isInteger(ayah) && ayah >= 1 ? ayah : 1;
-    set({ selectedSurahId: id, selectedAyah: first, result: null, activeWord: -1, drillWord: null });
+    set({ selectedSurahId: id, selectedAyah: first, result: null, activeWord: -1, drillWord: null, drillTo: null });
     savePosition({ surahId: id, ayah: first, scope: get().scope });
     // آيةٌ محفوظة تتجاوز عددَ آيات السورة (تخزينٌ عبث به) تُردّ إلى الأولى
     const clampAyah = (d: SurahData) => {
@@ -733,13 +737,13 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
   },
 
   selectAyah: (n) => {
-    set({ selectedAyah: n, result: null, activeWord: -1, drillWord: null, refEval: { status: 'idle', key: '', stage: '', error: null } });
+    set({ selectedAyah: n, result: null, activeWord: -1, drillWord: null, drillTo: null, refEval: { status: 'idle', key: '', stage: '', error: null } });
     savePosition({ surahId: get().selectedSurahId, ayah: n, scope: get().scope });
     // القارئ المرجعي حاضرٌ في كل تحليل: يُهيَّأ مرجعُ الآية في الخلفية ولو لم يُطلب
     get().schedulePrefetch();
   },
   setScope: (scope) => {
-    set({ scope, drillWord: null });
+    set({ scope, drillWord: null, drillTo: null });
     savePosition({ surahId: get().selectedSurahId, ayah: get().selectedAyah, scope });
   },
   /**
@@ -884,7 +888,7 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
     const data = surahCache[selectedSurahId];
     const last = data?.meta.numberOfAyahs ?? 0;
     if (!last || selectedAyah >= last) return false;
-    set({ selectedAyah: selectedAyah + 1, result: null, activeWord: -1, activeTab: 'recite', scope: 'ayah', drillWord: null });
+    set({ selectedAyah: selectedAyah + 1, result: null, activeWord: -1, activeTab: 'recite', scope: 'ayah', drillWord: null, drillTo: null });
     savePosition({ surahId: selectedSurahId, ayah: selectedAyah + 1, scope: 'ayah' });
     return true;
   },

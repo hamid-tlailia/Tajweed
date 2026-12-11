@@ -73,10 +73,10 @@ type LastInput = AnalysisInput | null;
 let lastInput: LastInput = null;
 
 /** الهدف: الآيةُ أو السورة، أو كلمةٌ واحدةٌ من الآية حين يُطلب تسميعُها وحدها */
-function targetOf(data: SurahData, scope: 'ayah' | 'surah', ayah: number, drillWord: number | null): TargetSpec {
+function targetOf(data: SurahData, scope: 'ayah' | 'surah', ayah: number, drillWord: number | null, drillTo: number | null = null): TargetSpec {
   const t = buildTarget(data, scope, ayah);
   if (scope !== 'ayah' || drillWord == null) return t;
-  return wordTarget(t, drillWord) ?? t;
+  return wordTarget(t, drillWord, drillTo ?? drillWord) ?? wordTarget(t, drillWord) ?? t;
 }
 
 export default function RecorderPanel() {
@@ -85,6 +85,7 @@ export default function RecorderPanel() {
   const selectedAyah = useTahqiq((s) => s.selectedAyah);
   /** تسميعُ كلمةٍ واحدةٍ من الآية (من شاشة تصحيح الأخطاء) */
   const drillWord = useTahqiq((s) => s.drillWord);
+  const drillTo = useTahqiq((s) => s.drillTo);
   const riwayah = useTahqiq((s) => s.riwayah);
   const tempo = useTahqiq((s) => s.tempo);
   const modelSize = useTahqiq((s) => s.modelSize);
@@ -192,7 +193,7 @@ export default function RecorderPanel() {
   );
 
   // تغيير المقاطع أثناء التسجيل → تُبنى جلسة المرافقة الحية للمقاطع الجديدة
-  const targetKey = `${data?.id ?? 0}:${scope}:${selectedAyah}:${drillWord ?? '-'}:${riwayah}:${tempo}`;
+  const targetKey = `${data?.id ?? 0}:${scope}:${selectedAyah}:${drillWord ?? '-'}-${drillTo ?? '-'}:${riwayah}:${tempo}`;
   useEffect(() => {
     if (recording) startLiveSession();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -207,7 +208,7 @@ export default function RecorderPanel() {
   /** بدء جلسة المرافقة الحية: متتبِّع يحكم كل كلمة لحظة انتهائها */
   function startLiveSession() {
     if (!data) return;
-    const target = targetOf(data, scope, selectedAyah, drillWord);
+    const target = targetOf(data, scope, selectedAyah, drillWord, drillTo);
     if (!target.words.length) return;
     const tjs = analyzeTargetWords(target.words, riwayah, tempo);
     livePushRef.current = 0;
@@ -420,7 +421,7 @@ export default function RecorderPanel() {
     setHasLastInput(true);
     // تسميعُ السورة وقد وقف القارئ بعد آياتٍ منها: يُحكم على ما قرأه وحده
     const readTo = scope === 'surah' ? input.readTo ?? null : null;
-    const target = cropTarget(targetOf(data, scope, selectedAyah, drillWord), readTo);
+    const target = cropTarget(targetOf(data, scope, selectedAyah, drillWord, drillTo), readTo);
     setProcessing(true, input.demo ? 'محاكاة تلاوة للتجربة…' : 'تهيئة الصوت…');
     const { reciter } = referenceOf();
     const t0 = performance.now();
@@ -491,7 +492,7 @@ export default function RecorderPanel() {
     lastInputRef.current = input;
     setHasLastInput(true);
     const readTo = scope === 'surah' ? input.readTo ?? null : null;
-    const target = cropTarget(targetOf(data, scope, selectedAyah, drillWord), readTo);
+    const target = cropTarget(targetOf(data, scope, selectedAyah, drillWord, drillTo), readTo);
     setProcessing(true, 'قياس لحظي للأزمنة…');
     let quick = null;
     const t0 = performance.now();
@@ -674,7 +675,7 @@ export default function RecorderPanel() {
 
   function onDemo() {
     if (!data || processing) return;
-    const target = targetOf(data, scope, selectedAyah, drillWord);
+    const target = targetOf(data, scope, selectedAyah, drillWord, drillTo);
     const tjs = analyzeWords(target.words.map((w) => w.word), riwayah);
     const samples = makeDemoSamples(tjs);
     void runAnalysis({ samples, url: null, demo: true });
@@ -705,8 +706,8 @@ export default function RecorderPanel() {
 
   // كلمات الجلسة الحية (تُبنى عند البدء وتُحفظ للعرض بعد الإيقاف)
   const liveTarget = useMemo(
-    () => (data ? targetOf(data, scope, selectedAyah, drillWord) : null),
-    [data, scope, selectedAyah, drillWord],
+    () => (data ? targetOf(data, scope, selectedAyah, drillWord, drillTo) : null),
+    [data, scope, selectedAyah, drillWord, drillTo],
   );
   const hasLive = !!liveWords;
   const liveTjs = useMemo(
@@ -738,7 +739,7 @@ export default function RecorderPanel() {
     ? scope === 'surah'
       ? `${plainSurahName(data.meta.name)} · السورة كاملة`
       : drillWord != null
-        ? `${plainSurahName(data.meta.name)} · كلمةٌ من الآية ${arabicDigits(selectedAyah)}`
+        ? `${plainSurahName(data.meta.name)} · ${drillTo != null ? 'كلماتٌ' : 'كلمةٌ'} من الآية ${arabicDigits(selectedAyah)}`
         : `${plainSurahName(data.meta.name)} · الآية ${arabicDigits(selectedAyah)}`
     : 'اختر سورةً أولًا';
   const setDrillWord = useTahqiq((s) => s.setDrillWord);

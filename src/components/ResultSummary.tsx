@@ -42,6 +42,19 @@ function cardTitle(f: WordFinding, cat: ResultCat): { lead: string; sep: string 
   return { lead: f.primary.label, sep: ' في ' };
 }
 
+/** ما في الكلمة سوى خطئها الأصليّ: يُذكر في بطاقتها فلا يُحتاج إلى «تفصيل التلاوة» */
+function alsoOf(f: WordFinding): string[] {
+  const out: string[] = [];
+  for (const x of f.secondary) {
+    if (x.state === 'correct') continue;
+    // «لم يتبيّن قياسُه» ليس خطأً؛ وأمّا زمنُ الكلمة كلِّها فيُذكر تقريبيًّا
+    if (x.state === 'insufficient' && !/من المقدار/.test(x.label)) continue;
+    const l = x.state === 'insufficient' ? `${x.label} (تقريبيّ)` : x.label;
+    if (l !== f.primary.label && !out.includes(l)) out.push(l);
+  }
+  return out;
+}
+
 const pct = (x: number) => Math.max(0, Math.min(100, Math.round(x * 100)));
 
 function noteCount(n: number): string {
@@ -153,7 +166,9 @@ export default function ResultSummary(p: ResultSummaryProps) {
   const drill = drillWordOf(result.targetKey) != null;
   const where =
     drill && result.words[0]
-      ? `قرأتَ كلمة «${result.words[0].word}» من الآية ${p.ayah} من سورة ${p.surahName}`
+      ? result.words.length > 1
+        ? `قرأتَ «${result.words.map((w) => w.word).join(' ')}» من الآية ${p.ayah} من سورة ${p.surahName}`
+        : `قرأتَ كلمة «${result.words[0].word}» من الآية ${p.ayah} من سورة ${p.surahName}`
       : p.scope === 'ayah'
       ? `قرأتَ الآية ${p.ayah} من سورة ${p.surahName}`
       : readTo == null
@@ -168,6 +183,13 @@ export default function ResultSummary(p: ResultSummaryProps) {
     if (filter !== 'all' && cats.get(i) !== filter) setFilter('all');
     requestAnimationFrame(() => cardRefs.current.get(i)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
   };
+
+  /** زمنُ الكلمة كلِّها خارجَ مقداره ولم يُتَّهم به (قام القياسُ على الحرف) — لا يُخفى */
+  const approx = result.abstained
+    ? []
+    : result.words.filter(
+        (w) => (w.status === 'short' || w.status === 'long') && w.textHeard !== false && !w.timingUnmeasured && !byIndex.has(w.index),
+      );
 
   const hasPossible = shown.some((f) => f.confidence === 'possible');
   const hasConfirmed = shown.some((f) => f.confidence === 'confirmed');
@@ -337,6 +359,9 @@ export default function ResultSummary(p: ResultSummaryProps) {
                   ) : (
                     <span className="text-[12.5px] leading-relaxed text-slate-300">{pr.what}</span>
                   )}
+                  {alsoOf(f).length ? (
+                    <span className="text-[12.5px] leading-relaxed text-slate-400">وفيها أيضًا: {alsoOf(f).join('، ')}</span>
+                  ) : null}
                   {f.confidence === 'possible' ? <span className="text-[12px] font-semibold text-slate-500">{CONFIDENCE_AR.possible}</span> : null}
                 </span>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden className="flex-none text-slate-500 ltr:-scale-x-100">
@@ -345,6 +370,28 @@ export default function ResultSummary(p: ResultSummaryProps) {
               </button>
             );
           })}
+        </div>
+      ) : null}
+
+      {/*
+        * زمنُ الكلمة كلِّها خارجَ مقداره، وقد قام القياسُ على الحرف فلم يُتَّهم به:
+        * كان يُرى في «تفصيل التلاوة» وحده («أطول من المطلوب») ولا يُرى هنا.
+        * فيُعرض هنا كلُّه، موسومًا بأنّه تقريبيٌّ لا يُحتسب.
+        */}
+      {approx.length && filter === 'all' ? (
+        <div className="mt-3 rounded-[18px] border border-line px-3.5 py-3">
+          <p className="text-[14px] font-bold text-slate-200">زمنُ {approx.length === 1 ? 'كلمةٍ' : 'كلماتٍ'} خارجَ مقداره · قياسٌ تقريبيّ</p>
+          <p className="mt-0.5 text-[12px] leading-relaxed text-slate-500">
+            يُقاس على الكلمة كلِّها لا على حروفها، فلا يُحتسب في الدرجة؛ وما قِيس على الحرف نفسِه في البطاقات أعلاه.
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {approx.map((w) => (
+              <span key={w.index} className="chip tone-gray gap-1.5">
+                <span className="font-quran text-[17px]">{w.word}</span>
+                <span className="text-[12px]">{w.status === 'short' ? 'أقصر' : 'أطول'}</span>
+              </span>
+            ))}
+          </div>
         </div>
       ) : null}
 
