@@ -47,6 +47,8 @@ export interface HarakatFlag {
   heard2?: string;
   /** القلقلة: في آخر الكلمة عند الوقف (كبرى) أم في وسطها (صغرى) */
   kubra?: boolean;
+  /** مدّ الحركة قبل همزةٍ ساكنة: تُركت الهمزةُ ومُدّ ما قبلها («يُؤْمِنُونَ» قُرئت «يُومِنُونَ») */
+  hamzaNext?: boolean;
 }
 
 /**
@@ -333,6 +335,7 @@ export function harakatNote(f: HarakatFlag): string {
     case 'madd':
       return `قصرتَ المدّ: «${L}${f.want}${LONG_OF[f.want ?? ''] ?? ''}» قرأتَها «${L}${f.want}»`;
     case 'lengthen':
+      if (f.hamzaNext) return `تركتَ الهمزة الساكنة ومددتَ ما قبلها: «${L}${f.want}${HAMZA_SEAT[f.want ?? ''] ?? 'ء'}ْ» قرأتَها «${L}${f.want}${LONG_OF[f.want ?? ''] ?? ''}»`;
       return `مددتَ الحركة: «${L}${f.want}» قرأتَها «${L}${f.want}${LONG_OF[f.want ?? ''] ?? ''}»`;
     case 'drop':
       return `قرأتَ ${name} ساكنةً «${L}ْ»، والصواب ${VOWEL_STATE[f.want ?? ''] ?? ''} «${L}${f.want}»`;
@@ -386,6 +389,7 @@ export function harakatPair(f: HarakatFlag): { want: string; said: string } | un
     case 'madd':
       return f.want ? { want: `${L}${f.want}${long(f.want)}`, said: `${L}${f.want}` } : undefined;
     case 'lengthen':
+      if (f.want && f.hamzaNext) return { want: `${L}${f.want}${HAMZA_SEAT[f.want] ?? 'ء'}\u0652`, said: `${L}${f.want}${long(f.want)}` };
       return f.want ? { want: `${L}${f.want}`, said: `${L}${f.want}${long(f.want)}` } : undefined;
     case 'drop':
       return f.want ? { want: `${L}${f.want}`, said: `${L}\u0652` } : undefined;
@@ -437,9 +441,18 @@ export function lahnWhere(flags: HarakatFlag[], word: string): string {
   return `الحرف ${nths.map((n) => ORDINAL[n] ?? n).join(' و')}`;
 }
 
+/** كرسيُّ الهمزة الساكنة بحركة ما قبلها: «يُؤْ»، «يَأْ»، «بِئْ» */
+const HAMZA_SEAT: Record<string, string> = { 'ُ': 'ؤ', 'َ': 'أ', 'ِ': 'ئ' };
+
+/** بابُ الخطأ لعلامةٍ واحدة: مدُّ الحركة قبل همزةٍ ساكنة تركٌ للهمزة */
+export function lahnKindOf(f: HarakatFlag): string {
+  if (f.kind === 'lengthen' && f.hamzaNext) return 'ترك الهمزة';
+  return LAHN_KIND[f.kind] ?? '';
+}
+
 /** أبوابُ الخطأ في كلمةٍ واحدة، بلا تكرار */
 export function lahnKinds(flags: HarakatFlag[]): string {
-  return [...new Set(flags.map((f) => LAHN_KIND[f.kind]).filter(Boolean))].join(' · ');
+  return [...new Set(flags.map(lahnKindOf).filter(Boolean))].join(' · ');
 }
 
 /* ───────────────────────── العامل ───────────────────────── */

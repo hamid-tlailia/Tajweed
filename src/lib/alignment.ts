@@ -6,7 +6,7 @@
 //   3. offline-dtw    — pure in-browser energy/DTW-style forced alignment (no AI, always works)
 
 import { alignWordsCtc } from './aligner';
-import { LAHN_JALIY, LAHN_KIND, harakatNote, harakatPair, harakatSkipReason, lahnLetterIndex, type HarakatFlag, type HarakatOutcome } from './harakat';
+import { LAHN_JALIY, harakatNote, lahnKindOf, harakatPair, harakatSkipReason, lahnLetterIndex, type HarakatFlag, type HarakatOutcome } from './harakat';
 import { mapAsrToTarget, type AsrResult, type AsrSpan } from './quran-asr';
 import { energyEnvelope, speechPresence } from './audio';
 import { analyzeAudioQuality, shouldAbstain } from './audio-quality';
@@ -535,7 +535,7 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
         const at = lahnLetterIndex(ayahWords[k].word, f);
         const list = lahnByWord.get(k) ?? [];
         list.push({
-          kind: LAHN_KIND[f.kind] ?? '',
+          kind: lahnKindOf(f),
           note: harakatNote(f),
           sure: !!f.sure,
           jaliy: isJaliy,

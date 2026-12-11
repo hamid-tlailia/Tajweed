@@ -7,7 +7,7 @@
 
 import fs from 'node:fs';
 import { buildTarget, drillWordOf, stripSurahBasmala, wordTarget } from '../src/lib/quran';
-import { harakatRequestFor } from '../src/lib/harakat';
+import { harakatNote, harakatPair, harakatRequestFor, lahnKindOf, type HarakatFlag } from '../src/lib/harakat';
 import type { SurahData } from '../src/lib/types';
 
 let fails = 0;
@@ -75,6 +75,17 @@ async function main() {
     const t = wordTarget(buildTarget(surah(1), 'ayah', 6), 0)!;
     const req = await harakatRequestFor(t, '');
     check('«ٱهْدِنَا» تبدأ بهمزةٍ مكسورة', !!req && (req.script.startsWith('ءِ') || (req.script.startsWith('ء') && !req.head)), req?.script);
+  }
+
+  console.log('\n— ٤. ترك الهمزة الساكنة («يُؤْمِنُونَ» قُرئت «يُومِنُونَ») —');
+  {
+    const f = { word: 1, pos: 1, kind: 'lengthen', llr: 9, sure: true, letter: 'ي', nth: 1, occ: 1, want: 'ُ', heard: 'ُۥ', hamzaNext: true } as unknown as HarakatFlag;
+    check('يُسمّى ترك الهمزة', lahnKindOf(f) === 'ترك الهمزة');
+    check('والشرحُ يذكر الهمزة', harakatNote(f).includes('الهمزة'), harakatNote(f));
+    const pair = harakatPair(f);
+    check('الصوابُ بالهمزة الساكنة', !!pair && /[ءأؤئ]/.test(pair.want), pair ? `${pair.want} / ${pair.said}` : '');
+    const g = { ...f, hamzaNext: undefined } as HarakatFlag;
+    check('ومدُّ الحركة في غيرها كما كان', lahnKindOf(g) === 'مدّ حركة قصيرة');
   }
 
   console.log(fails ? `\n✘ ${fails} فشل` : '\n✔ كلّها نجحت');

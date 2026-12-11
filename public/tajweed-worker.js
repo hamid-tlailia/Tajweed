@@ -691,12 +691,11 @@ function check({ lp, T, V, taf, rowTime, loud, band }, script, words, ends, judg
       // the better reading of the two.
       if (dropped > llr + DROP_MARGIN) site("drop", p, dropped, { want, heard: "", ctx });
       else site("vowel", p, llr, { want, heard: best, ctx });
-      // A short vowel drawn out into a long one (لَهُ read لَهُو).
-      // Not before a hamza with a sukun (يُؤْمِنُونَ, يَأْكُلُ, بِئْسَ): the
-      // vowel glides into the closing of the throat there, and a correct
-      // reading fits a long vowel too (heard on a correct يُؤْمِنُونَ, 2:3).
+      // A short vowel drawn out into a long one (لَهُ read لَهُو). Before a
+      // hamza with a sukun this is the hamza left out (يُؤْمِنُونَ read
+      // يُومِنُونَ, as in Warsh, not Hafs): marked so it is named that way.
       const beforeHamzaSakin = script[p + 1] === "ء" && !VOWELS.includes(script[p + 2]);
-      if (p < guard && !beforeHamzaSakin) site("lengthen", p, alt((a) => a.splice(at(p) + 1, 0, ID.get(LONG_OF[want]), ID.get(LONG_OF[want]))), { want, heard: want + LONG_OF[want], ctx });
+      if (p < guard) site("lengthen", p, alt((a) => a.splice(at(p) + 1, 0, ID.get(LONG_OF[want]), ID.get(LONG_OF[want]))), { want, heard: want + LONG_OF[want], ctx, ...(beforeHamzaSakin ? { hamzaNext: true } : {}) });
     }
   }
   // One error to a letter: a ص said as ز also fits a little better with the
