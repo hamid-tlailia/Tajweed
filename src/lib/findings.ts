@@ -42,6 +42,7 @@ export const RULE_SUPPORT: Record<string, RuleSupport> = {
   letter: 'supported',
   harakah: 'supported',
   emphasis: 'experimental',
+  leen: 'experimental',
 };
 
 export function supportOf(rule: string): RuleSupport {
@@ -156,6 +157,27 @@ export function wordFindings(result: AlignmentResult, only?: 'error'): WordFindi
   for (const w of result.words) {
     /* ١) لحنُ الحروف والحركات — من نموذج التلاوة */
     for (const l of w.lahn ?? []) {
+      /*
+       * التفخيمُ والترقيقُ ومدُّ اللين من نموذج التلاوة: بابان تجريبيّان
+       * (قِيسا على قارئٍ واحد)، فيُعرضان مؤشِّرًا لا حكمًا قاطعًا.
+       */
+      if (l.rule === 'emphasis' || l.rule === 'leen') {
+        const { what, fix } = splitNote(l.note);
+        slot(w.index, w.word, w.startMs, w.endMs).items.push({
+          rule: l.rule === 'emphasis' ? 'emphasis' : 'leen',
+          kind: l.rule === 'emphasis' ? 'rule' : 'madd',
+          label: l.kind,
+          state: 'error',
+          what,
+          fix,
+          letter: l.letter,
+          at: l.at,
+          heard: heardOf.get(w.word),
+          support: 'experimental',
+          weight: 45,
+        });
+        continue;
+      }
       const k = l.kind || '';
       const kind: FindingKind = /حرف|الشدّة|letter|del|shadda/.test(k)
         ? 'letter'

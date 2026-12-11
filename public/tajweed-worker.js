@@ -29,15 +29,24 @@
 // Messages in:  { type: "load" }
 //               | { type: "check", id, samples: Float32Array, cuts: [sample], script, words: [[s, e]], ends: [word], judge: [word], optional }
 //                 (optional: how many of the first words may have been left out)
+//                 rules?: { taf, lin, aend } - the rule data for the script (see rulesLayer)
 // Messages out: { type: "progress", loaded, total } | { type: "ready", ms, cached }
 //               | { type: "result", id, flags: [{ word, pos, kind?, want, heard, llr }], judged, letters, pauses, fit, ms }
 //                 (kind "letter": a letter said as another; otherwise a vowel)
+//                 (kind "tafkheem": heavy said light or light said heavy, llr the head's probability;
+//                  kind "leen": a lin madd at a stop held short, llr its counts)
 //               | { type: "error", id, message }
 
 const ORT_VERSION = "1.29.0";
 const ORT_BASE = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VERSION}/dist/`;
-const MODEL_URL = "https://huggingface.co/Hisnlabs/tajweed-v2/resolve/main/onnx/model-int8.onnx";
-const CACHE = "tadabbur-tajweed-model-v1";
+// HisnLabs' own int8 model with its tafkheem head appended (tools: export_onnx.py
+// --append-only; the phoneme head's output is bit for bit the published one).
+// Served from this site, so no other origin is trusted with it, and checked
+// against its SHA-256 before it is run - a changed file is never used.
+const MODEL_URL = "/models/tajweed-v2-int8-taf.onnx";
+const MODEL_SHA256 = "f0d20acd2f0112f4ae33708f7c993c40a557c4cd360140962d8d7ec7afdd1f7c";
+const CACHE = "tadabbur-tajweed-model-v2";
+const OLD_CACHES = ["tadabbur-tajweed-model-v1"];
 // Each kind of error is flagged as sure past `sure`, and as only probable
 // past `maybe` (shown as such, never as a verdict). Natural log units of
 // likelihood: how much better the audio fits the ayah with that error in it
@@ -154,6 +163,8 @@ async function hear(x) {
   if (use !== frames) { const m = new Float32Array(MELS * use); for (let b = 0; b < MELS; b++) m.set(mel.subarray(b * frames, b * frames + use), b * use); mel = m; frames = use; }
   const out = await session.run({ mel: new ort.Tensor("float32", mel, [1, MELS, frames]), riwaya: new ort.Tensor("int64", BigInt64Array.from([0n]), [1]) });
   const lp = out.logprobs; const [, T, V] = lp.dims;
+  // The tafkheem head (heavy / light at each sound group), where the model has it.
+  const taf = out.tafkheem && out.tafkheem.dims[1] === T && out.tafkheem.dims[2] === TAF_K ? out.tafkheem.data : null;
   // How loud each of the model's frames is (two mel frames each): what tells
   // a stop - silence - from a gap in the alignment that is still sound.
   const loud = new Float32Array(T);
@@ -175,14 +186,14 @@ async function hear(x) {
     if (lo < floor + 1) continue;                      // not speech
     drop_ += (lo - hi) * 40; n++;                       // 0.25 of a unit is 10 dB
   }
-  return { lp: lp.data, T, V, step: padded.length / SR / T, loud, band: n ? { gap: drop_ / n, n } : null };
+  return { lp: lp.data, T, V, taf, step: padded.length / SR / T, loud, band: n ? { gap: drop_ / n, n } : null };
 }
 
 // The whole recording at 50 frames a second, heard in the pieces it was
 // decoded in (cut at its pauses, each with half a second either side for
 // context, keeping the frames inside it).
 async function hearAll(samples, cuts) {
-  const pad = Math.round(0.5 * SR), rows = [], times = [], louds = [];
+  const pad = Math.round(0.5 * SR), rows = [], times = [], louds = [], tafs = [];
   let V = 0, gap = 0, gn = 0;
   for (let j = 0; j + 1 < cuts.length; j++) {
     const a = cuts[j], z = cuts[j + 1], a0 = Math.max(0, a - pad), z0 = Math.min(samples.length, z + pad);
@@ -190,12 +201,14 @@ async function hearAll(samples, cuts) {
     if (h.band) { gap += h.band.gap * h.band.n; gn += h.band.n; }
     for (let t = 0; t < h.T; t++) {
       const time = a0 / SR + t * h.step - LEAD / SR;
-      if (time * SR >= a && time * SR < z) { rows.push(h.lp.subarray(t * V, (t + 1) * V)); times.push(time); louds.push(h.loud[t]); }
+      if (time * SR >= a && time * SR < z) { rows.push(h.lp.subarray(t * V, (t + 1) * V)); times.push(time); louds.push(h.loud[t]); tafs.push(h.taf ? h.taf.subarray(t * TAF_K, (t + 1) * TAF_K) : null); }
     }
   }
   const T = rows.length, lp = new Float32Array(T * V);
   rows.forEach((r, t) => lp.set(r, t * V));
-  return { lp, T, V, rowTime: times, loud: louds, band: gn ? gap / gn : null };
+  let taf = null;
+  if (T && tafs.every((r) => r)) { taf = new Float32Array(T * TAF_K); tafs.forEach((r, t) => taf.set(r, t * TAF_K)); }
+  return { lp, T, V, taf, rowTime: times, loud: louds, band: gn ? gap / gn : null };
 }
 
 // ---------- CTC
@@ -284,8 +297,169 @@ function viterbi(lp, V, T, seq) {
 // How far, per frame, the best path of the script is from the best the
 // model could find with no script at all: near 0 when the audio is this
 // text, well above when it is not.
+// ---------- The rules the letters and vowels do not hear
+//
+// Measured on 25 recordings of one reciter with 27 deliberate errors
+// (tafkheem 4 of 4, lin 3 of 3, no false alarm added by either), against the
+// rule data in data/rules/NNN.json (quran-transcript, as HisnLabs' own
+// reference builds it). The request carries it per symbol of the script:
+//   taf: at the first symbol of each sound group, F (heavy), f (low heavy) or
+//        r (light); "." elsewhere
+//   lin: "l" on the symbols of a lin madd (ـَيْ ـَوْ at a stop); "." elsewhere
+//   aend: the words that end an ayah (the data is written with a stop there
+//        and joined everywhere else)
+const TAF_K = 4;                  // the tafkheem head: blank, mofakham, moraqaq, low_mofakham
+const TAF_HEARD = "_FrF";         // a low-heavy one heard is heavy for this check
+const TAF_MIN = 0.6;              // the head's own probability of the opposite class, at least
+const TAF_SURE = 0.8;
+const TAF_GATE = 4;                // frames: the heard run has to overlap its group's own time, give or take this
+// Only ر and the lam of Allah's name are judged. The istila letters were
+// left out: on the 25 test recordings they gave nearly all the wrong flags
+// (ق ط غ ص heard light in correct takes) and caught none of the errors.
+const LIN_MIN = 3.0;              // counts: a lin at a stop held shorter than this is pointed out
+const NATURAL_MIN = 3;            // natural madds needed to know this reciter's harakah
+
+function validRules(r, script, words) {
+  if (!r || typeof r !== "object") return null;
+  const { taf, lin } = r;
+  if (typeof taf !== "string" || typeof lin !== "string") return null;
+  if (taf.length !== script.length || lin.length !== script.length) return null;
+  if (!/^[.Ffr]*$/.test(taf) || !/^[.l]*$/.test(lin)) return null;
+  const aend = Array.isArray(r.aend) ? r.aend.filter((i) => Number.isInteger(i) && i >= 0 && i < words.length) : [];
+  return { taf, lin, aend };
+}
+
+// Which letter of the word (as said) the symbol at p is on, and which time
+// that letter comes in the word - as the other flags name it.
+function letterPlace(script, s, p) {
+  let lp_ = p; while (lp_ > s && !CONS.has(script[lp_])) lp_--;
+  let nth = 0, occ = 0;
+  for (let k = s; k <= lp_; k++) if (CONS.has(script[k]) && script[k - 1] !== script[k]) { nth++; if (script[k] === script[lp_]) occ++; }
+  return { letter: script[lp_], nth, occ };
+}
+
+// The edit alignment of two strings: the pairs (i, j) put against each other
+// (the same or replaced), so that one class missed or added by the head does
+// not move all those after it.
+function editPairs(a, b) {
+  const n = a.length, m = b.length, W = m + 1;
+  if (!n || !m || n * m > 25e6) return [];
+  const d = new Int32Array((n + 1) * W);
+  for (let i = 0; i <= n; i++) d[i * W] = i;
+  for (let j = 0; j <= m; j++) d[j] = j;
+  for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) {
+    const sub = d[(i - 1) * W + j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1);
+    d[i * W + j] = Math.min(sub, d[(i - 1) * W + j] + 1, d[i * W + j - 1] + 1);
+  }
+  const pairs = [];
+  let i = n, j = m;
+  while (i > 0 && j > 0) {
+    const here = d[i * W + j];
+    if (here === d[(i - 1) * W + j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)) { pairs.push([i - 1, j - 1]); i--; j--; }
+    else if (here === d[(i - 1) * W + j] + 1) i--;
+    else j--;
+  }
+  return pairs.reverse();
+}
+
+function rulesLayer({ taf, state, T, rowTime, script, words, first, last, judge, stop, pauses, rules, offset, flags, debug = false }) {
+  const out = [], info = { tafkheem: null, harakah: null, lin: [] };
+  const owner = new Int32Array(script.length).fill(-1);
+  words.forEach(([s, e], w) => { for (let p = s; p < e; p++) owner[p] = w; });
+  const judged = new Set(judge), aend = new Set(rules.aend);
+  let lastWord = -1; for (let w = 0; w < words.length; w++) if (first[w] >= 0) lastWord = w;
+  const paused = (w) => w === lastWord || pauses.includes(w);
+  // The data's last sound group of a word is for a stop at an ayah's end and
+  // a join elsewhere; where the reciter did the other, it is not that word's.
+  const formDiffers = (w) => paused(w) !== aend.has(w);
+  // The first frame of each symbol on the path.
+  const firstAt = new Int32Array(script.length).fill(-1), lastAt = new Int32Array(script.length).fill(-1);
+  for (let t = 0; t < T; t++) {
+    if (state[t] < 0 || !(state[t] & 1)) continue;
+    const p = state[t] >> 1;
+    if (firstAt[p] < 0) firstAt[p] = t; lastAt[p] = t;
+  }
+  const taken = (w, a, z) => flags.some((f) => f.word === w && f.pos - offset >= a && f.pos - offset < z);
+
+  // Tafkheem and tarqiq: the head's own run of classes over the recitation,
+  // one run to a sound group, put against the groups of the script.
+  if (taf) {
+    let t0 = T, t1 = -1;
+    for (let w = 0; w < words.length; w++) if (first[w] >= 0) { t0 = Math.min(t0, first[w]); t1 = Math.max(t1, last[w]); }
+    t0 = Math.max(0, t0 - 10); t1 = Math.min(T - 1, t1 + 10);
+    const heard = [];
+    let prev = 0, sum = 0, n = 0;
+    for (let t = t0; t <= t1 + 1; t++) {
+      let c = 0;
+      if (t <= t1) { let m = -Infinity; for (let k = 0; k < TAF_K; k++) { const v = taf[t * TAF_K + k]; if (v > m) { m = v; c = k; } } }
+      if (c !== prev && n) { heard.push({ c: TAF_HEARD[prev], p: sum / n, a: t - n, z: t - 1 }); sum = 0; n = 0; }
+      if (c !== 0) { sum += Math.exp(taf[t * TAF_K + c]); n++; }
+      prev = c;
+    }
+    const groups = [];
+    for (let p = 0; p < script.length; p++) if (rules.taf[p] !== ".") groups.push(p);
+    const pairs = editPairs(groups.map((p) => rules.taf[p]).join(""), heard.map((h) => h.c).join(""));
+    info.tafkheem = { groups: groups.length, heard: heard.length, paired: pairs.length };
+    if (debug) {
+      info.pairs = [];
+      info.runs = heard.map((h) => [h.c, Math.round(h.p * 100) / 100, h.a, h.z]);
+      info.groups = groups.map((p, gi) => [p, script[p], rules.taf[p], owner[p], firstAt[p], gi + 1 < groups.length ? firstAt[groups[gi + 1]] : lastAt[script.length - 1] + 1]);
+    }
+    for (const [gi, hj] of pairs) {
+      const p = groups[gi], want = rules.taf[p], L = script[p], w = owner[p];
+      if (w < 0 || !judged.has(w) || first[w] < 0) continue;
+      const allah = L === "ل" && want !== "r";
+      if (!(L === "ر" || allah)) continue;
+      const h = heard[hj];
+      const ga = firstAt[p], gn = gi + 1 < groups.length ? firstAt[groups[gi + 1]] : lastAt[script.length - 1] + 1;
+      if (ga < 0) continue;
+      const gz = gn > ga ? gn : ga + 1;
+      if (h.z < ga - TAF_GATE || h.a > gz + TAF_GATE) continue;
+      if (debug) info.pairs.push({ w, p, L, want, heard: h.c, conf: Math.round(h.p * 100) / 100, run: [h.a, h.z], grp: [firstAt[p], firstAt[gi + 1 < groups.length ? groups[gi + 1] : p]] });
+      if ((h.c === "r") === (want === "r") || h.p < TAF_MIN) continue;
+      const z = gi + 1 < groups.length ? groups[gi + 1] : script.length;
+      if (z >= words[w][1] && formDiffers(w)) continue;
+      if (taken(w, p, z)) continue;
+      out.push({ word: w, pos: p + offset, kind: "tafkheem", llr: Math.round(h.p * 100) / 100, sure: h.p >= TAF_SURE, ...letterPlace(script, words[w][0], p), want: want === "r" ? "r" : "F", heard: h.c });
+    }
+  }
+
+  // The lin madd at a stop, by its length against this reciter's own harakah:
+  // half the median of their natural madds (a vowel and two long letters, not
+  // at a stop), from the vowel to the sound after.
+  const sec = (a, z) => (a >= 0 && z >= 0 && z > a ? rowTime[z] - rowTime[a] : null);
+  const nat = [];
+  for (let p = 0; p + 3 < script.length; p++) {
+    if (!VOWELS.includes(script[p]) || !LONGS.has(script[p + 1]) || script[p + 2] !== script[p + 1] || script[p + 3] === script[p + 1]) continue;
+    const w = owner[p];
+    if (w < 0 || stop.has(w)) continue;
+    const d = sec(firstAt[p], firstAt[p + 3]);
+    if (d != null && d > 0.08 && d < 2.0) nat.push(d);
+  }
+  if (nat.length >= NATURAL_MIN) {
+    nat.sort((a, b) => a - b);
+    const mid = nat.length >> 1;
+    const harakah = (nat.length % 2 ? nat[mid] : (nat[mid - 1] + nat[mid]) / 2) / 2;
+    info.harakah = Math.round(harakah * 1000) / 1000;
+    for (let s = 0; s < script.length; s++) {
+      if (rules.lin[s] !== "l" || (s > 0 && rules.lin[s - 1] === "l")) continue;
+      let e = s; while (e < script.length && rules.lin[e] === "l") e++;
+      const w = owner[s];
+      if (w < 0 || !judged.has(w) || first[w] < 0 || !paused(w) || !aend.has(w) || s === 0 || !VOWELS.includes(script[s - 1])) continue;
+      const z = e < script.length && firstAt[e] >= 0 ? firstAt[e] : lastAt[e - 1] >= 0 ? Math.min(T - 1, lastAt[e - 1] + 1) : -1;
+      const d = sec(firstAt[s - 1], z);
+      if (d == null) continue;
+      const counts = Math.round((d / harakah) * 10) / 10;
+      info.lin.push({ word: w, counts });
+      if (counts < LIN_MIN && !taken(w, s - 1, e)) out.push({ word: w, pos: s + offset, kind: "leen", llr: counts, sure: true, ...letterPlace(script, words[w][0], s), want: "4", heard: String(counts) });
+    }
+  }
+  return { flags: out, info };
+}
+
 const FIT_MAX = 0.35;
-function check({ lp, T, V, rowTime, loud, band }, script, words, ends, judge, optional = 0, freeEnds = false, allSites = null, fitMax = FIT_MAX) {
+function check({ lp, T, V, taf, rowTime, loud, band }, script, words, ends, judge, optional = 0, freeEnds = false, allSites = null, fitMax = FIT_MAX, rules = null) {
+  rules = validRules(rules, script, words);
   let seq = [...script].map((c) => ID.get(c));
   if (seq.some((x) => !x)) throw new Error("رمزٌ لا يعرفه النموذج");
   if (T * (2 * seq.length + 3) > 40e6) return { flags: [], judged: 0, pauses: [], fit: null, skipped: "long" };
@@ -305,6 +479,7 @@ function check({ lp, T, V, rowTime, loud, band }, script, words, ends, judge, op
     const altFit = alt.fit;
     if (altFit < fit) {
       fit = altFit; score = alt.score; state = alt.state; seq = seq.slice(cut); script = script.slice(cut); offset = cut;
+      if (rules) rules = { taf: rules.taf.slice(cut), lin: rules.lin.slice(cut), aend: rules.aend };
       words = words.map(([s, e], i) => (i < optional || s < 0 ? [-1, -1] : [s - cut, e - cut]));
     }
   }
@@ -485,16 +660,34 @@ function check({ lp, T, V, rowTime, loud, band }, script, words, ends, judge, op
     if (!o || (f.sure && !o.sure) || (f.sure === o.sure && f.llr > o.llr)) best.set(k, f);
   }
   flags.splice(0, flags.length, ...best.values());
+  // The rules the letters and vowels above do not hear: tafkheem and tarqiq,
+  // and the length of a lin madd at a stop (see rulesLayer).
+  let rulesOut = null;
+  if (rules && !narrow && !noisy) {
+    rulesOut = rulesLayer({ taf, state, T, rowTime, script, words, first, last, judge, stop, pauses, rules, offset, flags, debug: !!allSites });
+    for (const f of rulesOut.flags) flags.push(f);
+  }
   // The frames each word took, as times from the start of the audio.
   const times = words.map((_, w) => (first[w] < 0 ? null : [Math.round(rowTime[first[w]] * 100) / 100, Math.round((rowTime[last[w]] + 0.02) * 100) / 100]));
-  return { flags, judged, letters, pauses, times, sites: allSites, fit: Math.round(fit * 1000) / 1000, band: band == null ? null : Math.round(band), snr, narrow, noisy };
+  return { flags, judged, letters, pauses, times, sites: allSites, fit: Math.round(fit * 1000) / 1000, band: band == null ? null : Math.round(band), snr, narrow, noisy, rules: rulesOut ? rulesOut.info : null };
+}
+
+async function sha256Hex(bytes) {
+  const d = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  return Array.from(d, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 async function fetchModel() {
   let cache = null;
   try { cache = await caches.open(CACHE); } catch (e) { /* no cache storage */ }
+  // The model before the tafkheem head: 23 MB of storage no longer used.
+  try { for (const old of OLD_CACHES) await caches.delete(old); } catch (e) { /* no cache storage */ }
   const hit = cache && (await cache.match(MODEL_URL));
-  if (hit) return { bytes: new Uint8Array(await hit.arrayBuffer()), cached: true };
+  if (hit) {
+    const bytes = new Uint8Array(await hit.arrayBuffer());
+    if ((await sha256Hex(bytes)) === MODEL_SHA256) return { bytes, cached: true };
+    try { await cache.delete(MODEL_URL); } catch (e) { /* ignore */ }
+  }
   const res = await fetch(MODEL_URL);
   if (!res.ok) throw new Error(`تعذّر تنزيل نموذج الحركات (${res.status})`);
   const total = +res.headers.get("content-length") || 0;
@@ -508,6 +701,8 @@ async function fetchModel() {
   }
   const bytes = new Uint8Array(loaded);
   let o = 0; for (const p of parts) { bytes.set(p, o); o += p.length; }
+  // A file that is not the one measured is not run.
+  if ((await sha256Hex(bytes)) !== MODEL_SHA256) throw new Error("ملفُّ نموذج الحركات لا يطابق بصمته — لم يُشغَّل");
   if (cache) { try { await cache.put(MODEL_URL, new Response(bytes, { headers: { "content-type": "application/octet-stream" } })); } catch (e) { /* quota */ } }
   return { bytes, cached: false };
 }
@@ -529,7 +724,7 @@ onmessage = async (e) => {
         : await hearAll(msg.samples, msg.cuts && msg.cuts.length > 1 ? msg.cuts : [0, msg.samples.length]);
       if (msg.key != null) heardCache = { key: msg.key, heard };
       const t1 = performance.now();
-      const r = heard.T ? check(heard, msg.script, msg.words, msg.ends || [], msg.judge || msg.words.map((_, i) => i), msg.optional || 0, !!msg.freeEnds, msg.allSites ? [] : null, msg.fitMax || FIT_MAX) : { flags: [], judged: 0, pauses: [], fit: null };
+      const r = heard.T ? check(heard, msg.script, msg.words, msg.ends || [], msg.judge || msg.words.map((_, i) => i), msg.optional || 0, !!msg.freeEnds, msg.allSites ? [] : null, msg.fitMax || FIT_MAX, msg.rules || null) : { flags: [], judged: 0, pauses: [], fit: null };
       postMessage({ type: "result", id: msg.id, ...r, frames: heard.T, ms: { hear: Math.round(t1 - t0), check: Math.round(performance.now() - t1) } });
     } else if (msg.type === "logprobs") {
       // For the tests: the model's frames for one stretch, as the check sees them.

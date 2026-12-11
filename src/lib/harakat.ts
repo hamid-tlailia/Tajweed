@@ -31,7 +31,7 @@ export interface HarakatFlag {
   /** الكلمة في قائمة الكلمات التي أُرسلت (تُردّ إلى فهرس كلمة الآية في mapHarakat) */
   word: number;
   pos: number;
-  kind: 'letter' | 'letterFar' | 'del' | 'shadda' | 'vowelIns' | 'vowel' | 'drop' | 'madd' | 'lengthen';
+  kind: 'letter' | 'letterFar' | 'del' | 'shadda' | 'vowelIns' | 'vowel' | 'drop' | 'madd' | 'lengthen' | 'tafkheem' | 'leen';
   /** مقدارُ رجحان الخطأ على نصّ الآية (باللوغاريتم الطبيعي) */
   llr: number;
   /** بلغ حدَّ القطع لا حدَّ الاحتمال */
@@ -130,6 +130,54 @@ export interface HarakatRequest {
   ends: number[];
   judge: number[];
   optional: number;
+  /** بياناتُ الأحكام لكلّ رمزٍ من النصّ الصوتيّ (التفخيم والترقيق ومدّ اللين) — انظر `RulesEntry` */
+  rules?: HarakatRules;
+}
+
+/**
+ * بياناتُ أحكام الآية من `public/data/rules/NNN.json` (tools: gen_rules_data.py،
+ * من quran-transcript كما يبني به HisnLabs مرجعَه):
+ *   t  حرفٌ لكلّ مجموعةٍ صوتيّة: F مفخَّم · f مفخَّمٌ أدنى · r مرقَّق
+ *   g  طولُ كلّ مجموعةٍ برموز النصّ الصوتيّ (أرقامٌ بالأساس ٣٦)
+ *   l  مواضعُ مدّ اللين [من، إلى) في النصّ الصوتيّ للآية
+ * والبيانُ مكتوبٌ بالوقف في آخر الآية والوصلِ فيما سواه.
+ */
+export interface RulesEntry {
+  t: string;
+  g: string;
+  l?: [number, number][];
+}
+
+/** البيانُ رمزًا برمز كما يأخذه العامل: طولُ كلٍّ منهما طولُ النصّ الصوتيّ */
+export interface HarakatRules {
+  /** عند أوّل رمزٍ من كلّ مجموعة صنفُها (F/f/r)، و«.» فيما سواه */
+  taf: string;
+  /** «l» على رموز مدّ اللين، و«.» فيما سواها */
+  lin: string;
+  /** الكلماتُ التي تنتهي بها آية (البيانُ مكتوبٌ بالوقف عندها) */
+  aend: number[];
+}
+
+/** بيانُ آيةٍ رمزًا برمز — أو null إن لم يطابق نصَّها الصوتيّ طولًا */
+export function rulesPerSymbol(r: RulesEntry | undefined, scriptLength: number): { taf: string; lin: string } | null {
+  if (!r || typeof r.t !== 'string' || typeof r.g !== 'string' || r.t.length !== r.g.length) return null;
+  if (!/^[Ffr]*$/.test(r.t)) return null;
+  const taf: string[] = [];
+  for (let i = 0; i < r.t.length; i++) {
+    const n = parseInt(r.g[i], 36);
+    if (!(n >= 1)) return null;
+    taf.push(r.t[i], '.'.repeat(n - 1));
+  }
+  const tafStr = taf.join('');
+  if (tafStr.length !== scriptLength) return null;
+  const lin = new Array<string>(scriptLength).fill('.');
+  for (const site of r.l ?? []) {
+    if (!Array.isArray(site) || site.length !== 2) return null;
+    const [a, z] = site;
+    if (!Number.isInteger(a) || !Number.isInteger(z) || a < 0 || z > scriptLength || a >= z) return null;
+    for (let k = a; k < z; k++) lin[k] = 'l';
+  }
+  return { taf: tafStr, lin: lin.join('') };
 }
 
 /**
@@ -147,10 +195,11 @@ export function buildHarakatRequest(
   ayahText: string,
   wordCount: number,
   basmala: PhoneticEntry | undefined,
-  opts: { surahId: number; from?: number } = { surahId: 0 },
+  opts: { surahId: number; from?: number; rules?: RulesEntry; basmalaRules?: RulesEntry } = { surahId: 0 },
 ): HarakatRequest | null {
   if (!entry) return null;
   let [script, flat] = entry;
+  let perSymbol = rulesPerSymbol(opts.rules, script.length);
   const from = opts.from ?? 0;
   let spans: [number, number][] = [];
   for (let i = from; i < flat.length / 2; i++) spans.push([flat[2 * i], flat[2 * i + 1]]);
@@ -171,6 +220,8 @@ export function buildHarakatRequest(
       ...spans.slice(4).map(([s, e]) => (s < 0 ? ([s, e] as [number, number]) : ([s + shift, e + shift] as [number, number]))),
     ];
     script = bs + script;
+    const b = rulesPerSymbol(opts.basmalaRules, bs.length);
+    perSymbol = b && perSymbol ? { taf: b.taf + perSymbol.taf, lin: b.lin + perSymbol.lin } : null;
   } else if (lead) return null;
 
   // كلماتُ الآية وحدها (بلا البسملة) لا بدّ أن تُقابل كلمات التطبيق ١:١
@@ -192,7 +243,15 @@ export function buildHarakatRequest(
     if (i >= 0 && i < words.length) ends.push(i);
   }
   if (withBasmala) ends.push(3); // يُوقف على «الرحيم» قبل الآية
-  return { script: sub, words, ends, judge, optional: withBasmala ? 4 : 0 };
+  const req: HarakatRequest = { script: sub, words, ends, judge, optional: withBasmala ? 4 : 0 };
+  if (perSymbol) {
+    req.rules = {
+      taf: perSymbol.taf.slice(lo, hi),
+      lin: perSymbol.lin.slice(lo, hi),
+      aend: withBasmala ? [3, words.length - 1] : [words.length - 1],
+    };
+  }
+  return req;
 }
 
 /* ───────────────────────── العَلامةُ عربيّةً ───────────────────────── */
@@ -203,6 +262,7 @@ const LETTER_NAME: Record<string, string> = {
   'ظ': 'الظاء', 'ع': 'العين', 'غ': 'الغين', 'ف': 'الفاء', 'ق': 'القاف', 'ك': 'الكاف', 'ل': 'اللام', 'م': 'الميم',
   'ن': 'النون', 'ه': 'الهاء', 'و': 'الواو', 'ي': 'الياء',
 };
+const RAA_OR_ALLAH = new Set(['ر', 'ل']);
 const VOWEL_STATE: Record<string, string> = { 'َ': 'مفتوحةً', 'ُ': 'مضمومةً', 'ِ': 'مكسورةً' };
 const LONG_OF: Record<string, string> = { 'َ': 'ا', 'ُ': 'و', 'ِ': 'ي' };
 const ORDINAL = ['', 'الأوّل', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر'];
@@ -218,7 +278,12 @@ export const LAHN_KIND: Record<HarakatFlag['kind'], string> = {
   drop: 'حذف حركة',
   madd: 'قصر المدّ',
   lengthen: 'مدّ حركة قصيرة',
+  tafkheem: 'التفخيم والترقيق',
+  leen: 'مدّ اللين',
 };
+
+/** أبوابٌ تجريبيّة: قِيست على قارئٍ واحد، فتُعرض مؤشِّرًا لا حكمًا قاطعًا */
+export const LAHN_EXPERIMENTAL = new Set<HarakatFlag['kind']>(['tafkheem', 'leen']);
 
 /**
  * اللحنُ الجليّ: ما أحالَ الحرفَ أو بنيةَ الكلمة — لا يُتجاوز عنه.
@@ -262,6 +327,19 @@ export function harakatNote(f: HarakatFlag): string {
       return `مددتَ الحركة: «${L}${f.want}» قرأتَها «${L}${f.want}${LONG_OF[f.want ?? ''] ?? ''}»`;
     case 'drop':
       return `قرأتَ ${name} ساكنةً «${L}ْ»، والصواب ${VOWEL_STATE[f.want ?? ''] ?? ''} «${L}${f.want}»`;
+    case 'tafkheem': {
+      const allah = L === 'ل';
+      const what = allah ? 'لامَ لفظ الجلالة' : name;
+      if (f.want === 'r') return `فخّمتَ ${what} «${L}»: والصوابُ ترقيقُها هنا`;
+      return RAA_OR_ALLAH.has(L)
+        ? `رقّقتَ ${what} «${L}»: والصوابُ تفخيمُها هنا`
+        : `رقّقتَ ${name} «${L}»، وهو من حروف الاستعلاء: والصوابُ تفخيمُه`;
+    }
+    case 'leen': {
+      const n = Number(f.heard);
+      const said = Number.isFinite(n) ? `نحو ${n.toFixed(1)} حركة` : 'قصيرًا';
+      return `مددتَ اللينَ على ${name} «${L}» ${said} فقط: والقصرُ جائز، والتوسّطُ (أربعُ حركات) أو الطولُ (ستّ) أولى عند الوقف`;
+    }
     default: {
       const want = `${VOWEL_STATE[f.want ?? ''] ?? ''} «${L}${f.want}»`;
       return f.heard
@@ -438,6 +516,7 @@ export async function checkHarakat(
             ends: req.ends,
             judge: req.judge,
             optional: req.optional,
+            rules: req.rules,
           },
           [copy.buffer],
         );
@@ -616,6 +695,23 @@ export function loadPhonetic(surahId: number): Promise<{ a?: Record<string, Phon
   return p;
 }
 
+const rulesBySurah = new Map<number, Promise<{ a?: Record<string, RulesEntry> } | null>>();
+
+/** بياناتُ أحكام السورة من `public/data/rules` (تُجلب مرّةً وتُخزَّن؛ وإن تعذّرت فُحص بدونها) */
+export function loadRules(surahId: number): Promise<{ a?: Record<string, RulesEntry> } | null> {
+  let p = rulesBySurah.get(surahId);
+  if (!p) {
+    p = fetch(`/data/rules/${String(surahId).padStart(3, '0')}.json`)
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null);
+    p.then((v) => {
+      if (!v) rulesBySurah.delete(surahId);
+    });
+    rulesBySurah.set(surahId, p);
+  }
+  return p;
+}
+
 /**
  * بناءُ الطلب من هدف التطبيق: لا يُحكم إلا على آيةٍ واحدة بعينها — فالسورة
  * كلّها تسجيلٌ واحدٌ لا يُقابَل بنصٍّ صوتيّ واحد في هذا المحرّك.
@@ -633,7 +729,9 @@ export async function harakatRequestFor(
   const entry = data?.a?.[String(ayah)];
   if (!entry) return null;
   const basmala = ayah === 1 && surahId !== 1 ? (await loadPhonetic(1))?.a?.['1'] : undefined;
-  return buildHarakatRequest(entry, ayahText, target.words.length, basmala, { surahId });
+  const rules = (await loadRules(surahId))?.a?.[String(ayah)];
+  const basmalaRules = basmala ? (await loadRules(1))?.a?.['1'] : undefined;
+  return buildHarakatRequest(entry, ayahText, target.words.length, basmala, { surahId, rules, basmalaRules });
 }
 
 /**
@@ -651,6 +749,8 @@ async function buildSurahRequest(surahId: number, target: TargetSpec): Promise<H
   const data = await loadPhonetic(surahId);
   if (!data?.a) return null;
   const basmala = surahId !== 1 ? (await loadPhonetic(1))?.a?.['1'] : undefined;
+  const rulesData = (await loadRules(surahId))?.a;
+  const basmalaRules = basmala ? (await loadRules(1))?.a?.['1'] : undefined;
 
   // كلماتُ الهدف مجموعةً بآياتها، بترتيبها
   const byAyah = new Map<number, { word: string }[]>();
@@ -669,12 +769,20 @@ async function buildSurahRequest(surahId: number, target: TargetSpec): Promise<H
   const ends: number[] = [];
   const judge: number[] = [];
   let optional = 0;
+  // بياناتُ الأحكام موصولةً كالنصّ؛ وإن نقصت آيةٌ واحدةٌ منها لم تُرسل للسورة البتّة
+  let taf: string | null = '';
+  let lin = '';
+  const aend: number[] = [];
 
   for (const ayah of order) {
     const entry = data.a[String(ayah)];
     const list = byAyah.get(ayah)!;
     if (!entry) return null;
-    const req = buildHarakatRequest(entry, ayahTextOf(target, ayah), list.length, basmala, { surahId });
+    const req = buildHarakatRequest(entry, ayahTextOf(target, ayah), list.length, basmala, {
+      surahId,
+      rules: rulesData?.[String(ayah)],
+      basmalaRules,
+    });
     if (!req) return null;
     const scriptShift = script.length;
     const wordShift = words.length;
@@ -683,6 +791,11 @@ async function buildSurahRequest(surahId: number, target: TargetSpec): Promise<H
       // بسملةٌ في غير أوّل آيةٍ لا تكون؛ وإن وقعت فلا تُفحص السورةُ كاملةً
       return null;
     }
+    if (taf !== null && req.rules) {
+      taf += req.rules.taf;
+      lin += req.rules.lin;
+      for (const k of req.rules.aend) aend.push(k + wordShift);
+    } else taf = null;
     script += req.script;
     for (const [a, b] of req.words) words.push(a < 0 ? [-1, -1] : [a + scriptShift, b + scriptShift]);
     for (const e of req.ends) ends.push(e + wordShift);
@@ -694,7 +807,9 @@ async function buildSurahRequest(surahId: number, target: TargetSpec): Promise<H
    * كلماتٍ جائزةُ التركِ — وهي `optional`، وبها يُزاح فهرسُ العَلامات لاحقًا).
    */
   if (words.length !== target.words.length + optional) return null;
-  return { script, words, ends: [...new Set(ends)], judge, optional };
+  const out: HarakatRequest = { script, words, ends: [...new Set(ends)], judge, optional };
+  if (taf !== null && taf.length === script.length) out.rules = { taf, lin, aend: [...new Set(aend)] };
+  return out;
 }
 
 /** نصُّ آيةٍ بعينها من كلمات الهدف (لعلامات الوقف داخلها) */

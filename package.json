@@ -26,6 +26,7 @@
     "test:acoustics": "tsx scripts/test-acoustics.ts",
     "test:char-align": "tsx scripts/test-char-align.ts",
     "test:rules-eval": "tsx scripts/test-rules-eval.ts",
+    "test:rules-data": "tsx scripts/test-rules-data.ts",
     "test:emphasis": "tsx scripts/test-emphasis.ts",
     "test:synthetic": "tsx scripts/test-synthetic.ts",
     "test:attribution": "tsx scripts/test-attribution.ts",

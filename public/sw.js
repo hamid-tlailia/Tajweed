@@ -7,7 +7,7 @@
  *   cross-origin (fonts, HF CDN models) → untouched (browser HTTP cache +
  *     transformers.js Cache API handle the Whisper model cache)
  */
-const VERSION = 'tahqiq-v2.1.0';
+const VERSION = 'tahqiq-v2.2.0';
 const STATIC_CACHE = `${VERSION}-static`;
 const DATA_CACHE = `${VERSION}-data`;
 
@@ -48,7 +48,12 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== STATIC_CACHE && k !== DATA_CACHE).map((k) => caches.delete(k))))
+      // نسخُ هذا العامل القديمةُ وحدها؛ فذاكرةُ النموذجين (tadabbur-* وtransformers-*) يديرها عاملاهما
+      .then((keys) =>
+        Promise.all(
+          keys.filter((k) => k.startsWith('tahqiq-') && k !== STATIC_CACHE && k !== DATA_CACHE).map((k) => caches.delete(k)),
+        ),
+      )
       .then(() => self.clients.claim()),
   );
 });
@@ -98,6 +103,7 @@ self.addEventListener('fetch', (event) => {
     url.pathname.startsWith('/_next/static/') ||
     url.pathname.startsWith('/icons/') ||
     url.pathname.startsWith('/data/phonetic/') ||
+    url.pathname.startsWith('/data/rules/') ||
     url.pathname.startsWith('/fonts/') ||
     url.pathname === '/quran-asr-worker.js' ||
     url.pathname === '/tajweed-worker.js'
