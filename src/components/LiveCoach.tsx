@@ -6,22 +6,27 @@ import type { LiveSnapshot, LiveTextCheck, TextCheck, WordTajweed } from '@/lib/
 import { fmtSec } from '@/lib/util';
 import ProgressiveWord from './ProgressiveWord';
 import { useTahqiq } from '@/store';
+import { liveMark } from '@/lib/live-check';
 
 /** أقصى كلمات معروضة دفعةً واحدة (نافذة متحرّكة للمقاطع الطويلة) */
 const MAX_CHIPS = 90;
 
 /**
- * حالاتُ الكلمة في «نور»: المقروءةُ صوابًا خضراء، والجاريةُ بإبرازٍ نعناعيّ،
- * والخطأُ بخطٍّ متموّجٍ برتقاليٍّ تحتها، وما لم يُبلغ بعدُ رماديّ. واللونُ لا يحمل
- * المعنى وحده: الخطُّ المتموّج والحركةُ يُكمّلانه لمن لا يميّز الألوان.
+ * حالاتُ الكلمة في «نور»: المقروءةُ صوابًا خضراء، والجاريةُ بإبرازٍ كهرمانيّ، وما
+ * لم يُبلغ بعدُ خافت. والخطأُ **خطٌّ رفيعٌ تحت الكلمة** يختلف شكلُه بنوعه — لا
+ * اهتزازَ ولا وميضَ ولا رسالةَ تقطع التلاوة (كما في «تدبّر»: يُرشد ولا يُوقف):
+ *   • أقصرُ من المقدار: نقاطٌ كهرمانيّة
+ *   • أطولُ من المقدار: شَرَطاتٌ كهرمانيّة
+ *   • لم تُسمع: خطٌّ متّصلٌ ورديّ، والكلمةُ أخفت قليلًا
+ * والشكلُ يحمل المعنى مع اللون، لمن لا يميّز الألوان.
  */
+const UNDER = 'underline decoration-[1.5px] underline-offset-[12px]';
 function wordClass(status: string): string {
   if (status === 'current') return 'rounded-xl bg-[#F2C46B] px-2 text-[#062E25]';
   if (status === 'excellent' || status === 'ok' || status === 'read') return 'text-[#6EE7B7]';
-  if (status === 'short' || status === 'long')
-    return 'text-[#FCD34D] underline decoration-[#F2C46B] decoration-wavy decoration-2 underline-offset-[10px] shake-error';
-  if (status === 'silent')
-    return 'text-[#FCA5A5] underline decoration-[#FB7185] decoration-wavy decoration-2 underline-offset-[10px] pulse-miss';
+  if (status === 'short') return `text-[#6EE7B7] ${UNDER} decoration-dotted decoration-[#F2C46B]`;
+  if (status === 'long') return `text-[#6EE7B7] ${UNDER} decoration-dashed decoration-[#F2C46B]`;
+  if (status === 'silent') return `text-[#F1F7F4]/60 ${UNDER} decoration-solid decoration-[#FB7185]/80`;
   // لم يصل إليها القارئ بعد
   return 'text-[#F1F7F4]/45';
 }
@@ -92,40 +97,14 @@ function TextVerdict({
       text = 'بانتظار التحليل الكامل…';
     }
   } else if (live) {
-    switch (live.status) {
-      case 'off':
-        tone = 'muted';
-        text = modelReady ? 'التحقّق من النصّ بعد الإيقاف.' : 'السماع الذكي غير جاهز بعد — يُتحقَّق من النصّ بعد الإيقاف.';
-        break;
-      case 'checking':
-        tone = 'muted';
-        text = 'يُستمع إلى ما تقرأ للتحقّق من أنه نصّ الآية…';
-        break;
-      case 'same':
-        tone = 'ok';
-        text = `ما تقرؤه من هذه الآية ✓ (${live.heard} كلمة سُمعت)`;
-        break;
-      case 'unsure':
-        tone = 'muted';
-        text = 'السماع غير واضح — اقرأ بوضوحٍ وقربٍ من الميكروفون.';
-        break;
-      case 'warn':
-        tone = 'warn';
-        text =
-          live.kind === 'quran'
-            ? `ما يُسمع يُشبه آيةً أخرى${otherRef} — تأكّد أنك تقرأ الآية المختارة.`
-            : live.kind === 'speech'
-              ? 'ما يُسمع لا يشبه نصَّ الآية ولا القرآن — تأكّد أنك تقرأ الآية الصحيحة.'
-              : 'ما يُسمع لا يشبه نصَّ الآية المختارة — تأكّد أنك تقرأ الآية الصحيحة.';
-        break;
-      case 'other':
-        tone = 'bad';
-        text =
-          live.kind === 'speech'
-            ? 'المقروء كلامٌ عاديٌّ ليس من القرآن — جُمِّدت المرافقة.'
-            : `المقروء ليس نصَّ هذه الآية${otherRef} — جُمِّدت المرافقة.`;
-        break;
-    }
+    // أثناء التلاوة: لا رسائلَ تقطعها — النصُّ نظيفٌ والخطأُ خطٌّ تحت كلمته.
+    // يبقى تنبيهٌ هادئٌ واحد إن بدا (ثلاث مرّاتٍ متتالية) أنّ المقروء موضعٌ آخر.
+    if (live.status !== 'warn') return null;
+    return (
+      <p className="m-0 text-center text-[12px] text-[#8FB3A8]" role="status">
+        {live.kind === 'quran' && live.otherLabel ? `يبدو أنك تقرأ ${live.otherLabel} — المرافقةُ مستمرّة.` : 'يبدو أنك تقرأ موضعًا آخر — المرافقةُ مستمرّة.'}
+      </p>
+    );
   }
   if (!text) return null;
   // على أرضيّة التلاوة الليليّة الثابتة (#062E25) كما في لوحة «التلاوة»
@@ -204,7 +183,10 @@ export default function LiveCoach({
   const upcomingIdx = !inWord && snapshot.started && cur >= 0 && cur < n ? cur : -1;
   const upcomingTj = upcomingIdx >= 0 ? tjs[upcomingIdx] : null;
 
-  const livePct = snapshot.doneCount ? Math.round((100 * snapshot.okCount) / snapshot.doneCount) : null;
+  // العلاماتُ المعروضة (الخطأ البيّن وحده) — ومنها نسبةُ «في المقدار»
+  const marks = snapshot.words.map((w, i) => liveMark(w, tjs[i], snapshot.voiceLevel));
+  const markedTiming = marks.filter((m) => m === 'short' || m === 'long').length;
+  const livePct = snapshot.doneCount ? Math.round((100 * Math.max(0, snapshot.doneCount - markedTiming - marks.filter((m) => m === 'silent').length)) / snapshot.doneCount) : null;
   // الشريط يُرسم إلى **نافذة الأوجه الجائزة**: منطقةٌ خضراء بين أدنى وجهٍ
   // جائز (القصر عند ورش مثلًا) وأعلاه (الإشباع)، فيرى القارئ متى يبلغ
   // المقدار ومتى يجاوزه، بدل علامةٍ واحدة لا تُرضي إلا وجهًا واحدًا.
@@ -246,7 +228,7 @@ export default function LiveCoach({
         if (snapshot.frozen) return 'أُوقفت المرافقة الحية: المقروء لم يكن نصَّ هذه الآية — فلا تُحتسب هذه الجلسة.';
         const heard = snapshot.words.filter((w) => w.status !== 'pending' && w.status !== 'silent').length;
         const unheard = snapshot.words.filter((w) => w.status === 'silent').length;
-        const timing = snapshot.violations - unheard;
+        const timing = markedTiming;
         return `سُمعت ${heard} من ${n} كلمة${unheard ? `، و${unheard} لم تُسمع` : ''}${timing > 0 ? `، و${timing} مخالفة زمنية` : ''}.`;
       })()
     : snapshot.inPrefix
@@ -264,7 +246,10 @@ export default function LiveCoach({
           const out: ReactNode[] = [];
           for (let i = from; i < to; i++) {
             const sw = snapshot.words[i];
-            const st = sw?.status ?? 'pending';
+            // الخطُّ تحت الكلمة لا يُرسم إلا لخطأٍ بيّن (انظر liveMark) — وإلا فهي مقروءة
+            const raw = sw?.status ?? 'pending';
+            const mark = sw ? liveMark(sw, tjs[i], snapshot.voiceLevel) : null;
+            const st = mark ?? (raw === 'short' || raw === 'long' ? 'ok' : raw);
             const isCur = i === cur && inWord;
             out.push(
               <span
@@ -280,6 +265,14 @@ export default function LiveCoach({
           return out;
         })()}
       </p>
+
+      {marks.some(Boolean) ? (
+        <p className="m-0 flex flex-wrap justify-center gap-x-3 text-[11px] text-[#8FB3A8]" aria-label="دلالة الخطوط">
+          <span><span className={`${UNDER} decoration-dotted decoration-[#F2C46B]`}>أقصر</span> من المقدار</span>
+          <span><span className={`${UNDER} decoration-dashed decoration-[#F2C46B]`}>أطول</span> من المقدار</span>
+          <span><span className={`${UNDER} decoration-solid decoration-[#FB7185]/80`}>لم تُسمع</span></span>
+        </p>
+      ) : null}
 
       <div className="flex flex-wrap justify-center gap-2">
         {ruleChip ? <span className="chip bg-[#3A1D27] text-[#FDA4AF]">{ruleChip}</span> : null}
@@ -333,7 +326,7 @@ export default function LiveCoach({
 
       {endNote ? <p className="m-0 text-center text-[13px] text-[#8FB3A8]">{endNote}</p> : null}
 
-      {alertFresh ? (
+      {alertFresh && !recording ? (
         <div
           className={`rounded-2xl px-3.5 py-2.5 ${alertFresh.tone === 'danger' ? 'bg-[#3A1D27] pulse-miss' : 'bg-[#3A2E12] shake-error'}`}
           role="alert"
@@ -345,7 +338,7 @@ export default function LiveCoach({
         </div>
       ) : null}
 
-      {!snapshot.finished && snapshot.started && snapshot.stalledMs > 2600 && !alertFresh ? (
+      {!snapshot.finished && snapshot.started && snapshot.stalledMs > 6000 && !alertFresh ? (
         <p className="m-0 text-center text-[13px] text-[#8FB3A8]">لم يُسمع صوتك منذ لحظة — تابع التلاوة أو أوقف التسجيل.</p>
       ) : null}
     </div>

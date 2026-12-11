@@ -556,8 +556,8 @@ export default function AlignmentConsole() {
           <button
             type="button"
             onClick={() => {
-              if (hasNext && advanceAyah()) setActiveTab('mushaf');
-              else setActiveTab('mushaf');
+              // الآية التالية: إلى التلاوة مباشرةً، جاهزةً للتسميع (advanceAyah يفتحها) — بلا شاشةٍ بينهما
+              if (!(hasNext && advanceAyah())) setActiveTab('mushaf');
             }}
             className="btn flex-1"
           >

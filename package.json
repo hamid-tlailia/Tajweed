@@ -12,6 +12,7 @@
     "test:rules": "tsx scripts/test-tajweed.ts",
     "test:hybrid": "tsx scripts/test-hybrid.ts",
     "test:live": "tsx scripts/test-live.ts",
+    "test:live-check": "tsx scripts/test-live-check.ts",
     "test:sync": "tsx scripts/test-live-sync.ts",
     "test:compare": "tsx scripts/test-compare.ts",
     "test:score": "tsx scripts/test-score.ts",

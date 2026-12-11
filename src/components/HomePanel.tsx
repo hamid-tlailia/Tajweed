@@ -210,7 +210,8 @@ export default function HomePanel() {
         </div>
         <button
           type="button"
-          onClick={() => go(data ? 'mushaf' : 'surahs')}
+          // الاستئناف: إلى التلاوة من آخر موضعٍ قرأ فيه (يُحفظ ويُستعاد عند الفتح)
+          onClick={() => go(data ? 'recite' : 'surahs')}
           className="btn w-full bg-[#F2C46B] text-[#062E25]"
         >
           {data ? tx.cont(name, scope === 'surah' ? null : selectedAyah) : tx.pickSurah}

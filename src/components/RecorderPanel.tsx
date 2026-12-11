@@ -7,7 +7,8 @@ import { Recorder, decodeBlobTo16k, makeDemoSamples } from '@/lib/audio';
 import { browserSpeechAvailable, startBrowserSpeech } from '@/lib/browser-speech';
 import { arabicDigits, ayahLabel, classifyUtterance, loadCorpus, utteranceTokens } from '@/lib/corpus';
 import { LiveTajweedTracker } from '@/lib/live';
-import { editClose, matchTokens, scoreTranscriptMatch } from '@/lib/match';
+import { liveTextStep } from '@/lib/live-check';
+import { scoreTranscriptMatch } from '@/lib/match';
 import { BASMALA_WORDS, buildTarget, targetTextOf } from '@/lib/quran';
 import { TEMPO_META, TEMPO_SCALE, analyzeTargetWords, analyzeWords } from '@/lib/tajweed';
 import { priorCenter } from '@/lib/tempo';
@@ -113,6 +114,8 @@ export default function RecorderPanel() {
     sawBasmala: boolean;
     fails: number;
     dead: boolean;
+    /** بعد تعثّرٍ متكرّر: لا يُعاد السماعُ قبل هذا الزمن (ث) */
+    retryAt: number;
   } | null>(null);
   const livePushRef = useRef(0);
   /** هل حلقة المستوى اللحظية (١٠ م.ث) هي التي تُغذّي المتتبّع؟ */
@@ -205,7 +208,9 @@ export default function RecorderPanel() {
       (e) => {
         const { alertOn: alerts } = useTahqiq.getState();
         // الأحكام الختامية (عند الإيقاف) تُعرض ولا تُهزّ: القارئ ضغط الإيقاف لتوّه — وكذلك البسملة قبل الآية
-        if (!e.final && !e.prefix && alerts && (e.status === 'short' || e.status === 'long' || e.status === 'silent')) {
+        // وأثناء التلاوة لا يُنبَّه بالاهتزاز إلا على كلمةٍ لم تُسمع: فمقدارُ المدّ
+        // يُعلَّم بخطٍّ تحت كلمته ولا يقطع التلاوة (والحكمُ الأدقّ بعد الإيقاف)
+        if (!e.final && !e.prefix && alerts && e.status === 'silent') {
           wordViolation(e.status);
         }
         const t = trackerRef.current;
@@ -219,7 +224,7 @@ export default function RecorderPanel() {
 
   /** تهيئةُ المتابعة بنموذج التلاوة: إن لم يجهز النموذج بقيت المرافقةُ بالطاقة وحدها */
   async function beginFollow(tracker: LiveTajweedTracker, target: ReturnType<typeof buildTarget>) {
-    const st = { tracker, ready: false, busy: false, fedTo: 0, optional: 0, sawBasmala: false, fails: 0, dead: false };
+    const st = { tracker, ready: false, busy: false, fedTo: 0, optional: 0, sawBasmala: false, fails: 0, dead: false, retryAt: 0 };
     followRef.current = st;
     try {
       const ok = harakatStatus() === 'ready' || (await loadHarakat());
@@ -242,7 +247,7 @@ export default function RecorderPanel() {
     const SR = 16000;
     const now = rec.pcmSamples / SR;
     const upto = now - FOLLOW_HOLD_S;
-    if (upto - st.fedTo < FOLLOW_STEP_S) return;
+    if (upto - st.fedTo < FOLLOW_STEP_S || now < st.retryAt) return;
     // نافذةٌ فيها ما لم يُسمَع بعدُ وثانيةٌ قبله على الأقلّ (سياقٌ للنموذج)، ولا تتجاوز حدّها
     let start = Math.max(0, Math.min(now - FOLLOW_WIN_S, st.fedTo - 1));
     if (now - start > FOLLOW_MAX_S) start = now - FOLLOW_MAX_S;
@@ -253,8 +258,11 @@ export default function RecorderPanel() {
       st.busy = false;
       if (followRef.current !== st || trackerRef.current !== tracker) return;
       if (!r) {
+        // تعثّر النموذج ثلاثًا: تعود المرافقةُ إلى الطاقة مؤقّتًا، ويُعاد المحاولة
+        // بعد ثانيتين — لا تموت المتابعةُ لبقية الجلسة بعطلٍ عارض.
         if (++st.fails >= 3) {
-          st.dead = true;
+          st.fails = 0;
+          st.retryAt = now + 2;
           tracker.unfollow();
         }
         return;
@@ -284,10 +292,9 @@ export default function RecorderPanel() {
   /**
    * التحقّق اللحظي من النصّ أثناء التسجيل: كل نحو ثانيةٍ ونصف من الصوت يُفرَّغ
    * ما استجدّ منه (مع تداخلٍ يسير) في العامل، ويُضمّ إلى ما سُمع قبله، ثم يُقاس
-   * المسموع إلى الآية المختارة **وإلى المصحف كلّه**: فيُعلم هل المقروء هذه
-   * الآية، أم آيةٌ أخرى (وتُسمّى)، أم كلامٌ عادي. إن تبيّن مرتين متتاليتين
-   * أن المسموع ليس من الآية جُمّدت المرافقة: فهي إنما تُرافق هذه الآية، ولا
-   * «تمرّ» تلاوةُ غيرها فيها — ولو كلمةً واحدة بدل كلمة (كـ«تفاحة» بدل «الم»).
+   * المسموع إلى الآية المختارة وإلى المصحف كلّه (انظر live-check.ts). وهو
+   * **يُرشد ولا يُوقف**: لا يُجمِّد المرافقةَ أبدًا أثناء التلاوة — فالخطأ يُعلَّم
+   * على كلمته، والحكمُ على النصّ كلّه للتحليل الكامل بعد الإيقاف.
    */
   function maybeLiveCheck(tracker: LiveTajweedTracker, rec: Recorder) {
     const st = liveTextRef.current;
@@ -307,81 +314,27 @@ export default function RecorderPanel() {
     engineTranscribe(win, size)
       .then(async (text) => {
         if (trackerRef.current !== tracker || st.done) return;
-        const toks = matchTokens(text);
-        // تداخل النافذتين: قد تتكرّر آخر كلمةٍ مسموعة في أول النافذة التالية
-        const last = st.heard[st.heard.length - 1];
-        if (last && toks.length && (toks[0] === last || editClose(toks[0], last))) toks.shift();
-        st.heard.push(...toks);
-        const heardText = st.heard.join(' ');
-        const sc = scoreTranscriptMatch(heardText, sess.text);
-        const heardN = sc.predWords.filter((w) => !w.prefix).length;
-        // الضوء لا يتخلّف عمّا أثبت السماعُ أنه قُرئ: آخرُ كلمةٍ من الآية سُمعت
-        // (بالترتيب) وقد سُمع قبلها معظمُ ما قبلها — فلا تقفز به كلمةٌ مكرَّرة شاردة
-        {
-          let hits = 0;
-          let upTo = 0;
-          sc.targetHit.forEach((hit, j) => {
-            if (!hit) return;
-            hits++;
-            if (hits >= 0.6 * (j + 1)) upTo = j + 1;
-          });
-          if (upTo) tracker.noteHeard(upTo);
+        let corpus: Awaited<ReturnType<typeof loadCorpus>> | null = null;
+        try {
+          corpus = await loadCorpus();
+        } catch {
+          /* إن تعذّر فهرس المصحف فالدقّة تكفي */
         }
+        if (trackerRef.current !== tracker || st.done) return;
+        const step = liveTextStep(st, text, sess.text, {
+          corpus,
+          isTarget: (s, a) => s === sess.surahId && (sess.scope === 'surah' || a === sess.ayah),
+        });
+        if (step.upTo) tracker.noteHeard(step.upTo);
         // ابتدأ القارئ بالبسملة وليست من الآية: تُقدَّم على كلمات المرافقة وتُعاد المطابقة
-        if (sc.basmalaPrefix && !st.rebased && !tracker.following) {
+        if (step.basmalaPrefix && !st.rebased && !tracker.following) {
           st.rebased = true;
           const prefixWords = BASMALA_WORDS.map((w) => ({ word: w, ayah: selectedAyah }));
           tracker.rebase(analyzeTargetWords(prefixWords, riwayah, tempo), prefixWords);
           setLive(tracker.snapshot());
         }
-        // تمييز المسموع بمطابقة المصحف كلّه: الآية / آية أخرى / كلام عادي
-        let kind: LiveTextCheck['kind'] | undefined;
-        let otherLabel: string | undefined;
-        try {
-          const corpus = await loadCorpus();
-          if (trackerRef.current !== tracker || st.done) return;
-          const ident = classifyUtterance(corpus, utteranceTokens(heardText), sess.text, {
-            targetMatch: sc.match,
-            isTarget: (s, a) => s === sess.surahId && (sess.scope === 'surah' || a === sess.ayah),
-          });
-          kind = ident.kind;
-          if (ident.kind === 'quran' && ident.best) otherLabel = ayahLabel(ident.best);
-        } catch {
-          /* إن تعذّر فهرس المصحف فالقاعدة القديمة (الدقّة) تكفي */
-        }
-        // عدد كلمات الآية المستهدفة: في القصار (١–٣) يكفي إنذارٌ واحد للتجميد
-        // (فـ«تفاحة» بدل «الم» لا تنتظر ضربتين).
-        const targetN = sess.text.split(/\s+/).filter(Boolean).length || 1;
-        const freezeAfter = targetN <= 3 ? 1 : 2;
-        let status: LiveTextCheck['status'];
-        if (!heardN) {
-          status = 'checking';
-        } else if (kind === 'quran') {
-          // المقروء آيةٌ أخرى — إنذارٌ ثم تجميد
-          st.strikes++;
-          status = st.strikes >= freezeAfter ? 'other' : 'warn';
-        } else if (kind === 'speech' && (heardN >= 1 || sc.match < 0.15)) {
-          // كلامٌ عاديٌّ ليس من القرآن — ولو كلمةً واحدة بدل كلمة من الآية
-          st.strikes++;
-          status = st.strikes >= freezeAfter ? 'other' : 'warn';
-        } else if (kind === 'target' || sc.precision >= 0.5) {
-          st.strikes = 0;
-          status = heardN >= Math.min(2, targetN) ? 'same' : 'checking';
-        } else if (sc.precision < 0.34 && heardN >= 1) {
-          st.strikes++;
-          status = st.strikes >= freezeAfter ? 'other' : 'warn';
-        } else if (heardN < Math.min(2, targetN)) {
-          status = 'checking';
-        } else {
-          status = 'unsure';
-        }
-        if (status === 'other') {
-          st.done = true;
-          tracker.freeze();
-          if (useTahqiq.getState().alertOn) wordViolation('silent');
-          setLive(tracker.snapshot());
-        }
-        setLiveText({ status, heard: heardN, precision: sc.precision, text: heardText, kind, otherLabel });
+        const otherLabel = step.kind === 'quran' && step.best ? ayahLabel(step.best) : undefined;
+        setLiveText({ status: step.status, heard: step.heardN, precision: step.precision, text: step.heardText, kind: step.kind, otherLabel });
       })
       .catch((e) => {
         console.warn('[TAHQIQQ] live text check failed:', e);
@@ -543,7 +496,8 @@ export default function RecorderPanel() {
             tracker.rebase(analyzeTargetWords(prefixWords, riwayah, tempo), prefixWords);
           }
           setLiveText({
-            status: sc.precision >= 0.5 ? 'same' : sc.predWords.length ? 'warn' : 'checking',
+            // يُرشد ولا يُنذر: ما لا يُشبه الآية قد يكون خطأً في النطق — والحكمُ بعد الإيقاف
+            status: sc.precision >= 0.5 ? 'same' : sc.predWords.length ? 'unsure' : 'checking',
             heard: sc.predWords.length,
             precision: sc.precision,
             text,
@@ -562,7 +516,7 @@ export default function RecorderPanel() {
             const otherLabel = ident.kind === 'quran' && ident.best ? ayahLabel(ident.best) : undefined;
             const enough = sc.predWords.length >= 1;
             setLiveText({
-              status: ident.kind === 'target' ? 'same' : enough && (ident.kind === 'quran' || ident.kind === 'speech') ? 'warn' : 'checking',
+              status: ident.kind === 'target' ? 'same' : enough ? 'unsure' : 'checking',
               heard: sc.predWords.length,
               precision: sc.precision,
               text,
