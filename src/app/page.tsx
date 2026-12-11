@@ -34,6 +34,8 @@ import { useTahqiq } from '@/store';
 const DARK_SCREENS = new Set(['recite']);
 /** الشاشاتُ الغامرة: تملأ الشاشةَ كلَّها بلا هوامش ولا شريطٍ سفليّ */
 const IMMERSIVE = new Set(['recite']);
+/** شاشاتٌ داخليّةٌ لها زرُّها الثابتُ في الأسفل: بلا شريطٍ سفليٍّ ولا تذييل */
+const NO_DOCK = new Set(['result']);
 
 export default function Home() {
   const init = useTahqiq((s) => s.init);
@@ -157,6 +159,7 @@ export default function Home() {
           </div>
         )}
       </main>
+      {NO_DOCK.has(screen) ? null : (
       <footer
         className="mt-auto px-6 py-5 text-center text-[11.5px] leading-relaxed text-slate-500"
         style={{ paddingBottom: 'calc(118px + env(safe-area-inset-bottom, 0px))' }}
@@ -167,7 +170,8 @@ export default function Home() {
         <br />
         {t('footer.privacy')} · {t('footer.disclaimer')} · {t('footer.riwayah')}
       </footer>
-      {surahsStatus !== 'error' ? <TabBar /> : null}
+      )}
+      {surahsStatus !== 'error' && !NO_DOCK.has(screen) ? <TabBar /> : null}
     </div>
   );
 }

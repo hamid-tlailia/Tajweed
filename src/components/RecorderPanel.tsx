@@ -358,6 +358,7 @@ export default function RecorderPanel() {
     const target = buildTarget(data, scope, selectedAyah);
     setProcessing(true, input.demo ? 'محاكاة تلاوة للتجربة…' : 'تهيئة الصوت…');
     const { reciter } = referenceOf();
+    const t0 = performance.now();
     try {
       const res = await engineAlign(
         input,
@@ -388,7 +389,7 @@ export default function RecorderPanel() {
           model: modelHook,
         },
       );
-      if (sessionRef.current === session) setResult(res);
+      if (sessionRef.current === session) setResult({ ...res, analysisMs: Math.round(performance.now() - t0) });
     } catch (e: any) {
       console.error('[TAHQIQQ] analysis failed:', e);
       useTahqiq.setState({ modelMessage: e?.message ?? 'حدث خطأ غير متوقع أثناء التحليل' });
@@ -424,6 +425,7 @@ export default function RecorderPanel() {
     const target = buildTarget(data, scope, selectedAyah);
     setProcessing(true, 'قياس لحظي للأزمنة…');
     let quick = null;
+    const t0 = performance.now();
     try {
       const { reciter } = referenceOf();
       quick = await engineAlign(
@@ -437,7 +439,7 @@ export default function RecorderPanel() {
     busyRef.current = false;
     if (sessionRef.current === session) setProcessing(false, '');
     if (!quick || sessionRef.current !== session) return;
-    setResult(quick); // نتيجةٌ واحدة — لا يُستبدل بها شيء بعدها
+    setResult({ ...quick, analysisMs: Math.round(performance.now() - t0) }); // نتيجةٌ واحدة — لا يُستبدل بها شيء بعدها
   }
 
   async function onToggleRecord() {

@@ -316,6 +316,9 @@ export interface WordAlignment {
     at: number | null;
     /** بابُ الحكم إن لم يكن حرفًا أو حركة: «emphasis» للتفخيم والترقيق، «leen» لمدّ اللين (تجريبيّان) */
     rule?: 'emphasis' | 'leen' | 'qalqala';
+    /** الصوابُ وما سُمع بحرفٍ وحركة (انظر harakatPair) — للعرض وحده */
+    want?: string;
+    said?: string;
   }[];
   /**
    * سُمعت الكلمةُ بلفظها لكنّ المحاذاة لم تُعطِها حدًّا زمنيًّا يُعتدّ به
@@ -527,6 +530,8 @@ export interface AlignmentResult {
   words: WordAlignment[];
   demo: boolean;
   createdAt: number;
+  /** زمنُ الحكم بعد انتهاء التلاوة (م.ث) — يُعرض للقارئ */
+  analysisMs?: number;
   audioUrl: string | null;
   samples: Float32Array | null;
   tempo: Tempo;

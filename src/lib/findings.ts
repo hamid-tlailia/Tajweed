@@ -101,6 +101,9 @@ export interface Finding {
   confidence: Confidence;
   /** ما سمعه نموذجُ التلاوة مكانَ الكلمة، إن تبيّن */
   heard?: string;
+  /** الصوابُ وما سُمع بحرفٍ وحركة (للحن الحروف والحركات) */
+  want?: string;
+  said?: string;
   /** للترتيب: الأعلى أوّلًا */
   weight: number;
 }
@@ -305,6 +308,8 @@ export function wordFindings(result: AlignmentResult, only?: 'error'): WordFindi
         letter: l.letter,
         at: l.at,
         heard: heardOf.get(w.word),
+        want: l.want,
+        said: l.said,
         support: supportOf(kind === 'letter' ? 'letter' : kind === 'madd' ? 'madd' : 'harakah'),
         sure: l.sure,
         weight: WEIGHT[kind] ?? 80,
