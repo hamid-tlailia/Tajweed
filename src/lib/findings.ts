@@ -191,7 +191,9 @@ export interface WordGaps {
 
 export function wordGaps(result: AlignmentResult): WordGaps {
   if (result.textCheck !== 'ok' && result.textCheck !== 'weak') return { missing: [], extra: [] };
-  const swapped = (w: AlignmentResult['words'][number]) => (w.lahn ?? []).some((l) => /إبدال حرف|^letter/.test(l.kind || ''));
+  // إبدالٌ **جازم** وحده يدلّ على أن الكلمة قيلت بحرفٍ آخر؛ وأمّا المحتمل فأثرُ
+  // محاذاة حروفٍ لا صوتَ لها (﴿ٱلصِّرَٰطَ﴾ المتروكة في الفاتحة: «إبدال حرف» محتمل)
+  const swapped = (w: AlignmentResult['words'][number]) => (w.lahn ?? []).some((l) => l.sure && /إبدال حرف|^letter/.test(l.kind || ''));
   const missing = result.words.filter((w) => w.status === 'silent' && w.textHeard === false && !swapped(w)).map((w) => w.index);
   const n = result.words.length;
   const sureAt = (i: number) => (result.words[i]?.lahn ?? []).some((l) => l.sure && !l.rule);
@@ -370,6 +372,23 @@ export function wordFindings(result: AlignmentResult, only?: 'error'): WordFindi
       support: supportOf(r.rule),
       weight: WEIGHT[r.verdict] ?? (r.state === 'error' ? 50 : 10),
     });
+  }
+
+  /*
+   * جارتا الكلمة الناقصة: نموذجُ التلاوة يُحاذي حروفَ الآية كلَّها على الصوت،
+   * فإذا سقطت كلمةٌ اضطربت محاذاةُ ما حولها. مقيسٌ على تلاوة صاحب التطبيق للفاتحة
+   * بلا ﴿ٱلصِّرَٰطَ﴾: جُزم في ﴿ٱهۡدِنَا﴾ بحذف حرفٍ وحركة، وفي ﴿ٱلۡمُسۡتَقِیمَ﴾ بترك
+   * الإظهار، ولم يُسمع فيهما خطأ. فلا يُجزم بشيءٍ فيهما، بل يُعرض «يحتاج مراجعة».
+   */
+  for (const i of missing) {
+    for (const j of [i - 1, i + 1]) {
+      if (missing.has(j)) continue;
+      for (const f of byWord.get(j)?.items ?? []) {
+        if (f.confidence !== 'confirmed' || f.label === 'كلمة زائدة') continue;
+        f.sure = false;
+        f.confidence = confidenceOf(f);
+      }
+    }
   }
 
   const out: WordFinding[] = [];

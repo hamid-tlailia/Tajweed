@@ -362,7 +362,10 @@ export async function quranAsrDecodeLong(
   live?: boolean,
 ): Promise<AsrResult | null> {
   const cuts = recitationPieces(samples);
-  if (cuts.length <= 2) return quranAsrDecode(samples, expected, live);
+  if (cuts.length <= 2) {
+    const one = await quranAsrDecode(samples, expected, live);
+    return one && !live ? relistenGaps(samples, one, expected) : one;
+  }
   const pad = Math.round(0.5 * 16000);
   const words: AsrWord[] = [];
   const raws: string[] = [];
@@ -371,7 +374,9 @@ export async function quranAsrDecodeLong(
   let sure = 0;
   let n = 0;
   let frames = 0;
+  const firsts: number[] = [];
   for (let j = 0; j + 1 < cuts.length; j++) {
+    if (j) firsts.push(words.length);
     const a = cuts[j];
     const z = cuts[j + 1];
     const a0 = Math.max(0, a - pad);
@@ -393,7 +398,8 @@ export async function quranAsrDecodeLong(
     }
     frames += r.frames;
   }
-  return {
+  joinSplitWords(words, firsts, expected);
+  const joined: AsrResult = {
     text: words.map((w) => w.text).join(' '),
     raw: raws.join(' '),
     words,
@@ -402,6 +408,106 @@ export async function quranAsrDecodeLong(
     confidence: n ? sure / n : 0,
     frames,
   };
+  return live ? joined : relistenGaps(samples, joined, expected);
+}
+
+/**
+ * كلمةٌ قطعها حدُّ القطعة نصفين.
+ *
+ * مقيسٌ على تلاوة صاحب التطبيق للفاتحة بلا ﴿ٱلصِّرَٰطَ﴾ في الآية السادسة: وقع
+ * حدُّ القطعة في ﴿صِرَٰطَ﴾ الآية السابعة عند سكون الطاء، فكُتبت «صر» في قطعةٍ
+ * و«ط» في التي بعدها — فلم تُطابَق كلمةً من الآية، وقِيل للقارئ إنه تركها
+ * «كلمةً ناقصة» وقد قرأها.
+ *
+ * فتُوصَل الكلمتان عند الحدّ إذا تقاربتا، ولم تكن واحدةٌ منهما وحدها كلمةً من
+ * الآية، وكانتا معًا كلمةً منها. ولا يُوصَل غيرُ ذلك، فلا تُخفى كلمةٌ زائدة.
+ */
+const SPLIT_GAP_S = 0.6;
+export function joinSplitWords(words: AsrWord[], firsts: number[], expected?: string): void {
+  if (!expected) return;
+  const ayah = expected.replace(/[\u200A\u2060\u200C\uFEFF]/g, "").split(/\s+/).filter(Boolean);
+  const isWord = (t: string) => ayah.some((q) => answerMatchesQuranWord(q, t, HEARD));
+  for (let k = firsts.length - 1; k >= 0; k--) {
+    const b = firsts[k];
+    if (b <= 0 || b >= words.length) continue;
+    const L = words[b - 1];
+    const R = words[b];
+    if (R.start - L.end > SPLIT_GAP_S * 16000) continue;
+    if (isWord(L.text) || isWord(R.text) || !isWord(L.text + R.text)) continue;
+    const conf = L.conf != null && R.conf != null ? Math.min(L.conf, R.conf) : L.conf ?? R.conf;
+    words.splice(b - 1, 2, { ...L, text: L.text + R.text, end: R.end, ...(conf != null ? { conf } : {}) });
+  }
+}
+
+/**
+ * إعادةُ السماع حيث سكت النموذجُ عن كلامٍ مسموع.
+ *
+ * مقيسٌ على تلاوة صاحب التطبيق للفاتحة (٣٥ ث، فيها زيادةُ مدّ): وقعت
+ * ﴿ٱلرَّحۡمَـٰنِ ٱلرَّحِیمِ﴾ و﴿مَـٰلِكِ یَوۡمِ ٱلدِّینِ﴾ في قطعةٍ واحدة، فلم يكتب
+ * النموذجُ منها إلا «ملك يوم الدين» — وأُسمِع الثوانيَ ٨ إلى ١١٫٧ وحدها فكتب
+ * «الرحمن الرحيم» بثقة ٠٫٩٢. فقِيل للقارئ «كلمةٌ ناقصة» وقد قرأها، وأكّد ذلك.
+ *
+ * فبين كلّ كلمتين مسموعتين بينهما فجوةٌ طويلة **فيها صوتُ كلامٍ** يُعاد السماعُ
+ * إلى تلك الفجوة وحدها، وتُضاف الكلماتُ التي يكتبها النموذجُ فيها. وهذا لا يخترع
+ * شيئًا: إن لم يكتب النموذجُ شيئًا بقيت الفجوةُ كما هي، والموجِّهُ لا يضع كلمةً
+ * من الآية إلا بين كلمتين سمعهما. وأمّا الكلمةُ التي تركها القارئ حقًّا فلا صوتَ
+ * في موضعها، فلا يُعاد السماعُ إليه أصلًا، وتبقى «ناقصة».
+ */
+const GAP_MIN_S = 1.0;
+const GAP_VOICED_S = 0.5;
+const GAP_PAD_S = 0.3;
+export async function relistenGaps(samples: Float32Array, r: AsrResult, expected?: string): Promise<AsrResult> {
+  if (r.words.length < 2) return r;
+  const sr = 16000;
+  const voiced = voicedFrames(samples);
+  const per = sr / VOICE_FRAME;
+  const added: AsrWord[] = [];
+  for (let k = 0; k + 1 < r.words.length; k++) {
+    const a = r.words[k].end;
+    const z = r.words[k + 1].start;
+    if (z - a < GAP_MIN_S * sr) continue;
+    let v = 0;
+    for (let f = Math.floor(a / VOICE_FRAME); f < Math.min(voiced.length, Math.floor(z / VOICE_FRAME)); f++) if (voiced[f]) v++;
+    if (v / per < GAP_VOICED_S) continue;
+    // الفجوةُ وحدها: مقيسٌ أنّ ضمّ الكلمتين المسموعتين إليها يُسقط ما بينهما
+    // مرّةً أخرى (﴿صِرَٰطَ﴾ في الفاتحة بلا ﴿ٱلصِّرَٰطَ﴾ قبلها)
+    const a0 = Math.max(0, Math.round(a - GAP_PAD_S * sr));
+    const z0 = Math.min(samples.length, Math.round(z + GAP_PAD_S * sr));
+    const again = await quranAsrDecode(samples.slice(a0, z0), expected, false);
+    if (!again) continue;
+    const here: AsrWord[] = [];
+    for (const w of again.words) {
+      if (!w.text.trim()) continue;
+      const mid = a0 + (w.start + w.end) / 2;
+      if (mid > a && mid < z) here.push({ ...w, start: a0 + w.start, end: a0 + w.end });
+    }
+    // ويكتب ﴿صِرَٰطَ﴾ «صر ط» حين يمدّ القارئ ألفها: تُوصَل كما عند حدّ القطعة
+    joinSplitWords(here, here.map((_, i) => i).slice(1), expected);
+    added.push(...here);
+  }
+  if (!added.length) return r;
+  const words = [...r.words, ...added].sort((x, y) => x.start - y.start);
+  return { ...r, words, text: words.map((w) => w.text).join(' ') };
+}
+
+/** إطاراتُ الكلام (١٠ م.ث): فوق ربعِ المسافة بين أهدأ التسجيل وأعلاه — كعتبة التقطيع */
+const VOICE_FRAME = 160;
+export function voicedFrames(x: Float32Array): Uint8Array {
+  const nf = Math.floor(x.length / VOICE_FRAME);
+  const out = new Uint8Array(nf);
+  if (nf < 4) return out;
+  const le = new Float32Array(nf);
+  for (let i = 0; i < nf; i++) {
+    let e = 0;
+    for (let k = 0; k < VOICE_FRAME; k++) e += x[i * VOICE_FRAME + k] * x[i * VOICE_FRAME + k];
+    le[i] = Math.log(e / VOICE_FRAME + 1e-10);
+  }
+  const sorted = Array.from(le).sort((p, q) => p - q);
+  const lo = sorted[Math.floor(nf * 0.1)];
+  const hi = sorted[Math.floor(nf * 0.95)];
+  const th = lo + 0.25 * (hi - lo);
+  for (let i = 0; i < nf; i++) out[i] = le[i] > th ? 1 : 0;
+  return out;
 }
 
 /**

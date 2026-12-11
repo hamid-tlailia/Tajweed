@@ -200,6 +200,23 @@ console.log('════════ كلمةٌ ناقصة أو زائدة — 
   check('ومعه لحنٌ مجزومٌ في الكلمة التالية → مؤكَّدة', wordFindings(extraSure, 'error').find((f) => f.index === 0)?.confidence === 'confirmed');
   const lead = gapsOf([word(0, 'إِنَّ', { textHeard: true })], { asrExtras: [{ after: -1, words: ['قل'] }] });
   check('زيادةٌ قبل الكلمة الأولى تُنسب إليها «قبل»', /قبل/.test(wordFindings(lead, 'error')[0]?.primary.what ?? ''));
+
+  // الفاتحة بلا ﴿ٱلصِّرَٰطَ﴾ (تلاوة صاحب التطبيق): إبدالٌ محتمل على الكلمة المتروكة
+  // أثرُ محاذاةٍ لا صوتَ لها، والجارتان اتُّهمتا جزمًا ولم يُخطئ فيهما
+  const sirat = gapsOf([
+    word(0, 'ٱهۡدِنَا', { textHeard: true, lahn: [{ kind: 'حذف حرف', note: '', sure: true }] }),
+    silentUnheard(1, 'ٱلصِّرَٰطَ', [{ kind: 'إبدال حرف', note: '', sure: false }, { kind: 'حذف حرف', note: '', sure: true }]),
+    word(2, 'ٱلۡمُسۡتَقِیمَ', { textHeard: true }),
+  ]);
+  check('إبدالٌ محتملٌ وحده لا يمنع «كلمة ناقصة»', wordGaps(sirat).missing.join() === '1');
+  const fs2 = wordFindings(sirat, 'error');
+  check('والجارةُ لا يُجزم فيها بلحن بل «يحتاج مراجعة»', fs2.find((f) => f.index === 0)?.confidence === 'possible', fs2.find((f) => f.index === 0)?.confidence);
+  check('والناقصةُ نفسُها مؤكَّدة', fs2.find((f) => f.index === 1)?.primary.label === 'كلمة ناقصة' && fs2.find((f) => f.index === 1)?.confidence === 'confirmed');
+  const far = gapsOf([
+    word(0, 'ٱهۡدِنَا', { textHeard: true, lahn: [{ kind: 'حذف حرف', note: '', sure: true }] }),
+    word(1, 'ٱلصِّرَٰطَ', { textHeard: true }),
+  ]);
+  check('ولا يمسّ ذلك اللحنَ المجزوم بعيدًا عن كلمةٍ ناقصة', wordFindings(far, 'error')[0]?.confidence === 'confirmed');
 }
 
 console.log(fail ? `\nFAILED: ${fail}` : '\nALL PASS');
