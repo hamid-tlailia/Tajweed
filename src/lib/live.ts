@@ -296,6 +296,14 @@ export class LiveTajweedTracker {
    * لا يتخلّف الضوء عنها وإن لم يُسمع لها حدٌّ في الطاقة (قراءةٌ متصلة).
    */
   private asrHeard = 0;
+  /**
+   * الكلمةُ التي بلغها القارئ كما يتابعه نموذجُ التلاوة (بفهرس القائمة كاملةً،
+   * بما فيها البادئة)، و‎-1 إن لم تقم المتابعة. وهي متى قامت المرجعُ في الضوء:
+   * المرافقةُ بالطاقة تُقدِّر الكلمات بأزمنة المرتبة، فكانت تسبق القارئ الأسرعَ
+   * أو الأبطأ من مرتبته (انخفاضٌ في وسط الكلمة يُعدّ حدًّا)؛ والنموذجُ لا يبلغ
+   * الكلمةَ حتى تُسمع حروفُها.
+   */
+  private followIdx = -1;
 
   /**
    * عدلة السرعة اللحظية: وسطيُ نِسَب ما قِيس من الكلمات إلى أزمنتها المتوقَّعة.
@@ -677,6 +685,8 @@ export class LiveTajweedTracker {
         continue;
       }
       if (a < 0 || a > limit) break;
+      // لا يُحكم أثناء التلاوة على كلمةٍ لم يتجاوزها القارئُ عند نموذج التلاوة
+      if (!final && this.followIdx >= 0 && absIdx >= this.followIdx) break;
       /**
        * الإشارةُ التقديريّة (model) لا تُبتّ كلمةً أثناء التلاوة إلا أن يكون
        * **بعدها** حدٌّ مسموعٌ حقيقيّ:
@@ -782,6 +792,21 @@ export class LiveTajweedTracker {
    * السماع الذكي أثناء التسجيل أثبت أن أول `count` كلمة من الآية قد قُرئت —
    * فلا يتخلّف الضوء عنها (المرافقة بالطاقة وحدها قد لا تجد حدًّا في التلاوة المتصلة).
    */
+  noteFollow(listIdx: number): void {
+    if (this.finished || this.frozen || !Number.isFinite(listIdx)) return;
+    this.followIdx = Math.max(this.followIdx, Math.min(this.tjs.length - 1, Math.floor(listIdx)));
+  }
+
+  /** تعذّرت المتابعةُ بالنموذج: يعود الضوءُ إلى المرافقة بالطاقة */
+  unfollow(): void {
+    this.followIdx = -1;
+  }
+
+  /** هل يتابع نموذجُ التلاوة القارئَ (فالضوءُ منه لا من الطاقة)؟ */
+  get following(): boolean {
+    return this.followIdx >= 0;
+  }
+
   noteHeard(count: number): void {
     if (this.finished || this.frozen) return;
     this.asrHeard = Math.max(this.asrHeard, Math.max(0, Math.floor(count)));
@@ -799,6 +824,7 @@ export class LiveTajweedTracker {
    */
   private displayIdx(): number {
     const n = this.tjs.length;
+    if (this.followIdx >= 0) return clamp(this.followIdx, 0, n);
     const acoustic = this.committed + this.displayAhead;
     const heard = Math.min(this.prefixCount + this.asrHeard, acoustic + ASR_LEAD_WORDS);
     return clamp(Math.max(acoustic, heard), 0, n);
@@ -1090,8 +1116,33 @@ export class LiveTajweedTracker {
   rebase(prefixTjs: WordTajweed[], prefixWords: { word: string }[]): void {
     if (this.prefixCount || this.finished || !prefixTjs.length) return;
     this.prefixCount = prefixTjs.length;
+    if (this.followIdx >= 0) this.followIdx += prefixTjs.length;
     this.tjs = [...prefixTjs, ...this.tjs];
     this.words = [...prefixTjs.map((t, i) => ({ word: prefixWords[i]?.word ?? t.word, tajweed: t })), ...this.words];
+    this.resolveFromStart();
+  }
+
+  /** عددُ كلمات البادئة المفترَضة الآن (البسملة) */
+  get prefixWords(): number {
+    return this.prefixCount;
+  }
+
+  /**
+   * عكسُ `rebase`: افتُرضت البسملةُ بادئةً (فالقارئ يبتدئ بها السورةَ عادةً)
+   * ثم أثبت السماعُ أنّه ابتدأ بالآية نفسها. فتُحذف كلماتُ البادئة وتُعاد
+   * مطابقةُ الإشارات كلِّها على كلمات الآية من أوّلها.
+   */
+  dropPrefix(): void {
+    const P = this.prefixCount;
+    if (!P || this.finished) return;
+    this.prefixCount = 0;
+    if (this.followIdx >= 0) this.followIdx = Math.max(0, this.followIdx - P);
+    this.tjs = this.tjs.slice(P);
+    this.words = this.words.slice(P);
+    this.resolveFromStart();
+  }
+
+  private resolveFromStart(): void {
     this.results = this.tjs.map(() => ({ status: 'pending' as LiveWordStatus, measuredMs: 0 }));
     this.doneCount = 0;
     this.okCount = 0;

@@ -90,6 +90,23 @@ export default function AlignmentConsole() {
 
   const [playing, setPlaying] = useState(false);
   const [openRow, setOpenRow] = useState<number | null>(null);
+  /** نافذةُ «تفصيل التلاوة»: تُفتح بزرّ، وتبقى في الصفحة مخفيّةً ليبقى مشغّلُ التسجيل حاضرًا */
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const detailsCloseRef = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    if (!detailsOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDetailsOpen(false);
+    };
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    detailsCloseRef.current?.focus();
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [detailsOpen]);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const rafRef = useRef(0);
@@ -123,6 +140,7 @@ export default function AlignmentConsole() {
     lastIdxRef.current = -1;
     setOpenRow(null);
     setActiveWord(-1);
+    setDetailsOpen(false);
   }, [result, setActiveWord]);
 
   useEffect(() => {
@@ -365,7 +383,9 @@ export default function AlignmentConsole() {
   const okPart = okWords === result.words.length ? 'كلُّ الكلمات في مقدارها' : `${arabicDigits(okWords)} ${okWords >= 3 && okWords <= 10 ? 'كلمات' : 'كلمة'} في مقدارها`;
   const errPart =
     nErr === 0
-      ? 'ولا ملاحظةَ تستحقّ الإصلاح'
+      ? result.passed
+        ? 'ولا ملاحظةَ تستحقّ الإصلاح'
+        : `والدرجةُ دون حدّ الاجتياز (${arabicDigits(PASS_SCORE)}٪)`
       : nErr === 1
         ? 'وملاحظةٌ واحدة تستحقّ الإصلاح'
         : nErr === 2
@@ -423,6 +443,19 @@ export default function AlignmentConsole() {
             <span className="text-[14px] leading-normal text-slate-300">{summaryLine}</span>
           </div>
         </div>
+
+        {/* لماذا لم تُجتز: السببُ نفسُه في النتيجة، لا في التفصيل وحده */}
+        {!result.passed && !result.abstained && textOk ? (
+          <div className="tone-warnbox flex flex-col gap-2 rounded-[18px] p-3.5">
+            <span className="text-[13px] font-bold">لماذا لم تُجتز</span>
+            <span className="text-[13px] leading-relaxed">{result.summary.replace(/\*\*/g, '')}</span>
+            {result.suggestedTempo ? (
+              <button type="button" onClick={() => onUseTempo(result.suggestedTempo!)} className="btn self-start !h-10 !px-4 !text-[13px]">
+                قيّم بمرتبة {TEMPO_AR[result.suggestedTempo]}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
 
         {/* شريطُ التحقّق من النصّ */}
         <div
@@ -518,15 +551,44 @@ export default function AlignmentConsole() {
       </div>
 
 
-      {/* التفصيلُ الكامل تحت التصميم، مطويًّا: كلُّ ما كان في التقرير باقٍ لمن أراده */}
-      <details className="group mx-auto mt-3 max-w-[640px]">
-        <summary className="card flex cursor-pointer list-none items-center gap-3 px-4 py-3.5 text-[15px] font-semibold text-slate-100 [&::-webkit-details-marker]:hidden">
+      {/* التفصيلُ الكامل: زرٌّ يفتح نافذةً تملأ الشاشة، وكلُّ ما كان في التقرير باقٍ فيها */}
+      <div className="mx-auto mt-3 max-w-[640px]">
+        <button
+          type="button"
+          onClick={() => setDetailsOpen(true)}
+          aria-haspopup="dialog"
+          aria-expanded={detailsOpen}
+          className="card flex w-full items-center gap-3 px-4 py-3.5 text-start text-[15px] font-semibold text-slate-100"
+        >
           <span className="flex-1">تفصيلُ التلاوة كلمةً كلمة</span>
           <span className="text-[12px] font-normal text-slate-500">الأحكامُ والمقادير والتسجيل</span>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden className="text-slate-500 transition group-open:rotate-180">
-            <path d="m6 9 6 6 6-6" />
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden className="flex-none text-slate-500 ltr:-scale-x-100">
+            <path d="m15 6-6 6 6 6" />
           </svg>
-        </summary>
+        </button>
+      </div>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="تفصيل التلاوة"
+        aria-hidden={!detailsOpen}
+        className={detailsOpen ? 'fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-ink-950/95 backdrop-blur-sm' : 'hidden'}
+      >
+        <div className="sticky top-0 z-10 border-b border-line bg-ink-950/95 backdrop-blur">
+          <div className="mx-auto flex max-w-[760px] items-center gap-3 px-4 py-3">
+            <span className="flex-1 text-[16px] font-bold text-slate-100">تفصيلُ التلاوة</span>
+            <span className="text-[12px] text-slate-500">{resultPlace}</span>
+            <button
+              ref={detailsCloseRef}
+              type="button"
+              onClick={() => setDetailsOpen(false)}
+              className="btn !h-10 border border-ink-600 !bg-ink-900 !px-4 !text-[13px] !text-slate-100"
+            >
+              إغلاق
+            </button>
+          </div>
+        </div>
+        <div className="mx-auto max-w-[760px] px-3 pb-10 pt-3">
       <Panel title="تفصيل التلاوة" subtitle="كلمةً كلمة، بأحكامها ومقاديرها" className="mt-2">
       {result.audioUrl ? <audio ref={audioRef} src={result.audioUrl} className="hidden" preload="auto" /> : null}
 
@@ -1173,7 +1235,8 @@ export default function AlignmentConsole() {
         </div>
       </details>
       </Panel>
-      </details>
+        </div>
+      </div>
     </div>
   );
 }

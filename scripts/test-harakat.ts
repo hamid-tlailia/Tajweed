@@ -152,7 +152,9 @@ console.log('\n════════ ٤) العَلامةُ عربيّةً �
   check('تغييرُ الحركة', harakatNote(f({ kind: 'vowel', letter: 'ن', want: 'ِ', heard: 'َ' })) === 'قرأتَ النون مفتوحةً «نَ»، والصواب مكسورةً «نِ»', harakatNote(f({ kind: 'vowel', letter: 'ن', want: 'ِ', heard: 'َ' })));
   check('حذفُ الحركة', harakatNote(f({ kind: 'drop', letter: 'ن', want: 'ِ', heard: '' })) === 'قرأتَ النون ساكنةً «نْ»، والصواب مكسورةً «نِ»', harakatNote(f({ kind: 'drop', letter: 'ن', want: 'ِ', heard: '' })));
   check('تحريكُ الساكن', harakatNote(f({ kind: 'vowelIns', letter: 'ل', want: '', heard: 'ِ' })).includes('والصواب ساكنةً'));
-  check('لكلّ بابٍ عنوانٌ عربيّ', Object.values(LAHN_KIND).every((v) => v.length > 2) && Object.keys(LAHN_KIND).length === 11); // ومعها التفخيمُ ومدُّ اللين
+  check('تركُ القلقلة الكبرى عند الوقف', harakatNote(f({ kind: 'qalqala', letter: 'ق', want: 'ڇ', heard: '', kubra: true })).startsWith('لم تُقلقِل القاف «ق» عند الوقف'));
+  check('تركُ القلقلة الصغرى', harakatNote(f({ kind: 'qalqala', letter: 'ج', want: 'ڇ', heard: '' })).includes('قلقلةٌ صغرى'));
+  check('لكلّ بابٍ عنوانٌ عربيّ', Object.values(LAHN_KIND).every((v) => v.length > 2) && Object.keys(LAHN_KIND).length === 12); // ومعها التفخيمُ ومدُّ اللين والقلقلة
   check('اللحنُ الجليّ: ما أحالَ الحرفَ أو البنية', LAHN_JALIY.has('letter') && LAHN_JALIY.has('del') && LAHN_JALIY.has('madd') && !LAHN_JALIY.has('vowel') && !LAHN_JALIY.has('drop') && !LAHN_JALIY.has('vowelIns'));
 }
 

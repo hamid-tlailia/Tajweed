@@ -158,14 +158,14 @@ export function wordFindings(result: AlignmentResult, only?: 'error'): WordFindi
     /* ١) لحنُ الحروف والحركات — من نموذج التلاوة */
     for (const l of w.lahn ?? []) {
       /*
-       * التفخيمُ والترقيقُ ومدُّ اللين من نموذج التلاوة: بابان تجريبيّان
-       * (قِيسا على قارئٍ واحد)، فيُعرضان مؤشِّرًا لا حكمًا قاطعًا.
+       * التفخيمُ والترقيقُ ومدُّ اللين والقلقلةُ من نموذج التلاوة: أبوابٌ تجريبيّة
+       * (قِيست على قارئٍ واحد)، فتُعرض مؤشِّرًا لا حكمًا قاطعًا.
        */
-      if (l.rule === 'emphasis' || l.rule === 'leen') {
+      if (l.rule === 'emphasis' || l.rule === 'leen' || l.rule === 'qalqala') {
         const { what, fix } = splitNote(l.note);
         slot(w.index, w.word, w.startMs, w.endMs).items.push({
-          rule: l.rule === 'emphasis' ? 'emphasis' : 'leen',
-          kind: l.rule === 'emphasis' ? 'rule' : 'madd',
+          rule: l.rule,
+          kind: l.rule === 'leen' ? 'madd' : 'rule',
           label: l.kind,
           state: 'error',
           what,
@@ -240,6 +240,8 @@ export function wordFindings(result: AlignmentResult, only?: 'error'): WordFindi
   /* ٣) أحكامُ الأداء المقيسةُ على رموزها */
   for (const r of result.ruleChecks ?? []) {
     const w = result.words[r.index];
+    // القلقلةُ سمعها نموذجُ التلاوة نفسُه متروكةً: فلا يُعرض معها قياسُ الإطباق على الكلمة نفسها
+    if (r.rule === 'qalqala' && (w?.lahn ?? []).some((l) => l.rule === 'qalqala')) continue;
     const { what, fix } = splitNote(dropWord(r.note, r.word));
     const detail =
       r.rule === 'qalqala'

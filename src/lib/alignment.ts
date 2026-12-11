@@ -540,7 +540,13 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
           jaliy: isJaliy,
           letter: f.letter,
           at: at ? at.nth : null,
-          ...(f.kind === 'tafkheem' ? { rule: 'emphasis' as const } : f.kind === 'leen' ? { rule: 'leen' as const } : {}),
+          ...(f.kind === 'tafkheem'
+            ? { rule: 'emphasis' as const }
+            : f.kind === 'leen'
+              ? { rule: 'leen' as const }
+              : f.kind === 'qalqala'
+                ? { rule: 'qalqala' as const }
+                : {}),
         });
         lahnByWord.set(k, list);
       }
