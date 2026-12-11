@@ -6,7 +6,7 @@ import { resultPulse, wordViolation } from '@/lib/haptics';
 import { HARAKA_MS, TAJWEED_SOURCES, TEMPO_META, timingTraceAt } from '@/lib/tajweed';
 import { PASS_SCORE } from '@/lib/types';
 import type { AlignmentResult, Tempo } from '@/lib/types';
-import { CONFIDENCE_AR, findingTally, wordFindings } from '@/lib/findings';
+import { CONFIDENCE_AR, findingTally, wordFindings, wordGaps } from '@/lib/findings';
 import { arabicDigits, ayahLabel } from '@/lib/corpus';
 import { TEXT_GATE_OK } from '@/lib/match';
 import { fmtSec, plainSurahName, waveThemeColors } from '@/lib/util';
@@ -300,6 +300,16 @@ export default function AlignmentConsole() {
   /** ما ردّه محرّك السماع بعد السؤال المغلق: خطأُ تلاوةٍ لا خطأُ سماع */
   const asrRejected = (result.asrDiffs ?? []).filter((d) => !d.accepted);
   const asrExtras = result.asrExtras ?? [];
+  /**
+   * كلمةٌ ناقصة أو زائدة (بدليلين — انظر wordGaps): فلا تبقى شارةُ «قرأتَ نصَّ
+   * هذه الآية» خضراءَ، فقد قُرئت الآيةُ لا نصُّها كما هو.
+   */
+  const gaps = wordGaps(result);
+  const gapNote = [
+    gaps.missing.length ? (gaps.missing.length === 1 ? 'كلمةٌ ناقصة' : `${gaps.missing.length} كلماتٍ ناقصة`) : '',
+    gaps.extra.length ? (gaps.extra.length === 1 ? 'كلامٌ زائد' : `كلامٌ زائد في ${gaps.extra.length} مواضع`) : '',
+  ].filter(Boolean).join('، و');
+  const textWhole = textCheck === 'ok' && !gapNote;
   /** تبديلُ المرتبة ثم إعادةُ تقييم التسجيل نفسه بها — بلا إعادة تلاوة */
   const onUseTempo = (t: Tempo) => {
     setTempo(t); // يمسح النتيجة الحالية (مسطرتُها تغيّرت)
@@ -462,11 +472,17 @@ export default function AlignmentConsole() {
         {/* شريطُ التحقّق من النصّ */}
         <div
           className={`flex items-center gap-2 rounded-[14px] px-3 py-2.5 text-[12px] ${
-            textCheck === 'ok' ? 'bg-brand-50 text-brand-500' : textCheck === 'demo' || textCheck === 'unverified' ? 'tone-gray' : 'tone-warnbox'
+            textWhole ? 'bg-brand-50 text-brand-500' : textCheck === 'demo' || textCheck === 'unverified' ? 'tone-gray' : 'tone-warnbox'
           }`}
         >
-          {textCheck === 'ok' ? <IconCheck16 /> : <LuAlert className="h-4 w-4 flex-none" />}
-          <span>{textCheck === 'ok' ? 'تحقّق السماع الذكي: قرأتَ نصَّ هذه الآية' : matchSub}</span>
+          {textWhole ? <IconCheck16 /> : <LuAlert className="h-4 w-4 flex-none" />}
+          <span>
+            {textWhole
+              ? 'تحقّق السماع الذكي: قرأتَ نصَّ هذه الآية'
+              : textCheck === 'ok'
+                ? `قرأتَ هذه الآية، وفي تلاوتك ${gapNote} — انظر الكلمات المعلَّمة`
+                : matchSub}
+          </span>
         </div>
 
         {/* نصُّ الآية: ما فيه خطأٌ مقيسٌ بالبرتقاليّ المموّج، ويفتح تصحيحَه */}
