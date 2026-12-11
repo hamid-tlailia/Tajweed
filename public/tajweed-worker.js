@@ -312,7 +312,7 @@ const TAF_K = 4;                  // the tafkheem head: blank, mofakham, moraqaq
 const TAF_HEARD = "_FrF";         // a low-heavy one heard is heavy for this check
 const TAF_MIN = 0.6;              // the head's own probability of the opposite class, at least
 const TAF_SURE = 0.8;
-const TAF_GATE = 4;                // frames: the heard run has to overlap its group's own time, give or take this
+const TAF_GATE = 4;                // frames: the heard run may end this far before its group, never start after it
 // Only ر and the lam of Allah's name are judged. The istila letters were
 // left out: on the 25 test recordings they gave nearly all the wrong flags
 // (ق ط غ ص heard light in correct takes) and caught none of the errors.
@@ -452,6 +452,12 @@ function rulesLayer({ taf, state, T, rowTime, script, words, first, last, judge,
       if (ga < 0) continue;
       const gz = gn > ga ? gn : ga + 1;
       if (h.z < ga - TAF_GATE || h.a > gz + TAF_GATE) continue;
+      // A run that starts only after the letter's own frames is not the letter:
+      // at a stop on a final ر the head is often blank on the ر itself and hears
+      // the release after it as light, in correct takes as much as in mistaken
+      // ones (الأبتر in both Kawthar takes). Measured on the 23 keyed recordings:
+      // this drops that one false flag and no true catch.
+      if (h.a >= gz) continue;
       if (debug) info.pairs.push({ w, p, L, want, heard: h.c, conf: Math.round(h.p * 100) / 100, run: [h.a, h.z], grp: [firstAt[p], firstAt[gi + 1 < groups.length ? groups[gi + 1] : p]] });
       if ((h.c === "r") === (want === "r") || h.p < TAF_MIN) continue;
       const z = gi + 1 < groups.length ? groups[gi + 1] : script.length;
