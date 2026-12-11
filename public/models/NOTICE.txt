@@ -1,0 +1,9 @@
+tajweed-v2-int8-taf.onnx
+
+Derived from Hisnlabs/tajweed-v2 (https://huggingface.co/Hisnlabs/tajweed-v2),
+licensed under the Apache License, Version 2.0.
+
+Change made: the model's own int8 ONNX graph with its tafkheem head added as a
+second output ("tafkheem", log-probabilities over blank, mofakham, moraqaq,
+low_mofakham). Weights are unchanged.
+SHA-256: f0d20acd2f0112f4ae33708f7c993c40a557c4cd360140962d8d7ec7afdd1f7c

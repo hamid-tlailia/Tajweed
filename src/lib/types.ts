@@ -305,7 +305,16 @@ export interface WordAlignment {
    * ما عُلِّم على حروف الكلمة وحركاتها (محرّك الحروف والحركات) — انظر harakat.ts.
    * `jaliy` فيه لحنٌ جليّ: أحالَ حرفًا أو بنيةَ الكلمة، فلا يُتجاوز عنه.
    */
-  lahn?: { kind: string; note: string; sure: boolean; jaliy: boolean; letter: string; at: number | null }[];
+  lahn?: {
+    kind: string;
+    note: string;
+    sure: boolean;
+    jaliy: boolean;
+    letter: string;
+    at: number | null;
+    /** بابُ الحكم إن لم يكن حرفًا أو حركة: «emphasis» للتفخيم والترقيق، «leen» لمدّ اللين (تجريبيّان) */
+    rule?: 'emphasis' | 'leen';
+  }[];
   /**
    * سُمعت الكلمةُ بلفظها لكنّ المحاذاة لم تُعطِها حدًّا زمنيًّا يُعتدّ به
    * (يقع في المواضع المكرَّرة كـ«الرحمن الرحيم» في الفاتحة): فلا يُقال «لم
