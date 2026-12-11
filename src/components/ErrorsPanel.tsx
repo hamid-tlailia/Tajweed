@@ -8,7 +8,8 @@ import { LuCheck } from './icons';
 import WordFindingCard, { HighlightedWord } from './WordFindingCard';
 import { wordFindings, type WordFinding } from '@/lib/findings';
 import { arabicDigits } from '@/lib/corpus';
-import type { AlignmentResult } from '@/lib/types';
+import type { AlignmentResult, SurahData } from '@/lib/types';
+import { buildTarget, drillWordOf } from '@/lib/quran';
 import { ruleFamily } from './RuleBadges';
 import { ScreenHeader } from './ui';
 
@@ -29,7 +30,8 @@ import { ScreenHeader } from './ui';
 export default function ErrorsPanel() {
   const result = useTahqiq((s) => s.result);
   const go = useTahqiq((s) => s.setActiveTab);
-  const requestRerun = useTahqiq((s) => s.requestRerun);
+  const reciteAgain = useTahqiq((s) => s.reciteAgain);
+  const surahCache = useTahqiq((s) => s.surahCache);
   const setArticulationLetter = useTahqiq((s) => s.setArticulationLetter);
   const errorFocus = useTahqiq((s) => s.errorFocus);
   const setErrorFocus = useTahqiq((s) => s.setErrorFocus);
@@ -83,6 +85,7 @@ export default function ErrorsPanel() {
   const meter = meterOf(result, e);
   const explain = explanationOf(result, e);
   const isLetter = e.primary.kind === 'letter' || e.primary.kind === 'harakah';
+  const where = placeOf(result, e, surahCache[Number(result.targetKey.split(':')[0])]);
   const lessonLabel =
     fam === 'madd' ? 'درس المدود' : fam === 'ghunna' || fam === 'ikhfa' || fam === 'idgham' ? 'درس الغُنّة والنون' : fam === 'qalqala' ? 'درس القلقلة' : 'أكاديمية التجويد';
 
@@ -161,6 +164,13 @@ export default function ErrorsPanel() {
           ) : null}
         </div>
 
+        {/* إعادةُ الكلمة وحدها: تُفتح شاشةُ التسميع على هذه الكلمة، فيُحكم عليها وحدها */}
+        {where && where.word != null ? (
+          <button type="button" className="btn w-full" onClick={() => reciteAgain(where.surahId, where.ayah, where.word)}>
+            أعد قراءة هذه الكلمة
+          </button>
+        ) : null}
+
         <div className="flex gap-2.5">
           <button
             type="button"
@@ -174,13 +184,12 @@ export default function ErrorsPanel() {
           >
             {isLetter && e.primary.letter ? `مخرج «${e.primary.letter}»` : lessonLabel}
           </button>
+          {/* كان يُعيد تقييمَ التسجيل نفسه ثمّ يرجع إلى النتيجة، فلا يُقرأ شيء: الآن يفتح التسميع */}
           <button
             type="button"
-            className="btn flex-1"
-            onClick={() => {
-              requestRerun();
-              go('recite');
-            }}
+            className={`btn flex-1 ${where && where.word != null ? 'border border-ink-600 !bg-ink-900 !text-slate-100' : ''}`}
+            disabled={!where}
+            onClick={() => where && reciteAgain(where.surahId, where.ayah)}
           >
             أعد الآية
           </button>
@@ -218,6 +227,38 @@ export default function ErrorsPanel() {
       </div>
     </div>
   );
+}
+
+/**
+ * موضعُ الكلمة: سورتُها وآيتُها ورقمُها في الآية — لتُعاد الآيةُ أو الكلمةُ
+ * وحدها. فإن كانت التلاوةُ كلمةً واحدة أصلًا فرقمُها في مفتاحها، وإلّا عُرف
+ * بمقابلة الكلمة بكلمات الآية (وقد تسبقها بسملةٌ قرأها القارئ): أقربُ كلمةٍ
+ * بلفظها إلى موضعها. ولا يُعطى رقمٌ إن لم تُعرف الكلمةُ يقينًا.
+ */
+function placeOf(
+  result: AlignmentResult,
+  e: WordFinding,
+  data: SurahData | undefined,
+): { surahId: number; ayah: number; word: number | null } | null {
+  const surahId = Number(result.targetKey.split(':')[0]);
+  const aw = result.words[e.index];
+  if (!Number.isFinite(surahId) || !aw || !(aw.ayah >= 1)) return null;
+  const ayah = aw.ayah;
+  const drill = drillWordOf(result.targetKey);
+  if (drill != null) return { surahId, ayah, word: drill };
+  if (!data) return { surahId, ayah, word: null };
+  const words = buildTarget(data, 'ayah', ayah).words;
+  // موضعُها بين كلمات الآية في النتيجة
+  let nth = 0;
+  for (let i = 0; i < e.index; i++) if (result.words[i]?.ayah === ayah) nth++;
+  const extra = result.words.filter((w) => w.ayah === ayah).length - words.length; // بسملةٌ مقروءةٌ قبلها
+  const guess = nth - Math.max(0, extra);
+  let best: number | null = null;
+  for (let k = 0; k < words.length; k++) {
+    if (words[k].word !== aw.word) continue;
+    if (best == null || Math.abs(k - guess) < Math.abs(best - guess)) best = k;
+  }
+  return { surahId, ayah, word: best };
 }
 
 /** زرُّ التشغيل كما في التصميم: مثلّثٌ ممتلئ، أو علامةُ إيقاف */

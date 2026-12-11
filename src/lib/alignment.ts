@@ -6,7 +6,7 @@
 //   3. offline-dtw    — pure in-browser energy/DTW-style forced alignment (no AI, always works)
 
 import { alignWordsCtc } from './aligner';
-import { LAHN_JALIY, LAHN_KIND, harakatNote, harakatPair, harakatSkipReason, lahnLetterIndex, type HarakatFlag, type HarakatOutcome } from './harakat';
+import { LAHN_JALIY, harakatNote, lahnKindOf, harakatPair, harakatSkipReason, lahnLetterIndex, type HarakatFlag, type HarakatOutcome } from './harakat';
 import { mapAsrToTarget, type AsrResult, type AsrSpan } from './quran-asr';
 import { energyEnvelope, speechPresence } from './audio';
 import { analyzeAudioQuality, shouldAbstain } from './audio-quality';
@@ -16,7 +16,7 @@ import { buildCoach } from './coach';
 import { ayahLabel, classifyUtterance, loadCorpus, utteranceTokens } from './corpus';
 import { editClose, normalizeForMatch, scoreTranscriptMatch, textCheckOf } from './match';
 import type { TranscriptScore } from './match';
-import { BASMALA_WORDS, startsWithBasmalaWords, targetTextOf } from './quran';
+import { BASMALA_WORDS, drillWordOf, startsWithBasmalaWords, targetTextOf } from './quran';
 import { TEMPO_SCALE, analyzeTargetWords, classifyWord, normalizeArabic, scaledWindow, tajweedScore, verdictFor } from './tajweed';
 import { estimateTempo, lenientMin, priorCenter } from './tempo';
 import type { TextCheck } from './types';
@@ -228,7 +228,8 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
      * ماذا يشبه المسموع؟ يُقاس بالنصّ **غير الموجَّه** (raw): فالموجَّه يردّ
      * كلمات الآية حيث دلّ الصوتُ عليها، فلو قِيس به لرجَّح الآيةَ على نفسه.
      */
-    if (!sc.empty) {
+    // وتسميعُ كلمةٍ واحدة لا يُسأل عنه «أيُّ آيةٍ هذه؟»: الكلمةُ في آياتٍ كثيرة
+    if (!sc.empty && drillWordOf(opts.target.key) == null) {
       try {
         const corpus = await loadCorpus();
         const [sidStr, scopeStr, ayahStr] = opts.target.key.split(':');
@@ -315,7 +316,7 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
 
       // ماذا يشبه المسموع؟ يُقاس إلى المصحف كلّه (لا الآية وحدها) فيُقال
       // للقارئ: قرأت آيةً أخرى (وتُسمّى له)، أو ما سُمع كلامًا عاديًّا.
-      if (!sc.empty) {
+      if (!sc.empty && drillWordOf(opts.target.key) == null) {
         try {
           const corpus = await loadCorpus();
           const [sidStr, scopeStr, ayahStr] = opts.target.key.split(':');
@@ -534,7 +535,7 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
         const at = lahnLetterIndex(ayahWords[k].word, f);
         const list = lahnByWord.get(k) ?? [];
         list.push({
-          kind: LAHN_KIND[f.kind] ?? '',
+          kind: lahnKindOf(f),
           note: harakatNote(f),
           sure: !!f.sure,
           jaliy: isJaliy,
