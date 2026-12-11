@@ -6,6 +6,8 @@
 // التشغيل: npm run test:asr
 
 import fs from 'node:fs';
+import vm from 'node:vm';
+import { createHash } from 'node:crypto';
 import { buildTarget } from '../src/lib/quran';
 import { scoreTranscriptMatch } from '../src/lib/match';
 import { recitationPieces } from '../src/lib/audio';
@@ -225,8 +227,77 @@ console.log('\n════════ ٧) كلمةٌ قطعها حدُّ ال�
   check('إطاراتُ الكلام: ١٫٥ ث من الكلام بين صمتين', Math.abs(on - 1.5) < 0.05, `${on} ث`);
 }
 
-if (fails) {
-  console.error(`\nFAILED: ${fails}`);
-  process.exit(1);
+async function modelChecks() {
+  console.log('\n════════ ٨) النموذجُ من هذا الموقع، ولا يُشغَّل إلا ببصمته ════════');
+  // ذاكرةُ Cache API مصغّرة، وfetch يُعيد ما نضعه فيه
+  const stores = new Map<string, Map<string, Response>>();
+  let served: Uint8Array = new Uint8Array();
+  let fetched: string[] = [];
+  const caches = {
+    open: async (n: string) => {
+      if (!stores.has(n)) stores.set(n, new Map());
+      const m = stores.get(n)!;
+      return {
+        match: async (k: string) => m.get(k)?.clone(),
+        put: async (k: string, r: Response) => void m.set(k, r),
+        delete: async (k: string) => m.delete(k),
+      };
+    },
+    delete: async (n: string) => stores.delete(n),
+  };
+  const ctx: any = {
+    importScripts: () => {}, ort: { env: { wasm: {} } }, self: {}, navigator: {}, postMessage: () => {},
+    caches, crypto: globalThis.crypto, Response, Uint8Array,
+    fetch: async (u: string) => { fetched.push(u); return new Response(served); },
+  };
+  vm.createContext(ctx);
+  vm.runInContext(
+    fs.readFileSync('public/quran-asr-worker.js', 'utf8') + '\n;globalThis.__t = { MODEL_URL, MODEL_SHA256, CACHE, fetchModel };',
+    ctx,
+  );
+  const { MODEL_URL, MODEL_SHA256, CACHE, fetchModel } = ctx.__t;
+  check('النموذجُ من هذا الموقع لا من Hugging Face', typeof MODEL_URL === 'string' && MODEL_URL.startsWith('/models/'), MODEL_URL);
+  check('وله بصمةٌ يُقابل بها', /^[0-9a-f]{64}$/.test(MODEL_SHA256));
+  const file = `public${MODEL_URL}`;
+  if (fs.existsSync(file)) {
+    const real = new Uint8Array(fs.readFileSync(file));
+    check('والملفُّ المرفوعُ يطابقها', createHash('sha256').update(real).digest('hex') === MODEL_SHA256);
+    check('ورخصتُه مرفقةٌ به', /quran-asr-tiny-int8\.onnx[\s\S]*MIT License/.test(fs.readFileSync('public/models/NOTICE.txt', 'utf8')));
+
+    // ملفٌّ مُبدَّل: لا يُشغَّل ولا يُخزَّن
+    served = real.slice(); served[1000] ^= 0xff; fetched = [];
+    let err = '';
+    try { await fetchModel(); } catch (e: any) { err = String(e?.message || e); }
+    check('ملفٌّ لا يطابق البصمة يُرفض', /لا يطابق بصمته/.test(err), err);
+    check('ولا يُخزَّن', !(stores.get(CACHE)?.has(MODEL_URL)));
+
+    // الملفُّ الصحيح: يُقبل ويُخزَّن، ثم يُؤخذ من الذاكرة
+    served = real; fetched = [];
+    const a = await fetchModel();
+    check('الملفُّ الصحيح يُقبل', a.cached === false && a.bytes.length === real.length && fetched.length === 1);
+    fetched = [];
+    const b = await fetchModel();
+    check('ثم يُؤخذ من الذاكرة دون تنزيل', b.cached === true && fetched.length === 0);
+
+    // نسخةٌ في الذاكرة عُبث بها: تُحذف ويُنزَّل الملف من جديد
+    const bad = real.slice(); bad[2000] ^= 0xff;
+    stores.get(CACHE)!.set(MODEL_URL, new Response(bad));
+    fetched = [];
+    const c = await fetchModel();
+    check('نسخةٌ مخزَّنة لا تطابق البصمة تُترك ويُنزَّل الأصل', c.cached === false && fetched.length === 1
+      && createHash('sha256').update(c.bytes).digest('hex') === MODEL_SHA256);
+
+    // الذاكرةُ القديمة (النموذج نفسه من Hugging Face) تُحذف
+    stores.set('tadabbur-quran-model-v1', new Map());
+    await fetchModel();
+    check('ذاكرةُ النسخة القديمة تُحذف', !stores.has('tadabbur-quran-model-v1'));
+  } else check('ملفُّ النموذج موجود', false, file);
 }
-console.log('\nALL PASS');
+
+modelChecks().then(() => {
+  if (fails) {
+    console.error(`\nFAILED: ${fails}`);
+    process.exit(1);
+  }
+  console.log('\nALL PASS');
+}, (e) => { console.error(e); process.exit(1); });

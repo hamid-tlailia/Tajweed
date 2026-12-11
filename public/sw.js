@@ -4,10 +4,12 @@
  *   /_next/static/*, /icons/*   → cache-first (immutable hashed assets)
  *   /api/*, /surahs.json, /quran.json → network-first, cache fallback
  *   navigations                  → network-first, cached shell fallback
+ *   /models/*.onnx → untouched here: each worker keeps its model in Cache API
+ *     after checking its SHA-256
  *   cross-origin (fonts, HF CDN models) → untouched (browser HTTP cache +
  *     transformers.js Cache API handle the Whisper model cache)
  */
-const VERSION = 'tahqiq-v2.3.0';
+const VERSION = 'tahqiq-v2.4.0';
 const STATIC_CACHE = `${VERSION}-static`;
 const DATA_CACHE = `${VERSION}-data`;
 

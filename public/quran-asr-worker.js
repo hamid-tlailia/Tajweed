@@ -18,8 +18,14 @@
 
 const ORT_VERSION = "1.29.0";
 const ORT_BASE = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VERSION}/dist/`;
-const MODEL_URL = "https://huggingface.co/Abdou/quran-asr-tiny/resolve/main/model.int8.onnx";
-const CACHE = "tadabbur-quran-model-v1";
+// Abdou/quran-asr-tiny's own model.int8.onnx (revision a291b33), served from this
+// site with its licence in /models/NOTICE.txt, and checked against its SHA-256
+// before it is run - a changed file is never used.
+const MODEL_URL = "/models/quran-asr-tiny-int8.onnx";
+const MODEL_SHA256 = "58de6db034bb4f6516b3bc1c68e7a0ac4e77abffe603a550ee87b39dcd0c7ac6";
+const CACHE = "tadabbur-quran-model-v2";
+// The same model, fetched from Hugging Face before it was served here.
+const OLD_CACHES = ["tadabbur-quran-model-v1"];
 
 importScripts(`${ORT_BASE}ort.wasm.min.js`);
 ort.env.wasm.wasmPaths = ORT_BASE;
@@ -322,12 +328,22 @@ function guided(lp, V, len, heard, ayahText, tau = GUIDE_TAU, edges = true) {
   return { words: result, regions, extras };
 }
 
+async function sha256Hex(bytes) {
+  const d = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  return Array.from(d, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 async function fetchModel() {
   // Kept in the Cache API: 19 MB once, then offline.
   let cache = null;
   try { cache = await caches.open(CACHE); } catch (e) { /* no cache storage */ }
+  try { for (const old of OLD_CACHES) await caches.delete(old); } catch (e) { /* no cache storage */ }
   const hit = cache && (await cache.match(MODEL_URL));
-  if (hit) return { bytes: new Uint8Array(await hit.arrayBuffer()), cached: true };
+  if (hit) {
+    const bytes = new Uint8Array(await hit.arrayBuffer());
+    if ((await sha256Hex(bytes)) === MODEL_SHA256) return { bytes, cached: true };
+    try { await cache.delete(MODEL_URL); } catch (e) { /* ignore */ }
+  }
   const res = await fetch(MODEL_URL);
   if (!res.ok) throw new Error(`تعذّر تنزيل النموذج (${res.status})`);
   const total = +res.headers.get("content-length") || 0;
@@ -341,6 +357,8 @@ async function fetchModel() {
   }
   const bytes = new Uint8Array(loaded);
   let o = 0; for (const p of parts) { bytes.set(p, o); o += p.length; }
+  // A file that is not the one measured is not run.
+  if ((await sha256Hex(bytes)) !== MODEL_SHA256) throw new Error("ملفُّ نموذج السماع لا يطابق بصمته — لم يُشغَّل");
   if (cache) { try { await cache.put(MODEL_URL, new Response(bytes, { headers: { "content-type": "application/octet-stream" } })); } catch (e) { /* quota */ } }
   return { bytes, cached: false };
 }
