@@ -121,7 +121,7 @@ export interface WordFinding {
 }
 
 /** ترتيبُ الأبواب: اللحنُ الجليُّ أوّلًا، ثمّ تركُ الحكم، ثمّ قصرُه */
-const WEIGHT: Record<string, number> = { letter: 100, harakah: 90, missing: 70, short: 60, long: 55 };
+const WEIGHT: Record<string, number> = { wordMissing: 120, wordExtra: 115, letter: 100, harakah: 90, missing: 70, short: 60, long: 55 };
 
 const trim = (s: string | undefined) => (s ?? '').replace(/\s+/g, ' ').trim();
 
@@ -169,6 +169,44 @@ function dropWord(note: string, word: string): string {
 }
 
 /**
+ * **كلمةٌ ناقصة أو زائدة** — ولا تُسمّى كذلك إلا بدليلين مستقلّين، لا بدليلٍ واحد:
+ *
+ *   الناقصة: لم تُعطِها المحاذاةُ زمنًا (`silent`) **و**لم يسمع لفظَها السماعُ
+ *   الذكيّ (`textHeard === false`)، ولم يسمع نموذجُ التلاوة مكانَها حرفًا
+ *   مُبدلًا — فإن سمعه فالكلمةُ مُبدلةٌ لا ناقصة، وتبقى أحكامُ حروفها كما هي.
+ *   قِيس على تلاوات القارئ: لم تُسمَّ كلمةٌ واحدةٌ ناقصةً في تلاواته الصحيحة،
+ *   ولا في كلمةٍ أُبدلت بأخرى.
+ *
+ *   الزائدة: ما سمعه السماعُ الذكيُّ كلامًا ليس في الآية (`asrExtras`). وهو
+ *   دليلٌ واحد، فلا يُجزم به إلا إن سمع نموذجُ التلاوة لحنًا جازمًا في الكلمة
+ *   نفسِها أو التي تليها؛ وإلا عُرض «محتملًا يحتاج مراجعة».
+ *
+ * ولا يُحكم بشيءٍ منهما إن لم يُتحقَّق من نصّ الآية أصلًا (تلاوةُ آيةٍ أخرى أو صمت).
+ */
+export interface WordGaps {
+  missing: number[];
+  /** `before`: الزيادةُ قبل الكلمة الأولى لا بعدها */
+  extra: { at: number; words: string[]; sure: boolean; before: boolean }[];
+}
+
+export function wordGaps(result: AlignmentResult): WordGaps {
+  if (result.textCheck !== 'ok' && result.textCheck !== 'weak') return { missing: [], extra: [] };
+  // إبدالٌ **جازم** وحده يدلّ على أن الكلمة قيلت بحرفٍ آخر؛ وأمّا المحتمل فأثرُ
+  // محاذاة حروفٍ لا صوتَ لها (﴿ٱلصِّرَٰطَ﴾ المتروكة في الفاتحة: «إبدال حرف» محتمل)
+  const swapped = (w: AlignmentResult['words'][number]) => (w.lahn ?? []).some((l) => l.sure && /إبدال حرف|^letter/.test(l.kind || ''));
+  const missing = result.words.filter((w) => w.status === 'silent' && w.textHeard === false && !swapped(w)).map((w) => w.index);
+  const n = result.words.length;
+  const sureAt = (i: number) => (result.words[i]?.lahn ?? []).some((l) => l.sure && !l.rule);
+  const extra = (result.asrExtras ?? [])
+    .filter((e) => e.words.some((x) => x.trim()) && n > 0)
+    .map((e) => {
+      const at = Math.min(n - 1, Math.max(0, e.after));
+      return { at, words: e.words, sure: sureAt(at) || sureAt(at + 1), before: e.after < 0 };
+    });
+  return { missing, extra };
+}
+
+/**
  * نتائجُ التلاوة مجموعةً بالكلمة.
  *
  * `only` يحصر المُخرَج في حالةٍ بعينها (الخطأ وحدَه في شاشة التصحيح).
@@ -193,7 +231,39 @@ export function wordFindings(result: AlignmentResult, only?: 'error'): WordFindi
     };
   };
 
+  const gaps = wordGaps(result);
+  const missing = new Set(gaps.missing);
+  for (const e of gaps.extra) {
+    const w = result.words[e.at];
+    slot(w.index, w.word, w.startMs, w.endMs).items.push({
+      rule: 'letter',
+      kind: 'letter',
+      label: 'كلمة زائدة',
+      state: 'error',
+      what: `سُمع ${e.before ? 'قبل' : 'بعد'} هذه الكلمة كلامٌ ليس في الآية: «${e.words.join(' ')}»`,
+      fix: 'اقرأ الآيةَ كما هي، بلا زيادة.',
+      support: supportOf('letter'),
+      sure: e.sure,
+      weight: WEIGHT.wordExtra,
+    });
+  }
+
   for (const w of result.words) {
+    /* ٠) كلمةٌ ناقصة بدليلين: تُذكر وحدَها، فما عُلِّم على حروفها أثرُ نقصِها لا لحنٌ فيها */
+    if (missing.has(w.index)) {
+      slot(w.index, w.word, w.startMs, w.endMs).items.push({
+        rule: 'letter',
+        kind: 'letter',
+        label: 'كلمة ناقصة',
+        state: 'error',
+        what: 'لم تُقرأ هذه الكلمة: لم يُسمع لفظُها ولا زمنٌ لها في تسجيلك.',
+        fix: 'أعد الآيةَ واقرأ الكلمةَ في موضعها.',
+        support: supportOf('letter'),
+        sure: true,
+        weight: WEIGHT.wordMissing,
+      });
+      continue;
+    }
     /* ١) لحنُ الحروف والحركات — من نموذج التلاوة */
     for (const l of w.lahn ?? []) {
       /*
@@ -302,6 +372,23 @@ export function wordFindings(result: AlignmentResult, only?: 'error'): WordFindi
       support: supportOf(r.rule),
       weight: WEIGHT[r.verdict] ?? (r.state === 'error' ? 50 : 10),
     });
+  }
+
+  /*
+   * جارتا الكلمة الناقصة: نموذجُ التلاوة يُحاذي حروفَ الآية كلَّها على الصوت،
+   * فإذا سقطت كلمةٌ اضطربت محاذاةُ ما حولها. مقيسٌ على تلاوة صاحب التطبيق للفاتحة
+   * بلا ﴿ٱلصِّرَٰطَ﴾: جُزم في ﴿ٱهۡدِنَا﴾ بحذف حرفٍ وحركة، وفي ﴿ٱلۡمُسۡتَقِیمَ﴾ بترك
+   * الإظهار، ولم يُسمع فيهما خطأ. فلا يُجزم بشيءٍ فيهما، بل يُعرض «يحتاج مراجعة».
+   */
+  for (const i of missing) {
+    for (const j of [i - 1, i + 1]) {
+      if (missing.has(j)) continue;
+      for (const f of byWord.get(j)?.items ?? []) {
+        if (f.confidence !== 'confirmed' || f.label === 'كلمة زائدة') continue;
+        f.sure = false;
+        f.confidence = confidenceOf(f);
+      }
+    }
   }
 
   const out: WordFinding[] = [];

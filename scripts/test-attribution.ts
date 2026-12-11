@@ -241,13 +241,18 @@ for (const n of names) {
  * أنّه مدٌّ عارضٌ للسكون يجوز فيه القصر، وأنّ صائته ٣٧٠ م.ث مقيسًا من
  * الصوت الخامّ، أطولَ من موضعٍ آخرَ لم يُتَّهم (٣١٠). فنزل الموجبُ إلى
  * واحد، ونزل الاتّهامُ الكاذبُ من سبعةٍ إلى واحد.
+ *
+ * **ثمّ في المنفصل** (١١ ديسمبر): كان الموجبُ الباقي في المدّ ﴿إِنَّاۤ﴾ في
+ * `kawthar-no-madd`، قُرئ قصرًا. فنصّ صاحبُ التطبيق على أنّ القصرَ والتوسّطَ
+ * في المنفصل وجهان صحيحان في رواية حفص من طرقها، فصار المنفصلُ لا يُخطَّأ
+ * ألبتّة (`judgeSite`). فليس ﴿إِنَّاۤ﴾ موجبًا، ونزل موجبُ المدّ إلى صفر.
  */
 const BASELINE: Record<string, { fp: number; tp: number; pos: number }> = {
   'idgham-ghunna': { fp: 0, tp: 4, pos: 4 },
   ikhfa: { fp: 0, tp: 4, pos: 4 },
   'ikhfa-shafawi': { fp: 0, tp: 2, pos: 2 },
   izhar: { fp: 0, tp: 2, pos: 2 },
-  madd: { fp: 0, tp: 1, pos: 1 },
+  madd: { fp: 0, tp: 0, pos: 0 },
   'madd-leen': { fp: 0, tp: 0, pos: 4 },
   qalqala: { fp: 0, tp: 3, pos: 4 },
   'shadda-ghunna': { fp: 0, tp: 2, pos: 2 },
@@ -255,7 +260,8 @@ const BASELINE: Record<string, { fp: number; tp: number; pos: number }> = {
 console.log('\n════════ ٨) خطُّ الأساس: لا انحدار ════════');
 for (const [n, b] of Object.entries(BASELINE)) {
   const known = sites.filter((s) => s.name === n && s.truth !== 'reviewed-same');
-  const pos = known.filter((s) => s.truth !== 'correct');
+  /** المنفصلُ المقصورُ ليس خطأً (وجهٌ في حفص)، فلا يُعدّ موجبًا */
+  const pos = known.filter((s) => s.truth !== 'correct' && !(s as { munfasil?: boolean }).munfasil);
   const tp = pos.filter(accused).length;
   const fp = known.filter((s) => s.truth === 'correct' && accused(s)).length;
   const ok = fp <= b.fp && tp >= b.tp && pos.length >= b.pos;
@@ -297,10 +303,12 @@ check(
   minCorrect > RULE_TH.MADD_SHORT_REL,
   `أدنى ${minCorrect.toFixed(3)} > عتبة ${RULE_TH.MADD_SHORT_REL} (هامش ${(minCorrect - RULE_TH.MADD_SHORT_REL).toFixed(3)})`,
 );
+// و﴿إِنَّاۤ﴾ منفصلٌ قُرئ قصرًا: وجهٌ صحيحٌ في حفص، فلا يُتّهم وإن كان تحت العتبة.
+// ويبقى رقمُه هنا مسطرةً لتعريف القياس (اللقطة أدناه)، لا موضعًا يُطلب كشفُه.
 check(
-  'والعتبةُ فوق الخطأ المصرَّح به في ﴿إِنَّاۤ﴾',
-  innaaRel < RULE_TH.MADD_SHORT_REL && accused(innaa as never),
-  `${innaaRel.toFixed(3)} < ${RULE_TH.MADD_SHORT_REL} (هامش ${(RULE_TH.MADD_SHORT_REL - innaaRel).toFixed(3)}) · الحكمُ ${(innaa as never as { verdict: string })?.verdict}`,
+  'والمنفصلُ المقصورُ في ﴿إِنَّاۤ﴾ لا يُتّهم (وجهٌ في حفص)',
+  !accused(innaa as never),
+  `${innaaRel.toFixed(3)} · الحكمُ ${(innaa as never as { verdict: string })?.verdict}`,
 );
 check(
   'ولم يتغيّر تعريفُ القياس عمّا عُويِرت عليه',

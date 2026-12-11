@@ -7,7 +7,7 @@
 // درجةَ التحقّق من كلِّ حكمٍ معروضةٌ صريحة. ولا يمسُّ هذا المحرّكَ ولا
 // عتبةً من عتباته.
 
-import { CONFIDENCE_AR, RULE_SUPPORT, confidenceOf, findingTally, ruleLetterIn, supportOf, wordFindings } from '../src/lib/findings';
+import { CONFIDENCE_AR, RULE_SUPPORT, confidenceOf, findingTally, ruleLetterIn, supportOf, wordFindings, wordGaps } from '../src/lib/findings';
 import type { AlignmentResult } from '../src/lib/types';
 
 let fail = 0;
@@ -164,6 +164,59 @@ console.log('════════ درجاتُ الحكم الأربع ═�
   const fs = wordFindings(sure, 'error');
   check('لحنٌ مجزومٌ في بابٍ مُتحقَّق → مؤكَّد', fs[0]?.primary.confidence === 'confirmed', fs[0]?.primary.confidence);
   check('والعدُّ يفرّق المؤكَّد من المحتمل', findingTally(fs).confirmed === 1 && findingTally(fu).possible === 1);
+}
+
+/* ────────────────────────────────────────────────────────── */
+console.log('════════ كلمةٌ ناقصة أو زائدة — بدليلين ════════');
+{
+  const gapsOf = (words: unknown[], extra: Record<string, unknown> = {}) =>
+    ({ ...make(words), textCheck: 'ok', asrExtras: [], ...extra }) as unknown as AlignmentResult;
+  const silentUnheard = (i: number, w: string, lahn: unknown[] = []) => word(i, w, { status: 'silent', textHeard: false, lahn });
+
+  const ok = gapsOf([word(0, 'إِنَّا', { textHeard: true }), word(1, 'أَعۡطَیۡنَـٰكَ', { textHeard: true })]);
+  check('تلاوةٌ تامّة → لا ناقصَ ولا زائد', wordGaps(ok).missing.length === 0 && wordGaps(ok).extra.length === 0);
+
+  const miss = gapsOf([word(0, 'فَصَلِّ', { textHeard: true }), silentUnheard(1, 'لِرَبِّكَ', [{ kind: 'حذف حرف', note: '', sure: true }]), word(2, 'وَٱنۡحَرۡ', { textHeard: true })]);
+  check('بلا زمنٍ ولا لفظ → كلمةٌ ناقصة', wordGaps(miss).missing.join() === '1');
+  const fm = wordFindings(miss, 'error');
+  check('وتُعرض «كلمة ناقصة» وحدَها مؤكَّدة', fm.length === 1 && fm[0].primary.label === 'كلمة ناقصة' && fm[0].secondary.length === 0 && fm[0].confidence === 'confirmed', fm.map((f) => f.primary.label).join('،'));
+
+  const onlyTime = gapsOf([word(0, 'فَصَلِّ', { status: 'silent', textHeard: true })]);
+  check('دليلٌ واحد (الزمن وحده) لا يكفي', wordGaps(onlyTime).missing.length === 0);
+  const onlyText = gapsOf([word(0, 'فَصَلِّ', { status: 'ok', textHeard: false })]);
+  check('ولا السماعُ وحده', wordGaps(onlyText).missing.length === 0);
+
+  const swapped = gapsOf([silentUnheard(0, 'یَوۡمِ', [{ kind: 'إبدال حرف', note: '', sure: true }])]);
+  check('كلمةٌ أُبدلت بأخرى لا تُسمّى ناقصة', wordGaps(swapped).missing.length === 0);
+  check('وتبقى أحكامُ حروفها', wordFindings(swapped, 'error')[0]?.primary.label === 'إبدال حرف');
+
+  const other = { ...miss, textCheck: 'mismatch' } as AlignmentResult;
+  check('آيةٌ أخرى أو صمت → لا يُحكم بنقص', wordGaps(other).missing.length === 0);
+
+  const extraUnsure = gapsOf([word(0, 'إِنَّ', { textHeard: true }), word(1, 'شَانِئَكَ', { textHeard: true })], { asrExtras: [{ after: 0, words: ['صل'] }] });
+  const fe = wordFindings(extraUnsure, 'error');
+  check('كلامٌ زائد يسمعه السماعُ وحده → «كلمة زائدة» محتملة', fe[0]?.primary.label === 'كلمة زائدة' && fe[0]?.confidence === 'possible' && fe[0]?.index === 0, `${fe[0]?.primary.label} ${fe[0]?.confidence}`);
+  const extraSure = gapsOf([word(0, 'إِنَّ', { textHeard: true }), word(1, 'شَانِئَكَ', { textHeard: true, lahn: [{ kind: 'إبدال حرف', note: '', sure: true }] })], { asrExtras: [{ after: 0, words: ['صل'] }] });
+  check('ومعه لحنٌ مجزومٌ في الكلمة التالية → مؤكَّدة', wordFindings(extraSure, 'error').find((f) => f.index === 0)?.confidence === 'confirmed');
+  const lead = gapsOf([word(0, 'إِنَّ', { textHeard: true })], { asrExtras: [{ after: -1, words: ['قل'] }] });
+  check('زيادةٌ قبل الكلمة الأولى تُنسب إليها «قبل»', /قبل/.test(wordFindings(lead, 'error')[0]?.primary.what ?? ''));
+
+  // الفاتحة بلا ﴿ٱلصِّرَٰطَ﴾ (تلاوة صاحب التطبيق): إبدالٌ محتمل على الكلمة المتروكة
+  // أثرُ محاذاةٍ لا صوتَ لها، والجارتان اتُّهمتا جزمًا ولم يُخطئ فيهما
+  const sirat = gapsOf([
+    word(0, 'ٱهۡدِنَا', { textHeard: true, lahn: [{ kind: 'حذف حرف', note: '', sure: true }] }),
+    silentUnheard(1, 'ٱلصِّرَٰطَ', [{ kind: 'إبدال حرف', note: '', sure: false }, { kind: 'حذف حرف', note: '', sure: true }]),
+    word(2, 'ٱلۡمُسۡتَقِیمَ', { textHeard: true }),
+  ]);
+  check('إبدالٌ محتملٌ وحده لا يمنع «كلمة ناقصة»', wordGaps(sirat).missing.join() === '1');
+  const fs2 = wordFindings(sirat, 'error');
+  check('والجارةُ لا يُجزم فيها بلحن بل «يحتاج مراجعة»', fs2.find((f) => f.index === 0)?.confidence === 'possible', fs2.find((f) => f.index === 0)?.confidence);
+  check('والناقصةُ نفسُها مؤكَّدة', fs2.find((f) => f.index === 1)?.primary.label === 'كلمة ناقصة' && fs2.find((f) => f.index === 1)?.confidence === 'confirmed');
+  const far = gapsOf([
+    word(0, 'ٱهۡدِنَا', { textHeard: true, lahn: [{ kind: 'حذف حرف', note: '', sure: true }] }),
+    word(1, 'ٱلصِّرَٰطَ', { textHeard: true }),
+  ]);
+  check('ولا يمسّ ذلك اللحنَ المجزوم بعيدًا عن كلمةٍ ناقصة', wordFindings(far, 'error')[0]?.confidence === 'confirmed');
 }
 
 console.log(fail ? `\nFAILED: ${fail}` : '\nALL PASS');

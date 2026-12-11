@@ -59,14 +59,18 @@ const FX = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/hybrid-regr
 
 /**
  * خطُّ الأساس — المحرّكُ الهجين يوم ١١ ديسمبر (المقياس المحليّ الكامل):
- * كلُّ الدرجات ٢٤/٣٢ بكلمتين متَّهمتين خارج المفتاح، والمؤكَّدُ وحده ١٦/٣٢
- * بكلمةٍ واحدة (الضاد في «المغضوب»، وأغلبُ الظنّ أنّها خطأٌ حقيقيّ لم يُعلَّم).
+ * كلُّ الدرجات ٢٨/٣٧ والمؤكَّدُ وحده ٢٠/٣٧، ولا كلمةَ تُتّهم خارج المفتاح.
+ * وقد سمع القارئُ تسجيلَيه فأكّد أمرين: الضادُ في «المغضوب» قالها ظاءً (خطأٌ
+ * حقيقيّ، فهو في realExtra)، وراءُ «الأبتر» فخّمها (فاتّهامُها كان كاذبًا،
+ * وأُصلح في العامل: لا يُنسب إلى الراء الموقوف عليها ما سُمع بعدها).
+ * وأكّد ما في «الفاتحة الخاطئة»: كسرُ الهاء في «الله» والباء في «ربّ» ضمًّا، والصادُ
+ * زايًا في «الصراط» و«صراط»، وقصرُ اللازم في «الضالين» — فدخلت المفتاحَ خمسةُ مواضع.
  * فإن تحسّن المحرّكُ رُفعت هذه الأرقامُ، ولا تُخفَّض إلا بعلّةٍ مكتوبة.
  */
 /** حدُّ اللازم ثابتٌ هنا عمدًا لا يُقرأ من العتبات، فلا يُرخَّص فيه بتغييرها:
  *  أقصرُ لازمٍ عند المتقنين في المقياس ضعفا المنتظَر فأكثر إلا موضعًا واحدًا (٢٫٠) */
 const LAZIM_FLOOR = 2;
-const BASE = { recallAll: 24, recallConfirmed: 16, falseAll: 2, falseConfirmed: 1 };
+const BASE = { recallAll: 28, recallConfirmed: 20, falseAll: 0, falseConfirmed: 0 };
 
 /** مقابلُ الأبواب في مفتاح الإجابة */
 const SITE_CAT: Record<string, string> = {
@@ -199,6 +203,14 @@ check(`كلُّ الدرجات: يُكشف ${BASE.recallAll} فأكثر`, sum('a
 check('المنفصلُ لا يُخطَّأ قصرًا ولا توسّطًا (وجهان في حفص)', munfasilSites > 0 && munfasilAccused === 0, `${munfasilSites} موضعًا · مُتّهم ${munfasilAccused}`);
 const validHit = Object.values(FX.recordings).some((r) => judge(r).hits.some((h) => r.valid.includes(h.word)));
 check('وقصرُ «إنّا» في تسجيل الكوثر لا يُتّهم', !validHit);
+{
+  // ما أكّده القارئُ بأذنه يوم ١١ ديسمبر
+  const fat = FX.recordings['fatiha-extra-madd-short-lazim-sirat-ta'];
+  const kaw = FX.recordings['kawthar-raa-tarqiq'];
+  const ABTAR = 9; // ٱلۡأَبۡتَرُ: آخرُ كلمات السورة
+  check('الضادُ في «المغضوب» ظاءً تُكشف (خطأٌ حقيقيّ أكّده القارئ)', !!fat && judge(fat).hits.some((h) => fat.realExtra.includes(h.word) && h.cat === 'letter'));
+  check('وراءُ «الأبتر» المفخَّمة لا تُتّهم بالترقيق', !!kaw && !judge(kaw).hits.some((h) => h.word === ABTAR));
+}
 check('اللازمُ لا يُقال «موفًّى» دون ضعفِ المنتظَر', lazim.length === 0, lazim.join(' · ') || 'لا شيء');
 check('والنسبةُ ٣٫٦ في التلاوة المقصورة ليست «موفّاة»', (() => {
   const r = FX.recordings['fatiha-extra-madd-short-lazim-sirat-ta'];

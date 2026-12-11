@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import { buildTarget } from '../src/lib/quran';
 import { scoreTranscriptMatch } from '../src/lib/match';
 import { recitationPieces } from '../src/lib/audio';
-import { dropTrailingNoise, mapAsrToTarget, modelWords, type AsrResult, type AsrWord } from '../src/lib/quran-asr';
+import { dropTrailingNoise, joinSplitWords, mapAsrToTarget, modelWords, voicedFrames, type AsrResult, type AsrWord } from '../src/lib/quran-asr';
 
 let fails = 0;
 function check(name: string, cond: boolean, extra = '') {
@@ -197,6 +197,32 @@ console.log('\n════════ ٦) تقطيعُ التسجيل للسم
   // تلاوةُ الفاتحة (٣٥ ث) خرجت ١٩ كلمةً من ٢٩ دفعةً واحدة، و٢٩ بالتقطيع
   check('تسجيلُ ٣٥ ث يُقطَّع عدّةَ قطع', cuts.length - 1 >= 4, `${cuts.length - 1} قطع`);
   check('والقطعُ تُغطّي التسجيل كلَّه بلا فجوة', cuts[0] === 0 && cuts[cuts.length - 1] === x.length);
+}
+
+console.log('\n════════ ٧) كلمةٌ قطعها حدُّ القطعة، وإعادةُ السماع ════════');
+{
+  const SR = 16000;
+  const w = (text: string, s: number, e: number): AsrWord => ({ text, start: s * SR, end: e * SR });
+  // الفاتحة بلا ﴿ٱلصِّرَٰطَ﴾: ﴿صِرَٰطَ﴾ الآية السابعة كُتبت «صر» ثم «ط»
+  const ayah = 'ٱهۡدِنَا ٱلصِّرَٰطَ ٱلۡمُسۡتَقِیمَ صِرَٰ\u200a\u2060طَ ٱلَّذِینَ';
+  const split = [w('المستقي', 18.77, 19.9), w('صر', 20.63, 20.76), w('ط', 21.09, 21.13), w('الذين', 21.28, 21.97)];
+  joinSplitWords(split, [2], ayah);
+  check('«صر» + «ط» عند الحدّ → «صرط» كلمةً واحدة', split.map((x) => x.text).join(' ') === 'المستقي صرط الذين', split.map((x) => x.text).join(' '));
+  const two = [w('صراط', 20, 20.5), w('الذين', 20.7, 21.2)];
+  joinSplitWords(two, [1], ayah);
+  check('ولا تُوصَل كلمتان كلٌّ منهما من الآية', two.length === 2);
+  const extra = [w('ما', 3, 3.3), w('هو', 3.5, 3.7), w('خلق', 3.9, 4.3)];
+  joinSplitWords(extra, [1, 2], 'مِن شَرِّ مَا خَلَقَ');
+  check('ولا تُخفى كلمةٌ زائدة بوصلها بجارتها', extra.length === 3);
+  const far = [w('صر', 20, 20.2), w('ط', 21, 21.1)];
+  joinSplitWords(far, [1], ayah);
+  check('ولا يُوصَل ما تباعد', far.length === 2);
+
+  const x = new Float32Array(4 * SR);
+  for (let i = 0; i < x.length; i++) x[i] = i > SR && i < 2.5 * SR ? 0.2 * Math.sin(i / 3) : 1e-4 * Math.sin(i);
+  const v = voicedFrames(x);
+  const on = v.reduce((a, b) => a + b, 0) / 100;
+  check('إطاراتُ الكلام: ١٫٥ ث من الكلام بين صمتين', Math.abs(on - 1.5) < 0.05, `${on} ث`);
 }
 
 if (fails) {
