@@ -49,6 +49,34 @@ export function supportOf(rule: string): RuleSupport {
   return RULE_SUPPORT[rule] ?? 'taught';
 }
 
+/**
+ * **درجاتُ الحكم الأربع** — ما يُقال للقارئ عن كلِّ موضع:
+ *
+ *   `confirmed`    خطأٌ مؤكَّد: بابٌ مُتحقَّقٌ منه على تلاوات المتقنين (لا اتّهامَ
+ *                  كاذبًا فيه)، ودليلُه في هذا الموضع واثق
+ *   `possible`     خطأٌ محتمل يحتاج مراجعة: بابٌ تجريبيٌّ قِيس على قارئٍ واحد،
+ *                  أو دليلٌ غيرُ واثق (نموذجُ التلاوة لم يجزم بما سمع)
+ *   `correct`      صحيحٌ بالدليل
+ *   `insufficient` لا دليلَ صوتيًّا كافيًا، فيُمتنع عن الحكم
+ *
+ * والمعيارُ المقدَّم **ألّا يُظلم القارئ المصيب**: فلا يُقال «مؤكَّد» إلا
+ * فيما ثبت أنّه لا يتّهم المتقنين.
+ */
+export type Confidence = 'confirmed' | 'possible' | 'correct' | 'insufficient';
+
+export const CONFIDENCE_AR: Record<Confidence, string> = {
+  confirmed: 'خطأٌ مؤكَّد',
+  possible: 'خطأٌ محتمل — يحتاج مراجعة',
+  correct: 'صحيح',
+  insufficient: 'الدليلُ الصوتيُّ غيرُ كافٍ',
+};
+
+export function confidenceOf(f: { state: 'error' | 'correct' | 'insufficient'; support: RuleSupport; sure?: boolean }): Confidence {
+  if (f.state === 'correct') return 'correct';
+  if (f.state === 'insufficient') return 'insufficient';
+  return f.support === 'supported' && f.sure !== false ? 'confirmed' : 'possible';
+}
+
 export type FindingKind = 'letter' | 'harakah' | 'madd' | 'rule';
 
 export interface Finding {
@@ -67,6 +95,10 @@ export interface Finding {
   letter?: string;
   at?: number | null;
   support: RuleSupport;
+  /** أجزم نموذجُ التلاوة بما سمع؟ (للحن الحروف والحركات وحده) */
+  sure?: boolean;
+  /** درجةُ الحكم الأربع (انظر `Confidence`) */
+  confidence: Confidence;
   /** ما سمعه نموذجُ التلاوة مكانَ الكلمة، إن تبيّن */
   heard?: string;
   /** للترتيب: الأعلى أوّلًا */
@@ -84,6 +116,8 @@ export interface WordFinding {
   /** وما يتبعه فيها — وقد يكون فارغًا */
   secondary: Finding[];
   state: 'error' | 'correct' | 'insufficient';
+  /** درجةُ الكلمة: أعلى درجات ما فيها (المؤكَّدُ فالمحتملُ فالصحيحُ فالممتنع) */
+  confidence: Confidence;
 }
 
 /** ترتيبُ الأبواب: اللحنُ الجليُّ أوّلًا، ثمّ تركُ الحكم، ثمّ قصرُه */
@@ -151,7 +185,12 @@ export function wordFindings(result: AlignmentResult, only?: 'error'): WordFindi
       s = { word, startMs, endMs, items: [] };
       byWord.set(index, s);
     }
-    return s;
+    const items = s.items;
+    return {
+      items: {
+        push: (f: Omit<Finding, 'confidence'>) => items.push({ ...f, confidence: confidenceOf(f) }),
+      },
+    };
   };
 
   for (const w of result.words) {
@@ -174,6 +213,7 @@ export function wordFindings(result: AlignmentResult, only?: 'error'): WordFindi
           at: l.at,
           heard: heardOf.get(w.word),
           support: 'experimental',
+          sure: l.sure,
           weight: 45,
         });
         continue;
@@ -196,6 +236,7 @@ export function wordFindings(result: AlignmentResult, only?: 'error'): WordFindi
         at: l.at,
         heard: heardOf.get(w.word),
         support: supportOf(kind === 'letter' ? 'letter' : kind === 'madd' ? 'madd' : 'harakah'),
+        sure: l.sure,
         weight: WEIGHT[kind] ?? 80,
       });
     }
@@ -285,6 +326,8 @@ export function wordFindings(result: AlignmentResult, only?: 'error'): WordFindi
     if (only && state !== only) continue;
     /** الأصليُّ أبرزُ ما وقع؛ وإن لم يقع خطأٌ فأوّلُ ما قِيس */
     const ordered = errs.length ? [...errs, ...items.filter((f) => f.state !== 'error')] : items;
+    const rank: Confidence[] = ['confirmed', 'possible', 'correct', 'insufficient'];
+    const confidence = rank.find((c) => items.some((f) => f.confidence === c)) ?? 'insufficient';
     out.push({
       index,
       word: s.word,
@@ -294,6 +337,7 @@ export function wordFindings(result: AlignmentResult, only?: 'error'): WordFindi
       primary: ordered[0],
       secondary: ordered.slice(1),
       state,
+      confidence,
     });
   }
   return out.sort((a, b) => a.index - b.index);
@@ -302,6 +346,8 @@ export function wordFindings(result: AlignmentResult, only?: 'error'): WordFindi
 /** عددُ الكلمات في كلِّ حالة — للعنوان المختصر */
 export function findingTally(list: WordFinding[]) {
   return {
+    confirmed: list.filter((x) => x.confidence === 'confirmed').length,
+    possible: list.filter((x) => x.confidence === 'possible').length,
     error: list.filter((x) => x.state === 'error').length,
     correct: list.filter((x) => x.state === 'correct').length,
     insufficient: list.filter((x) => x.state === 'insufficient').length,

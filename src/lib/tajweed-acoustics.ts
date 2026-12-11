@@ -499,6 +499,18 @@ export const RULE_TH = {
   MADD_SHORT_REL: 0.65,
   /** وفوقه: موفًّى (وما بينهما لم يتبيّن) */
   MADD_OK_REL: 0.75,
+  /**
+   * **المدُّ اللازم لا يُؤكَّد إلا إذا جاوز ضِعفَ مقداره المنتظَر.**
+   *
+   * مسطرةُ الحركتين (`paceUnit`) من محاذاةٍ ذاتِ خطوة ٢٠ م.ث، والحركةُ
+   * القصيرةُ فيها ٤٠ م.ث في كلِّ تسجيلٍ تقريبًا، فتقف المسطرةُ عند سقفها
+   * (١٦٠ م.ث) ولا تَتبع سرعةَ القارئ. فلا تفصل نسبةُ اللازم بين التامِّ
+   * والمقصور: قصَره صاحبُ التطبيق عمدًا في ﴿ٱلضَّاۤلِّینَ﴾ فكانت ٣٫٦،
+   * وأتمَّه فكانت ١٩٫٦؛ وعند المتقنين ١٢٫٠ و١٣٫٤ — و٢٫٠ للمنشاوي في
+   * ﴿ءَاۤلۡـَٔـٰنَ﴾. فما بين حدِّ القصر وهذا الحدِّ لا يُقال فيه «موفًّى»
+   * ولا «مقصور»، بل يُمتنع. وهذا الحدُّ لا يتّهم أحدًا: يُنقص التأكيدَ وحده.
+   */
+  LAZIM_OK_REL: 2,
   /** أدنى ثقةِ محاذاةٍ يُحكم معها */
   MIN_PROB: 0.3,
   /**
@@ -565,6 +577,8 @@ export function judgeSite(s: {
   aaridh?: boolean;
   /** وقف القارئُ على الموضع (سكوتٌ غيرُ مجهور بعده أو آخرُ المقطع) */
   atPause?: boolean;
+  /** مدٌّ جائزٌ منفصل (انظر `RuleSite.munfasil`) */
+  munfasil?: boolean;
 }): { verdict: RuleVerdict; expectedRatio: number } {
   const minProb = UNPROVEN.has(s.name ?? '') ? RULE_TH.MIN_PROB_UNPROVEN : RULE_TH.MIN_PROB;
   /**
@@ -633,6 +647,20 @@ export function judgeSite(s: {
      *
      * فالمنتظَرُ في العارض أدنى الجائز (حركتان) لا ما كُتب.
      */
+    /**
+     * **المنفصلُ عند حفص: القصرُ والتوسّطُ كلاهما صحيح** (القصرُ من طريق
+     * الطيّبة، والتوسّطُ من الشاطبيّة)، فالمنتظَرُ أدناهما: حركتان. ولا
+     * يُتَّهم بالقِصَر أصلًا — فالمتقنون أنفسُهم قِيس منفصلُهم ١٫٢٥ و١٫٣٨
+     * (عبد الباسط في الفجر، المنشاوي في الروم)، وهو مقدارُ ما قصَره صاحبُ
+     * التطبيق عمدًا في ﴿إِنَّاۤ﴾ (١٫٢٥). ولا يُحكم باختلاف المقدار بين
+     * مواضعه في التلاوة الواحدة: قِيس عند المتقنين في السورة الواحدة ما بين
+     * ١٫٦٢ و١٥ (المنشاوي في الزخرف)، فالقياسُ لا يفصل بعدُ.
+     */
+    if (s.munfasil) {
+      const expectedRatio = 1;
+      if (s.prob < RULE_TH.MIN_PROB) return { verdict: 'unknown', expectedRatio };
+      return { verdict: s.ratio >= RULE_TH.MADD_OK_REL ? 'ok' : 'unknown', expectedRatio };
+    }
     const expectedRatio = s.aaridh ? Math.min(1, s.symbols / 2) : s.symbols / 2;
     /**
      * المدُّ بخلاف الغُنّة: ضعفُ الثقة فيه علامةُ ابتلاعِ المحاذاة لحرف المدّ
@@ -641,6 +669,8 @@ export function judgeSite(s: {
     if (s.prob < RULE_TH.MIN_PROB) return { verdict: 'unknown', expectedRatio };
     const rel = s.ratio / Math.max(0.5, expectedRatio);
     if (rel < RULE_TH.MADD_SHORT_REL) return { verdict: 'short', expectedRatio };
+    // المدُّ اللازم (ستُّ حركاتٍ لا غير): لا يُؤكَّد إلا فوق `LAZIM_OK_REL`
+    if (!s.aaridh && s.symbols >= 6 && rel < RULE_TH.LAZIM_OK_REL) return { verdict: 'unknown', expectedRatio };
     if (rel >= RULE_TH.MADD_OK_REL) return { verdict: 'ok', expectedRatio };
     return { verdict: 'unknown', expectedRatio };
   }

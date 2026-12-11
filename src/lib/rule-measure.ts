@@ -90,6 +90,12 @@ export interface RuleSite {
   symbols: number;
   /** الرمزُ نفسُه */
   ch: string;
+  /**
+   * مدٌّ جائزٌ منفصل: حرفُ المدّ آخرَ الكلمة والهمزةُ أوّلَ التي تليها.
+   * وفيه عند حفصٍ وجهان صحيحان — القصرُ (حركتان، من طريق الطيّبة) والتوسّطُ
+   * (أربعٌ أو خمس، من طريق الشاطبيّة) — فلا يُتّهم القارئُ بقصره.
+   */
+  munfasil?: boolean;
 }
 
 /**
@@ -197,7 +203,11 @@ export function findRuleSites(script: string, words: [number, number][], optiona
       if (SYM.madd.has(c)) {
         const q = run((x) => SYM.madd.has(x));
         const n = q - p + 1;
-        if (n >= 2) out.push({ kind: 'madd', name: 'madd', wordIndex, from: p, to: q, symbols: n, ch: c });
+        if (n >= 2) {
+          const site: RuleSite = { kind: 'madd', name: 'madd', wordIndex, from: p, to: q, symbols: n, ch: c };
+          if (n >= 3 && q + 1 === b && syms[b] === 'ء') site.munfasil = true;
+          out.push(site);
+        }
         p = q + 1;
         continue;
       }

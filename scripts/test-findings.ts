@@ -7,7 +7,7 @@
 // درجةَ التحقّق من كلِّ حكمٍ معروضةٌ صريحة. ولا يمسُّ هذا المحرّكَ ولا
 // عتبةً من عتباته.
 
-import { RULE_SUPPORT, findingTally, ruleLetterIn, supportOf, wordFindings } from '../src/lib/findings';
+import { CONFIDENCE_AR, RULE_SUPPORT, confidenceOf, findingTally, ruleLetterIn, supportOf, wordFindings } from '../src/lib/findings';
 import type { AlignmentResult } from '../src/lib/types';
 
 let fail = 0;
@@ -143,6 +143,28 @@ const L: [string, string, string, string | undefined][] = [
 ];
 for (const [w, r, lab, want] of L) check(`${w} · ${lab}`, ruleLetterIn(w, r, lab) === want, String(ruleLetterIn(w, r, lab)));
 check('ولا يُبرَز بالظنّ حيث لا حرفَ معلوم', ruleLetterIn('رَبِّی', 'rule', 'شيء') === undefined);
+
+
+/* ────────────────────────────────────────────────────────── */
+console.log('════════ درجاتُ الحكم الأربع ════════');
+{
+  check('بابٌ مُتحقَّقٌ ودليلٌ واثق → خطأٌ مؤكَّد', confidenceOf({ state: 'error', support: 'supported' }) === 'confirmed');
+  check('بابٌ مُتحقَّقٌ ونموذجٌ لم يجزم → محتمل', confidenceOf({ state: 'error', support: 'supported', sure: false }) === 'possible');
+  check('بابٌ تجريبيٌّ وإن جزم النموذج → محتمل', confidenceOf({ state: 'error', support: 'experimental', sure: true }) === 'possible');
+  check('بابٌ يُعلَّم ولا يُقاس → محتمل لا مؤكَّد', confidenceOf({ state: 'error', support: 'taught' }) === 'possible');
+  check('صحيحٌ بالدليل → صحيح', confidenceOf({ state: 'correct', support: 'supported' }) === 'correct');
+  check('لا دليل → الدليلُ غيرُ كافٍ', confidenceOf({ state: 'insufficient', support: 'supported' }) === 'insufficient');
+  check('ولكلِّ درجةٍ اسمٌ عربيّ', (['confirmed', 'possible', 'correct', 'insufficient'] as const).every((c) => !!CONFIDENCE_AR[c]));
+
+  /** لحنٌ لم يجزم به النموذج لا يُقال فيه «مؤكَّد» */
+  const unsure = make([word(0, 'ٱلۡمَغۡضُوبِ', { lahn: [{ kind: 'إبدال حرف', note: 'ض→ظ', at: 4, letter: 'ض', sure: false }] })]);
+  const fu = wordFindings(unsure, 'error');
+  check('لحنٌ غيرُ مجزوم → محتملٌ يحتاج مراجعة', fu[0]?.primary.confidence === 'possible' && fu[0]?.confidence === 'possible', fu[0]?.primary.confidence);
+  const sure = make([word(0, 'ٱلۡمَغۡضُوبِ', { lahn: [{ kind: 'إبدال حرف', note: 'ض→ظ', at: 4, letter: 'ض', sure: true }] })]);
+  const fs = wordFindings(sure, 'error');
+  check('لحنٌ مجزومٌ في بابٍ مُتحقَّق → مؤكَّد', fs[0]?.primary.confidence === 'confirmed', fs[0]?.primary.confidence);
+  check('والعدُّ يفرّق المؤكَّد من المحتمل', findingTally(fs).confirmed === 1 && findingTally(fu).possible === 1);
+}
 
 console.log(fail ? `\nFAILED: ${fail}` : '\nALL PASS');
 process.exit(fail ? 1 : 0);
