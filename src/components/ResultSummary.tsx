@@ -148,8 +148,16 @@ export default function ResultSummary(p: ResultSummaryProps) {
 
   /* ---- جملةُ الرأس ---- */
   const firstErr = errorFindings[0];
-  const where = p.scope === 'ayah' ? `قرأتَ الآية ${p.ayah} من سورة ${p.surahName}` : `قرأتَ سورة ${p.surahName} كاملة`;
-  const progress = p.scope === 'ayah' && p.lastAyah > 0 ? p.ayah / p.lastAyah : 1;
+  const readTo = p.scope === 'surah' ? result.readTo ?? null : null;
+  const where =
+    p.scope === 'ayah'
+      ? `قرأتَ الآية ${p.ayah} من سورة ${p.surahName}`
+      : readTo == null
+        ? `قرأتَ سورة ${p.surahName} كاملة`
+        : readTo === 1
+          ? `قرأتَ الآية 1 من سورة ${p.surahName}`
+          : `قرأتَ الآيات 1–${readTo} من سورة ${p.surahName}`;
+  const progress = p.lastAyah > 0 ? (p.scope === 'ayah' ? p.ayah / p.lastAyah : readTo != null ? readTo / p.lastAyah : 1) : 1;
 
   const pick = (i: number) => {
     setSelected(i);
@@ -162,7 +170,7 @@ export default function ResultSummary(p: ResultSummaryProps) {
   const secs = result.analysisMs != null ? (result.analysisMs / 1000).toFixed(1) : null;
 
   return (
-    <div className="result-page mx-auto flex max-w-[640px] flex-col pb-[calc(104px+env(safe-area-inset-bottom,0px))]">
+    <div className="result-page mx-auto flex max-w-[640px] flex-col pb-4">
       {/* الرأس: سهمُ الرجوع وعنوانٌ في الوسط */}
       <div className="relative flex h-12 items-center justify-center">
         <button
@@ -171,19 +179,19 @@ export default function ResultSummary(p: ResultSummaryProps) {
           aria-label="رجوع"
           className="absolute start-0 flex h-11 w-11 items-center justify-center text-slate-100 transition active:scale-95"
         >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="ltr:-scale-x-100">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="ltr:-scale-x-100">
             <path d="M5 12h14M13 6l6 6-6 6" />
           </svg>
         </button>
-        <h1 className="m-0 text-[22px] font-bold text-slate-100">نتيجة التلاوة</h1>
+        <h1 className="m-0 text-[18px] font-bold text-slate-100">نتيجة التلاوة</h1>
       </div>
 
       {/* شريطُ الموضع في السورة */}
-      <div className="mt-3 h-[7px] overflow-hidden rounded-full bg-brand-500/15" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct(progress)}>
+      <div className="mt-2 h-[5px] overflow-hidden rounded-full bg-brand-500/15" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct(progress)}>
         <div className="h-full rounded-full bg-brand-600 transition-[width] duration-500" style={{ width: `${pct(progress)}%` }} />
       </div>
 
-      <h2 className="m-0 mt-4 text-[25px] font-bold leading-[1.45] text-slate-100">
+      <h2 className="m-0 mt-3 text-[19px] font-bold leading-[1.5] text-slate-100">
         {where}
         {firstErr ? (
           <>
@@ -193,11 +201,11 @@ export default function ResultSummary(p: ResultSummaryProps) {
       </h2>
 
       {/* بطاقةُ الدرجة */}
-      <div className="card mt-4 flex items-center gap-4 !rounded-[28px] p-4">
+      <div className="card mt-3 flex items-center gap-3.5 !rounded-[24px] p-3.5">
         <BigRing value={result.abstained ? null : result.overallScore} passed={result.passed} />
         <div className="flex min-w-0 flex-col gap-1.5">
-          <span className="text-[22px] font-bold leading-snug text-slate-100">{title}</span>
-          <span className="text-[14.5px] leading-relaxed text-slate-500">
+          <span className="text-[17px] font-bold leading-snug text-slate-100">{title}</span>
+          <span className="text-[13px] leading-relaxed text-slate-500">
             {sub}
             {tapHint ? (
               <>
@@ -210,7 +218,7 @@ export default function ResultSummary(p: ResultSummaryProps) {
       </div>
 
       {/* الأبوابُ الثلاثة */}
-      <div className="mt-3 grid grid-cols-3 gap-2.5">
+      <div className="mt-2.5 grid grid-cols-3 gap-2">
         <Metric label="الحفظ" value={hifzPct} color={CAT.hifz.color} />
         <Metric label="النطق والتشكيل" value={pronPct} color={CAT.tashkeel.color} />
         <Metric label="التجويد" value={tajPct} color={CAT.tajweed.color} />
@@ -220,7 +228,7 @@ export default function ResultSummary(p: ResultSummaryProps) {
 
       {/* مرشِّحاتُ الأبواب */}
       {errorFindings.length ? (
-        <div className="no-scrollbar mt-4 flex gap-2 overflow-x-auto">
+        <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
           <Chip label="الكل" count={errorFindings.length} on={filter === 'all'} onClick={() => setFilter('all')} />
           {(Object.keys(CAT) as ResultCat[])
             .filter((k) => counts[k])
@@ -231,7 +239,7 @@ export default function ResultSummary(p: ResultSummaryProps) {
       ) : null}
 
       {/* نصُّ الآية: الكلمةُ الملوّنة تفتح سببَها */}
-      <p className="m-0 mt-4 font-quran text-[30px] leading-[2.15] text-slate-100" dir="rtl">
+      <p className="m-0 mt-3 font-quran text-[24px] leading-[2.1] text-slate-100" dir="rtl">
         {result.words.map((w, i) => {
           const f = byIndex.get(i);
           const on = f && shownSet.has(i);
@@ -266,16 +274,16 @@ export default function ResultSummary(p: ResultSummaryProps) {
       </p>
 
       {hasConfirmed || hasPossible ? (
-        <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-slate-500">
+        <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-slate-500">
           {hasConfirmed ? (
             <span className="flex items-center gap-2">
-              <span className="inline-block h-3 w-[34px] border-b-[3px] border-[#C2414B] bg-[#C2414B]/15" aria-hidden />
+              <span className="inline-block h-2.5 w-[26px] border-b-[3px] border-[#C2414B] bg-[#C2414B]/15" aria-hidden />
               ملوّن: خطأ مؤكد يُحتسب
             </span>
           ) : null}
           {hasPossible ? (
             <span className="flex items-center gap-2">
-              <span className="inline-block h-3 w-[34px] border-b-[3px] border-dashed border-slate-500 bg-slate-500/10" aria-hidden />
+              <span className="inline-block h-2.5 w-[26px] border-b-[3px] border-dashed border-slate-500 bg-slate-500/10" aria-hidden />
               منقّط: {CONFIDENCE_AR.possible}
             </span>
           ) : null}
@@ -284,7 +292,7 @@ export default function ResultSummary(p: ResultSummaryProps) {
 
       {/* بطاقاتُ السبب */}
       {shown.length ? (
-        <div className="mt-4 flex flex-col gap-2.5">
+        <div className="mt-3 flex flex-col gap-2">
           {shown.map((f) => {
             const cat = cats.get(f.index)!;
             const color = CAT[cat].color;
@@ -300,7 +308,7 @@ export default function ResultSummary(p: ResultSummaryProps) {
                 }}
                 type="button"
                 onClick={() => p.onOpenError(f.index)}
-                className="flex items-center gap-3.5 rounded-[22px] px-4 py-4 text-start transition"
+                className="flex items-center gap-3 rounded-[18px] px-3.5 py-3 text-start transition"
                 style={{
                   backgroundColor: `${color}${on ? '24' : '17'}`,
                   borderInlineStart: `4px solid ${color}`,
@@ -309,21 +317,21 @@ export default function ResultSummary(p: ResultSummaryProps) {
               >
                 <CatIcon cat={cat} color={color} />
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
-                  <span className="text-[19px] font-bold leading-snug text-slate-100">
+                  <span className="text-[15.5px] font-bold leading-snug text-slate-100">
                     {t.lead}
                     {t.sep}«<span className="font-quran">{f.word}</span>»
                   </span>
                   {pr.want && pr.said ? (
-                    <span className="flex flex-wrap items-baseline gap-x-6 text-[16px] text-slate-300">
+                    <span className="flex flex-wrap items-baseline gap-x-5 text-[13.5px] text-slate-300">
                       <span>
-                        الصواب: <span className="font-quran text-[21px] text-slate-100">{pr.want}</span>
+                        الصواب: <span className="font-quran text-[18px] text-slate-100">{pr.want}</span>
                       </span>
                       <span>
-                        سمعت: <span className="font-quran text-[21px]" style={{ color }}>{pr.said}</span>
+                        سمعت: <span className="font-quran text-[18px]" style={{ color }}>{pr.said}</span>
                       </span>
                     </span>
                   ) : (
-                    <span className="text-[14px] leading-relaxed text-slate-300">{pr.what}</span>
+                    <span className="text-[12.5px] leading-relaxed text-slate-300">{pr.what}</span>
                   )}
                   {f.confidence === 'possible' ? <span className="text-[12px] font-semibold text-slate-500">{CONFIDENCE_AR.possible}</span> : null}
                 </span>
@@ -338,7 +346,7 @@ export default function ResultSummary(p: ResultSummaryProps) {
 
       {errorFindings.length && !result.abstained ? <Dispute result={result} surahId={p.surahId} ayah={p.ayah} findings={errorFindings} /> : null}
 
-      <p className="m-0 mt-4 text-[15px] leading-[1.9] text-slate-500">
+      <p className="m-0 mt-3 text-[13px] leading-[1.8] text-slate-500">
         ملاحظات النطق والتجويد آلية وقد تخطئ، ولا تغني عن المعلّم.
         {secs ? (
           <>
@@ -350,13 +358,17 @@ export default function ResultSummary(p: ResultSummaryProps) {
 
       {/* «التالي»: ثابتٌ في الأسفل */}
       <div
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-4"
-        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 14px)' }}
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-4 pt-7"
+        style={{
+          paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 14px)',
+          // أرضيّةٌ تتلاشى خلف الزرّ: يطفو فوق المحتوى ولا يلتصق بما تحته
+          background: 'linear-gradient(to top, var(--page-bg) 58%, transparent)',
+        }}
       >
         <button
           type="button"
           onClick={p.onNext}
-          className="pointer-events-auto mx-auto flex h-[58px] w-full max-w-[640px] items-center justify-center rounded-full bg-brand-600 text-[20px] font-bold text-white shadow-dock transition active:scale-[0.99] [.theme-night_&]:bg-brand-700"
+          className="pointer-events-auto mx-auto flex h-[50px] w-full max-w-[640px] items-center justify-center rounded-full bg-brand-600 text-[17px] font-bold text-white shadow-dock transition active:scale-[0.99] [.theme-night_&]:bg-brand-700"
         >
           {p.nextLabel}
         </button>
@@ -390,14 +402,14 @@ function Dispute({ result, surahId, ayah, findings }: { result: AlignmentResult;
   };
   if (done) {
     return (
-      <p className="m-0 mt-5 flex items-center justify-center gap-2 text-center text-[15px] text-slate-500">
+      <p className="m-0 mt-4 flex items-center justify-center gap-2 text-center text-[13px] text-slate-500">
         <CheckCircle className="text-brand-600" />
         سُجّل اعتراضك على جهازك، ليُراجَع به الحكم
       </p>
     );
   }
   return (
-    <button type="button" onClick={send} className="mt-5 flex items-center justify-center gap-2.5 self-center py-2 text-[19px] font-bold text-brand-600">
+    <button type="button" onClick={send} className="mt-4 flex items-center justify-center gap-2 self-center py-2 text-[15.5px] font-bold text-brand-600">
       <CheckCircle />
       قراءتي كلها صحيحة
     </button>
@@ -416,27 +428,27 @@ function CheckCircle({ className = '' }: { className?: string }) {
 function CatIcon({ cat, color }: { cat: ResultCat; color: string }) {
   if (cat === 'tashkeel') {
     return (
-      <span className="font-en flex-none text-[26px] font-bold leading-none" style={{ color }} aria-hidden>
-        T<span className="text-[19px]">т</span>
+      <span className="font-en flex-none text-[21px] font-bold leading-none" style={{ color }} aria-hidden>
+        T<span className="text-[15px]">т</span>
       </span>
     );
   }
   if (cat === 'letters') {
     return (
-      <span className="flex-none font-quran text-[26px] font-bold leading-none" style={{ color }} aria-hidden>
+      <span className="flex-none font-quran text-[21px] font-bold leading-none" style={{ color }} aria-hidden>
         أ
       </span>
     );
   }
   if (cat === 'hifz') {
     return (
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="flex-none">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="flex-none">
         <path d="M4 19.5V5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2Zm0 0A2 2 0 0 0 6 22h13" />
       </svg>
     );
   }
   return (
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" aria-hidden className="flex-none">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" aria-hidden className="flex-none">
       <path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2M21 12h0" />
     </svg>
   );
@@ -444,12 +456,12 @@ function CatIcon({ cat, color }: { cat: ResultCat; color: string }) {
 
 function Metric({ label, value, color }: { label: string; value: number | null; color: string }) {
   return (
-    <div className="card flex flex-col gap-2.5 !rounded-[22px] px-3.5 py-3.5">
-      <span className="truncate text-[15px] text-slate-400">{label}</span>
-      <span className="font-en text-[24px] font-bold leading-none" style={{ color }} dir="ltr">
+    <div className="card flex flex-col gap-2 !rounded-[18px] px-3 py-3">
+      <span className="text-[12px] leading-tight text-slate-400">{label}</span>
+      <span className="font-en text-[19px] font-bold leading-none" style={{ color }} dir="ltr">
         {value == null ? '—' : `${value}%`}
       </span>
-      <span className="h-[7px] overflow-hidden rounded-full bg-slate-500/15">
+      <span className="h-[5px] overflow-hidden rounded-full bg-slate-500/15">
         <span className="block h-full rounded-full" style={{ width: `${value ?? 0}%`, backgroundColor: color }} />
       </span>
     </div>
@@ -462,12 +474,12 @@ function Chip({ label, count, on, onClick, color }: { label: string; count: numb
       type="button"
       onClick={onClick}
       aria-pressed={on}
-      className={`flex h-[52px] flex-none items-center gap-2.5 rounded-full px-2 pe-5 text-[19px] font-bold transition ${
+      className={`flex h-[40px] flex-none items-center gap-2 rounded-full px-1.5 pe-4 text-[15px] font-bold transition ${
         on ? 'bg-[#1F1F1F] text-white [.theme-night_&]:bg-slate-100 [.theme-night_&]:text-ink-950' : 'card !rounded-full text-slate-100'
       }`}
     >
       <span
-        className="font-en flex h-9 w-9 items-center justify-center rounded-full text-[17px]"
+        className="font-en flex h-7 w-7 items-center justify-center rounded-full text-[13.5px]"
         style={on ? { backgroundColor: 'rgba(255,255,255,0.18)' } : { backgroundColor: `${color ?? '#888888'}1F`, color: color ?? undefined }}
       >
         {count}
@@ -479,8 +491,8 @@ function Chip({ label, count, on, onClick, color }: { label: string; count: numb
 
 /** حلقةُ الدرجة الكبيرة: خضراءُ للمجاز، وذهبيّةٌ لما دون الحدّ */
 function BigRing({ value, passed }: { value: number | null; passed: boolean }) {
-  const size = 118;
-  const sw = 15;
+  const size = 88;
+  const sw = 11;
   const r = (size - sw) / 2;
   const c = 2 * Math.PI * r;
   const v = value == null ? 0 : Math.max(0, Math.min(100, value));
@@ -504,7 +516,7 @@ function BigRing({ value, passed }: { value: number | null; passed: boolean }) {
         )}
       </svg>
       <span
-        className="font-en absolute inset-0 flex items-center justify-center text-[27px] font-bold"
+        className="font-en absolute inset-0 flex items-center justify-center text-[21px] font-bold"
         style={{ color: passed ? 'rgb(var(--c-brand-600))' : '#B7791F' }}
         dir="ltr"
       >

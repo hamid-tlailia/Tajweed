@@ -482,7 +482,7 @@ export default function AlignmentConsole() {
       </ResultSummary>
 
       {/* ما تحت التصميم: التفصيلُ الكامل لمن أراد — لا يُحذف منه شيء */}
-      <div className="mx-auto mt-6 max-w-[640px]">
+      <div className="mx-auto mt-5 max-w-[640px]">
         <SessionTrend />
         <div className="mt-2 flex gap-2.5">
           <button type="button" onClick={() => setActiveTab('reports')} className="btn flex-1 border border-ink-600 !bg-ink-900 !text-[14px] !text-slate-100">
@@ -508,6 +508,8 @@ export default function AlignmentConsole() {
           </svg>
         </button>
       </div>
+      {/* مسافةٌ تحت آخر عنصر بقدر الزرّ العائم: لا يُغطّي «التالي» شيئًا من الصفحة */}
+      <div aria-hidden style={{ height: 'calc(96px + env(safe-area-inset-bottom, 0px))' }} />
       {/*
         * النافذةُ تُنقل إلى جسم الصفحة: كانت داخل حاوية الشاشة المتحرّكة (transform)
         * فتُحسب طبقتُها داخلها، فيعلوها الشريطُ السفليّ ويُخفي آخرَ بطاقاتها.

@@ -616,7 +616,7 @@ function harakatCall(msg: Record<string, unknown>, transfer: Transferable[] = []
  * كلمةٌ حتى تُسمع حروفُها (لا بمضيّ زمنٍ مقدَّرٍ لمرتبةٍ ما). يُرجع false إن لم
  * يكن النموذج جاهزًا — فتبقى المرافقةُ بالطاقة وحدها.
  */
-export async function startFollow(req: HarakatRequest): Promise<boolean> {
+export async function startFollow(req: Pick<HarakatRequest, 'script' | 'words' | 'optional'>): Promise<boolean> {
   if (status !== 'ready' || !worker) return false;
   try {
     await harakatCall({ type: 'followStart', script: req.script, words: req.words, optional: req.optional });
@@ -857,7 +857,20 @@ export async function harakatRequestFor(
  * بطول ما قبله، وتُزاح معه حدودُ كلماتها، ويُجعل آخرُ كلّ آيةٍ موضعَ وقف.
  * فيُحاذى التسجيلُ كلُّه مرّةً واحدة، وتُنسب كلُّ عَلامةٍ إلى كلمتها في السورة.
  */
-async function buildSurahRequest(surahId: number, target: TargetSpec): Promise<HarakatRequest | null> {
+/**
+ * طلبُ **المتابعة** (لا الفحص): كطلب الفحص، إلا أنّ آيةً لا مرجعَ صوتيًّا لها
+ * (كالبقرة ١٨١) لا تُبطل السورةَ كلّها — تبقى كلماتُها بلا نصٍّ فيتخطّاها الضوءُ
+ * بالمتابعة، وتُتابَع بالطاقة وحدها. فلا يُحكم بهذا الطلب على حرفٍ أبدًا.
+ */
+export async function followRequestFor(target: TargetSpec): Promise<HarakatRequest | null> {
+  const [sidStr, scope] = target.key.split(':');
+  const surahId = Number(sidStr);
+  if (!Number.isFinite(surahId)) return null;
+  if (scope === 'surah') return buildSurahRequest(surahId, target, true);
+  return harakatRequestFor(target, '');
+}
+
+async function buildSurahRequest(surahId: number, target: TargetSpec, lenient = false): Promise<HarakatRequest | null> {
   const data = await loadPhonetic(surahId);
   if (!data?.a) return null;
   const basmala = surahId !== 1 ? (await loadPhonetic(1))?.a?.['1'] : undefined;
@@ -889,13 +902,20 @@ async function buildSurahRequest(surahId: number, target: TargetSpec): Promise<H
   for (const ayah of order) {
     const entry = data.a[String(ayah)];
     const list = byAyah.get(ayah)!;
-    if (!entry) return null;
-    const req = buildHarakatRequest(entry, ayahTextOf(target, ayah), list.length, basmala, {
-      surahId,
-      rules: rulesData?.[String(ayah)],
-      basmalaRules,
-    });
-    if (!req) return null;
+    const req = entry
+      ? buildHarakatRequest(entry, ayahTextOf(target, ayah), list.length, basmala, {
+          surahId,
+          rules: rulesData?.[String(ayah)],
+          basmalaRules,
+        })
+      : null;
+    if (!req) {
+      // للمتابعة وحدها: كلماتُ الآية بلا نصٍّ صوتيّ، فيتخطّاها الضوءُ إلى ما بعدها
+      if (!lenient || (!words.length && ayah === 1 && surahId !== 1)) return null;
+      for (let i = 0; i < list.length; i++) words.push([-1, -1]);
+      taf = null;
+      continue;
+    }
     const scriptShift = script.length;
     const wordShift = words.length;
     if (!words.length) optional = req.optional;
