@@ -10,6 +10,7 @@
     "data": "node scripts/build-quran-data.mjs",
     "icons": "node scripts/make-icons.mjs",
     "test:rules": "tsx scripts/test-tajweed.ts",
+    "test:hybrid": "tsx scripts/test-hybrid.ts",
     "test:live": "tsx scripts/test-live.ts",
     "test:sync": "tsx scripts/test-live-sync.ts",
     "test:compare": "tsx scripts/test-compare.ts",
