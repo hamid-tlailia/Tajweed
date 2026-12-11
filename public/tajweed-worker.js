@@ -362,6 +362,43 @@ function editPairs(a, b) {
   return pairs.reverse();
 }
 
+// ---------- Qalqala
+// The phonetic script writes the echo of a qalqala letter (ق ط ب ج د with a
+// sukun) as its own symbol, ڇ, and the model hears it as one: on the 25 test
+// recordings its probability near the letter was 0.92 or more wherever the
+// echo was said, and 0.03 or less wherever it was left out (خلق, الفلق, وقب,
+// a qalqala sughra in الفيل). So the echo is looked for where the script has
+// it - at the end of a word only where the reciter stopped there (read on,
+// the letter takes its vowel and has no echo).
+const QAL = PHONEMES.indexOf("ڇ") + 1;
+const QAL_MIN = 0.3;                // the echo's probability near its letter, at most, to call it left out
+const QAL_SURE = 0.1;
+function qalqalaLayer({ lp, V, T, state, script, words, first, judge, pauses, lastWord, offset }) {
+  const out = [];
+  const paused = new Set(pauses);
+  for (const w of judge) {
+    const [s, e] = words[w] || [-1, -1];
+    if (s < 0 || first[w] < 0) continue;
+    for (let p = s; p < e; p++) {
+      if (script[p] !== "ڇ" || p === 0 || !CONS.has(script[p - 1])) continue;
+      const atEnd = p === e - 1;
+      if (atEnd && !(paused.has(w) || w === lastWord)) continue;
+      // The frames from the letter to just after the echo, on the best path.
+      let lo = T, hi = -1;
+      for (let t = 0; t < T; t++) { const x = state[t]; if (x >= 2 * p - 2 && x <= 2 * p + 2) { if (t < lo) lo = t; hi = t; } }
+      if (hi < 0) continue;
+      let pmax = 0;
+      for (let t = Math.max(0, lo - 5); t <= Math.min(T - 1, hi + 10); t++) pmax = Math.max(pmax, Math.exp(lp[t * V + QAL]));
+      if (!(pmax < QAL_MIN)) continue;
+      const L = script[p - 1];
+      let nth = 0, occ = 0;
+      for (let k = s; k <= p - 1; k++) if (CONS.has(script[k]) && script[k - 1] !== script[k]) { nth++; if (script[k] === L) occ++; }
+      out.push({ word: w, pos: p - 1 + offset, kind: "qalqala", llr: Math.round(-Math.log(Math.max(pmax, 1e-6)) * 10) / 10, sure: pmax < QAL_SURE, letter: L, nth, occ, want: "ڇ", heard: "", kubra: atEnd, p: Math.round(pmax * 100) / 100 });
+    }
+  }
+  return out;
+}
+
 function rulesLayer({ taf, state, T, rowTime, script, words, first, last, judge, stop, pauses, rules, offset, flags, debug = false }) {
   const out = [], info = { tafkheem: null, harakah: null, lin: [] };
   const owner = new Int32Array(script.length).fill(-1);
@@ -662,6 +699,11 @@ function check({ lp, T, V, taf, rowTime, loud, band }, script, words, ends, judg
   flags.splice(0, flags.length, ...best.values());
   // The rules the letters and vowels above do not hear: tafkheem and tarqiq,
   // and the length of a lin madd at a stop (see rulesLayer).
+  // The qalqala echo, heard as its own symbol (see qalqalaLayer).
+  if (!narrow && !noisy) {
+    let lastWord = -1; for (let w = 0; w < words.length; w++) if (first[w] >= 0) lastWord = w;
+    for (const f of qalqalaLayer({ lp, V, T, state, script, words, first, judge, pauses, lastWord, offset })) flags.push(f);
+  }
   let rulesOut = null;
   if (rules && !narrow && !noisy) {
     rulesOut = rulesLayer({ taf, state, T, rowTime, script, words, first, last, judge, stop, pauses, rules, offset, flags, debug: !!allSites });
@@ -670,6 +712,67 @@ function check({ lp, T, V, taf, rowTime, loud, band }, script, words, ends, judg
   // The frames each word took, as times from the start of the audio.
   const times = words.map((_, w) => (first[w] < 0 ? null : [Math.round(rowTime[first[w]] * 100) / 100, Math.round((rowTime[last[w]] + 0.02) * 100) / 100]));
   return { flags, judged, letters, pauses, times, sites: allSites, fit: Math.round(fit * 1000) / 1000, band: band == null ? null : Math.round(band), snr, narrow, noisy, rules: rulesOut ? rulesOut.info : null };
+}
+
+// ---------- Following the reciter as they recite
+// A forward Viterbi over the script, fed the model's frames as the audio comes
+// in: the state with the best score so far is where the reciter is. Every
+// path compared has spent the same frames, so the scores are comparable, and
+// a word is reached only once its letters have been heard - not after the
+// time a reciter of some tempo would take. On the 25 test recordings, heard
+// in windows of 3 s every half second, it was never more than a word ahead of
+// the reciter (the energy tracker was, 72% of the time, at hadr).
+// Before the script: silence (blank), or anything else at a cost per frame.
+const FOLLOW_PRE_COST = 1.5;
+let follow = null;
+const FOLLOW_MAX_SAMPLES = 12 * SR;  // one window of audio, at most
+function followStart(script, words, optional) {
+  if (typeof script !== "string" || !script.length || script.length > 20000 || !Array.isArray(words) || !words.length || words.length > 4000) throw new Error("طلبُ متابعةٍ غيرُ صالح");
+  for (const w of words) {
+    if (!Array.isArray(w) || w.length !== 2 || !Number.isInteger(w[0]) || !Number.isInteger(w[1])) throw new Error("طلبُ متابعةٍ غيرُ صالح");
+    if (!(w[0] === -1 && w[1] === -1) && !(w[0] >= 0 && w[0] < w[1] && w[1] <= script.length)) throw new Error("طلبُ متابعةٍ غيرُ صالح");
+  }
+  if (!Number.isInteger(optional) || optional < 0 || optional >= words.length) optional = 0;
+  const seq = [...script].map((c) => ID.get(c));
+  if (seq.some((x) => !x)) throw new Error("رمزٌ لا يعرفه النموذج");
+  const S = 2 * seq.length + 1;
+  const owner = new Int32Array(S + 1).fill(-1);
+  words.forEach(([s, e], w) => { if (s >= 0) for (let p = 2 * s; p <= 2 * e; p++) if (p < S) owner[p] = w; });
+  const a = new Float64Array(S + 1).fill(LOG0); a[S] = 0;
+  // A basmala the reciter may leave out: the script may also be entered at the word after it.
+  const enter = optional > 0 && words[optional] && words[optional][0] >= 0 ? 2 * words[optional][0] : -1;
+  follow = { seq, S, a, b: new Float64Array(S + 1), owner, enter, fedTo: 0, shown: -1, frames: 0 };
+}
+function followPush(row) {
+  const f = follow, { seq, S, a, b, enter } = f;
+  const lab = (s) => (s & 1 ? seq[s >> 1] : 0);
+  let m = LOG0; for (let v = 0; v < row.length; v++) if (row[v] > m) m = row[v];
+  b[S] = a[S] + Math.max(row[0], m - FOLLOW_PRE_COST);
+  for (let s = 0; s < S; s++) {
+    let v = a[s];
+    if (s > 0 && a[s - 1] > v) v = a[s - 1];
+    if (s > 1 && lab(s) !== 0 && lab(s) !== lab(s - 2) && a[s - 2] > v) v = a[s - 2];
+    if ((s <= 1 || s === enter || s === enter + 1) && a[S] > v) v = a[S];
+    b[s] = v + row[lab(s)];
+  }
+  f.a = b; f.b = a; f.frames++;
+}
+async function followFeed(samples, start, upto) {
+  const f = follow;
+  if (!(samples instanceof Float32Array) || samples.length < SR / 10 || samples.length > FOLLOW_MAX_SAMPLES) throw new Error("مقطعُ متابعةٍ غيرُ صالح");
+  if (!Number.isFinite(start) || !Number.isFinite(upto) || start < 0 || upto < start) throw new Error("مقطعُ متابعةٍ غيرُ صالح");
+  const h = await hear(samples);
+  for (let t = 0; t < h.T; t++) {
+    const time = start + t * h.step - LEAD / SR;
+    if (time < f.fedTo - 1e-6 || time >= upto) continue;
+    followPush(h.lp.subarray(t * h.V, (t + 1) * h.V));
+    f.fedTo = time + h.step;
+  }
+  let best = LOG0, k = f.S;
+  for (let s = 0; s <= f.S; s++) if (f.a[s] > best) { best = f.a[s]; k = s; }
+  const w = k === f.S ? -1 : f.owner[k];
+  if (w > f.shown) f.shown = w; // never back
+  return { word: f.shown, fedTo: f.fedTo };
 }
 
 async function sha256Hex(bytes) {
@@ -726,6 +829,18 @@ onmessage = async (e) => {
       const t1 = performance.now();
       const r = heard.T ? check(heard, msg.script, msg.words, msg.ends || [], msg.judge || msg.words.map((_, i) => i), msg.optional || 0, !!msg.freeEnds, msg.allSites ? [] : null, msg.fitMax || FIT_MAX, msg.rules || null) : { flags: [], judged: 0, pauses: [], fit: null };
       postMessage({ type: "result", id: msg.id, ...r, frames: heard.T, ms: { hear: Math.round(t1 - t0), check: Math.round(performance.now() - t1) } });
+    } else if (msg.type === "followStart") {
+      if (!session) throw new Error("نموذج الحركات لم يُحمَّل بعد");
+      followStart(String(msg.script), msg.words, msg.optional || 0);
+      postMessage({ type: "result", id: msg.id, ok: true });
+    } else if (msg.type === "followFeed") {
+      if (!session || !follow) throw new Error("لم تبدأ المتابعة");
+      const t0 = performance.now();
+      const r = await followFeed(msg.samples, Number(msg.start) || 0, Number(msg.upto) || 0);
+      postMessage({ type: "result", id: msg.id, ...r, ms: Math.round(performance.now() - t0) });
+    } else if (msg.type === "followStop") {
+      follow = null;
+      postMessage({ type: "result", id: msg.id, ok: true });
     } else if (msg.type === "logprobs") {
       // For the tests: the model's frames for one stretch, as the check sees them.
       if (!session) throw new Error("نموذج الحركات لم يُحمَّل بعد");

@@ -31,7 +31,7 @@ export interface HarakatFlag {
   /** الكلمة في قائمة الكلمات التي أُرسلت (تُردّ إلى فهرس كلمة الآية في mapHarakat) */
   word: number;
   pos: number;
-  kind: 'letter' | 'letterFar' | 'del' | 'shadda' | 'vowelIns' | 'vowel' | 'drop' | 'madd' | 'lengthen' | 'tafkheem' | 'leen';
+  kind: 'letter' | 'letterFar' | 'del' | 'shadda' | 'vowelIns' | 'vowel' | 'drop' | 'madd' | 'lengthen' | 'tafkheem' | 'leen' | 'qalqala';
   /** مقدارُ رجحان الخطأ على نصّ الآية (باللوغاريتم الطبيعي) */
   llr: number;
   /** بلغ حدَّ القطع لا حدَّ الاحتمال */
@@ -44,6 +44,8 @@ export interface HarakatFlag {
   want?: string;
   heard?: string;
   heard2?: string;
+  /** القلقلة: في آخر الكلمة عند الوقف (كبرى) أم في وسطها (صغرى) */
+  kubra?: boolean;
 }
 
 /**
@@ -280,10 +282,11 @@ export const LAHN_KIND: Record<HarakatFlag['kind'], string> = {
   lengthen: 'مدّ حركة قصيرة',
   tafkheem: 'التفخيم والترقيق',
   leen: 'مدّ اللين',
+  qalqala: 'القلقلة',
 };
 
 /** أبوابٌ تجريبيّة: قِيست على قارئٍ واحد، فتُعرض مؤشِّرًا لا حكمًا قاطعًا */
-export const LAHN_EXPERIMENTAL = new Set<HarakatFlag['kind']>(['tafkheem', 'leen']);
+export const LAHN_EXPERIMENTAL = new Set<HarakatFlag['kind']>(['tafkheem', 'leen', 'qalqala']);
 
 /**
  * اللحنُ الجليّ: ما أحالَ الحرفَ أو بنيةَ الكلمة — لا يُتجاوز عنه.
@@ -335,6 +338,10 @@ export function harakatNote(f: HarakatFlag): string {
         ? `رقّقتَ ${what} «${L}»: والصوابُ تفخيمُها هنا`
         : `رقّقتَ ${name} «${L}»، وهو من حروف الاستعلاء: والصوابُ تفخيمُه`;
     }
+    case 'qalqala':
+      return f.kubra
+        ? `لم تُقلقِل ${name} «${L}» عند الوقف: والصوابُ قلقلةٌ كبرى، نبرةٌ واضحةٌ بعد سكونه`
+        : `لم تُقلقِل ${name} «${L}ْ»: والصوابُ قلقلةٌ صغرى، نبرةٌ خفيفةٌ بعد سكونه`;
     case 'leen': {
       const n = Number(f.heard);
       const said = Number.isFinite(n) ? `نحو ${n.toFixed(1)} حركة` : 'قصيرًا';
@@ -536,6 +543,77 @@ export async function checkHarakat(
     narrow: !!r.narrow,
     noisy: !!r.noisy,
   };
+}
+
+/* ───────────────────── متابعةُ القارئ أثناء التلاوة ───────────────────── */
+
+/** نداءٌ للعامل بالتتابع مع غيره (نموذجٌ واحد لا يُشغَّل على طلبين معًا) */
+function harakatCall(msg: Record<string, unknown>, transfer: Transferable[] = [], timeoutMs = 15_000): Promise<any> {
+  const w = worker;
+  if (!w) return Promise.reject(new Error('harakat worker not ready'));
+  const id = ++seq;
+  const run = chain.then(
+    () =>
+      new Promise<any>((resolve, reject) => {
+        // عاملٌ قديمٌ في مخزن المتصفّح لا يعرف الرسالة فلا يُجيب: لا يُحبس خلفه فحصُ التلاوة
+        const timer = setTimeout(() => {
+          pending.delete(id);
+          reject(new Error('harakat call timed out'));
+        }, timeoutMs);
+        pending.set(id, {
+          resolve: (r) => {
+            clearTimeout(timer);
+            resolve(r);
+          },
+          reject: (e) => {
+            clearTimeout(timer);
+            reject(e);
+          },
+        });
+        w.postMessage({ ...msg, id }, transfer);
+      }),
+  );
+  chain = run.catch(() => {});
+  return run;
+}
+
+/**
+ * يبدأ متابعةَ القارئ بنموذج التلاوة نفسه: محاذاةٌ تمضي مع الصوت، فلا تُضاء
+ * كلمةٌ حتى تُسمع حروفُها (لا بمضيّ زمنٍ مقدَّرٍ لمرتبةٍ ما). يُرجع false إن لم
+ * يكن النموذج جاهزًا — فتبقى المرافقةُ بالطاقة وحدها.
+ */
+export async function startFollow(req: HarakatRequest): Promise<boolean> {
+  if (status !== 'ready' || !worker) return false;
+  try {
+    await harakatCall({ type: 'followStart', script: req.script, words: req.words, optional: req.optional });
+    return true;
+  } catch (e) {
+    console.warn('[TAHQIQQ] follow start failed:', e);
+    return false;
+  }
+}
+
+/**
+ * يُطعم المتابعةَ مقطعًا من التسجيل (`start` زمنُ أوّله بالثانية)، وتُؤخذ منه
+ * الإطاراتُ حتى `upto`. يُرجع الكلمةَ التي بلغها القارئ (بفهرس كلمات الطلب،
+ * ‎-1 قبل أوّلها) أو null إن تعذّر.
+ */
+export async function feedFollow(samples: Float32Array, start: number, upto: number): Promise<{ word: number; ms: number } | null> {
+  if (status !== 'ready' || !worker) return null;
+  const copy = samples.slice();
+  try {
+    const r = await harakatCall({ type: 'followFeed', samples: copy, start, upto }, [copy.buffer]);
+    const word = Number(r.word);
+    return Number.isInteger(word) ? { word, ms: Number(r.ms) || 0 } : null;
+  } catch (e) {
+    console.warn('[TAHQIQQ] follow feed failed:', e);
+    return null;
+  }
+}
+
+export function stopFollow(): void {
+  if (status !== 'ready' || !worker) return;
+  harakatCall({ type: 'followStop' }).catch(() => {});
 }
 
 /**

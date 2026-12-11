@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { engineAlign, engineTranscribe } from '@/lib/engine';
+import { feedFollow, harakatRequestFor, harakatStatus, loadHarakat, startFollow, stopFollow } from '@/lib/harakat';
 import { Recorder, decodeBlobTo16k, makeDemoSamples } from '@/lib/audio';
 import { browserSpeechAvailable, startBrowserSpeech } from '@/lib/browser-speech';
 import { arabicDigits, ayahLabel, classifyUtterance, loadCorpus, utteranceTokens } from '@/lib/corpus';
@@ -50,6 +51,11 @@ function paintBars(bars: (HTMLSpanElement | null)[], td: Float32Array | null) {
  * فيُقاس مدُّها ناقصًا («الكلمة الأخيرة قصيرةٌ دائمًا»)، ومن يضغط مع آخر حرفٍ يُتمّه فيها.
  */
 const STOP_FLUSH_MS = 450;
+/** متابعةُ القارئ بنموذج التلاوة: كلَّ نصف ثانية، بنافذة ثلاث ثوانٍ، وتُترك آخرُ خُمس ثانيةٍ للنافذة التالية (لا سياقَ بعدها) */
+const FOLLOW_STEP_S = 0.5;
+const FOLLOW_WIN_S = 3;
+const FOLLOW_HOLD_S = 0.2;
+const FOLLOW_MAX_S = 10;
 
 type LastInput = { samples: Float32Array; url: string | null; demo: boolean; browserTranscript?: string } | null;
 
@@ -94,6 +100,20 @@ export default function RecorderPanel() {
   const micSettingsRef = useRef<Recorder['micSettings']>(null);
   const busyRef = useRef(false);
   const trackerRef = useRef<LiveTajweedTracker | null>(null);
+  /**
+   * متابعةُ القارئ بنموذج التلاوة أثناء التسجيل (انظر startFollow): كلَّ نصف
+   * ثانيةٍ تُسمَع الثواني الثلاث الأخيرة ويُعرف منها موضعُه في النصّ.
+   */
+  const followRef = useRef<{
+    tracker: LiveTajweedTracker;
+    ready: boolean;
+    busy: boolean;
+    fedTo: number;
+    optional: number;
+    sawBasmala: boolean;
+    fails: number;
+    dead: boolean;
+  } | null>(null);
   const livePushRef = useRef(0);
   /** هل حلقة المستوى اللحظية (١٠ م.ث) هي التي تُغذّي المتتبّع؟ */
   const levelLoopRef = useRef(false);
@@ -193,6 +213,72 @@ export default function RecorderPanel() {
       },
       { center: priorCenter(reciter.pace, TEMPO_SCALE[tempo] ?? 1) },
     );
+    followRef.current = null;
+    if (useTahqiq.getState().harakatCheck && trackerRef.current) void beginFollow(trackerRef.current, target);
+  }
+
+  /** تهيئةُ المتابعة بنموذج التلاوة: إن لم يجهز النموذج بقيت المرافقةُ بالطاقة وحدها */
+  async function beginFollow(tracker: LiveTajweedTracker, target: ReturnType<typeof buildTarget>) {
+    const st = { tracker, ready: false, busy: false, fedTo: 0, optional: 0, sawBasmala: false, fails: 0, dead: false };
+    followRef.current = st;
+    try {
+      const ok = harakatStatus() === 'ready' || (await loadHarakat());
+      if (!ok || followRef.current !== st) return;
+      const req = await harakatRequestFor(target, '');
+      if (!req || followRef.current !== st) return;
+      if (!(await startFollow(req)) || followRef.current !== st || trackerRef.current !== tracker) return;
+      st.optional = req.optional;
+      st.ready = true;
+      tracker.noteFollow(0);
+    } catch {
+      /* تبقى المرافقةُ بالطاقة */
+    }
+  }
+
+  /** نصفُ ثانيةٍ استجدّت: تُسمَع الثواني الأخيرة ويُضاء ما بلغه القارئ */
+  function maybeFollow(tracker: LiveTajweedTracker, rec: Recorder) {
+    const st = followRef.current;
+    if (!st || !st.ready || st.busy || st.dead || st.tracker !== tracker) return;
+    const SR = 16000;
+    const now = rec.pcmSamples / SR;
+    const upto = now - FOLLOW_HOLD_S;
+    if (upto - st.fedTo < FOLLOW_STEP_S) return;
+    // نافذةٌ فيها ما لم يُسمَع بعدُ وثانيةٌ قبله على الأقلّ (سياقٌ للنموذج)، ولا تتجاوز حدّها
+    let start = Math.max(0, Math.min(now - FOLLOW_WIN_S, st.fedTo - 1));
+    if (now - start > FOLLOW_MAX_S) start = now - FOLLOW_MAX_S;
+    const samples = rec.pcm16k(Math.floor(start * SR));
+    if (samples.length < SR / 5) return;
+    st.busy = true;
+    void feedFollow(samples, start, upto).then((r) => {
+      st.busy = false;
+      if (followRef.current !== st || trackerRef.current !== tracker) return;
+      if (!r) {
+        if (++st.fails >= 3) {
+          st.dead = true;
+          tracker.unfollow();
+        }
+        return;
+      }
+      st.fails = 0;
+      st.fedTo = upto;
+      const w = r.word;
+      if (w < 0) return;
+      const P = st.optional;
+      if (P && w < P) {
+        // يقرأ البسملةَ قبل الآية: تُقدَّم على كلمات المرافقة (لا تُعرض ولا تُحسب)
+        st.sawBasmala = true;
+        if (!tracker.prefixWords) {
+          const prefixWords = BASMALA_WORDS.map((x) => ({ word: x, ayah: selectedAyah }));
+          tracker.rebase(analyzeTargetWords(prefixWords, riwayah, tempo), prefixWords);
+        }
+        tracker.noteFollow(w);
+      } else {
+        // ابتدأ بالآية نفسها: بسملةٌ افتُرضت قبلها تُحذف
+        if (P && !st.sawBasmala && tracker.prefixWords) tracker.dropPrefix();
+        tracker.noteFollow(tracker.prefixWords + (w - P));
+      }
+      setLive(tracker.snapshot());
+    });
   }
 
   /**
@@ -242,7 +328,7 @@ export default function RecorderPanel() {
           if (upTo) tracker.noteHeard(upTo);
         }
         // ابتدأ القارئ بالبسملة وليست من الآية: تُقدَّم على كلمات المرافقة وتُعاد المطابقة
-        if (sc.basmalaPrefix && !st.rebased) {
+        if (sc.basmalaPrefix && !st.rebased && !tracker.following) {
           st.rebased = true;
           const prefixWords = BASMALA_WORDS.map((w) => ({ word: w, ayah: selectedAyah }));
           tracker.rebase(analyzeTargetWords(prefixWords, riwayah, tempo), prefixWords);
@@ -431,6 +517,7 @@ export default function RecorderPanel() {
         tracker.feed(rms, tMs);
         pushLive(tracker);
         maybeLiveCheck(tracker, r);
+        maybeFollow(tracker, r);
       };
       try {
         await r.start();
@@ -449,6 +536,12 @@ export default function RecorderPanel() {
             if (hit && hits >= 0.6 * (j + 1)) upTo = j + 1;
           });
           if (upTo) tracker.noteHeard(upTo);
+          // ابتدأ بالبسملة (والمتابعةُ بالنموذج لم تقم): تُقدَّم على كلمات المرافقة
+          if (sc.basmalaPrefix && !tracker.following && !liveTextRef.current.rebased) {
+            liveTextRef.current.rebased = true;
+            const prefixWords = BASMALA_WORDS.map((w) => ({ word: w, ayah: selectedAyah }));
+            tracker.rebase(analyzeTargetWords(prefixWords, riwayah, tempo), prefixWords);
+          }
           setLiveText({
             status: sc.precision >= 0.5 ? 'same' : sc.predWords.length ? 'warn' : 'checking',
             heard: sc.predWords.length,
@@ -506,6 +599,8 @@ export default function RecorderPanel() {
       r.stopWaveLoop();
       r.stopLevelLoop();
       levelLoopRef.current = false;
+      followRef.current = null;
+      stopFollow();
       trackerRef.current?.finish();
       const snap = trackerRef.current?.snapshot() ?? null;
       if (snap) setLive(snap);

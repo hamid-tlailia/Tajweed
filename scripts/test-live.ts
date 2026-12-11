@@ -552,6 +552,37 @@ console.log('\n──── الضوء مع القارئ لحظةً بلحظة �
   check('لكل كلمة مقدارها ونافذتها (لخطّها تحتها)', sn.words.every((w) => (w.expectedMs ?? 0) > 0 && (w.maxMs ?? 0) >= (w.minMs ?? 0)));
 }
 
+// ── المتابعةُ بنموذج التلاوة: الضوءُ منها، ولا يُحكم على كلمةٍ لم يتجاوزها القارئ
+{
+  console.log('\n── المتابعة بنموذج التلاوة ──');
+  const W2 = ['قُلۡ', 'أَعُوذُ', 'بِرَبِّ', 'ٱلۡفَلَقِ', 'مِن', 'شَرِّ'];
+  const tj2 = analyzeWords(W2, 'hafs', 'hadr');
+  const trk = new LiveTajweedTracker(tj2, W2.map((w) => ({ word: w })), 0.8);
+  let tt = 0;
+  const v = (ms: number, lv: number) => {
+    for (let i = 0; i < ms / 10; i++, tt += 10) trk.feed(lv, tt);
+  };
+  trk.noteFollow(0);
+  check('تقوم المتابعة', trk.following);
+  v(300, 0.001);
+  // كلماتٌ بسكتاتٍ بينها: المرافقةُ بالطاقة وحدها كانت تتقدّم بها كلِّها
+  for (let k = 0; k < 4; k++) {
+    v(250, 0.15);
+    v(180, 0.001);
+  }
+  trk.noteFollow(1);
+  let sn = trk.snapshot();
+  check('الضوءُ حيث بلغ النموذج', sn.cursor === 1, `المؤشّر ${sn.cursor}`);
+  check('ولا يُحكم إلا على ما تجاوزه القارئ', sn.doneCount <= 1, `المحكوم ${sn.doneCount}`);
+  trk.noteFollow(0);
+  check('ولا يرجع الضوء', trk.snapshot().cursor === 1);
+  trk.noteFollow(3);
+  sn = trk.snapshot();
+  check('ويتقدّم مع النموذج', sn.cursor === 3, `المؤشّر ${sn.cursor}`);
+  trk.unfollow();
+  check('وإن تعذّرت المتابعة عاد إلى الطاقة', !trk.following);
+}
+
 if (fails) {
   console.error(`\nFAILED: ${fails}`);
   process.exit(1);

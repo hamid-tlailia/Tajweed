@@ -313,7 +313,7 @@ export interface WordAlignment {
     letter: string;
     at: number | null;
     /** بابُ الحكم إن لم يكن حرفًا أو حركة: «emphasis» للتفخيم والترقيق، «leen» لمدّ اللين (تجريبيّان) */
-    rule?: 'emphasis' | 'leen';
+    rule?: 'emphasis' | 'leen' | 'qalqala';
   }[];
   /**
    * سُمعت الكلمةُ بلفظها لكنّ المحاذاة لم تُعطِها حدًّا زمنيًّا يُعتدّ به
