@@ -28,10 +28,12 @@ import { useTahqiq } from '@/store';
  * رجوعٍ إلى قسمها.
  */
 /**
- * الشاشاتُ التي أرضيّتُها ليليّةٌ زمرّديّة في «نور»: التلاوةُ غامرةٌ داكنة،
- * ومعها المصحفُ والنتيجةُ وتصحيحُ الأخطاء والمخارج.
+ * في لوحات «نور» شاشةٌ واحدةٌ داكنة: التلاوةُ، غامرةٌ بلا شريطٍ سفليّ ولا تذييل.
+ * وكلُّ ما سواها فاتحُ الأرضيّة (#F3F5F4) ببطاقاتٍ بيضاء.
  */
-const DARK_SCREENS = new Set(['recite', 'mushaf', 'errors', 'result', 'articulation']);
+const DARK_SCREENS = new Set(['recite']);
+/** الشاشاتُ الغامرة: تملأ الشاشةَ كلَّها بلا هوامش ولا شريطٍ سفليّ */
+const IMMERSIVE = new Set(['recite']);
 
 export default function Home() {
   const init = useTahqiq((s) => s.init);
@@ -128,6 +130,17 @@ export default function Home() {
     settings: <SettingsPanel />,
     help: <HelpPanel />,
   };
+
+  if (IMMERSIVE.has(screen) && surahsStatus !== 'error') {
+    return (
+      <div className="min-h-screen overflow-x-clip bg-[#062E25]" style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
+        <Splash />
+        <div key={screen} className="screen-enter">
+          {SCREENS[screen]}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip">

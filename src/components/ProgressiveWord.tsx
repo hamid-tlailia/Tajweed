@@ -29,11 +29,18 @@ export default function ProgressiveWord({
   className = '',
   /** أَوقِف التتبّع الحرفيّ (كلمةٌ ليست جارية) — تُرسم كاملةً */
   idle = false,
+  /** ألوانُ الطبقات — تتبدّل حين تقع الكلمةُ على إبرازٍ ملوَّن (شاشة التلاوة) */
+  dimClass = 'text-brand-100/40',
+  fillClass = 'text-gold-500',
+  markClass = 'bg-gold-500/80',
 }: {
   word: string;
   ratio: number;
   className?: string;
   idle?: boolean;
+  dimClass?: string;
+  fillClass?: string;
+  markClass?: string;
 }) {
   const hostRef = useRef<HTMLSpanElement | null>(null);
   const baseRef = useRef<HTMLSpanElement | null>(null);
@@ -92,12 +99,12 @@ export default function ProgressiveWord({
   return (
     <span ref={hostRef} className={`relative inline-block whitespace-nowrap ${className}`} style={{ paddingBlock: '0.14em' }}>
       {/* الطبقةُ الأساس: الكلمةُ كاملةً — نصٌّ واحد لا يُقسم (حفظًا للرسم) */}
-      <span ref={baseRef} className={idle || !clip ? '' : 'text-brand-100/40'}>
+      <span ref={baseRef} className={idle || !clip ? '' : dimClass}>
         {word}
       </span>
       {/* الطبقةُ المذهَّبة: الكلمةُ نفسها مقتطعةً عند حدّ الحرف المنطوق */}
       {clip ? (
-        <span aria-hidden className="pointer-events-none absolute inset-0 text-gold-500" style={{ clipPath: clip, paddingBlock: '0.14em' }}>
+        <span aria-hidden className={`pointer-events-none absolute inset-0 ${fillClass}`} style={{ clipPath: clip, paddingBlock: '0.14em' }}>
           {word}
         </span>
       ) : null}
@@ -105,7 +112,7 @@ export default function ProgressiveWord({
       {geom?.mark ? (
         <span
           aria-hidden
-          className="pointer-events-none absolute -bottom-0.5 h-[2px] rounded-full bg-gold-500/80 transition-[inset-inline-start,width] duration-75"
+          className={`pointer-events-none absolute -bottom-0.5 h-[2px] rounded-full ${markClass} transition-[inset-inline-start,width] duration-75`}
           style={{ insetInlineStart: `${geom.mark.start.toFixed(1)}px`, width: `${geom.mark.width.toFixed(1)}px` }}
         />
       ) : null}

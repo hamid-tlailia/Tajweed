@@ -3,8 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { loadLessons, type LessonLibrary } from '@/lib/lessons';
 import { useTahqiq } from '@/store';
-import { LuChevronLeft, LuHeadphones, LuInfo, LuMic, LuTarget } from './icons';
-import { Button, Card, ScreenHeader } from './ui';
+import { IconMic, ScreenHeader } from './ui';
 
 /** مخارجُ الحروف وصفاتُها — نصٌّ مختصرٌ موثَّق لكلّ حرف */
 const MAKHRAJ: Record<string, { makhraj: string; sifat: string }> = {
@@ -39,8 +38,16 @@ const MAKHRAJ: Record<string, { makhraj: string; sifat: string }> = {
   ا: { makhraj: 'الجوف', sifat: 'مدّيّة لا توصف بشدّةٍ ولا رخاوة' },
 };
 
-/** حروفٌ يكثر فيها الخلط، تُعرض أوّلًا */
-const COMMON = ['ض', 'ص', 'ظ', 'ذ', 'ق', 'ط', 'ع', 'ح', 'غ', 'خ', 'ر', 'س', 'ز', 'ث'];
+/** ترتيبُ الحروف على مخارجها كما في التصميم: من الجوف فالحلق إلى الشفتين */
+const ORDER = ['ا', 'ء', 'ه', 'ع', 'ح', 'غ', 'خ', 'ق', 'ك', 'ج', 'ش', 'ي', 'ض', 'ل', 'ن', 'ر', 'ط', 'د', 'ت', 'ص', 'ز', 'س', 'ظ', 'ذ', 'ث', 'ف', 'ب', 'م', 'و'];
+
+/** منطقةُ المخرج ولونُها (للعرض وحده) */
+function areaOf(makhraj: string): { name: string; tone: string } {
+  if (makhraj.includes('الحلق')) return { name: 'الحلق', tone: 'rule-ikhfa' };
+  if (makhraj.includes('اللسان')) return { name: 'اللسان', tone: 'rule-qalqala' };
+  if (makhraj.includes('الجوف')) return { name: 'الجوف', tone: 'rule-ghunna' };
+  return { name: 'الشفتان', tone: 'rule-idgham' };
+}
 
 /**
  * ٠٧ — التدريب على المخارج.
@@ -66,18 +73,19 @@ export default function ArticulationPanel() {
     };
   }, []);
 
-  const letters = useMemo(() => [...COMMON, ...Object.keys(MAKHRAJ).filter((c) => !COMMON.includes(c))], []);
+  /** الحرفُ المختار — يُفتح على «ض» كما في التصميم ما لم يُطلب حرفٌ بعينه */
+  const sel = letter && MAKHRAJ[letter] ? letter : 'ض';
 
   /** كلماتٌ قرآنية فيها هذا الحرف — من شواهد المكتبة (مستخرجةٍ من المصحف) */
   const examples = useMemo(() => {
-    if (!lib || !letter) return [];
+    if (!lib) return [];
     const out: { word: string; surah: number; ayah: number; surahName: string }[] = [];
     const seen = new Set<string>();
     for (const c of lib.chapters) {
       for (const l of c.lessons) {
         for (const ex of l.examples) {
           const bare = ex.word.replace(/[^ء-ي]/g, '');
-          if (!bare.includes(letter) || seen.has(bare)) continue;
+          if (!bare.includes(sel) || seen.has(bare)) continue;
           seen.add(bare);
           out.push(ex);
           if (out.length >= 6) return out;
@@ -85,118 +93,96 @@ export default function ArticulationPanel() {
       }
     }
     return out;
-  }, [lib, letter]);
+  }, [lib, sel]);
 
-  const info = letter ? MAKHRAJ[letter] : null;
+  const info = MAKHRAJ[sel];
+  const area = areaOf(info.makhraj);
+  const practice = (ex: { surah: number; ayah: number }) => {
+    setScope('ayah');
+    selectSurah(ex.surah);
+    selectAyah(ex.ayah);
+    go('recite');
+  };
 
   return (
     <div className="fade-up">
-      <ScreenHeader
-        title="التدريب على المخارج"
-        sub={letter ? `حرف ${letter}` : 'اختر حرفًا'}
-        onBack={() => (letter ? setLetter(null) : go('learn'))}
-        action={<LuTarget className="h-5 w-5 text-sand/80" />}
-      />
+      <ScreenHeader title="مخارج الحروف" onBack={() => go('learn')} />
 
-      <div className="mx-auto max-w-[640px] space-y-3">
-        {!letter ? (
-          <>
-            <div className="rounded-3xl border border-gold-500/30 bg-sand/[0.06] p-4">
-              <p className="text-[12px] leading-relaxed text-sand/90">
-                اختر حرفًا لترى مخرجَه وصفاتِه، ثم تتلو كلمةً قرآنيةً فيه فيقيس التطبيقُ نطقَك له في موضعه.
-              </p>
+      <div className="mx-auto flex max-w-[640px] flex-col gap-3.5">
+        <div className="card flex flex-col gap-3 p-[18px]">
+          <div className="flex items-center gap-3.5">
+            <span className={`${area.tone} flex h-[72px] w-[72px] flex-none items-center justify-center rounded-[22px] font-quran text-[44px]`}>{sel}</span>
+            <div className="flex flex-col gap-1">
+              <span className={`${area.tone} self-start !bg-transparent text-[12px] font-semibold`}>مخرج {area.name}</span>
+              <span className="text-[16px] font-bold leading-normal text-slate-100">{info.makhraj}</span>
             </div>
-            <div className="grid grid-cols-5 gap-2 sm:grid-cols-7">
-              {letters.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => setLetter(c)}
-                  aria-label={`تدريب حرف ${c}`}
-                  className="flex aspect-square items-center justify-center rounded-2xl border border-line bg-ink-900 font-quran text-[26px] text-brand-500 shadow-panel transition hover:border-gold-500/55 hover:bg-gold-500/[0.08] active:scale-95"
-                >
-                  {c}
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {info.sifat.split(' · ').map((x) => (
+              <span key={x} className="chip bg-ink-950 text-[#334155] [.theme-night_&]:text-slate-300">
+                {x}
+              </span>
+            ))}
+          </div>
+          <button
+            type="button"
+            disabled={!examples.length}
+            onClick={() => examples[0] && practice(examples[0])}
+            className="btn !min-h-12 gap-2 !text-[15px]"
+          >
+            <IconMic className="h-[18px] w-[18px]" />
+            {examples.length || !lib ? `اقرأ كلمةً فيها حرف ${sel}` : 'لا شاهدَ لهذا الحرف في المكتبة'}
+          </button>
+        </div>
+
+        <div className="flex flex-wrap gap-3 text-[12px] text-slate-300">
+          {[
+            ['الحلق', 'rule-ikhfa'],
+            ['اللسان', 'rule-qalqala'],
+            ['الشفتان', 'rule-idgham'],
+            ['الجوف', 'rule-ghunna'],
+          ].map(([n, t]) => (
+            <span key={n} className="flex items-center gap-1.5">
+              <span className={`${t} h-2.5 w-2.5 rounded-[3px]`} />
+              {n}
+            </span>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-7 gap-1.5">
+          {ORDER.map((c) => (
+            <button
+              key={c}
+              type="button"
+              onClick={() => setLetter(c)}
+              aria-label={`حرف ${c}`}
+              aria-pressed={c === sel}
+              className={`${areaOf(MAKHRAJ[c].makhraj).tone} h-11 rounded-xl border-2 font-quran text-[24px] leading-none !text-slate-100 ${
+                c === sel ? 'border-brand-700 [.theme-night_&]:border-slate-100' : 'border-transparent'
+              }`}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+
+        {examples.length > 1 ? (
+          <details className="group">
+            <summary className="cursor-pointer list-none text-center text-[12px] text-slate-500 underline underline-offset-4 [&::-webkit-details-marker]:hidden">
+              كلماتٌ أخرى فيها حرف {sel}
+            </summary>
+            <div className="mt-2 flex flex-col gap-2">
+              {examples.slice(1).map((ex, k) => (
+                <button key={k} type="button" onClick={() => practice(ex)} className="card flex items-center gap-3 px-3.5 py-2.5 text-start">
+                  <span className="flex-1 font-quran text-[22px] leading-[1.6] text-slate-100">{ex.word}</span>
+                  <span className="text-[12px] text-slate-500">
+                    {ex.surahName.replace(/^سورة\s+/, '')} · {ex.ayah}
+                  </span>
                 </button>
               ))}
             </div>
-          </>
-        ) : (
-          <>
-            {/* الحرفُ كبيرًا */}
-            <div className="relative overflow-hidden rounded-3xl bg-brand-700 p-6 text-center text-sand">
-              <span aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(217,154,43,0.18),transparent_60%)]" />
-              <p className="relative text-[11.5px] text-sand/70">تمرين حرف</p>
-              <div className="relative mx-auto mt-3 flex h-32 w-32 items-center justify-center rounded-full bg-brand-500 ring-4 ring-gold-500/35">
-                <span className="font-quran text-[64px] leading-none">{letter}</span>
-              </div>
-              <p className="relative mt-3 text-[12.5px] text-sand/85">انطق الحرف بوضوح في كلمته</p>
-            </div>
-
-            {info ? (
-              <Card>
-                <p className="text-[11px] font-semibold text-slate-400">المخرج</p>
-                <p className="mt-1 text-[13px] leading-relaxed text-slate-100">{info.makhraj}</p>
-                <div className="rule-gold my-3" />
-                <p className="text-[11px] font-semibold text-slate-400">الصفات</p>
-                <p className="mt-1 text-[13px] leading-relaxed text-slate-100">{info.sifat}</p>
-              </Card>
-            ) : null}
-
-            <Card tone="gold">
-              <p className="flex items-start gap-2 text-[11.5px] leading-relaxed text-slate-200">
-                <LuInfo className="mt-0.5 h-4 w-4 shrink-0 text-gold-200" />
-                الحرفُ وحدَه لا يُقاس في الهواء: اقرأ كلمةً قرآنيةً فيه، فيقيس المحرّكُ نطقَك له في موضعه ويقول
-                أأبدلتَه بغيره أم أصبت.
-              </p>
-            </Card>
-
-            <p className="px-1 text-[11.5px] font-semibold text-slate-400">كلماتٌ فيها هذا الحرف</p>
-            {examples.length ? (
-              <ul className="space-y-2">
-                {examples.map((ex, k) => (
-                  <li key={k}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setScope('ayah');
-                        selectSurah(ex.surah);
-                        selectAyah(ex.ayah);
-                        go('recite');
-                      }}
-                      className="flex w-full items-center gap-3 rounded-2xl border border-line bg-ink-900 p-3 text-start shadow-panel transition hover:border-brand-500/45 hover:bg-brand-500/[0.05]"
-                    >
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-mint-500/15 text-mint-400">
-                        <LuMic className="h-5 w-5" />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block font-quran text-[22px] leading-tight text-slate-100">{ex.word}</span>
-                        <span className="mt-0.5 block text-[10.5px] text-slate-400">
-                          {ex.surahName} — الآية {ex.ayah}
-                        </span>
-                      </span>
-                      <LuChevronLeft className="h-4 w-4 shrink-0 text-slate-400" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <Card>
-                <p className="text-[12px] leading-relaxed text-slate-300">
-                  {lib ? 'لم يُوجد في شواهد المكتبة كلمةٌ بهذا الحرف — جرّب حرفًا آخر.' : 'تُجلب المكتبة…'}
-                </p>
-              </Card>
-            )}
-
-            <div className="flex gap-2">
-              <Button variant="quiet" size="lg" className="flex-1" onClick={() => setLetter(null)}>
-                حرفٌ آخر
-              </Button>
-              <Button variant="ghost" size="lg" className="flex-1" onClick={() => go('academy')}>
-                <LuHeadphones className="h-[18px] w-[18px]" /> الدروس
-              </Button>
-            </div>
-          </>
-        )}
+          </details>
+        ) : null}
       </div>
     </div>
   );

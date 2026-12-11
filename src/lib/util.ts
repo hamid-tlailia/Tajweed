@@ -73,3 +73,15 @@ export function mulberry32(seed: number) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+
+/**
+ * اسمُ السورة للعناوين بخطّ الواجهة: بلا تشكيلٍ ولا «سورة» في أوّله
+ * («سُورَةُ ٱلْفَاتِحَةِ» ← «الفاتحة») — كما في ترويسة شاشة التلاوة.
+ */
+export function plainSurahName(name: string): string {
+  return name
+    .replace(/[ً-ٰٟۖ-ۭـ]/g, '')
+    .replace(/ٱ/g, 'ا')
+    .replace(/^\s*سورة\s+/, '')
+    .trim();
+}

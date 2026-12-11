@@ -666,4 +666,80 @@ html.theme-night .rule-tafkhim { background-color: rgba(231, 236, 234, 0.14); co
   .rule-gold {
     @apply h-px w-full bg-gradient-to-l from-transparent via-gold-500/45 to-transparent;
   }
+
+  /* ---------- لبِناتُ لوحات «نور» كما في التصميم حرفيًّا ---------- */
+  /* بطاقة: أبيض (وفي الليل أخضرُ داكن) بزوايا ٢٤ */
+  .card {
+    @apply rounded-[24px] bg-ink-900;
+  }
+  /* زرّ: ارتفاع ٥٢، زوايا ١٦، وزن ٦٠٠، ١٦ بكسل — ولونُه يُعطى بجانبه */
+  .btn {
+    @apply flex min-h-[52px] items-center justify-center gap-2 rounded-2xl border-0 bg-brand-500 px-4 text-[16px] font-semibold text-white transition disabled:opacity-50;
+  }
+  /* رقاقة: مستديرة، ٦×١٢، ١٣ بكسل، وزن ٦٠٠ */
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[13px] font-semibold;
+  }
+  /* عنوانُ القسم الصغير فوق البطاقات */
+  .eyebrow {
+    @apply text-[13px] font-semibold text-slate-500;
+  }
 }
+
+/* أرضيّةُ المقاطع المختارة (آية واحدة · السورة كاملة) #E7ECEA */
+.seg { background-color: #e7ecea; }
+html.theme-night .seg { background-color: rgba(241, 247, 244, 0.08); }
+
+/* ألوانُ «نور» الدلالية، كما رُسمت في التصميم، ولكلٍّ وجهُه الليليّ */
+.tone-err { background-color: #ffedd5; color: #c2410c; }
+.tone-ok { background-color: #e3f2ec; color: #0e7a55; }
+.tone-amber { background-color: #fef3c7; color: #92400e; }
+.tone-warnbox { background-color: #fff3e8; color: #b45309; }
+.tone-gray { background-color: #e7ecea; color: #334155; }
+.text-err { color: #c2410c; }
+.bg-err { background-color: #c2410c; }
+.bar-err { background-color: #c2410c; }
+.danger-btn { background-color: #fff5f2; border: 1px solid #f5c2b5; color: #b42318; }
+.verse-tint { background-color: #f7faf8; }
+html.theme-night .tone-err { background-color: rgba(255, 237, 213, 0.13); color: #fdba74; }
+html.theme-night .tone-ok { background-color: rgba(227, 242, 236, 0.1); color: #6ee7b7; }
+html.theme-night .tone-amber { background-color: rgba(254, 243, 199, 0.12); color: #fcd34d; }
+html.theme-night .tone-warnbox { background-color: rgba(255, 243, 232, 0.1); color: #fcd34d; }
+html.theme-night .tone-gray { background-color: rgba(231, 236, 234, 0.1); color: #cbd5e1; }
+html.theme-night .text-err { color: #fdba74; }
+html.theme-night .bg-err, html.theme-night .bar-err { background-color: #fb923c; }
+html.theme-night .danger-btn { background-color: rgba(180, 35, 24, 0.14); border-color: rgba(245, 194, 181, 0.3); color: #fca5a5; }
+html.theme-night .verse-tint { background-color: rgba(241, 247, 244, 0.05); }
+
+/* زرُّ التسجيل في شاشة التلاوة: نبضٌ زمرّديّ يتّسع ٢٦ بكسل */
+@keyframes recPulse {
+  0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.5); }
+  70% { box-shadow: 0 0 0 26px rgba(52, 211, 153, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+}
+.rec-pulse {
+  animation: recPulse 1.8s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rec-pulse { animation: none !important; }
+}
+.lesson-bar { background-color: currentColor; }
+/* أعمدةُ «تطوّر الأداء» في التقارير */
+.bar-low { background-color: #fcd9b6; }
+.bar-ok { background-color: #9fd4be; }
+.bar-best { background-color: #0e7a55; }
+html.theme-night .bar-low { background-color: rgba(252, 217, 182, 0.45); }
+html.theme-night .bar-ok { background-color: rgba(159, 212, 190, 0.45); }
+html.theme-night .bar-best { background-color: #34d399; }
+/* «يفعل / لا يفعل» في المساعدة */
+.note-do { background-color: #e3f2ec; color: #0f3d30; }
+.note-do b { color: #0b5d47; }
+.note-dont { background-color: #fff3e8; color: #5c2a0a; }
+.note-dont b { color: #b45309; }
+html.theme-night .note-do { background-color: rgba(52, 211, 153, 0.1); color: #c9eadb; }
+html.theme-night .note-do b { color: #6ee7b7; }
+html.theme-night .note-dont { background-color: rgba(251, 146, 60, 0.1); color: #fde2c8; }
+html.theme-night .note-dont b { color: #fdba74; }
+/* أعمدةُ «نشاط الأسبوع» في الرئيسية */
+.week-bar { background-color: #bfe0d2; }
+html.theme-night .week-bar { background-color: rgba(191, 224, 210, 0.35); }

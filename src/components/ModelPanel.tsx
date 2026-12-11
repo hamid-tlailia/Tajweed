@@ -1,34 +1,28 @@
 'use client';
 
-import { TEMPO_META } from '@/lib/tajweed';
 import type { ModelSize, Tempo } from '@/lib/types';
 import { useTahqiq } from '@/store';
-import { Badge, Panel } from './ui';
+import { Badge } from './ui';
 
-const TEMPOS: Tempo[] = ['hadr', 'tadwir', 'tartil'];
+export const TEMPOS: Tempo[] = ['hadr', 'tadwir', 'tartil'];
 
-const SIZES: { id: ModelSize; label: string; size: string; hint: string }[] = [
+export const SIZES: { id: ModelSize; label: string; size: string; hint: string }[] = [
   { id: 'tiny', label: 'سريعة', size: 'نحو ٦٠ م.ب', hint: 'تنزيل أخفّ — تكفي للتدريب اليومي' },
   { id: 'base', label: 'أدقّ', size: 'نحو ١٢٠ م.ب', hint: 'تمييز أدقّ لأصوات الحروف — يُوصى بها' },
 ];
 
 // صرامة التقييم: ثلاث درجات صريحة بدل شريطٍ متصل — أوضح للمتعلّم وأسهل للمقارنة.
-type TauBand = 'lenient' | 'balanced' | 'strict';
-const TAUS: { id: TauBand; label: string; value: number; hint: string }[] = [
+export type TauBand = 'lenient' | 'balanced' | 'strict';
+export const TAUS: { id: TauBand; label: string; value: number; hint: string }[] = [
   { id: 'lenient', label: 'متساهل', value: 0.2, hint: 'في أول التعلّم — يتجاوز عن القصور اليسير' },
   { id: 'balanced', label: 'متوازن', value: 0.5, hint: 'الوسط — يذكّر ولا يُثقل' },
   { id: 'strict', label: 'صارم', value: 0.8, hint: 'كما للممتازين — يطالب بالمقدار التامّ' },
 ];
 /** الدرجة المعروضة من قيمة tau محفوظة (وقد تكون من شريطٍ قديم غير مضبوط على القيم الثلاث) */
-const tauBand = (tau: number): TauBand => (tau < 0.35 ? 'lenient' : tau < 0.7 ? 'balanced' : 'strict');
+export const tauBand = (tau: number): TauBand => (tau < 0.35 ? 'lenient' : tau < 0.7 ? 'balanced' : 'strict');
 
+/** ما وراء التصميم من إعدادات السماع: التقييم اللحظي، وفحص الحروف، والتوقيت الدقيق، وتجهيز السماع الذكي */
 export default function ModelPanel() {
-  const modelSize = useTahqiq((s) => s.modelSize);
-  const setModelSize = useTahqiq((s) => s.setModelSize);
-  const tau = useTahqiq((s) => s.tau);
-  const setTau = useTahqiq((s) => s.setTau);
-  const tempo = useTahqiq((s) => s.tempo);
-  const setTempo = useTahqiq((s) => s.setTempo);
   const instantEval = useTahqiq((s) => s.instantEval);
   const preciseTiming = useTahqiq((s) => s.preciseTiming);
   const harakatCheck = useTahqiq((s) => s.harakatCheck);
@@ -58,38 +52,9 @@ export default function ModelPanel() {
           : 'لم يُنزَّل بعد (يبدأ تلقائيًّا عند الاتصال)';
 
   return (
-    <Panel
-      title="إعدادات التقييم"
-      subtitle="اختر مرتبة قراءتك ودقة السماع ومدى صرامة الحكم على نطقك"
-    >
-      <div className="mb-5">
-        <p className="mb-2 text-xs font-semibold text-slate-200">مرتبة القراءة</p>
-        <div className="grid grid-cols-3 gap-2">
-          {TEMPOS.map((id) => {
-            const meta = TEMPO_META[id];
-            const sel = tempo === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setTempo(id)}
-                className={`rounded-xl border p-2.5 text-start transition ${
-                  sel ? 'border-brand-500/70 bg-brand-500/10 shadow-[0_0_14px_rgba(11,93,71,0.14)]' : 'border-line bg-ink-850/60 hover:border-brand-600/40'
-                }`}
-              >
-                <span className={`block text-sm font-semibold ${sel ? 'text-brand-200' : 'text-slate-200'}`}>{meta.label}</span>
-                <span className="mt-1 block text-[10px] leading-snug text-slate-500">{meta.hint}</span>
-              </button>
-            );
-          })}
-        </div>
-        <p className="mt-2 text-[10px] leading-relaxed text-slate-500">
-          عدد حركات المدّ والغنّة لا يتغيّر؛ تتغيّر مدة الحركة فقط. إن قرأت بالحدر فلا تُحاكَم بأزمنة الترتيل.
-        </p>
-      </div>
-
+    <div className="flex flex-col">
       {/* محرّك السماع: نموذجٌ قرآنيٌّ خالص، هو الأصلُ الآن */}
-      <div className="mb-4 rounded-xl border border-mint-500/40 bg-mint-500/10 p-3.5">
+      <div className="mb-1 rounded-xl border border-mint-500/40 bg-mint-500/10 p-3.5">
         <p className="text-[11.5px] font-semibold text-mint-200">محرّك السماع: نموذجٌ مدرَّبٌ على القرآن وحده</p>
         <p className="mt-1.5 text-[10.5px] leading-relaxed text-slate-300">
           يُنزَّل مرّةً واحدة (نحو ١٩ م.ب) ثم يعمل بلا إنترنت. ومفرداتُه ٢٩ حرفًا لا كلمات، فلا يملك أن يخترع
@@ -98,64 +63,8 @@ export default function ModelPanel() {
         </p>
       </div>
 
-      {/* دقة النموذج العامّ — لا يُنزَّل إلا إن تعذّر محرّك السماع */}
-      <p className="mb-2 text-xs font-semibold text-slate-200">
-        النموذج العامّ <span className="font-normal text-[10px] text-slate-500">(احتياطيٌّ: لا يُنزَّل إلا إن تعذّر محرّك السماع)</span>
-      </p>
-      <div className="grid grid-cols-2 gap-2.5">
-        {SIZES.map((sz) => {
-          const sel = modelSize === sz.id;
-          return (
-            <button
-              key={sz.id}
-              onClick={() => setModelSize(sz.id)}
-              className={`rounded-xl border p-3 text-start transition ${
-                sel
-                  ? 'border-brand-500/70 bg-brand-500/10 shadow-[0_0_14px_rgba(11,93,71,0.14)]'
-                  : 'border-line bg-ink-850/60 hover:border-brand-600/40'
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className={`text-sm font-semibold ${sel ? 'text-brand-200' : 'text-slate-200'}`}>
-                  {sz.label}
-                </span>
-                <span className="text-[10px] text-slate-400">{sz.size}</span>
-              </div>
-              <p className="mt-1 text-[10px] leading-snug text-slate-500">{sz.hint}</p>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* صرامة التقييم */}
-      <div className="mt-5">
-        <p className="text-xs font-semibold text-slate-200">صرامة التقييم</p>
-        <div className="mt-2 grid grid-cols-3 gap-2">
-          {TAUS.map((t) => {
-            const sel = tauBand(tau) === t.id;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setTau(t.value)}
-                aria-pressed={sel}
-                className={`rounded-xl border p-2.5 text-start transition ${
-                  sel ? 'border-brand-500/70 bg-brand-500/10 shadow-[0_0_14px_rgba(11,93,71,0.14)]' : 'border-line bg-ink-850/60 hover:border-brand-600/40'
-                }`}
-              >
-                <span className={`block text-sm font-semibold ${sel ? 'text-brand-200' : 'text-slate-200'}`}>{t.label}</span>
-                <span className="mt-1 block text-[10px] leading-snug text-slate-500">{t.hint}</span>
-              </button>
-            );
-          })}
-        </div>
-        <p className="mt-2 text-[10px] leading-relaxed text-slate-500">
-          كلما زادت الصرامة طالبَ التطبيقُ نطقَك بأدقّ مقدارٍ للمدود والغنن (طبيعي حركتان، متصل ٤–٥، لازم ٦…).
-        </p>
-      </div>
-
       {/* التقييم اللحظي */}
-      <div className="mt-5 rounded-xl border border-line bg-ink-850/70 p-3.5">
+      <div className="mt-3 rounded-xl border border-line bg-ink-850/70 p-3.5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs font-semibold text-slate-200">التقييم اللحظي</p>
@@ -312,6 +221,6 @@ export default function ModelPanel() {
           </p>
         </div>
       </div>
-    </Panel>
+    </div>
   );
 }

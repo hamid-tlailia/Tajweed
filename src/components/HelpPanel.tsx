@@ -1,92 +1,107 @@
 'use client';
 
+import { useState } from 'react';
 import { TAJWEED_SOURCES } from '@/lib/tajweed';
+import { arabicDigits } from '@/lib/corpus';
 import { useTahqiq } from '@/store';
-import { Button, Card, Panel, SectionTitle } from './ui';
+import { ScreenHeader } from './ui';
 
-/** المساعدة والتعريف بالتطبيق — ما يفعله، وما لا يفعله، ومصادرُ أحكامه. */
+/** المساعدة والتعريف، كما رُسمت في «نور»: الخطوات، وما يفعله وما لا يفعله، والأسئلة. */
+
+const STEPS: [string, string][] = [
+  ['اختر السورة والآية', 'التمرين آيةً آيةً أدقّ من السورة كاملة.'],
+  ['اسمعها من قارئٍ متقن', 'فترى أين يمدّ وأين يصل قبل أن تقرأ.'],
+  ['اضغط الميكروفون واقرأ', 'تُضاء كلماتك مع قراءتك، ثم أوقف التسجيل.'],
+  ['اقرأ النتيجة كلمةً كلمة', 'زمن كلّ كلمة وأحكامها، وما ينبغي إصلاحه.'],
+];
+
+const FAQ: [string, string][] = [
+  ['كلُّ كلماتي «أقصر من المطلوب»', 'سرعتُك لا توافق المرتبة المختارة. تعرض عليك النتيجةُ المرتبةَ الموافقة بزرٍّ يعيد التقييم على التسجيل نفسه.'],
+  ['قيل «لم يُسمع كلام» وقد قرأت', 'سجّل في موضعٍ هادئ وقرّب الهاتف. سمّاعة البلوتوث نطاقُها ضيّق، ويُقال لك ذلك في النتيجة.'],
+  ['لم يُحكم على حروفي', 'السورة كاملةً لا تُفحص حروفها، وثمانيُ آياتٍ لم يُبنَ لها مرجعٌ صوتيٌّ بعد. سمِّع آيةً آيةً.'],
+];
+
 export default function HelpPanel() {
-  const setActiveTab = useTahqiq((s) => s.setActiveTab);
+  const go = useTahqiq((s) => s.setActiveTab);
+  const [open, setOpen] = useState(0);
 
   return (
-    <Panel title="المساعدة والتعريف" subtitle="كيف تستعمله، وعلى أيّ شيءٍ بُنيت أحكامُه" className="fade-up">
-      <SectionTitle hint="أربعُ خطواتٍ لا غير">كيف تسمّع</SectionTitle>
-      <ol className="mb-5 space-y-2">
-        {[
-          ['اختر السورة والآية', 'من تبويب التمرين. والتمرينُ آيةً آيةً أدقُّ من السورة كاملة.'],
-          ['اسمعها من قارئٍ متقن', 'بزرّ «اسمع الآية» فوق الميكروفون — فترى أين يمدّ وأين يصل قبل أن تقرأ.'],
-          ['اضغط الميكروفون واقرأ', 'ترى كلماتك تُضيء مع قراءتك، فإذا فرغت أوقفتَ التسجيل.'],
-          ['اقرأ النتيجة كلمةً كلمة', 'زمنُ كل كلمة وأحكامُها، وما عُلِّم على حروفها وحركاتها، وما ينبغي إصلاحه.'],
-        ].map(([t, d], i) => (
-          <li key={i} className="flex gap-3 rounded-2xl border border-line bg-ink-850 p-3">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-500 font-brand text-[12px] font-bold text-ink-900">
-              {i + 1}
-            </span>
-            <span className="min-w-0">
-              <b className="block text-[12.5px] text-slate-100">{t}</b>
-              <span className="mt-0.5 block text-[11px] leading-relaxed text-slate-400">{d}</span>
-            </span>
-          </li>
-        ))}
-      </ol>
+    <div className="fade-up">
+      <ScreenHeader title="كيف تسمّع" onBack={() => go('more')} />
 
-      <SectionTitle hint="قُل هذا لمن يسألك عن التطبيق">ما يفعله وما لا يفعله</SectionTitle>
-      <div className="mb-5 grid gap-2.5 sm:grid-cols-2">
-        <Card tone="mint">
-          <p className="text-[12px] font-semibold text-mint-300">يفعل</p>
-          <ul className="mt-2 space-y-1.5 text-[11.5px] leading-relaxed text-slate-200">
-            <li>· يعرف أقرأتَ الآيةَ أم غيرَها أم كلامًا ليس من القرآن.</li>
-            <li>· يُعلِّم إبدالَ الحرف وحذفَه وتركَ الشدّة وتغييرَ الحركة.</li>
-            <li>· يقيس مقدارَ المدّ والغنّة بأوجهها الجائزة في مرتبتك.</li>
-            <li>· يعمل كلُّه على جهازك، ولا يُرفع صوتُك إلى الإنترنت.</li>
-          </ul>
-        </Card>
-        <Card tone="warn">
-          <p className="text-[12px] font-semibold text-warn-300">لا يفعل</p>
-          <ul className="mt-2 space-y-1.5 text-[11.5px] leading-relaxed text-slate-200">
-            <li>· لا يُغني عن أستاذ التجويد والمُقرئين — وهو أداةُ تمرين.</li>
-            <li>· لا يحكم على كيفيّة أداء الأحكام، إنّما على مقدارها.</li>
-            <li>· لا يُجيز إلا رواية حفص عن عاصم في الحروف والحركات.</li>
-            <li>· لا يُجيز تلاوةً لم يتبيّن أنها الآيةُ المختارة.</li>
-          </ul>
-        </Card>
+      <div className="mx-auto flex max-w-[640px] flex-col gap-3">
+        <ol className="card m-0 flex list-none flex-col gap-3 p-4">
+          {STEPS.map(([t, d], i) => (
+            <li key={t} className="flex items-start gap-3">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-500 text-[13px] font-bold text-white">
+                {arabicDigits(i + 1)}
+              </span>
+              <span className="flex flex-col gap-0.5">
+                <span className="text-[14px] font-bold text-slate-100">{t}</span>
+                <span className="text-[12px] leading-relaxed text-slate-300">{d}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+
+        <div className="grid grid-cols-2 gap-2">
+          <div className="note-do flex flex-col gap-1.5 rounded-[20px] p-3.5 text-[12px] leading-relaxed">
+            <b className="text-[14px]">يفعل</b>
+            <span>يعرف أقرأتَ الآية أم غيرها</span>
+            <span>يُعلِّم إبدال الحرف وترك الشدّة</span>
+            <span>يقيس المدّ والغنّة بمرتبتك</span>
+          </div>
+          <div className="note-dont flex flex-col gap-1.5 rounded-[20px] p-3.5 text-[12px] leading-relaxed">
+            <b className="text-[14px]">لا يفعل</b>
+            <span>لا يُغني عن المُقرئ</span>
+            <span>يحكم على المقدار لا على الكيفيّة</span>
+            <span>رواية حفص وحدها الآن</span>
+          </div>
+        </div>
+
+        <span className="text-[15px] font-bold text-slate-100">إذا أشكل عليك شيء</span>
+        <div className="card overflow-hidden">
+          {FAQ.map(([q, a], i) => {
+            const isOpen = open === i;
+            return (
+              <div key={q} className="border-b border-ink-950 last:border-b-0">
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  onClick={() => setOpen(isOpen ? -1 : i)}
+                  className="flex min-h-[48px] w-full items-center justify-between gap-2.5 px-4 py-3.5 text-start text-[14px] font-semibold text-slate-100"
+                >
+                  {q}
+                  <span className="text-slate-500" aria-hidden="true">
+                    {isOpen ? '−' : '+'}
+                  </span>
+                </button>
+                {isOpen ? <p className="m-0 px-4 pb-3.5 text-[13px] leading-[1.7] text-slate-300">{a}</p> : null}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* ما وراء التصميم: مصادرُ الأحكام والخصوصية، مطويّة */}
+        <details className="mt-1 pb-4">
+          <summary className="cursor-pointer list-none text-center text-[12px] text-slate-500 underline underline-offset-4 [&::-webkit-details-marker]:hidden">
+            مصادر الأحكام ({arabicDigits(TAJWEED_SOURCES.length)}) والخصوصية
+          </summary>
+          <div className="mt-3 flex flex-col gap-2">
+            {TAJWEED_SOURCES.map((s) => (
+              <div key={s.title} className="card p-3.5">
+                <p className="m-0 text-[13px] font-semibold text-slate-100">{s.title}</p>
+                <p className="m-0 mt-0.5 text-[11.5px] text-slate-500">{s.author}</p>
+                <p className="m-0 mt-1 text-[12px] leading-relaxed text-slate-300">{s.used}</p>
+              </div>
+            ))}
+            <p className="m-0 rounded-2xl bg-brand-50 p-3.5 text-[12px] leading-relaxed text-slate-300">
+              يعمل التحليلُ كلُّه على جهازك، ولا يُرفع صوتُك إلى الإنترنت. ونصُّ المصحف بالرسم العثماني من AlQuran Cloud،
+              ونسخةٌ منه محفوظةٌ في التطبيق ليعمل دون إنترنت.
+            </p>
+          </div>
+        </details>
       </div>
-
-      <SectionTitle hint="إن لم يُعلَّم على شيءٍ أو عُلِّم على صوابك">إذا أشكل عليك شيء</SectionTitle>
-      <ul className="mb-5 space-y-2 text-[11.5px] leading-relaxed text-slate-300">
-        <li className="rounded-2xl border border-line bg-ink-850 p-3">
-          <b className="text-slate-100">كلُّ كلماتي «أقصر من المطلوب»:</b> سرعتُك لا تُوافق المرتبة المختارة. تعرض عليك
-          النتيجةُ المرتبةَ الموافقة بزرٍّ يُعيد التقييمَ بها على التسجيل نفسه.
-        </li>
-        <li className="rounded-2xl border border-line bg-ink-850 p-3">
-          <b className="text-slate-100">قيل «لم يُسمع كلام» وقد قرأت:</b> سجّل في موضعٍ هادئ وقرّب الهاتف. وإن كان
-          التسجيلُ من سمّاعة بلوتوث فنطاقُه ضيّق، ويُقال لك ذلك في النتيجة.
-        </li>
-        <li className="rounded-2xl border border-line bg-ink-850 p-3">
-          <b className="text-slate-100">لم يُحكم على حروفي:</b> ثمانيُ آياتٍ لم يُبنَ لها مرجعٌ صوتيٌّ بعد، والسورةُ
-          كاملةً لا تُفحص حروفُها — سمِّع آيةً آيةً.
-        </li>
-      </ul>
-
-      <SectionTitle hint={`${TAJWEED_SOURCES.length} مرجعًا`}>مصادر الأحكام</SectionTitle>
-      <ul className="mb-5 space-y-2">
-        {TAJWEED_SOURCES.map((s) => (
-          <li key={s.title} className="rounded-2xl border border-line bg-ink-850 p-3">
-            <p className="text-[12px] font-semibold text-slate-100">{s.title}</p>
-            <p className="mt-0.5 text-[10.5px] text-slate-400">{s.author}</p>
-            <p className="mt-1 text-[10.5px] leading-relaxed text-slate-300">{s.used}</p>
-          </li>
-        ))}
-      </ul>
-
-      <Card tone="brand">
-        <p className="text-[12px] leading-relaxed text-slate-200">
-          نصُّ المصحف بالرسم العثماني من AlQuran Cloud، ونسخةٌ منه محفوظةٌ في التطبيق ليعمل دون إنترنت.
-        </p>
-        <Button variant="ghost" size="sm" className="mt-3" onClick={() => setActiveTab('recite')}>
-          ابدأ التمرين
-        </Button>
-      </Card>
-    </Panel>
+    </div>
   );
 }

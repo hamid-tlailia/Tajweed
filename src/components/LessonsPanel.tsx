@@ -4,8 +4,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { loadLessons, type Lesson, type LessonChapter, type LessonExample, type LessonLibrary } from '@/lib/lessons';
 import { ayahAudioUrls, globalAyahNumber, resolveReciter } from '@/lib/reciter';
 import { useTahqiq } from '@/store';
-import { LuGraduation } from './icons';
-import { Badge, Button, Card, IconPause, IconPlay, ListRow, Panel, ScreenHeader, SectionTitle } from './ui';
+import { arabicDigits } from '@/lib/corpus';
+import type { SurahData } from '@/lib/types';
+import { IconMic, ScreenHeader, Segmented } from './ui';
+import { CHAPTER_TONE, lessonsLabel } from './MorePanel';
 
 /**
  * مكتبة دروس التجويد.
@@ -18,6 +20,7 @@ import { Badge, Button, Card, IconPause, IconPlay, ListRow, Panel, ScreenHeader,
  */
 export default function LessonsPanel() {
   const setActiveTab = useTahqiq((s) => s.setActiveTab);
+  const chapterId = useTahqiq((s) => s.lessonChapter);
   const [lib, setLib] = useState<LessonLibrary | null>(null);
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState<{ chapter: LessonChapter; lesson: Lesson } | null>(null);
@@ -36,78 +39,90 @@ export default function LessonsPanel() {
 
   if (open) return <LessonDetail chapter={open.chapter} lesson={open.lesson} onBack={() => setOpen(null)} />;
 
-  if (failed) {
+  const only = lib && chapterId ? lib.chapters.find((c) => c.id === chapterId) : undefined;
+  const title = only ? only.title : 'أكاديمية التجويد';
+
+  if (failed || !lib) {
     return (
-      <Panel title="دروس التجويد" subtitle="تعذّر جلب المكتبة">
-        <p className="text-[12px] leading-relaxed text-slate-300">
-          تعذّر جلبُ ملفّ الدروس. تحقّق من الاتصال مرّةً واحدة، ثم تعمل المكتبةُ بعدها دون إنترنت.
-        </p>
-      </Panel>
-    );
-  }
-  if (!lib) {
-    return (
-      <Panel title="دروس التجويد" subtitle="تُجلب المكتبة…">
-        <div className="space-y-2.5">
-          {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="h-16 animate-pulse rounded-2xl bg-ink-850" />
-          ))}
+      <div className="fade-up">
+        <ScreenHeader title={title} onBack={() => setActiveTab('learn')} />
+        <div className="mx-auto flex max-w-[640px] flex-col gap-2">
+          {failed ? (
+            <div className="card p-5 text-[14px] leading-relaxed text-slate-300">
+              تعذّر جلبُ ملفّ الدروس. تحقّق من الاتصال مرّةً واحدة، ثم تعمل المكتبةُ بعدها دون إنترنت.
+            </div>
+          ) : (
+            [0, 1, 2, 3].map((i) => <div key={i} className="card h-[68px] animate-pulse" />)
+          )}
         </div>
-      </Panel>
+      </div>
     );
   }
 
+  const chapters = only ? [only] : lib.chapters;
   const total = lib.chapters.reduce((n, c) => n + c.lessons.length, 0);
   const examples = lib.chapters.reduce((n, c) => n + c.lessons.reduce((m, l) => m + l.examples.length, 0), 0);
 
   return (
     <div className="fade-up">
-      <ScreenHeader title="أكاديمية التجويد" onBack={() => setActiveTab('learn')} />
+      <ScreenHeader
+        title={title}
+        sub={only ? only.hint : `${arabicDigits(lib.chapters.length)} أبواب · ${arabicDigits(total)} درسًا · ${arabicDigits(examples)} شاهدًا`}
+        onBack={() => setActiveTab('learn')}
+      />
 
-      <div className="mx-auto max-w-[640px]">
-      <div className="mb-4 overflow-hidden rounded-3xl border border-brand-700/60 bg-gradient-to-b from-brand-800 to-brand-900 p-5 text-sand shadow-raise">
-        <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gold-400/20 text-gold-300">
-          <LuGraduation className="h-6 w-6" />
-        </span>
-        <p className="mt-3 font-brand text-[20px] font-bold leading-tight text-sand">تعلَّم أحكامَ التجويد بشواهدها</p>
-        <p className="mt-1.5 text-[12px] leading-relaxed text-sand/80">
-          {lib.chapters.length} أبواب · {total} درسًا · {examples} شاهدًا قرآنيًّا
-        </p>
-      </div>
-
-      <Card tone="brand" className="mb-4">
-        <p className="text-[11.5px] leading-relaxed text-slate-200">
-          شواهدُ هذه المكتبة <b className="text-brand-500">مستخرجةٌ من المصحف نفسه</b> بمحرّك الأحكام الذي يُحكم به
-          على تلاوتك — لا منقولةً من كتاب. فما تراه هنا هو عينُ ما يُقاس عليك في التمرين.
-        </p>
-      </Card>
-
-      <div className="space-y-5">
-        {lib.chapters.map((c) => (
-          <section key={c.id}>
-            <SectionTitle hint={c.hint}>{c.title}</SectionTitle>
-            <ul className="space-y-2">
-              {c.lessons.map((l) => (
-                <li key={l.label}>
-                  <ListRow
-                    icon={c.letter}
-                    title={l.label}
-                    sub={`${l.examples.length} شواهد · ${l.examples[0]?.surahName ?? ''}`}
-                    onClick={() => setOpen({ chapter: c, lesson: l })}
-                  />
-                </li>
-              ))}
-            </ul>
+      <div className="mx-auto flex max-w-[640px] flex-col gap-4">
+        {chapters.map((c) => (
+          <section key={c.id} className="flex flex-col gap-2">
+            {only ? null : (
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-[15px] font-bold text-slate-100">{c.title}</span>
+                <span className="text-[12px] font-semibold text-slate-300">{lessonsLabel(c.lessons.length)}</span>
+              </div>
+            )}
+            {c.lessons.map((l) => (
+              <button
+                key={l.label}
+                type="button"
+                onClick={() => setOpen({ chapter: c, lesson: l })}
+                className="card flex items-center gap-3 px-3.5 py-3 text-start text-slate-100"
+              >
+                <span className={`rule-${CHAPTER_TONE[c.id] ?? 'tafkhim'} flex h-11 w-11 flex-none items-center justify-center rounded-[14px] font-quran text-[24px]`}>
+                  {c.letter}
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col gap-[3px]">
+                  <span className="text-[15px] font-semibold">{l.label}</span>
+                  <span className="truncate text-[12px] text-slate-500">
+                    {arabicDigits(l.examples.length)} شواهد · {l.examples[0]?.surahName ?? ''}
+                  </span>
+                </span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden className="flex-none text-slate-600 ltr:-scale-x-100">
+                  <path d="m15 6-6 6 6 6" />
+                </svg>
+              </button>
+            ))}
           </section>
         ))}
-      </div>
 
-      <p className="mt-5 text-[10px] leading-relaxed text-slate-500">
-        بُنيت المكتبة في {lib.built} من {lib.scanned} آية. المصدر: {lib.source}.
-      </p>
+        <p className="text-[12px] leading-relaxed text-slate-500">
+          الشواهد مستخرجةٌ من المصحف بالمحرّك نفسه الذي يقيس تلاوتك ({arabicDigits(lib.scanned)} آية)، فما تراه هنا هو ما يُقاس عليك.
+        </p>
       </div>
     </div>
   );
+}
+
+/**
+ * عددُ الحركات حيث لا خلافَ فيه في رواية حفص: يُرسم خاناتٍ في الشرح كما في
+ * التصميم. وما فيه أوجهٌ (المتّصل والمنفصل والعارض واللين…) لا يُرسم له
+ * عددٌ واحد، فلا يُعلَّم القارئُ ما ليس مقطوعًا به.
+ */
+function fixedHarakat(label: string): number | null {
+  const l = label.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '');
+  if (/لازم/.test(l) && !/لين/.test(l)) return 6;
+  if (/طبيعي|البدل|الصلة الصغرى|العوض/.test(l)) return 2;
+  if (/^غنة (الإخفاء|الإدغام|الإقلاب)/.test(l)) return 2;
+  return null;
 }
 
 /* ---------------- صفحة الدرس ---------------- */
@@ -117,6 +132,7 @@ type Tab = 'explain' | 'examples' | 'practice';
 function LessonDetail({ chapter, lesson, onBack }: { chapter: LessonChapter; lesson: Lesson; onBack: () => void }) {
   const [tab, setTab] = useState<Tab>('explain');
   const surahs = useTahqiq((s) => s.surahs);
+  const surahCache = useTahqiq((s) => s.surahCache);
   const riwayah = useTahqiq((s) => s.riwayah);
   const tempo = useTahqiq((s) => s.tempo);
   const style = useTahqiq((s) => s.recitationStyle);
@@ -169,109 +185,119 @@ function LessonDetail({ chapter, lesson, onBack }: { chapter: LessonChapter; les
     setActiveTab('recite');
   };
 
-  const TABS: { id: Tab; label: string }[] = [
-    { id: 'explain', label: 'الشرح' },
-    { id: 'examples', label: 'أمثلة' },
-    { id: 'practice', label: 'تمارين' },
-  ];
+  const tone = CHAPTER_TONE[chapter.id] ?? 'tafkhim';
+  const pos = chapter.lessons.findIndex((l) => l.label === lesson.label);
+  const harakat = fixedHarakat(lesson.label);
+  const first = lesson.examples[0];
+  const ayahText = first ? surahAyahText(surahCache, first.surah, first.ayah) : null;
 
   return (
     <div className="fade-up">
-      <ScreenHeader title={lesson.label} onBack={onBack} action={<Badge tone="gold">{chapter.letter}</Badge>} />
-      <div className="mx-auto max-w-[640px]">
-      <p className="mb-3 text-center text-[11px] text-slate-400">
-        {chapter.title} · {lesson.examples.length} شواهد
-      </p>
+      <ScreenHeader
+        eyebrow={`${chapter.title} · الدرس ${arabicDigits(pos + 1)} من ${arabicDigits(chapter.lessons.length)}`}
+        title={lesson.label}
+        onBack={onBack}
+      />
+      <div className="mx-auto flex max-w-[640px] flex-col gap-3.5">
+        <Segmented
+          value={tab}
+          onChange={setTab}
+          options={[
+            { id: 'explain', label: 'الشرح' },
+            { id: 'examples', label: 'الشواهد' },
+            { id: 'practice', label: 'التمرين' },
+          ]}
+        />
 
-      {/* تبويبات الدرس */}
-      <div role="tablist" aria-label="أقسام الدرس" className="mb-4 grid grid-cols-3 gap-1.5 rounded-2xl border border-line bg-ink-850 p-1.5">
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            role="tab"
-            aria-selected={tab === t.id}
-            onClick={() => setTab(t.id)}
-            className={`rounded-xl px-3 py-2 text-[12px] font-semibold transition ${
-              tab === t.id ? 'bg-brand-500 text-ink-900 shadow-raise' : 'text-slate-300 hover:bg-ink-800'
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+        {tab === 'explain' ? (
+          <div className="flex flex-col gap-3">
+            <div className="card flex flex-col gap-3 p-[18px]">
+              <p className="m-0 text-[15px] leading-[1.9] text-slate-100">{lesson.note || 'لا شرحَ مسجَّلٌ لهذا الحكم بعد.'}</p>
+              {first ? (
+                <div className={`rule-${tone} rounded-[18px] p-3 text-center`}>
+                  <span className="font-quran text-[36px] leading-[1.8] text-slate-100">{first.word}</span>
+                </div>
+              ) : null}
+              {harakat ? (
+                <div className="grid grid-cols-6 gap-1.5" role="img" aria-label={`${arabicDigits(harakat)} حركات`}>
+                  {Array.from({ length: 6 }, (_, k) => (
+                    <span key={k} className={`h-2.5 rounded-[5px] ${k < harakat ? `rule-${tone} lesson-bar` : 'seg'}`} />
+                  ))}
+                </div>
+              ) : null}
+            </div>
+            <p className="m-0 text-[13px] leading-[1.7] text-slate-300">
+              الشواهد مستخرجةٌ من المصحف بالمحرّك نفسه الذي يقيس تلاوتك، فما تراه هنا هو ما يُقاس عليك.
+            </p>
+          </div>
+        ) : null}
 
-      {tab === 'explain' ? (
-        <Card tone="brand">
-          <p className="font-quran text-[19px] leading-loose text-brand-500">{lesson.label}</p>
-          <p className="mt-2.5 text-[13px] leading-loose text-slate-200">{lesson.note || 'لا شرحَ مسجَّلٌ لهذا الحكم بعد.'}</p>
-          {lesson.examples[0] ? (
-            <>
-              <div className="rule-gold my-3.5" />
-              <p className="text-[10.5px] text-slate-400">مثالٌ منه:</p>
-              <p className="mt-1.5 font-quran text-[26px] leading-loose text-slate-100">{lesson.examples[0].word}</p>
-              <p className="mt-0.5 text-[10.5px] text-slate-400">
-                {lesson.examples[0].surahName} — الآية {lesson.examples[0].ayah}
-              </p>
-            </>
-          ) : null}
-        </Card>
-      ) : null}
-
-      {tab === 'examples' ? (
-        <ul className="space-y-2.5">
-          {lesson.examples.map((ex, i) => (
-            <li key={`${ex.surah}:${ex.ayah}:${i}`}>
-              <Card className="flex items-center gap-3">
+        {tab === 'examples' ? (
+          <div className="flex flex-col gap-2">
+            {lesson.examples.map((ex, i) => (
+              <div key={`${ex.surah}:${ex.ayah}:${i}`} className="card flex items-center gap-3 px-3.5 py-2.5">
+                <button type="button" onClick={() => practiceOn(ex)} className="flex min-w-0 flex-1 flex-col text-start" aria-label={`تمرَّن على ${ex.surahName} الآية ${ex.ayah}`}>
+                  <span className="font-quran text-[24px] leading-[1.6] text-slate-100">{ex.word}</span>
+                  <span className="text-[12px] text-slate-500">
+                    {plain(ex.surahName)} · {arabicDigits(ex.ayah)}
+                  </span>
+                </button>
                 <button
                   type="button"
                   onClick={() => (playing === i ? stop() : play(i, ex))}
-                  aria-label={playing === i ? 'إيقاف الاستماع' : `اسمع ${ex.surahName} الآية ${ex.ayah}`}
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-brand-500/50 bg-brand-500/10 text-brand-500 transition hover:bg-brand-500/20"
+                  aria-label={playing === i ? 'إيقاف الاستماع' : 'استمع'}
+                  className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-ink-950 text-brand-700 [.theme-night_&]:text-slate-100"
                 >
-                  {playing === i ? <IconPause className="h-5 w-5" /> : <IconPlay className="h-5 w-5" />}
+                  {playing === i ? (
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                      <rect x="6" y="5" width="4" height="14" rx="1" />
+                      <rect x="14" y="5" width="4" height="14" rx="1" />
+                    </svg>
+                  ) : (
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden className="ltr:-scale-x-100">
+                      <path d="M8 5v14l11-7z" />
+                    </svg>
+                  )}
                 </button>
-                <div className="min-w-0 flex-1">
-                  <p className="font-quran text-[24px] leading-tight text-slate-100">{ex.word}</p>
-                  <p className="mt-0.5 text-[10.5px] text-slate-400">
-                    {ex.surahName} — الآية {ex.ayah}
-                  </p>
-                </div>
-                <Button variant="ghost" size="sm" onClick={() => practiceOn(ex)}>
-                  تمرَّن
-                </Button>
-              </Card>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-
-      {tab === 'practice' ? (
-        <div className="space-y-3">
-          <Card tone="gold">
-            <p className="text-[12.5px] leading-relaxed text-slate-200">
-              تمرينُ هذا الحكم ليس اختيارًا من متعدّد: <b className="text-brand-500">اقرأ الآيةَ التي فيه</b> فيقيس
-              التطبيقُ مقدارَه في صوتك بالمحرّك نفسه، ويقول لك أقصَّرتَ أم أوفيت.
-            </p>
-          </Card>
-          <ul className="space-y-2">
-            {lesson.examples.map((ex, i) => (
-              <li key={`p${i}`}>
-                <ListRow
-                  icon={chapter.letter}
-                  title={<span className="font-quran text-[19px]">{ex.word}</span>}
-                  sub={`${ex.surahName} — الآية ${ex.ayah}`}
-                  left={
-                    <Button variant="primary" size="sm" onClick={() => practiceOn(ex)}>
-                      اقرأها الآن
-                    </Button>
-                  }
-                />
-              </li>
+              </div>
             ))}
-          </ul>
-        </div>
-      ) : null}
+          </div>
+        ) : null}
+
+        {tab === 'practice' ? (
+          <div className="card flex flex-col gap-3 p-[18px]">
+            <span className="text-[15px] font-bold text-slate-100">تمرينٌ بصوتك، لا اختيارٌ من متعدّد</span>
+            <p className="m-0 text-[14px] leading-[1.8] text-slate-300">
+              اقرأ الآيةَ التي فيها الحكم، فيقيس التطبيق مقداره في صوتك ويقول لك: أقصّرتَ أم أوفيت.
+            </p>
+            {first ? (
+              <>
+                <p className="verse-tint m-0 rounded-2xl p-2 text-center font-quran text-[21px] leading-[2.1] text-slate-100">
+                  {ayahText ?? first.word}
+                </p>
+                <span className="text-center text-[12px] text-slate-500">
+                  من {plain(first.surahName)} · {arabicDigits(first.ayah)}
+                </span>
+              </>
+            ) : null}
+          </div>
+        ) : null}
+
+        {first ? (
+          <button type="button" onClick={() => practiceOn(first)} className="btn gap-2">
+            <IconMic className="h-5 w-5" /> تمرَّن الآن
+          </button>
+        ) : null}
       </div>
     </div>
   );
+}
+
+/** «سورة البقرة» ← «البقرة» */
+const plain = (name: string) => name.replace(/^سورة\s+/, '');
+
+/** نصُّ الآية إن كانت سورتُها محمَّلة — وإلّا عُرضت الكلمةُ الشاهدُ وحدها */
+function surahAyahText(cache: Record<number, SurahData | undefined>, surah: number, ayah: number): string | null {
+  const a = cache[surah]?.ayahs.find((x) => x.numberInSurah === ayah);
+  return a?.text ?? null;
 }

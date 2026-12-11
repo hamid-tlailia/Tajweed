@@ -1,11 +1,9 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { PASS_SCORE } from '@/lib/types';
 import { useTahqiq } from '@/store';
-import { LuCheck, LuChevronLeft, LuPlay, LuSearch, LuStar } from './icons';
-import { OrnateNumber } from './ornaments';
-import { Button, ScreenHeader, Segmented } from './ui';
+import { LuStar } from './icons';
+import { arabicDigits } from './ornaments';
 
 type Filter = 'all' | 'juz' | 'fav';
 
@@ -47,106 +45,103 @@ export default function SurahPicker() {
     return { passed, done: total > 0 && passed >= total };
   };
 
+  const segs: { id: Filter; label: string }[] = [
+    { id: 'all', label: 'الكل' },
+    { id: 'juz', label: 'جزء عمّ' },
+    { id: 'fav', label: 'المفضّلة' },
+  ];
+
   return (
-    <div className="fade-up">
-      <ScreenHeader title="اختر السورة" onBack={() => go('home')} />
+    <div className="fade-up mx-auto flex max-w-[640px] flex-col gap-3.5">
+      <h1 className="m-0 pt-2 text-[28px] font-bold text-slate-100">المصحف</h1>
 
-      <div className="mx-auto max-w-[640px] space-y-3">
-        {/* البحث */}
-        <div className="flex items-center gap-2 rounded-2xl border border-line bg-ink-900 px-3.5 shadow-panel">
-          <LuSearch className="h-4.5 w-4.5 shrink-0 text-slate-400" />
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="ابحث عن سورة…"
-            aria-label="ابحث عن سورة"
-            className="h-12 w-full bg-transparent text-[13px] text-slate-100 outline-none placeholder:text-slate-400"
-          />
-          {q ? (
-            <button type="button" onClick={() => setQ('')} aria-label="مسح البحث" className="text-[11px] text-slate-400">
-              مسح
-            </button>
-          ) : null}
-        </div>
-
-        <Segmented
-          value={filter}
-          onChange={setFilter}
-          options={[
-            { id: 'all', label: 'الكل' },
-            { id: 'juz', label: 'جزء عمّ' },
-            { id: 'fav', label: `المفضّلة${favorites.length ? ` (${favorites.length})` : ''}` },
-          ]}
+      {/* البحث: حقلٌ أبيض ٥٢ بزوايا ١٦ */}
+      <label className="flex h-[52px] items-center gap-2.5 rounded-2xl bg-ink-900 px-3.5 text-slate-500">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <span className="sr-only">البحث</span>
+        <input
+          type="search"
+          value={q}
+          onChange={(e) => setQ(e.target.value.slice(0, 40))}
+          placeholder="ابحث باسم السورة أو رقمها"
+          maxLength={40}
+          className="h-full min-w-0 flex-1 border-0 bg-transparent text-[16px] text-slate-100 outline-none placeholder:text-slate-500"
         />
+      </label>
 
-        {/* القائمة */}
-        {list.length ? (
-          <ul className="space-y-2 pb-2">
-            {list.map((s) => {
-              const sel = s.id === selected;
-              const { passed, done } = doneOf(s.id, s.numberOfAyahs);
-              const fav = favorites.includes(s.id);
-              return (
-                <li key={s.id}>
-                  <div
-                    className={`flex items-center gap-3 rounded-2xl border p-2.5 shadow-panel transition ${
-                      sel ? 'border-gold-500/60 bg-gold-500/[0.09]' : 'border-line bg-ink-900'
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => toggleFavorite(s.id)}
-                      aria-label={fav ? `أزل ${s.name} من المفضّلة` : `أضف ${s.name} إلى المفضّلة`}
-                      aria-pressed={fav}
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition ${
-                        fav ? 'text-gold-300' : 'text-slate-400 hover:text-gold-300'
+      {/* المرشّحات: أقراصٌ مستديرة، والمختارُ داكن */}
+      <div className="flex gap-2">
+        {segs.map((sg) => (
+          <button
+            key={sg.id}
+            type="button"
+            onClick={() => setFilter(sg.id)}
+            aria-pressed={filter === sg.id}
+            className={`h-10 rounded-full border-0 px-[18px] text-[14px] font-semibold transition ${
+              filter === sg.id ? 'bg-brand-700 text-white' : 'seg text-slate-100'
+            }`}
+          >
+            {sg.label}
+          </button>
+        ))}
+      </div>
+
+      {/* القائمة */}
+      {list.length ? (
+        <ul className="m-0 flex list-none flex-col gap-2 p-0 pb-2">
+          {list.map((s) => {
+            const sel = s.id === selected;
+            const { passed, done } = doneOf(s.id, s.numberOfAyahs);
+            const fav = favorites.includes(s.id);
+            const n = s.numberOfAyahs;
+            return (
+              <li key={s.id} className={`card flex min-h-[48px] items-center gap-3.5 px-3.5 py-3 ${sel ? 'ring-2 ring-brand-500/40' : ''}`}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    selectSurah(s.id);
+                    go('mushaf');
+                  }}
+                  className="flex min-w-0 flex-1 items-center gap-3.5 text-start"
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ink-950 font-en text-[14px] font-semibold text-brand-500">
+                    {s.id}
+                  </span>
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className="truncate font-quran text-[22px] leading-[1.3] text-slate-100">{s.name.replace(/^\S+\s+/, '')}</span>
+                    <span className="text-[12px] text-slate-500">
+                      {s.revelationType === 'Meccan' ? 'مكّيّة' : 'مدنيّة'} · {arabicDigits(n)} {n >= 3 && n <= 10 ? 'آيات' : 'آية'}
+                    </span>
+                  </span>
+                  {passed ? (
+                    <span
+                      className={`shrink-0 rounded-full px-2.5 py-1 text-[12px] ${
+                        done ? 'bg-brand-50 font-bold text-brand-600' : 'bg-ink-950 font-semibold text-slate-300'
                       }`}
                     >
-                      <LuStar className="h-5 w-5" />
-                    </button>
-
-                    <button type="button" onClick={() => selectSurah(s.id)} className="flex min-w-0 flex-1 items-center gap-3 text-start">
-                      <span className="min-w-0 flex-1">
-                        <span className="flex items-center gap-1.5">
-                          <span className="truncate font-quran text-[17px] text-slate-100">{s.name}</span>
-                          {done ? <LuCheck className="h-4 w-4 shrink-0 text-mint-400" /> : null}
-                        </span>
-                        <span className="mt-0.5 block text-[10.5px] text-slate-400">
-                          {s.numberOfAyahs} آية
-                          {passed ? ` · اجتزت ${passed}` : ''}
-                        </span>
-                      </span>
-                      <OrnateNumber n={s.id} selected={sel} />
-                    </button>
-
-                    {sel ? (
-                      <button
-                        type="button"
-                        onClick={() => go('mushaf')}
-                        aria-label={`افتح ${s.name}`}
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-brand-500"
-                      >
-                        <LuChevronLeft className="h-5 w-5" />
-                      </button>
-                    ) : null}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <p className="rounded-2xl border border-line bg-ink-900 p-8 text-center text-[12px] text-slate-400">
-            لا سورةَ بهذا الاسم — جرّب اسمًا آخر أو رقمَ السورة.
-          </p>
-        )}
-
-        {/* زرُّ البدء */}
-        <div className="sticky bottom-[88px] pt-1">
-          <Button size="lg" className="w-full" onClick={() => go('mushaf')}>
-            <LuPlay className="h-[18px] w-[18px]" /> افتح المصحف وابدأ
-          </Button>
-        </div>
-      </div>
+                      {arabicDigits(passed)}/{arabicDigits(n)}
+                    </span>
+                  ) : null}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => toggleFavorite(s.id)}
+                  aria-label={fav ? 'أزلها من المفضّلة' : 'أضفها إلى المفضّلة'}
+                  aria-pressed={fav}
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition ${fav ? 'text-gold-500' : 'text-slate-600 hover:text-gold-500'}`}
+                >
+                  <LuStar className="h-[18px] w-[18px]" />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className="card m-0 p-8 text-center text-[13px] text-slate-500">لا سورةَ بهذا الاسم — جرّب اسمًا آخر أو رقمَ السورة.</p>
+      )}
     </div>
   );
 }

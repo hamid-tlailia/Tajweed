@@ -4,81 +4,41 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { engineAlign, engineTranscribe } from '@/lib/engine';
 import { Recorder, decodeBlobTo16k, makeDemoSamples } from '@/lib/audio';
 import { browserSpeechAvailable, startBrowserSpeech } from '@/lib/browser-speech';
-import { ayahLabel, classifyUtterance, loadCorpus, utteranceTokens } from '@/lib/corpus';
+import { arabicDigits, ayahLabel, classifyUtterance, loadCorpus, utteranceTokens } from '@/lib/corpus';
 import { LiveTajweedTracker } from '@/lib/live';
 import { editClose, matchTokens, scoreTranscriptMatch } from '@/lib/match';
 import { BASMALA_WORDS, buildTarget, targetTextOf } from '@/lib/quran';
-import { TEMPO_SCALE, analyzeTargetWords, analyzeWords } from '@/lib/tajweed';
+import { TEMPO_META, TEMPO_SCALE, analyzeTargetWords, analyzeWords } from '@/lib/tajweed';
 import { priorCenter } from '@/lib/tempo';
 import type { LiveSnapshot, LiveTextCheck, ModelEvent } from '@/lib/types';
-import { fmtTime, waveThemeColors } from '@/lib/util';
+import { fmtTime, plainSurahName } from '@/lib/util';
 import { wordViolation } from '@/lib/haptics';
 import { useTahqiq } from '@/store';
 import LiveCoach from './LiveCoach';
-import ReciterListen from './ReciterListen';
-import { IconMic, IconRefresh, IconStop, IconUpload, IconWand, Panel } from './ui';
+import { useAyahAudio } from './ReciterListen';
+import { IconMic, IconPause, IconRefresh, IconWand } from './ui';
 
-/* ---------- canvas painters ---------- */
+/* ---------- موجةُ الصوت: ٢٨ عمودًا كما في لوحة «التلاوة» ---------- */
 
-function fitCanvas(c: HTMLCanvasElement): CanvasRenderingContext2D | null {
-  const dpr = window.devicePixelRatio || 1;
-  const w = c.clientWidth;
-  const h = c.clientHeight;
-  if (w === 0 || h === 0) return null;
-  if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) {
-    c.width = Math.round(w * dpr);
-    c.height = Math.round(h * dpr);
+const BAR_COUNT = 28;
+/** ارتفاعُ العمود في السكون (٪ من ٥٦ بكسل) */
+const BAR_IDLE = 12;
+
+/** يرسم الأعمدةَ من إطار الموجة مباشرةً في الـDOM — بلا إعادة رسمٍ لـReact كلّ إطار */
+function paintBars(bars: (HTMLSpanElement | null)[], td: Float32Array | null) {
+  const per = td ? Math.max(1, Math.floor(td.length / BAR_COUNT)) : 1;
+  for (let i = 0; i < BAR_COUNT; i++) {
+    const el = bars[i];
+    if (!el) continue;
+    let h = BAR_IDLE;
+    if (td) {
+      let peak = 0;
+      const from = i * per;
+      for (let j = from; j < Math.min(td.length, from + per); j++) peak = Math.max(peak, Math.abs(td[j]));
+      h = Math.max(BAR_IDLE, Math.min(100, Math.round(BAR_IDLE + peak * 260)));
+    }
+    el.style.height = `${h}%`;
   }
-  const ctx = c.getContext('2d');
-  if (!ctx) return null;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  return ctx;
-}
-
-function drawIdle(c: HTMLCanvasElement) {
-  const ctx = fitCanvas(c);
-  if (!ctx) return;
-  const w = c.clientWidth;
-  const h = c.clientHeight;
-  ctx.clearRect(0, 0, w, h);
-  ctx.strokeStyle = waveThemeColors().idle;
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  for (let x = 0; x <= w; x += 4) {
-    const y = h / 2 + Math.sin(x * 0.05) * 2;
-    if (x === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  }
-  ctx.stroke();
-}
-
-function drawLive(c: HTMLCanvasElement, td: Float32Array) {
-  const ctx = fitCanvas(c);
-  if (!ctx) return;
-  const w = c.clientWidth;
-  const h = c.clientHeight;
-  ctx.clearRect(0, 0, w, h);
-  ctx.strokeStyle = waveThemeColors().center;
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(0, h / 2);
-  ctx.lineTo(w, h / 2);
-  ctx.stroke();
-  const grad = ctx.createLinearGradient(0, 0, w, 0);
-  grad.addColorStop(0, 'rgba(14,122,85,0.9)');
-  grad.addColorStop(0.5, 'rgba(11,93,71,0.95)');
-  grad.addColorStop(1, 'rgba(14,122,85,0.9)');
-  ctx.strokeStyle = grad;
-  ctx.lineWidth = 1.6;
-  ctx.beginPath();
-  const step = Math.max(1, Math.floor(td.length / w));
-  for (let x = 0; x < w; x++) {
-    const v = td[Math.min(td.length - 1, x * step)] ?? 0;
-    const y = h / 2 + v * h * 0.47;
-    if (x === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  }
-  ctx.stroke();
 }
 
 /* ---------- component ---------- */
@@ -128,7 +88,7 @@ export default function RecorderPanel() {
 
   const recRef = useRef<Recorder | null>(null);
   const browserSpeechRef = useRef<{ stop: () => void; text: () => string } | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const barsRef = useRef<(HTMLSpanElement | null)[]>([]);
   const lastInputRef = { get current() { return lastInput; }, set current(v: LastInput) { lastInput = v; } };
   /** ما طبّقه المتصفّحُ على المايك في آخر تسجيل (للتشخيص في النتيجة) */
   const micSettingsRef = useRef<Recorder['micSettings']>(null);
@@ -169,9 +129,8 @@ export default function RecorderPanel() {
   const modelStatus = useTahqiq((s) => s.modelStatus);
 
   useEffect(() => {
-    const c = canvasRef.current;
-    if (c) drawIdle(c);
-  }, []);
+    if (!recording) paintBars(barsRef.current, null);
+  }, [recording]);
 
   useEffect(() => {
     if (!recording) return;
@@ -455,8 +414,7 @@ export default function RecorderPanel() {
         }
       };
       r.onWave = (td) => {
-        const c = canvasRef.current;
-        if (c) drawLive(c, td);
+        paintBars(barsRef.current, td);
         // احتياط: إن تعذّرت حلقة المستوى اللحظية غُذّي المتتبّع من إطار الرسم
         const tracker = trackerRef.current;
         if (tracker && !levelLoopRef.current) {
@@ -626,95 +584,215 @@ export default function RecorderPanel() {
     [liveTarget, hasLive, riwayah, tempo],
   );
 
+  const go = useTahqiq((s) => s.setActiveTab);
+  const fontScale = useTahqiq((s) => s.quranFontScale);
+  const setFontScale = useTahqiq((s) => s.setQuranFontScale);
+  const audio = useAyahAudio();
+
+  const sessionDone = !!liveWords?.finished && !recording && !stopping;
+  const freshResult =
+    !!result && !!liveTarget && result.targetKey === liveTarget.key && (result.demo || result.createdAt >= liveStartedAt);
+  const showResultBtn = !recording && !stopping && !processing && (sessionDone || freshResult);
+
+  const status = recording
+    ? { text: `● يُسجَّل ${arabicDigits(fmtTime(elapsed))}`, cls: 'bg-[#4A1D1D] text-[#FCA5A5]' }
+    : stopping
+      ? { text: 'يُختم التسجيل…', cls: 'bg-[#0B3A2F] text-[#A7C7BC]' }
+      : processing
+        ? { text: 'يُحلَّل…', cls: 'bg-[#0B3A2F] text-[#F2C46B]' }
+        : sessionDone || freshResult
+          ? { text: 'تمّ التسجيل', cls: 'bg-[#0B3A2F] text-[#6EE7B7]' }
+          : { text: 'جاهز', cls: 'bg-[#0B3A2F] text-[#A7C7BC]' };
+
+  const title = data
+    ? scope === 'surah'
+      ? `${plainSurahName(data.meta.name)} · السورة كاملة`
+      : `${plainSurahName(data.meta.name)} · الآية ${arabicDigits(selectedAyah)}`
+    : 'اختر سورةً أولًا';
+
+  const roundBtn =
+    'flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full border-0 bg-[#0B3A2F] text-[#F1F7F4] transition hover:bg-[#0F4A3C] disabled:opacity-40';
+  const linkBtn =
+    'inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[12px] font-semibold text-[#8FB3A8] transition hover:text-[#F1F7F4] disabled:opacity-40';
+
   return (
-    <Panel
-      title="سجّل تلاوتك"
-      subtitle={browserSpeechAvailable()
-        ? 'اقرأ بوضوح — يقارن التطبيق تعرّف المتصفح مع Whisper ويعتمد الأدق (قد يرسل المتصفح الصوت إلى خدمة التعرّف التابعة له)'
-        : 'اقرأ بصوت واضح وبهدوء — التحليل المحلي يعمل بـ Whisper على جهازك'}
-    >
-      {/* اسمع الآية من القارئ المعتمد ثم اقرأها — وتُخفى أثناء التسجيل لتعلو المرافقة */}
-      {!recording ? <ReciterListen /> : null}
-
-      {/* المرافقة الحية فوق زرّ الميكروفون: الكلمات تُضاء مع الصوت بلا تمرير الشاشة */}
-      {liveWords && liveTarget && liveTarget.words.length ? (
-        <LiveCoach
-          snapshot={liveWords}
-          words={liveTarget.words}
-          tjs={liveTjs}
-          recording={recording}
-          alertOn={alertOn}
-          onToggleAlerts={() => setAlertOn(!alertOn)}
-          textCheck={liveText}
-          finalText={
-            result && !result.demo && result.targetKey === liveTarget.key && result.createdAt >= liveStartedAt
-              ? result.textCheck
-              : null
-          }
-          finalKind={
-            result && !result.demo && result.targetKey === liveTarget.key && result.createdAt >= liveStartedAt
-              ? result.textKind ?? null
-              : null
-          }
-          finalOther={
-            result && !result.demo && result.targetKey === liveTarget.key && result.createdAt >= liveStartedAt && result.heardOf
-              ? ayahLabel(result.heardOf)
-              : null
-          }
-          refining={refining}
-          modelReady={modelStatus === 'ready'}
-          className="mb-4 mt-0"
-        />
-      ) : null}
-
-      <div className="flex items-start gap-4">
+    <div className="flex min-h-[100dvh] flex-col gap-[18px] bg-[#062E25] px-5 pb-9 pt-[52px] text-[#F1F7F4]">
+      {/* الترويسة: إغلاق، والسورة والآية، وحالة التسجيل */}
+      <div className="flex items-center gap-3">
         <button
+          type="button"
+          onClick={() => go('mushaf')}
+          aria-label="إغلاق"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-[#0B3A2F] text-[#F1F7F4]"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-[16px] font-semibold">{title}</span>
+          <span className="text-[12px] text-[#8FB3A8]">مرتبة {TEMPO_META[tempo]?.label ?? 'ترتيل'} · حفص عن عاصم</span>
+        </div>
+        <span className={`chip shrink-0 ${status.cls}`} role="status">
+          {status.text}
+        </span>
+      </div>
+
+      {/* الوسط: الآية كبيرةً، تُضاء كلماتها مع صوتك */}
+      <div className="mx-auto flex w-full max-w-[640px] flex-1 flex-col justify-center gap-[18px]">
+        {liveWords && liveTarget && liveTarget.words.length ? (
+          <LiveCoach
+            snapshot={liveWords}
+            words={liveTarget.words}
+            tjs={liveTjs}
+            recording={recording}
+            alertOn={alertOn}
+            onToggleAlerts={() => setAlertOn(!alertOn)}
+            textCheck={liveText}
+            finalText={
+              result && !result.demo && result.targetKey === liveTarget.key && result.createdAt >= liveStartedAt
+                ? result.textCheck
+                : null
+            }
+            finalKind={
+              result && !result.demo && result.targetKey === liveTarget.key && result.createdAt >= liveStartedAt
+                ? result.textKind ?? null
+                : null
+            }
+            finalOther={
+              result && !result.demo && result.targetKey === liveTarget.key && result.createdAt >= liveStartedAt && result.heardOf
+                ? ayahLabel(result.heardOf)
+                : null
+            }
+            refining={refining}
+            modelReady={modelStatus === 'ready'}
+            className=""
+          />
+        ) : liveTarget && liveTarget.words.length ? (
+          <>
+            <p
+              className="m-0 max-h-[46vh] overflow-y-auto text-center font-quran text-[#F1F7F4]"
+              style={{ fontSize: `${Math.round(30 * fontScale)}px`, lineHeight: 2.25 }}
+            >
+              {liveTarget.words.map((w) => w.word).join(' ')}
+            </p>
+            <div className="flex justify-center gap-2">
+              <span className="chip bg-[#0B3A2F] text-[#A7C7BC]">
+                {arabicDigits(liveTarget.words.length)} {liveTarget.words.length > 10 ? 'كلمة' : 'كلمات'}
+              </span>
+              {audio.state === 'playing' ? <span className="chip bg-[#0B3A2F] text-[#6EE7B7]">يُتلى الآن · {audio.reciterName}</span> : null}
+            </div>
+          </>
+        ) : (
+          <p className="m-0 text-center text-[14px] text-[#8FB3A8]">اختر سورةً وآيةً من المصحف ثم عُد إلى هنا.</p>
+        )}
+      </div>
+
+      {/* موجةُ صوتك من الميكروفون */}
+      <div className="flex h-14 items-center justify-center gap-1" aria-hidden="true">
+        {Array.from({ length: BAR_COUNT }, (_, i) => (
+          <span
+            key={i}
+            ref={(el) => {
+              barsRef.current[i] = el;
+            }}
+            className="w-1 rounded-[4px] bg-[#34D399] transition-[height] duration-75"
+            style={{ height: `${BAR_IDLE}%` }}
+          />
+        ))}
+      </div>
+
+      {/* الأزرار: اسمع القارئ · سجّل · ارفع ملفًّا */}
+      <div className="mx-auto flex w-full max-w-[420px] items-center justify-between px-2">
+        <button
+          type="button"
+          onClick={() => (audio.state === 'playing' || audio.state === 'loading' ? audio.stop() : audio.play())}
+          disabled={!audio.available || recording || processing}
+          aria-label={audio.state === 'playing' ? 'أوقف صوت القارئ' : 'استمع للقارئ'}
+          title={audio.reciterName}
+          className={roundBtn}
+        >
+          {audio.state === 'playing' ? (
+            <IconPause className="h-[22px] w-[22px]" />
+          ) : (
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+              <path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
+            </svg>
+          )}
+        </button>
+
+        <button
+          type="button"
           onClick={() => void onToggleRecord()}
-          disabled={processing || stopping}
-          aria-label={recording ? 'إيقاف التسجيل' : 'بدء التسجيل'}
-          className={`relative flex h-20 w-20 shrink-0 items-center justify-center rounded-full border-2 transition disabled:opacity-50 ${
-            recording
-              ? 'recording-ring border-danger-500 bg-danger-500/20'
-              : 'border-brand-500/60 bg-brand-500/10 hover:bg-brand-500/20'
+          disabled={processing || stopping || !data}
+          aria-label={recording ? 'إيقاف التسجيل' : sessionDone ? 'تسجيل من جديد' : 'بدء التسجيل'}
+          className={`flex h-[88px] w-[88px] items-center justify-center rounded-full border-0 transition disabled:opacity-50 ${
+            recording ? 'rec-pulse bg-[#DC2626]' : 'bg-[#0B5D47] hover:bg-[#0E6E55]'
           }`}
         >
-          {recording ? <IconStop className="h-7 w-7 text-danger-400" /> : <IconMic className="h-8 w-8 text-brand-400" />}
+          {recording ? <span className="h-7 w-7 rounded-lg bg-white" /> : <IconMic className="h-[34px] w-[34px] text-white" />}
         </button>
 
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-300">
-              {recording
-                ? 'جارٍ التسجيل… (اضغط للإيقاف) — الكلمات تُضاء مع صوتك بالأسفل'
-                : stopping
-                  ? 'جارٍ ختم التسجيل… (يُلتقط ذيل الكلمة الأخيرة)'
-                  : processing
-                  ? 'جارٍ التحليل…'
-                  : 'اضغط لبدء تسجيل التلاوة'}
-            </span>
-            <span className="font-brand text-sm font-semibold text-brand-300" dir="ltr">
-              {fmtTime(elapsed)}
-            </span>
-          </div>
-          <canvas ref={canvasRef} className="mt-2 h-20 w-full rounded-lg border border-line bg-ink-950/80" />
-          <p className="mt-2 text-[10px] leading-relaxed text-slate-500">
-            {micError ?? (recording ? 'يُسجَّل صوتك الآن — اضغط الزر الأحمر عند الانتهاء.' : 'المخطط يعرض صوتك مباشرةً من الميكروفون.')}
-          </p>
-        </div>
-      </div>
-
-      <div className="mt-4 grid grid-cols-2 gap-2.5">
-        <label className="btn-secondary cursor-pointer disabled:opacity-50">
-          <IconUpload className="h-4 w-4" /> رفع ملفّ صوتي
-          <input type="file" accept="audio/*" className="hidden" onChange={(e) => void onFile(e)} disabled={processing} />
+        <label
+          aria-label="رفع ملفّ صوتي"
+          title="رفع ملفّ صوتي"
+          className={`${roundBtn} cursor-pointer ${processing || recording ? 'pointer-events-none opacity-40' : ''}`}
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+            <path d="M12 15V4M7 9l5-5 5 5M5 20h14" />
+          </svg>
+          <input type="file" accept="audio/*" className="hidden" onChange={(e) => void onFile(e)} disabled={processing || recording} />
         </label>
-        <button onClick={onDemo} disabled={processing || !data} className="btn-secondary disabled:opacity-50">
-          <IconWand className="h-4 w-4" /> تجربة سريعة (محاكاة)
-        </button>
-        <button onClick={onRerun} disabled={processing || !hasLastInput} className="btn-secondary col-span-2 disabled:opacity-40">
-          <IconRefresh className="h-4 w-4" /> إعادة تقييم آخر تسجيل بالإعدادات الحالية
-        </button>
       </div>
-    </Panel>
+
+      {micError ? (
+        <p className="m-0 text-center text-[13px] text-[#FCA5A5]" role="alert">
+          {micError}
+        </p>
+      ) : recording ? (
+        <p className="m-0 text-center text-[13px] text-[#8FB3A8]">اقرأ بهدوء، والكلمات تُضاء مع صوتك. اضغط للإيقاف.</p>
+      ) : stopping ? (
+        <p className="m-0 text-center text-[13px] text-[#8FB3A8]">يُلتقط ذيلُ الكلمة الأخيرة…</p>
+      ) : showResultBtn ? (
+        <button type="button" onClick={() => go('result')} className="btn mx-auto w-full max-w-[420px] bg-[#F2C46B] text-[#062E25]">
+          اعرض النتيجة
+        </button>
+      ) : (
+        <p className="m-0 text-center text-[13px] text-[#8FB3A8]">اضغط الزرّ لتبدأ التلاوة، أو استمع للقارئ أوّلًا.</p>
+      )}
+
+      {/* أدواتٌ ثانويّة: حجمُ الخطّ، والتجربة، وإعادة التقييم */}
+      {!recording ? (
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+          <span className="inline-flex items-center gap-1">
+            <button
+              type="button"
+              className={linkBtn}
+              onClick={() => setFontScale(Math.round((fontScale - 0.1) * 100) / 100)}
+              disabled={fontScale <= 0.8}
+              aria-label="صغّر خطّ المصحف"
+            >
+              −
+            </button>
+            <span className="text-[12px] text-[#8FB3A8]">الخطّ</span>
+            <button
+              type="button"
+              className={linkBtn}
+              onClick={() => setFontScale(Math.round((fontScale + 0.1) * 100) / 100)}
+              disabled={fontScale >= 1.6}
+              aria-label="كبّر خطّ المصحف"
+            >
+              +
+            </button>
+          </span>
+          <button type="button" onClick={onDemo} disabled={processing || !data} className={linkBtn}>
+            <IconWand className="h-3.5 w-3.5" /> تجربة سريعة
+          </button>
+          <button type="button" onClick={onRerun} disabled={processing || !hasLastInput} className={linkBtn}>
+            <IconRefresh className="h-3.5 w-3.5" /> إعادة تقييم آخر تسجيل
+          </button>
+        </div>
+      ) : null}
+    </div>
   );
 }
