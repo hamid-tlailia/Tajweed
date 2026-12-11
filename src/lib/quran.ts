@@ -108,17 +108,92 @@ export function buildTarget(data: SurahData, scope: 'ayah' | 'surah', ayah: numb
  * تسميعُ **كلمةٍ واحدة** من الآية (من شاشة «تصحيح الأخطاء»): هدفٌ فيه تلك
  * الكلمةُ وحدها، ومفتاحُه مفتاحُ الآية وبعده رقمُ الكلمة فيها (`…:w3`). فيبقى
  * أوّلُ المفتاح كما هو (السورة، والنطاق «ayah»، والآية)، ويُعرف به أنه كلمةٌ.
+ *
+ * وقد لا تُقرأ الكلمةُ وحدها: «مِّن» في ﴿هُدࣰى مِّن رَّبِّهِمۡ﴾ أوّلُها ميمٌ مشدّدةٌ
+ * من إدغام التنوين قبلها، فلا تُنطق غنّتُها إلا موصولةً بما قبلها. فيكون الهدفُ
+ * كلماتٍ متتاليةً (`…:w3-4`)، لا تزيد على ثلاث.
  */
-export function wordTarget(target: TargetSpec, k: number): TargetSpec | null {
-  const w = target.words[k];
-  if (!w || target.key.split(':')[1] !== 'ayah') return null;
-  return { key: `${target.key}:w${k}`, label: `${target.label} — كلمة ${w.word}`, words: [w] };
+export function wordTarget(target: TargetSpec, k: number, to: number = k): TargetSpec | null {
+  if (target.key.split(':')[1] !== 'ayah') return null;
+  if (!Number.isInteger(k) || !Number.isInteger(to) || k < 0 || to < k || to - k > DRILL_MAX - 1) return null;
+  const ws = target.words.slice(k, to + 1);
+  if (ws.length !== to - k + 1) return null;
+  const key = to === k ? `${target.key}:w${k}` : `${target.key}:w${k}-${to}`;
+  const label = ws.length === 1 ? `${target.label} — كلمة ${ws[0].word}` : `${target.label} — «${ws.map((w) => w.word).join(' ')}»`;
+  return { key, label, words: ws };
 }
 
-/** رقمُ الكلمة في آيتها إن كان الهدفُ كلمةً واحدة، وإلّا null */
+/** أكثرُ ما يُعاد من الكلمات معًا */
+export const DRILL_MAX = 3;
+
+/** موضعُ الكلمات المعادة في آيتها (من الأولى إلى الأخيرة)، وإلّا null */
+export function drillSpanOf(key: string): { from: number; to: number } | null {
+  const m = /^\d+:ayah:\d+:w(\d+)(?:-(\d+))?$/.exec(key);
+  if (!m) return null;
+  const from = Number(m[1]);
+  const to = m[2] != null ? Number(m[2]) : from;
+  if (!(to >= from) || to - from > DRILL_MAX - 1) return null;
+  return { from, to };
+}
+
+/** رقمُ الكلمة (أو أولى الكلمات) في آيتها إن كان الهدفُ إعادةَ كلمة، وإلّا null */
 export function drillWordOf(key: string): number | null {
-  const m = /^\d+:ayah:\d+:w(\d+)$/.exec(key);
-  return m ? Number(m[1]) : null;
+  return drillSpanOf(key)?.from ?? null;
+}
+
+const MARK_RE = /[\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u08F0-\u08F3]/;
+const WAQF_RE = /[\u06D6-\u06DC\u06DE\u06E9]/;
+
+/** حروفُ الكلمة بعلاماتها: [{ ch, marks }] */
+function lettersOf(word: string): { ch: string; marks: string }[] {
+  const out: { ch: string; marks: string }[] = [];
+  for (const c of word.replace(/[\u200A\u2060\u200C\uFEFF]/g, '')) {
+    if (MARK_RE.test(c) && out.length) out[out.length - 1].marks += c;
+    else if (!MARK_RE.test(c)) out.push({ ch: c, marks: '' });
+  }
+  return out;
+}
+
+/**
+ * أوّلُ الكلمة مشدَّدٌ بإدغامٍ فيه ممّا قبله («مِّن»، «مَّرَضࣱ»، «رَّبِّهِمۡ»):
+ * في الرسم العثمانيّ لا تقع الشدّةُ على أوّل حرفٍ من الكلمة إلا من إدغامٍ
+ * فيه (همزةُ الوصل «ٱ» حرفٌ أوّلُ بلا شدّة، فلا تدخل فيه اللامُ الشمسيّة).
+ */
+export function joinsPrev(word: string): boolean {
+  const ls = lettersOf(word);
+  return !!ls[0] && ls[0].marks.includes('\u0651');
+}
+
+/**
+ * آخرُ الكلمة نونٌ ساكنةٌ أو تنوينٌ أو ميمٌ ساكنةٌ يُخفى أو يُدغم أو يُقلب
+ * فيما بعده: والرسمُ العثمانيّ يكتب ذلك بلا سكون (نونٌ أو ميمٌ عارية)، أو
+ * بتنوينٍ متتابع (U+08F0–08F2)، أو بميمٍ صغيرة (U+06E2). وأمّا الإظهارُ
+ * فيُكتب بالسكون «ۡ» وبالتنوين المركَّب، فلا يتّصل بما بعده.
+ */
+export function joinsNext(word: string): boolean {
+  const ls = lettersOf(word).map((l) => ({ ...l, marks: l.marks.replace(WAQF_RE, '').replace('\u06DF', '') }));
+  while (ls.length > 1 && /^[اى]$/.test(ls[ls.length - 1].ch) && !/[\u064E-\u0650\u0651]/.test(ls[ls.length - 1].marks)) {
+    // ألفُ تنوين النصب أو ألفٌ لا تُقرأ: الحكمُ على ما قبلها
+    if (/[\u064B-\u064D\u08F0-\u08F2]/.test(ls[ls.length - 2].marks)) ls.pop();
+    else break;
+  }
+  const last = ls[ls.length - 1];
+  if (!last) return false;
+  if (/[\u08F0-\u08F2\u06E2]/.test(last.marks)) return true;
+  return (last.ch === 'ن' || last.ch === 'م') && last.marks === '';
+}
+
+/**
+ * ما يُعاد مع الكلمة k لتُنطق كما تُنطق في الآية: ما قبلها إن أُدغم فيها،
+ * وما بعدها إن كان الخطأُ في غنّةٍ أو إخفاءٍ أو إدغامٍ أو إقلابٍ يتّصل بما بعدها.
+ */
+export function drillSpanFor(words: string[], k: number, ghunnaFamily: boolean): { from: number; to: number } {
+  let from = k;
+  let to = k;
+  if (k > 0 && joinsPrev(words[k])) from = k - 1;
+  if (ghunnaFamily && k + 1 < words.length && joinsNext(words[k])) to = k + 1;
+  if (to - from > DRILL_MAX - 1) to = from + DRILL_MAX - 1;
+  return { from, to };
 }
 
 /**

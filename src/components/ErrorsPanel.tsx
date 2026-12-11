@@ -9,7 +9,7 @@ import WordFindingCard, { HighlightedWord } from './WordFindingCard';
 import { wordFindings, type WordFinding } from '@/lib/findings';
 import { arabicDigits } from '@/lib/corpus';
 import type { AlignmentResult, SurahData } from '@/lib/types';
-import { buildTarget, drillWordOf } from '@/lib/quran';
+import { buildTarget, drillSpanFor, drillSpanOf } from '@/lib/quran';
 import { ruleFamily } from './RuleBadges';
 import { ScreenHeader } from './ui';
 
@@ -85,7 +85,10 @@ export default function ErrorsPanel() {
   const meter = meterOf(result, e);
   const explain = explanationOf(result, e);
   const isLetter = e.primary.kind === 'letter' || e.primary.kind === 'harakah';
-  const where = placeOf(result, e, surahCache[Number(result.targetKey.split(':')[0])]);
+  const surahData = surahCache[Number(result.targetKey.split(':')[0])];
+  const where = placeOf(result, e, surahData);
+  /** ما يُعاد مع الكلمة: ما أُدغم فيها قبلها، وما تتّصل به غنّتُها بعدها */
+  const span = where && where.word != null ? spanOf(surahData, where.ayah, where.word, e) : null;
   const lessonLabel =
     fam === 'madd' ? 'درس المدود' : fam === 'ghunna' || fam === 'ikhfa' || fam === 'idgham' ? 'درس الغُنّة والنون' : fam === 'qalqala' ? 'درس القلقلة' : 'أكاديمية التجويد';
 
@@ -166,8 +169,18 @@ export default function ErrorsPanel() {
 
         {/* إعادةُ الكلمة وحدها: تُفتح شاشةُ التسميع على هذه الكلمة، فيُحكم عليها وحدها */}
         {where && where.word != null ? (
-          <button type="button" className="btn w-full" onClick={() => reciteAgain(where.surahId, where.ayah, where.word)}>
-            أعد قراءة هذه الكلمة
+          <button
+            type="button"
+            className="btn w-full"
+            onClick={() => reciteAgain(where.surahId, where.ayah, span ? span.from : where.word, span ? span.to : null)}
+          >
+            {span && span.to > span.from ? (
+              <span>
+                أعد قراءة «<span className="font-quran">{span.words.join(' ')}</span>»
+              </span>
+            ) : (
+              'أعد قراءة هذه الكلمة'
+            )}
           </button>
         ) : null}
 
@@ -244,8 +257,8 @@ function placeOf(
   const aw = result.words[e.index];
   if (!Number.isFinite(surahId) || !aw || !(aw.ayah >= 1)) return null;
   const ayah = aw.ayah;
-  const drill = drillWordOf(result.targetKey);
-  if (drill != null) return { surahId, ayah, word: drill };
+  const drill = drillSpanOf(result.targetKey);
+  if (drill != null) return { surahId, ayah, word: drill.from + Math.min(e.index, drill.to - drill.from) };
   if (!data) return { surahId, ayah, word: null };
   const words = buildTarget(data, 'ayah', ayah).words;
   // موضعُها بين كلمات الآية في النتيجة
@@ -259,6 +272,27 @@ function placeOf(
     if (best == null || Math.abs(k - guess) < Math.abs(best - guess)) best = k;
   }
   return { surahId, ayah, word: best };
+}
+
+/** بابُ الغنّة: الإخفاءُ والإدغامُ والإقلابُ والغنّةُ نفسُها */
+const GHUNNA_RE = /غنة|إخفاء|اخفاء|إدغام|ادغام|إقلاب|اقلاب/;
+const bare = (t: string) => t.replace(/[\u064B-\u065F\u0670\u0640]/g, '');
+
+function ghunnaFamily(e: WordFinding): boolean {
+  return [e.primary, ...e.secondary].some((f) => f.rule === 'ghunna' || GHUNNA_RE.test(bare(`${f.label} ${f.what ?? ''}`)));
+}
+
+/**
+ * الكلماتُ التي تُعاد معًا: «مِّن» لا تُقرأ وحدها، فأوّلُها ميمٌ مشدّدةٌ من
+ * إدغام ما قبلها، فتُعاد مع ما قبلها؛ وغنّةُ نونٍ ساكنةٍ في آخر الكلمة
+ * تُخفى أو تُدغم فيما بعدها، فتُعاد معه.
+ */
+function spanOf(data: SurahData | undefined, ayah: number, k: number, e: WordFinding): { from: number; to: number; words: string[] } | null {
+  if (!data) return null;
+  const words = buildTarget(data, 'ayah', ayah).words.map((w) => w.word);
+  if (!words[k]) return null;
+  const { from, to } = drillSpanFor(words, k, ghunnaFamily(e));
+  return { from, to, words: words.slice(from, to + 1) };
 }
 
 /** زرُّ التشغيل كما في التصميم: مثلّثٌ ممتلئ، أو علامةُ إيقاف */

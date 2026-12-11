@@ -6,7 +6,9 @@
 // التشغيل: npm run test:word-drill
 
 import fs from 'node:fs';
-import { buildTarget, drillWordOf, stripSurahBasmala, wordTarget } from '../src/lib/quran';
+import { buildTarget, drillSpanFor, drillSpanOf, drillWordOf, joinsNext, joinsPrev, stripSurahBasmala, wordTarget } from '../src/lib/quran';
+import { ruleSiteIn, wordFindings } from '../src/lib/findings';
+import type { AlignmentResult } from '../src/lib/types';
 import { harakatNote, harakatPair, harakatRequestFor, lahnKindOf, type HarakatFlag } from '../src/lib/harakat';
 import type { SurahData } from '../src/lib/types';
 
@@ -86,6 +88,74 @@ async function main() {
     check('الصوابُ بالهمزة الساكنة', !!pair && /[ءأؤئ]/.test(pair.want), pair ? `${pair.want} / ${pair.said}` : '');
     const g = { ...f, hamzaNext: undefined } as HarakatFlag;
     check('ومدُّ الحركة في غيرها كما كان', lahnKindOf(g) === 'مدّ حركة قصيرة');
+  }
+
+  console.log('\n— ٥. «مِّن» لا تُقرأ وحدها: تُعاد مع ما يتّصل بها —');
+  {
+    const b5 = buildTarget(surah(2), 'ayah', 5);
+    const words = b5.words.map((w) => w.word);
+    const at = (ws: string[], bare: string) => ws.findIndex((w) => w.replace(/[^\u0621-\u064A]/g, '') === bare);
+    const k = at(words, 'من');
+    check('«مِّن» أوّلُها مُدغَمٌ فيه', k > 0 && joinsPrev(words[k]));
+    check('«هُدࣰى» تنوينُها يُدغم فيما بعدها', joinsNext(words[k - 1]));
+    check('«رَّبِّهِمۡۖ» آخرُها مُظهَر', !joinsNext(words[k + 1]));
+    const sp = drillSpanFor(words, k, false);
+    check('تُعاد مع «هُدࣰى» قبلها', sp.from === k - 1 && sp.to === k, JSON.stringify(sp));
+    const sg = drillSpanFor(words, k, true);
+    check('وفي خطأ الغنّة مع ما بعدها أيضًا', sg.from === k - 1 && sg.to === k + 1, JSON.stringify(sg));
+    const plain = drillSpanFor(words, at(words, 'هم'), true);
+    check('وكلمةٌ لا تتّصل بغيرها تُعاد وحدها', plain.from === plain.to);
+    const t = wordTarget(b5, sp.from, sp.to);
+    check('هدفُ الكلمتين', !!t && t.words.length === 2 && t.key === `${b5.key}:w${sp.from}-${sp.to}`, t?.key);
+    check('مفتاحُه يُقرأ', !!t && JSON.stringify(drillSpanOf(t.key)) === JSON.stringify(sp) && drillWordOf(t.key) === sp.from);
+    check('ولا يتجاوز ثلاثَ كلمات', wordTarget(b5, 0, 3) === null && drillSpanOf('2:ayah:5:w0-3') === null);
+    check('ومفتاحُ الكلمة الواحدة كما كان', drillSpanOf('2:ayah:5:w3')?.to === 3);
+    const req = t ? await harakatRequestFor(t, '') : null;
+    check('رسالةُ فحصٍ للكلمتين', !!req && req.words.length === 2 && req.judge.length === 2 && req.ends.length === 1 && req.ends[0] === 1, req ? `${req.script} ${JSON.stringify(req.words)}` : 'null');
+    check('والكلمتان متّصلتان في النصّ الصوتيّ', !!req && req.words[0][1] <= req.words[1][0] && req.words[1][1] === req.script.length);
+    const whole = await harakatRequestFor(b5, '');
+    if (req && whole) {
+      const ws = whole.words;
+      const base = ws.length - words.length; // البسملة لا تُقرأ هنا
+      const [a, b] = [ws[sp.from + base][0], ws[sp.to + base][1]];
+      check('ونصُّها نصُّ الآية نفسُه موصولًا', req.script === whole.script.slice(a, b), `${req.script} / ${whole.script.slice(a, b)}`);
+    }
+    const t10 = buildTarget(surah(2), 'ayah', 10).words.map((w) => w.word);
+    const m = at(t10, 'مرض');
+    const s10 = drillSpanFor(t10, m, true);
+    check('«مَّرَضࣱ» مع «قُلُوبِهِم» قبلها و«فَزَادَهُمُ» بعدها', s10.from === m - 1 && s10.to === m + 1, JSON.stringify(s10));
+    const wl = wordTarget(buildTarget(surah(1), 'ayah', 6), 1, 2);
+    const wreq = wl ? await harakatRequestFor(wl, '') : null;
+    check('همزةُ الوصل في أوّل الكلمتين لا تُخلّ بحدودهما', !!wreq && wreq.words.length === 2 && wreq.words[0][0] === 0 && wreq.words[1][1] === wreq.script.length && (wreq.head ?? 0) > 0, wreq ? `${wreq.script} ${JSON.stringify(wreq.words)}` : 'null');
+  }
+
+  console.log('\n— ٦. لونُ الحكم على حرفه —');
+  {
+    const site = ruleSiteIn('تُنذِرۡهُمۡ', 'ghunna', 'غُنَّة الإخفاء');
+    check('غنّةُ الإخفاء في «تُنذِرۡهُمۡ» على النون (الحرف الثاني) لا على الميم', site.letter === 'ن' && site.at === 2, JSON.stringify(site));
+    check('وغنّةُ الإدغام في «مِّن» على الميم المشدّدة', ruleSiteIn('مِّن', 'ghunna', 'غُنَّة الإدغام').at === 1);
+    check('والإقلابُ في «أَلِیمُۢ» على الميم ذات الميم الصغيرة', ruleSiteIn('أَلِیمُۢ', 'ghunna', 'غُنَّة الإقلاب').at === 4);
+    check('والإخفاءُ الشفويُّ في «قُلُوبِهِم» على الميم الأخيرة', ruleSiteIn('قُلُوبِهِم', 'ghunna', 'غُنَّة الإخفاء الشفوي').at === 6);
+    check('والغنّةُ المشدّدةُ في «إِنَّ» على النون', ruleSiteIn('إِنَّ', 'ghunna', 'غُنَّة مشدَّدة').at === 2);
+  }
+
+  console.log('\n— ٧. كلمةٌ لم يتبيّن لفظُها: «لم تُسمع» لا «أقصر» —');
+  {
+    const tj = { rules: [], isMadd: false, isGhunna: false, expectedMs: 600, minMs: 400, maxMs: 900 };
+    const W = (index: number, word: string, status: string, textHeard?: boolean) =>
+      ({ index, ayah: 10, word, startMs: index * 500, endMs: index * 500 + 200, confidence: 0.2, status, textHeard, tajweed: tj }) as any;
+    const mk = (textCheck: string, words: any[]) =>
+      ({ textCheck, words, ruleChecks: [], ruleChecksCharLevel: false, asrDiffs: [] }) as unknown as AlignmentResult;
+    const silentTake = mk('mismatch', [W(0, 'فِی', 'short', false), W(1, 'قُلُوبِهِم', 'short', false), W(2, 'مَّرَضࣱ', 'long', false)]);
+    const f1 = wordFindings(silentTake, 'error');
+    check('كلُّ الكلمات «لم تُسمع»', f1.length === 3 && f1.every((f) => f.primary.label === 'لم تُسمع'), f1.map((f) => f.primary.label).join('، '));
+    check('ومجزومٌ بها إذ لم يُسمع نصُّ الآية', f1.every((f) => f.confidence === 'confirmed'));
+    check('ولا زمنَ يُعرض لما لم يُقرأ', f1.every((f) => !f.primary.detail));
+    const oneMissed = mk('ok', [W(0, 'فِی', 'ok', true), W(1, 'قُلُوبِهِم', 'short', false), W(2, 'مَّرَضࣱ', 'short', true)]);
+    const f2 = wordFindings(oneMissed, 'error');
+    const byW = new Map(f2.map((f) => [f.word, f]));
+    check('في تلاوةٍ مسموعة: ما فات السماعَ «لم تُسمع» ويحتاج مراجعة', byW.get('قُلُوبِهِم')?.primary.label === 'لم تُسمع' && byW.get('قُلُوبِهِم')?.confidence === 'possible');
+    check('وما سُمع لفظُه يبقى «أقصرُ من المقدار»', byW.get('مَّرَضࣱ')?.primary.label === 'أقصرُ من المقدار');
   }
 
   console.log(fails ? `\n✘ ${fails} فشل` : '\n✔ كلّها نجحت');

@@ -18,7 +18,7 @@
 
 import { recitationPieces } from './audio';
 import type { TargetSpec } from './types';
-import { drillWordOf } from './quran';
+import { drillSpanOf } from './quran';
 
 /**
  * مواضعُ تقطيع التسجيل عند سكتاته — في audio.ts، فالسماعُ يحتاجها كذلك.
@@ -859,8 +859,9 @@ export async function harakatRequestFor(
   const data = await loadPhonetic(surahId);
   const entry = data?.a?.[String(ayah)];
   if (!entry) return null;
-  const drill = drillWordOf(target.key);
-  if (drill != null) return wordRequest(entry, surahId, (await loadRules(surahId))?.a?.[String(ayah)], drill, target.words[0]?.word ?? '');
+  const drill = drillSpanOf(target.key);
+  if (drill != null)
+    return wordRequest(entry, surahId, (await loadRules(surahId))?.a?.[String(ayah)], drill.from, target.words[0]?.word ?? '', drill.to);
   const basmala = ayah === 1 && surahId !== 1 ? (await loadPhonetic(1))?.a?.['1'] : undefined;
   const rules = (await loadRules(surahId))?.a?.[String(ayah)];
   const basmalaRules = basmala ? (await loadRules(1))?.a?.['1'] : undefined;
@@ -883,6 +884,7 @@ export function wordRequest(
   rules: RulesEntry | undefined,
   k: number,
   written = '',
+  to: number = k,
 ): HarakatRequest | null {
   const flat = entry[1];
   const n = flat.length / 2;
@@ -890,7 +892,7 @@ export function wordRequest(
   while (lead < n && flat[2 * lead] < 0) lead++;
   const whole = buildHarakatRequest(entry, '', n - lead, undefined, { surahId, from: lead, rules });
   if (!whole) return null;
-  const one = sliceWordRequest(whole, k, k === whole.words.length - 1);
+  const one = sliceWordRequest(whole, k, to === whole.words.length - 1, to);
   return one ? withWaslHamza(one, written) : null;
 }
 
@@ -924,29 +926,40 @@ export function withWaslHamza(req: HarakatRequest, written: string): HarakatRequ
   const out: HarakatRequest = {
     ...req,
     script: add + req.script,
-    words: [[0, req.words[0][1] + add.length]],
+    words: req.words.map(([a, b], i) => (i === 0 ? [0, b + add.length] : [a + add.length, b + add.length]) as [number, number]),
     head: add.length,
   };
   if (req.rules) out.rules = { ...req.rules, taf: 'r.' + req.rules.taf, lin: '..' + req.rules.lin };
   return out;
 }
 
-/** يقتطع من رسالةِ آيةٍ كلمتَها k وحدها، موقوفًا عليها */
-export function sliceWordRequest(req: HarakatRequest, k: number, ayahEnd: boolean): HarakatRequest | null {
-  const span = req.words[k];
-  if (!span || span[0] < 0 || span[1] <= span[0]) return null;
-  const [s, e] = span;
+/**
+ * يقتطع من رسالةِ آيةٍ كلمتَها k وحدها — أو كلماتِها من k إلى `to` موصولةً —
+ * موقوفًا على آخرها.
+ */
+export function sliceWordRequest(req: HarakatRequest, k: number, ayahEnd: boolean, to: number = k): HarakatRequest | null {
+  if (to < k) return null;
+  for (let i = k; i <= to; i++) {
+    const sp = req.words[i];
+    if (!sp || sp[0] < 0 || sp[1] <= sp[0]) return null;
+  }
+  const s = req.words[k][0];
+  const e = req.words[to][1];
   const script = req.script.slice(s, e);
-  const out: HarakatRequest = { script, words: [[0, e - s]], ends: [0], judge: [0], optional: 0 };
+  const n = to - k + 1;
+  const words = req.words.slice(k, to + 1).map(([a, b]) => [a - s, b - s] as [number, number]);
+  const out: HarakatRequest = { script, words, ends: [n - 1], judge: words.map((_, i) => i), optional: 0 };
   if (req.rules) {
     let taf = req.rules.taf.slice(s, e);
     if (!ayahEnd) {
+      // الوقفُ على آخر الكلمات: لا يُحكم بتفخيمٍ في حركتها الأخيرة وما بعدها
+      const lastStart = words[n - 1][0];
       let lastVowel = -1;
-      for (let p = 0; p < script.length; p++) if (VOWEL_MARKS.has(script[p])) lastVowel = p;
-      const from = Math.max(0, lastVowel - 1);
-      if (lastVowel > 0) taf = taf.slice(0, from) + '.'.repeat(taf.length - from);
+      for (let p = lastStart; p < script.length; p++) if (VOWEL_MARKS.has(script[p])) lastVowel = p;
+      const from = Math.max(lastStart, lastVowel - 1);
+      if (lastVowel > lastStart) taf = taf.slice(0, from) + '.'.repeat(taf.length - from);
     }
-    out.rules = { taf, lin: req.rules.lin.slice(s, e), aend: [0] };
+    out.rules = { taf, lin: req.rules.lin.slice(s, e), aend: [n - 1] };
   }
   return out;
 }

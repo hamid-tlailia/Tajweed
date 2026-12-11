@@ -150,20 +150,54 @@ function splitNote(note: string): { what: string; fix?: string } {
  * يُبرَز بالظنّ.
  */
 export function ruleLetterIn(word: string, rule: string, label: string): string | undefined {
-  const bare = [...word].filter((c) => !/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/.test(c));
-  const last = (set: string) => {
-    for (let i = bare.length - 1; i >= 0; i--) if (set.includes(bare[i])) return bare[i];
-    return undefined;
-  };
-  if (rule === 'qalqala') return last('قطبجد');
-  if (rule === 'emphasis') return 'ر';
-  if (rule === 'izhar') return last('نم');
-  if (rule === 'ghunna') {
-    if (/شفوي|إقلاب/.test(label)) return last('نم');
-    if (/إدغام/.test(label)) return last('ن') ?? last('نم');
-    return last('نم');
+  return ruleSiteIn(word, rule, label).letter;
+}
+
+const MARKS = /[\u064B-\u0670\u065F\u06D6-\u06ED\u0640\u08F0-\u08F3]/;
+
+/**
+ * موضعُ الحكم في الكلمة: حرفُه، ورتبتُه بين حروفها (`at`، من ١).
+ *
+ * كان يُؤخذ آخرُ نونٍ أو ميمٍ في الكلمة لكلِّ غنّة، فوقع لونُ غنّة الإخفاء في
+ * ﴿تُنذِرۡهُمۡ﴾ على الميم الأخيرة — وهي ساكنةٌ مُظهَرة — لا على النون المخفاة.
+ * والرسمُ العثمانيُّ يبيّن الموضع: النونُ المخفاةُ أو المدغمةُ عاريةٌ بلا سكون،
+ * والمُظهَرةُ عليها السكون «ۡ»، والإقلابُ عليه ميمٌ صغيرة «ۢ»، والتنوينُ المخفى
+ * متتابعٌ (U+08F0–08F2)، والميمُ المشدّدةُ في أوّل الكلمة من إدغامٍ فيها.
+ */
+export function ruleSiteIn(word: string, rule: string, label: string): { letter?: string; at?: number } {
+  const ls: { ch: string; marks: string; nth: number }[] = [];
+  for (const c of word) {
+    if (MARKS.test(c)) {
+      if (ls.length) ls[ls.length - 1].marks += c;
+    } else ls.push({ ch: c, marks: '', nth: ls.length + 1 });
   }
-  return undefined;
+  const lab = label.replace(/[\u064B-\u065F\u0670]/g, '');
+  const site = (l: { ch: string; nth: number } | undefined) => (l ? { letter: l.ch, at: l.nth } : {});
+  const lastOf = (set: string) => [...ls].reverse().find((l) => set.includes(l.ch));
+  const hidden = (l: { ch: string; marks: string }) => !/[\u064E-\u0652\u06E1\u064B-\u064D\u08F0-\u08F2]/.test(l.marks.replace(/[\u06D6-\u06DC\u06DE]/g, ''));
+  const tanween = () => [...ls].reverse().find((l) => /[\u064B-\u064D\u08F0-\u08F2]/.test(l.marks));
+  const noonSakin = (shown: boolean) =>
+    ls.find((l) => l.ch === 'ن' && (shown ? /[\u0652\u06E1]/.test(l.marks) : hidden(l)));
+
+  if (rule === 'qalqala') return site(lastOf('قطبجد'));
+  if (rule === 'emphasis') return site(lastOf('ر'));
+  if (rule === 'izhar') {
+    if (/شفوي/.test(lab)) return site([...ls].reverse().find((l) => l.ch === 'م' && /[\u0652\u06E1]/.test(l.marks)) ?? lastOf('م'));
+    return site(noonSakin(true) ?? tanween() ?? lastOf('نم'));
+  }
+  if (rule === 'ghunna') {
+    if (/إقلاب|اقلاب/.test(lab)) return site(ls.find((l) => l.marks.includes('\u06E2')) ?? noonSakin(false) ?? tanween() ?? lastOf('ن'));
+    if (/شفوي/.test(lab)) return site([...ls].reverse().find((l) => l.ch === 'م' && hidden(l)) ?? lastOf('م'));
+    if (/إخفاء|اخفاء/.test(lab)) return site(noonSakin(false) ?? tanween() ?? lastOf('ن'));
+    if (/إدغام|ادغام/.test(lab)) {
+      // المدغَمُ فيه أوّلُ الكلمة («مِّن»)، أو نونُها الساكنة وتنوينُها تُدغم فيما بعدها
+      if (ls[0] && ls[0].marks.includes('\u0651') && 'نمويی'.includes(ls[0].ch)) return site(ls[0]);
+      return site(noonSakin(false) ?? tanween() ?? lastOf('ن'));
+    }
+    // الغنّةُ في النون والميم المشدّدتين
+    return site(ls.find((l) => (l.ch === 'ن' || l.ch === 'م') && l.marks.includes('\u0651')) ?? lastOf('نم'));
+  }
+  return {};
 }
 
 /** يحذف ذكرَ الكلمة من الشرح، فهي معروضةٌ فوقه بالخطّ الكبير */
@@ -329,26 +363,39 @@ export function wordFindings(result: AlignmentResult, only?: 'error'): WordFindi
      */
     if (!(w.lahn ?? []).length && (w.status === 'short' || w.status === 'long' || w.status === 'silent')) {
       const rule = w.tajweed?.rules?.[0]?.label;
-      const coarse = result.ruleChecksCharLevel === true && w.status !== 'silent';
+      /*
+       * كلمةٌ لم يتبيّن لفظُها في السماع الذكيّ: لا يُقال «أقصرُ من المقدار»،
+       * فزمنُها ليس زمنَ قراءتها. قرأ صاحبُ التطبيق ﴿فِی قُلُوبِهِم مَّرَضࣱ﴾ ساكتًا
+       * عنها فقيل له «أقصر، أقصر…» ولم يُقل «لم تُسمع» إلا في كلمتين.
+       * ويُجزم بها إن لم يُسمع نصُّ الآية أصلًا، وإلّا عُرضت «تحتاج مراجعة»،
+       * فالسماعُ الذكيُّ قد يفوته لفظٌ قُرئ.
+       */
+      const unheard = w.status === 'silent' || w.textHeard === false;
+      const wholeUnheard = result.textCheck === 'nospeech' || result.textCheck === 'mismatch';
+      const coarse = !unheard && result.ruleChecksCharLevel === true;
       slot(w.index, w.word, w.startMs, w.endMs).items.push({
         rule: w.tajweed?.isMadd ? 'madd' : 'rule',
         kind: w.tajweed?.isMadd ? 'madd' : 'rule',
-        label: w.status === 'silent' ? 'لم تُسمع' : w.status === 'short' ? 'أقصرُ من المقدار' : 'أطولُ من المقدار',
+        label: unheard ? 'لم تُسمع' : w.status === 'short' ? 'أقصرُ من المقدار' : 'أطولُ من المقدار',
         state: coarse ? 'insufficient' : 'error',
         what:
           w.status === 'silent'
             ? 'لم يُسمع لهذه الكلمة صوتٌ في تسجيلك.'
-            : `${rule ? `${rule}: ` : ''}زمنُ الكلمة خارجُ مقدارها الجائز.`,
-        fix:
-          w.status === 'silent'
-            ? undefined
-            : coarse
-              ? 'قياسٌ تقريبيٌّ على الكلمة كلِّها، والحكمُ المعتمدُ ما قِيس على الحرف نفسِه.'
-              : `المقدارُ الجائز ${(w.tajweed.minMs / 1000).toFixed(2)}–${(w.tajweed.maxMs / 1000).toFixed(2)} ثانيةً بمرتبتك.`,
-        detail: `قِيس ${((w.endMs - w.startMs) / 1000).toFixed(2)} ث · الجائز ${(w.tajweed.minMs / 1000).toFixed(2)}–${(w.tajweed.maxMs / 1000).toFixed(2)} ث`,
+            : unheard
+              ? 'لم يتبيّن لفظُ هذه الكلمة في تلاوتك، فلا يُقاس زمنُها.'
+              : `${rule ? `${rule}: ` : ''}زمنُ الكلمة خارجُ مقدارها الجائز.`,
+        fix: unheard
+          ? 'اقرأ الكلمةَ في موضعها بصوتٍ بيّن.'
+          : coarse
+            ? 'قياسٌ تقريبيٌّ على الكلمة كلِّها، والحكمُ المعتمدُ ما قِيس على الحرف نفسِه.'
+            : `المقدارُ الجائز ${(w.tajweed.minMs / 1000).toFixed(2)}–${(w.tajweed.maxMs / 1000).toFixed(2)} ثانيةً بمرتبتك.`,
+        detail: unheard
+          ? undefined
+          : `قِيس ${((w.endMs - w.startMs) / 1000).toFixed(2)} ث · الجائز ${(w.tajweed.minMs / 1000).toFixed(2)}–${(w.tajweed.maxMs / 1000).toFixed(2)} ث`,
         heard: heardOf.get(w.word),
         support: coarse ? 'experimental' : supportOf('madd'),
-        weight: coarse ? 5 : (WEIGHT[w.status === 'silent' ? 'missing' : w.status] ?? 50),
+        sure: unheard ? w.status === 'silent' || wholeUnheard : undefined,
+        weight: coarse ? 5 : (WEIGHT[unheard ? 'missing' : w.status] ?? 50),
       });
     }
   }
@@ -373,7 +420,7 @@ export function wordFindings(result: AlignmentResult, only?: 'error'): WordFindi
       what,
       fix,
       detail,
-      letter: ruleLetterIn(r.word, r.rule, r.label),
+      ...ruleSiteIn(r.word, r.rule, r.label),
       support: supportOf(r.rule),
       weight: WEIGHT[r.verdict] ?? (r.state === 'error' ? 50 : 10),
     });
