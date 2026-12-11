@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { energyEnvelope } from '@/lib/audio';
 import { resultPulse, wordViolation } from '@/lib/haptics';
 import { HARAKA_MS, TAJWEED_SOURCES, TEMPO_META, timingTraceAt } from '@/lib/tajweed';
@@ -13,6 +14,7 @@ import { fmtSec, plainSurahName, waveThemeColors } from '@/lib/util';
 import { useTahqiq } from '@/store';
 import RuleBadges from './RuleBadges';
 import WordFindingCard from './WordFindingCard';
+import ResultSummary from './ResultSummary';
 import { LuAlert } from './icons';
 import { Badge, IconPause, IconPlay, IconWaveEmpty, Panel, ScreenHeader, StatusBadge } from './ui';
 
@@ -66,6 +68,7 @@ export default function AlignmentConsole() {
   const setErrorFocus = useTahqiq((s) => s.setErrorFocus);
   const advanceAyah = useTahqiq((s) => s.advanceAyah);
   const selectedAyah = useTahqiq((s) => s.selectedAyah);
+  const surahId = useTahqiq((s) => s.selectedSurahId);
   const data = useTahqiq((s) => s.surahCache[s.selectedSurahId] ?? null);
   /**
    * أسماءُ الأحكام التي قِيست من الصوت في كلِّ كلمة — تُوسَم بنقطةٍ في
@@ -417,13 +420,31 @@ export default function AlignmentConsole() {
 
   return (
     <div className="fade-up">
-      <ScreenHeader
-        title="نتيجة التلاوة"
+      <ResultSummary
+        result={result}
+        surahId={surahId}
+        surahName={data ? plainSurahName(data.meta.name) : ''}
+        ayah={selectedAyah}
+        lastAyah={lastAyah}
+        scope={scope}
+        textCheck={textCheck}
+        textWhole={textWhole}
+        gapNote={gapNote}
+        missingCount={gaps.missing.length}
+        extraCount={gaps.extra.length}
+        matchPct={matchPct}
+        textReason={passTitle.replace(/^لم تُجتز — /, '')}
+        textSub={matchSub}
+        errorFindings={errorFindings}
+        activeWord={activeWord}
+        nextLabel={hasNext ? 'التالي' : 'إلى المصحف'}
         onBack={() => setActiveTab('recite')}
-        action={<span className="text-[13px] text-slate-500">{resultPlace}</span>}
-      />
-
-      <div className="mx-auto flex max-w-[640px] flex-col gap-3.5">
+        onNext={() => {
+          // الآية التالية: إلى التلاوة مباشرةً، جاهزةً للتسميع (advanceAyah يفتحها) — بلا شاشةٍ بينهما
+          if (!(hasNext && advanceAyah())) setActiveTab('mushaf');
+        }}
+        onOpenError={openError}
+      >
         {/* الامتناعُ عن الحكم: التسجيلُ نفسُه لا يصلح — فلا درجةَ ولا اتّهام */}
         {result.abstained ? (
           <div className="tone-warnbox rounded-[24px] p-4">
@@ -445,17 +466,6 @@ export default function AlignmentConsole() {
           </div>
         ) : null}
 
-        {/* بطاقةُ الدرجة: حلقةٌ ٧٦ بكسل، وشارةُ الحكم، وجملةٌ واحدة */}
-        <div className="card flex items-center gap-4 p-[18px]">
-          <ScoreRing value={result.abstained ? null : result.overallScore} />
-          <div className="flex min-w-0 flex-col gap-1.5">
-            <span className={`chip self-start ${result.passed ? 'tone-ok' : 'tone-err'}`}>
-              {result.passed ? '✓ اجتزت الآية' : textOk || textCheck === 'unverified' ? 'لم تُجتز بعد' : 'لم تُجتز'}
-            </span>
-            <span className="text-[14px] leading-normal text-slate-300">{summaryLine}</span>
-          </div>
-        </div>
-
         {/* لماذا لم تُجتز: السببُ نفسُه في النتيجة، لا في التفصيل وحده */}
         {!result.passed && !result.abstained && textOk ? (
           <div className="tone-warnbox flex flex-col gap-2 rounded-[18px] p-3.5">
@@ -469,102 +479,7 @@ export default function AlignmentConsole() {
           </div>
         ) : null}
 
-        {/* شريطُ التحقّق من النصّ */}
-        <div
-          className={`flex items-center gap-2 rounded-[14px] px-3 py-2.5 text-[12px] ${
-            textWhole ? 'bg-brand-50 text-brand-500' : textCheck === 'demo' || textCheck === 'unverified' ? 'tone-gray' : 'tone-warnbox'
-          }`}
-        >
-          {textWhole ? <IconCheck16 /> : <LuAlert className="h-4 w-4 flex-none" />}
-          <span>
-            {textWhole
-              ? 'تحقّق السماع الذكي: قرأتَ نصَّ هذه الآية'
-              : textCheck === 'ok'
-                ? `قرأتَ هذه الآية، وفي تلاوتك ${gapNote} — انظر الكلمات المعلَّمة`
-                : matchSub}
-          </span>
-        </div>
-
-        {/* نصُّ الآية: ما فيه خطأٌ مقيسٌ بالبرتقاليّ المموّج، ويفتح تصحيحَه */}
-        <div className="card px-4 pb-2.5 pt-4">
-          <p className="m-0 text-center font-quran text-[23px] leading-[2.1] text-brand-600" dir="rtl">
-            {result.words.map((w, i) => {
-              const isErr = errSet.has(i);
-              return (
-                <span key={i}>
-                  {isErr ? (
-                    <button
-                      type="button"
-                      onClick={() => openError(i)}
-                      className="text-err underline decoration-wavy underline-offset-[9px]"
-                      aria-label={`تصحيح كلمة ${w.word}`}
-                    >
-                      {w.word}
-                    </button>
-                  ) : (
-                    <span className={w.textHeard === false ? 'text-slate-500' : activeWord === i ? 'rounded bg-brand-50' : ''}>{w.word}</span>
-                  )}{' '}
-                </span>
-              );
-            })}
-          </p>
-        </div>
-
-        {/* ما يحتاج إصلاحًا */}
-        {errorFindings.length ? (
-          <div className="flex flex-col gap-2">
-            <span className="text-[15px] font-bold text-slate-100">ما يحتاج إصلاحًا</span>
-            {errorFindings.slice(0, 5).map((f) => (
-              <button
-                key={f.index}
-                type="button"
-                onClick={() => openError(f.index)}
-                className="card flex items-center gap-3 px-3.5 py-3 text-start text-slate-100"
-              >
-                <span
-                  className={`${f.confidence === 'confirmed' ? 'tone-err' : 'tone-amber'} flex h-10 w-10 flex-none items-center justify-center rounded-xl font-bold`}
-                  title={CONFIDENCE_AR[f.confidence]}
-                >
-                  {f.confidence === 'confirmed' ? '!' : '؟'}
-                </span>
-                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="font-quran text-[20px] leading-[1.3]">{f.word}</span>
-                  <span className="text-[12px] text-slate-500">
-                    {f.primary.label}: {f.primary.what}
-                  </span>
-                  {f.confidence === 'possible' ? (
-                    <span className="text-[11px] font-semibold text-warn-500">{CONFIDENCE_AR.possible}</span>
-                  ) : null}
-                </span>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden className="flex-none text-slate-500 ltr:-scale-x-100">
-                  <path d="m15 6-6 6 6 6" />
-                </svg>
-              </button>
-            ))}
-            {errorFindings.length > 5 ? (
-              <button type="button" onClick={() => openError(errorFindings[5].index)} className="self-start text-[13px] font-semibold text-brand-500 underline underline-offset-4">
-                و{arabicDigits(errorFindings.length - 5)} غيرها
-              </button>
-            ) : null}
-          </div>
-        ) : null}
-
-        <div className="flex gap-2.5">
-          <button type="button" onClick={() => setActiveTab('recite')} className="btn flex-1 border border-ink-600 !bg-ink-900 !text-slate-100">
-            أعد المحاولة
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              if (hasNext && advanceAyah()) setActiveTab('mushaf');
-              else setActiveTab('mushaf');
-            }}
-            className="btn flex-1"
-          >
-            {hasNext ? 'الآية التالية' : 'إلى المصحف'}
-          </button>
-        </div>
-      </div>
+      </ResultSummary>
 
       {/* ما تحت التصميم: التفصيلُ الكامل لمن أراد — لا يُحذف منه شيء */}
       <div className="mx-auto mt-6 max-w-[640px]">
@@ -593,12 +508,17 @@ export default function AlignmentConsole() {
           </svg>
         </button>
       </div>
+      {/*
+        * النافذةُ تُنقل إلى جسم الصفحة: كانت داخل حاوية الشاشة المتحرّكة (transform)
+        * فتُحسب طبقتُها داخلها، فيعلوها الشريطُ السفليّ ويُخفي آخرَ بطاقاتها.
+        */}
+      {typeof document !== 'undefined' ? createPortal(
       <div
         role="dialog"
         aria-modal="true"
         aria-label="تفصيل التلاوة"
         aria-hidden={!detailsOpen}
-        className={detailsOpen ? 'fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-ink-950/95 backdrop-blur-sm' : 'hidden'}
+        className={detailsOpen ? 'fixed inset-0 z-[60] overflow-y-auto overscroll-contain bg-ink-950/95 backdrop-blur-sm' : 'hidden'}
       >
         <div className="sticky top-0 z-10 border-b border-line bg-ink-950/95 backdrop-blur">
           <div className="mx-auto flex max-w-[760px] items-center gap-3 px-4 py-3">
@@ -614,7 +534,7 @@ export default function AlignmentConsole() {
             </button>
           </div>
         </div>
-        <div className="mx-auto max-w-[760px] px-3 pb-10 pt-3">
+        <div className="mx-auto max-w-[760px] px-3 pt-3" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 140px)' }}>
       <Panel title="تفصيل التلاوة" subtitle="كلمةً كلمة، بأحكامها ومقاديرها" className="mt-2">
       {result.audioUrl ? <audio ref={audioRef} src={result.audioUrl} className="hidden" preload="auto" /> : null}
 
@@ -1262,7 +1182,9 @@ export default function AlignmentConsole() {
       </details>
       </Panel>
         </div>
-      </div>
+      </div>,
+      document.body,
+      ) : null}
     </div>
   );
 }

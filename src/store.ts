@@ -1,6 +1,8 @@
 // TAHQĪQ — global app store (zustand)
 
 import { create } from 'zustand';
+import { parsePosition } from '@/lib/position';
+import type { SavedPosition } from '@/lib/position';
 import { engineAlign, engineLoadModel } from '@/lib/engine';
 import { compareWithReciter } from '@/lib/compare';
 import { decodeBlobTo16k } from '@/lib/audio';
@@ -93,6 +95,29 @@ type PersistedSettings = Partial<
     | 'recitationStyle'
   >
 >;
+
+/**
+ * آخرُ موضعٍ قرأ فيه (السورة والآية والنطاق): يُستعاد عند الفتح بدل الفاتحة كلَّ
+ * مرة. يُتحقَّق منه عند القراءة (أرقامٌ صحيحة في حدودها) — فهو مدخلٌ من التخزين.
+ */
+const POSITION_KEY = 'tahqiq-position-v1';
+function loadPosition(): SavedPosition | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(POSITION_KEY);
+    return raw ? parsePosition(JSON.parse(raw)) : null;
+  } catch {
+    return null;
+  }
+}
+function savePosition(p: SavedPosition): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(POSITION_KEY, JSON.stringify({ surahId: p.surahId, ayah: p.ayah, scope: p.scope }));
+  } catch {
+    /* quota */
+  }
+}
 
 function loadSettings(): PersistedSettings {
   if (typeof window === 'undefined') return {};
@@ -302,7 +327,8 @@ interface TahqiqStore {
   autoLoadModel: () => void;
   setTheme: (t: ThemeMode) => void;
   setAlertOn: (b: boolean) => void;
-  selectSurah: (id: number) => void;
+  /** اختيار سورة — وآيةٍ منها إن أُعطيت (للاستئناف من آخر موضع) */
+  selectSurah: (id: number, ayah?: number) => void;
   selectAyah: (n: number) => void;
   setScope: (s: 'ayah' | 'surah') => void;
   setRiwayah: (r: Riwayah) => void;
@@ -627,7 +653,12 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
       const surahs = await fetchSurahs();
       set({ surahs, surahsStatus: 'ready' });
       set({ sessions: loadSessions() });
-      get().selectSurah(get().selectedSurahId || 1);
+      // يُستعاد آخرُ موضع (لا الفاتحة كلَّ مرة)
+      const pos = loadPosition();
+      if (pos) {
+        set({ scope: pos.scope });
+        get().selectSurah(pos.surahId, pos.ayah);
+      } else get().selectSurah(get().selectedSurahId || 1);
     } catch {
       set({ surahsStatus: 'error' });
     }
@@ -642,12 +673,24 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
     void get().loadModel();
   },
 
-  selectSurah: (id) => {
-    set({ selectedSurahId: id, selectedAyah: 1, result: null, activeWord: -1 });
+  selectSurah: (id, ayah = 1) => {
+    const first = Number.isInteger(ayah) && ayah >= 1 ? ayah : 1;
+    set({ selectedSurahId: id, selectedAyah: first, result: null, activeWord: -1 });
+    savePosition({ surahId: id, ayah: first, scope: get().scope });
+    // آيةٌ محفوظة تتجاوز عددَ آيات السورة (تخزينٌ عبث به) تُردّ إلى الأولى
+    const clampAyah = (d: SurahData) => {
+      if (get().selectedSurahId !== id) return;
+      const last = d.meta.numberOfAyahs;
+      if (get().selectedAyah > last) {
+        set({ selectedAyah: 1 });
+        savePosition({ surahId: id, ayah: 1, scope: get().scope });
+      }
+    };
     void (async () => {
       const cached = surahCache.get(id);
       if (cached) {
         set((s) => ({ surahCache: { ...s.surahCache, [id]: cached }, surahStatus: 'ready' }));
+        clampAyah(cached);
         get().schedulePrefetch();
         return;
       }
@@ -656,6 +699,7 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
         const d = await fetchSurah(id);
         surahCache.set(id, d);
         set((s) => ({ surahCache: { ...s.surahCache, [id]: d }, surahStatus: 'ready' }));
+        clampAyah(d);
         get().schedulePrefetch();
       } catch {
         set({ surahStatus: 'error' });
@@ -665,10 +709,14 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
 
   selectAyah: (n) => {
     set({ selectedAyah: n, result: null, activeWord: -1, refEval: { status: 'idle', key: '', stage: '', error: null } });
+    savePosition({ surahId: get().selectedSurahId, ayah: n, scope: get().scope });
     // القارئ المرجعي حاضرٌ في كل تحليل: يُهيَّأ مرجعُ الآية في الخلفية ولو لم يُطلب
     get().schedulePrefetch();
   },
-  setScope: (scope) => set({ scope }),
+  setScope: (scope) => {
+    set({ scope });
+    savePosition({ surahId: get().selectedSurahId, ayah: get().selectedAyah, scope });
+  },
   /**
    * تبديلُ الرواية — بلا واجهةٍ تدعوه الآن: حفصٌ وحدها معتمدة (انظر
    * RiwayahPanel). ويبقى كما هو لأنّ أصولَ ورشٍ في محرّك الأحكام ساكنةٌ
@@ -812,6 +860,7 @@ export const useTahqiq = create<TahqiqStore>()((set, get) => ({
     const last = data?.meta.numberOfAyahs ?? 0;
     if (!last || selectedAyah >= last) return false;
     set({ selectedAyah: selectedAyah + 1, result: null, activeWord: -1, activeTab: 'recite', scope: 'ayah' });
+    savePosition({ surahId: selectedSurahId, ayah: selectedAyah + 1, scope: 'ayah' });
     return true;
   },
 }));

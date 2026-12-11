@@ -356,6 +356,40 @@ export function harakatNote(f: HarakatFlag): string {
   }
 }
 
+/**
+ * الصوابُ وما سُمع، بحرفٍ وحركة — لسطر «الصواب: بُ · سمعت: بَ» في النتيجة.
+ * لا يُعاد إلا حيث يُعرف الطرفان من العلامة نفسها؛ وأحكامُ الأداء (التفخيم
+ * والقلقلة واللين) لا تُختصر في حرفين فلا يُعاد لها شيء.
+ */
+export function harakatPair(f: HarakatFlag): { want: string; said: string } | undefined {
+  const L = f.letter ?? '';
+  if (!L) return undefined;
+  const long = (v: string | undefined) => LONG_OF[v ?? ''] ?? '';
+  switch (f.kind) {
+    case 'letter':
+    case 'letterFar': {
+      if (!f.heard) return undefined;
+      return { want: f.want || L, said: f.heard2 ? `${f.heard} أو ${f.heard2}` : f.heard };
+    }
+    case 'del':
+      return { want: L, said: '—' };
+    case 'shadda':
+      return { want: `${L}\u0651`, said: L };
+    case 'vowelIns':
+      return f.heard ? { want: `${L}\u0652`, said: `${L}${f.heard}` } : undefined;
+    case 'madd':
+      return f.want ? { want: `${L}${f.want}${long(f.want)}`, said: `${L}${f.want}` } : undefined;
+    case 'lengthen':
+      return f.want ? { want: `${L}${f.want}`, said: `${L}${f.want}${long(f.want)}` } : undefined;
+    case 'drop':
+      return f.want ? { want: `${L}${f.want}`, said: `${L}\u0652` } : undefined;
+    case 'vowel':
+      return f.want ? { want: `${L}${f.want}`, said: `${L}${f.heard ?? '\u0652'}` } : undefined;
+    default:
+      return undefined;
+  }
+}
+
 /** صورُ الحرف في الرسم: الحرفُ المنطوق قد يُكتب بأكثر من صورة */
 const WRITTEN_AS: Record<string, string> = {
   'ء': 'ءأإؤئٕٔ',

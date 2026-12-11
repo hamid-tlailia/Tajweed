@@ -422,21 +422,26 @@ html.screen-dark footer .font-quran {
   color: rgb(var(--c-gold-500));
 }
 
-/* ---------- scrollbars ---------- */
+/* ---------- scrollbars ----------
+   لا تظهر أشرطةُ التمرير في أيّ موضع (بطلب صاحب التطبيق)، والتمريرُ نفسُه باقٍ
+   باللمس والعجلة ولوحة المفاتيح. */
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
 *::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  display: none;
+  width: 0;
+  height: 0;
+  background: transparent;
 }
-*::-webkit-scrollbar-track {
-  background: var(--sb-track);
+
+/* صفحةُ النتيجة: أرضيّةٌ عاجيّةٌ دافئة في الوضع النهاريّ (كصفحة «أخطائي» في «تدبّر») */
+html:not(.theme-night)[data-screen='result'] {
+  --page-bg: #f8f6f0;
 }
-*::-webkit-scrollbar-thumb {
-  background: var(--sb-thumb);
-  border-radius: 8px;
-  border: 2px solid var(--sb-track);
-}
-*::-webkit-scrollbar-thumb:hover {
-  background: var(--sb-thumb-hover);
+html:not(.theme-night)[data-screen='result'] body {
+  background: #f8f6f0;
 }
 
 /* ---------- animations ---------- */

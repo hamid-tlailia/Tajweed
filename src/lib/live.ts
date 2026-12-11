@@ -61,8 +61,22 @@ export interface LiveWordEvent {
 /* ------------------------------------------------------------------ */
 /* معاملات كشف الإشارات                                                */
 /* ------------------------------------------------------------------ */
-/** عتبة ابتداء التلاوة (فوق أرضية الضجيج) */
-const START_THR = 0.012;
+/**
+ * أدنى عتبةٍ للصوت (مطلقة): نحو −53 dBFS. كانت العتبات مطلقةً عالية (٠٫٠١٢
+ * للابتداء و٠٫٠٠٧ للصوت)، فمن قرأ بصوتٍ عاديٍّ هادئ أو بَعُد عن الهاتف لم
+ * «تبدأ» المرافقةُ عنده ولم يتحرّك الحرفُ الجاري حتى يرفع صوته. العتبةُ الآن
+ * نسبيّة: فوق أرضيّة الضجيج المقيسة، ونسبةٌ يسيرةٌ من مستوى صوت القارئ نفسه
+ * (فمن قرأ بصوتٍ مرتفع بقيت عتبتُه كما كانت تقريبًا، ولم تُعدّ أنفاسُه صوتًا).
+ */
+const MIN_THR = 0.0022;
+/** أدنى عتبةٍ لابتداء التلاوة (مطلقة) — والنسبيّةُ أضعافُ الأرضيّة */
+const MIN_START_THR = 0.0035;
+/** عتبة الابتداء: أضعافُ أرضيّة الضجيج */
+const START_FLOOR_X = 3.5;
+/** عتبة الصوت: أضعافُ أرضيّة الضجيج */
+const VOICE_FLOOR_X = 2.1;
+/** وعتبةُ الصوت لا تنزل عن هذه النسبة من مستوى صوت القارئ (فلا تُعدّ الأنفاس صوتًا) */
+const VOICE_LEVEL_X = 0.05;
 /** أدنى زمنٍ يُعدّ كلمة مسموعة */
 const MIN_VOICED_MS = 70;
 /** صمتٌ يُولِّد إشارة حدّ (م.ث) — أقصر بكثير من مهلة الإصدار الأول */
@@ -101,6 +115,8 @@ const TAIL_MIN_MS = 90;
  * عدده قفز الضوءُ إلى آخر الآية والقارئُ في أوّلها. انظر displayIdx.
  */
 const ASR_LEAD_WORDS = 1;
+/** تأخّرُ سماع نموذج التلاوة عن الصوت (م.ث مصوَّتة) — نصفُ ثانية خطوةً و٠٫٢ مهلة */
+const FOLLOW_LAG_MS = 300;
 
 /* ------------------------------------------------------------------ */
 /* معاملات المطابقة (البرمجة الدينامية)                               */
@@ -270,7 +286,11 @@ export class LiveTajweedTracker {
    */
   private pendingDip: { v: number; depth: number } | null = null;
   private steadyMs = 0;
-  private floorEma = 0.0045;
+  private floorEma = 0.003;
+  /** مستوى صوت القارئ (متوسّطُ ما علا من الصوت) — للعتبة النسبيّة */
+  private voiceLevel = 0;
+  /** الزمنُ المصوَّت حين بلغ نموذجُ التلاوة الكلمةَ الجارية — منه يُقاس الحرفُ الجاري */
+  private followSinceV = 0;
   /** أُوقف التسجيل والقارئ ما يزال يُصوِّت (لم تُسمع بعد آخر صوتٍ سكتةٌ) */
   private cutAtStop = false;
 
@@ -381,14 +401,23 @@ export class LiveTajweedTracker {
     this.lastT = tMs;
     if (this.frozen) return; // لا تقدّم بعد التجميد (المقروء ليس الآية)
 
-    // أرضية ضجيج تكيّفية
-    const thr = Math.max(this.floorEma * 2.1, START_THR * 0.6, 0.007);
+    // أرضية ضجيج تكيّفية — نسبيّةٌ لا مطلقة (انظر MIN_THR)
+    const thr = Math.max(this.floorEma * VOICE_FLOOR_X, MIN_THR, this.voiceLevel * VOICE_LEVEL_X);
+    const startThr = Math.max(this.floorEma * START_FLOOR_X, MIN_START_THR, thr * 1.2);
     // عتبة الامتداد (hysteresis): الصوت الجاري يبقى صوتًا ما دام فوق نصف العتبة —
     // فذيلُ المدّ الممسوك يخفت تدريجًا (ولا سيّما عند الوقف آخر الآية، ومع كابت
     // الضجيج في الهواتف)، وكانت العتبة الواحدة تُسقط آخره فتبدو الكلمة الأخيرة
     // «أقصر» دائمًا. البدء وحده يحتاج العتبة الكاملة.
     const voiced = rms > thr || (this.silenceMs === 0 && this.lastVoiceT > 0 && rms > Math.max(this.floorEma * 1.4, thr * 0.45));
-    if (!voiced) this.floorEma = this.floorEma * 0.985 + Math.min(rms, this.floorEma) * 0.015 + 0.00002;
+    // الأرضيّة تتبع الهبوط سريعًا (فبين الكلمات يُرى ضجيجُ الغرفة) وتصعد ببطء:
+    // في الصمت نحو مستواه، وأثناء الصوت أبطأ بكثير — فإن علا ضجيجٌ ثابتٌ فوق
+    // العتبة (مروحة، شارع) لحقت به في ثانيتين ولم يُعدّ كلُّه صوتًا إلى الأبد.
+    if (rms < this.floorEma) this.floorEma = this.floorEma * 0.8 + rms * 0.2;
+    else if (!voiced) this.floorEma += (Math.min(rms, this.floorEma * 3) - this.floorEma) * 0.015;
+    else this.floorEma += (Math.min(rms, this.floorEma * 2) - this.floorEma) * 0.003;
+    this.floorEma = Math.max(this.floorEma, 0.00005);
+    // مستوى صوت القارئ: متوسّطٌ بطيء لما علا من الصوت بيّنًا
+    if (voiced && rms > thr * 2) this.voiceLevel += (rms - this.voiceLevel) * (1 - Math.exp(-dt / 1500));
 
     // غلافان: سريعٌ لكشف الانخفاض (زمنُه مستقلّ عن معدّل الإطارات)، وبطيءٌ للاستدامة
     const ka = 1 - Math.exp(-dt / TAU_ATTACK);
@@ -397,7 +426,7 @@ export class LiveTajweedTracker {
     this.envSlow += (rms - this.envSlow) * (1 - Math.exp(-dt / TAU_SLOW));
 
     if (voiced) {
-      if (!this.started && rms > START_THR) this.started = true;
+      if (!this.started && rms > startThr) this.started = true;
       this.lastVoiceT = tMs;
       this.voicedTotal += dt;
       this.silenceMs = 0;
@@ -794,7 +823,10 @@ export class LiveTajweedTracker {
    */
   noteFollow(listIdx: number): void {
     if (this.finished || this.frozen || !Number.isFinite(listIdx)) return;
-    this.followIdx = Math.max(this.followIdx, Math.min(this.tjs.length - 1, Math.floor(listIdx)));
+    const next = Math.max(this.followIdx, Math.min(this.tjs.length - 1, Math.floor(listIdx)));
+    // كلمةٌ جديدة: نموذجُ التلاوة يسمع متأخّرًا نحو ثلث ثانية عن الصوت، فيُرجَع بها قليلًا
+    if (next > this.followIdx) this.followSinceV = Math.max(this.followSinceV, this.voicedTotal - FOLLOW_LAG_MS);
+    this.followIdx = next;
   }
 
   /** تعذّرت المتابعةُ بالنموذج: يعود الضوءُ إلى المرافقة بالطاقة */
@@ -1350,7 +1382,9 @@ export class LiveTajweedTracker {
     const inWord = shown < n && shown >= P && this.started && !this.finished && !this.frozen;
     // زمن الكلمة المضاءة: من نهاية الكلمة التي قبلها (مُبتَّتةً أو متقدَّمًا عليها بحدٍّ حقيقي)
     const fromV =
-      shown === this.committed
+      this.followIdx >= 0 && shown === this.followIdx
+        ? this.followSinceV
+        : shown === this.committed
         ? this.lastCommitV
         : shown === this.committed + this.displayAhead
           ? this.displayEndV
@@ -1398,6 +1432,7 @@ export class LiveTajweedTracker {
       voicedMs: Math.round(this.voicedTotal),
       frozen: this.frozen,
       inPrefix,
+      voiceLevel: this.voiceLevel,
     };
   }
 
