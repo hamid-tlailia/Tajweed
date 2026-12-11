@@ -6,7 +6,7 @@ import { resultPulse, wordViolation } from '@/lib/haptics';
 import { HARAKA_MS, TAJWEED_SOURCES, TEMPO_META, timingTraceAt } from '@/lib/tajweed';
 import { PASS_SCORE } from '@/lib/types';
 import type { AlignmentResult, Tempo } from '@/lib/types';
-import { findingTally, wordFindings } from '@/lib/findings';
+import { CONFIDENCE_AR, findingTally, wordFindings } from '@/lib/findings';
 import { arabicDigits, ayahLabel } from '@/lib/corpus';
 import { TEXT_GATE_OK } from '@/lib/match';
 import { fmtSec, plainSurahName, waveThemeColors } from '@/lib/util';
@@ -391,10 +391,12 @@ export default function AlignmentConsole() {
         : nErr === 2
           ? 'وملاحظتان تستحقّان الإصلاح'
           : `و${arabicDigits(nErr)} ${nErr <= 10 ? 'ملاحظات' : 'ملاحظةً'} تستحقّ الإصلاح`;
+  const nPossible = errorFindings.filter((f) => f.confidence === 'possible').length;
+  const reviewPart = nPossible ? `، ${nPossible === nErr ? 'وكلُّها' : `منها ${arabicDigits(nPossible)}`} تحتاج مراجعة` : '';
   const summaryLine = result.abstained
     ? 'التسجيلُ لا يصلح للحكم — أعد التسجيل في مكانٍ أهدأ'
     : textOk
-      ? `${okPart}، ${errPart}`
+      ? `${okPart}، ${errPart}${nErr ? reviewPart : ''}`
       : textCheck === 'unverified'
         ? passTitle
         : textFailTitle.replace(/^لم تُجتز — /, '');
@@ -503,12 +505,20 @@ export default function AlignmentConsole() {
                 onClick={() => openError(f.index)}
                 className="card flex items-center gap-3 px-3.5 py-3 text-start text-slate-100"
               >
-                <span className="tone-err flex h-10 w-10 flex-none items-center justify-center rounded-xl font-bold">!</span>
+                <span
+                  className={`${f.confidence === 'confirmed' ? 'tone-err' : 'tone-amber'} flex h-10 w-10 flex-none items-center justify-center rounded-xl font-bold`}
+                  title={CONFIDENCE_AR[f.confidence]}
+                >
+                  {f.confidence === 'confirmed' ? '!' : '؟'}
+                </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="font-quran text-[20px] leading-[1.3]">{f.word}</span>
                   <span className="text-[12px] text-slate-500">
                     {f.primary.label}: {f.primary.what}
                   </span>
+                  {f.confidence === 'possible' ? (
+                    <span className="text-[11px] font-semibold text-warn-500">{CONFIDENCE_AR.possible}</span>
+                  ) : null}
                 </span>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden className="flex-none text-slate-500 ltr:-scale-x-100">
                   <path d="m15 6-6 6 6 6" />
@@ -1342,9 +1352,10 @@ function RuleFindings({ result }: { result: AlignmentResult }) {
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h4 className="text-[11.5px] font-semibold text-slate-100">أحكامُ التجويد المقيسة من صوتك</h4>
         <span className="text-[10px] text-slate-400">
-          <b className="text-danger-400">{tally.error}</b> مخالفةً ·{' '}
-          <b className="text-mint-300">{tally.correct}</b> موفّاةً ·{' '}
-          <b className="text-slate-300">{tally.insufficient}</b> امتنع عن الحكم
+          <b className="text-danger-400">{tally.confirmed}</b> خطأٌ مؤكَّد ·{' '}
+          <b className="text-warn-400">{tally.possible}</b> يحتاج مراجعة ·{' '}
+          <b className="text-mint-300">{tally.correct}</b> صحيح ·{' '}
+          <b className="text-slate-300">{tally.insufficient}</b> دليلُه غيرُ كافٍ
         </span>
       </div>
 
@@ -1374,6 +1385,9 @@ function RuleFindings({ result }: { result: AlignmentResult }) {
         </span>
         <span className="inline-flex items-center gap-1">
           <span className="rounded bg-gold-500/15 px-1 text-gold-500">تجريبيّ</span> يُقاس ولم يُقَس كشفُه بعد
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <span className="rounded bg-warn-500 px-1 text-sand">يحتاج مراجعة</span> خطأٌ محتمل لم يجزم به المحرّك
         </span>
         <span className="inline-flex items-center gap-1">
           <span className="rounded bg-ink-800 px-1 text-slate-400">بلا علامة</span> يُعرض تعليمًا ولا يُقاس

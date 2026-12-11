@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { SUPPORT_AR, SUPPORT_NOTE, type Finding, type WordFinding } from '@/lib/findings';
+import { CONFIDENCE_AR, SUPPORT_AR, SUPPORT_NOTE, type Finding, type WordFinding } from '@/lib/findings';
 import { LuAlert, LuCheck, LuChevronDown, LuInfo } from './icons';
 import { Badge } from './ui';
 
@@ -23,7 +23,21 @@ export default function WordFindingCard({
   children?: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
-  const tone = f.state === 'error' ? (f.primary.weight >= 70 ? 'danger' : 'warn') : f.state === 'correct' ? 'mint' : 'slate';
+  /**
+   * اللونُ من درجة الحكم لا من شدّة الخطأ وحدها: الأحمرُ للمؤكَّد وحده،
+   * والمحتملُ كهرمانيٌّ أبدًا — فلا يُقال للقارئ «أخطأتَ» بلونٍ جازمٍ
+   * فيما لم يجزم به المحرّك.
+   */
+  const tone =
+    f.confidence === 'confirmed'
+      ? f.primary.weight >= 70
+        ? 'danger'
+        : 'warn'
+      : f.confidence === 'possible'
+        ? 'warn'
+        : f.confidence === 'correct'
+          ? 'mint'
+          : 'slate';
   /**
    * السطحُ معتمٌ دائمًا (`bg-ink-900`) ولونُ الحالة في الحافّة والشارة —
    * لأنّ تظليلَ الشفافية يرِث لونَ ما تحته، والبطاقةُ تُعرض على خلفيّة
@@ -64,7 +78,7 @@ export default function WordFindingCard({
           }`}
         >
           {f.state === 'error' ? <LuAlert className="h-3.5 w-3.5" /> : f.state === 'correct' ? <LuCheck className="h-3.5 w-3.5" /> : <LuInfo className="h-3.5 w-3.5" />}
-          {f.state === 'error' ? 'مخالفة' : f.state === 'correct' ? 'موفًّى' : 'امتنع عن الحكم'}
+          {CONFIDENCE_AR[f.confidence]}
         </span>
       </div>
 
@@ -124,7 +138,19 @@ function FindingRow({ f, primary = false }: { f: Finding; primary?: boolean }) {
   return (
     <div className={primary ? 'mt-2.5' : ''}>
       <div className="flex flex-wrap items-center gap-1.5">
-        <Badge tone={f.state === 'error' ? (primary ? 'danger' : 'warn') : f.state === 'correct' ? 'mint' : 'slate'}>
+        <Badge
+          tone={
+            f.confidence === 'confirmed'
+              ? primary
+                ? 'danger'
+                : 'warn'
+              : f.confidence === 'possible'
+                ? 'warn'
+                : f.confidence === 'correct'
+                  ? 'mint'
+                  : 'slate'
+          }
+        >
           {f.label}
         </Badge>
         {f.support !== 'supported' ? (
