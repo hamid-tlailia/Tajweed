@@ -532,6 +532,8 @@ export interface AlignmentResult {
   createdAt: number;
   /** زمنُ الحكم بعد انتهاء التلاوة (م.ث) — يُعرض للقارئ */
   analysisMs?: number;
+  /** تسميعُ السورة وقد وقف القارئ بعد آياتٍ منها: آخرُ آيةٍ حُكم عليها (من الأولى إليها) */
+  readTo?: number | null;
   audioUrl: string | null;
   samples: Float32Array | null;
   tempo: Tempo;

@@ -2,12 +2,13 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { engineAlign, engineTranscribe } from '@/lib/engine';
-import { feedFollow, harakatRequestFor, harakatStatus, loadHarakat, startFollow, stopFollow } from '@/lib/harakat';
+import { feedFollow, followRequestFor, harakatStatus, loadHarakat, startFollow, stopFollow } from '@/lib/harakat';
 import { Recorder, decodeBlobTo16k, makeDemoSamples } from '@/lib/audio';
 import { browserSpeechAvailable, startBrowserSpeech } from '@/lib/browser-speech';
 import { arabicDigits, ayahLabel, classifyUtterance, loadCorpus, utteranceTokens } from '@/lib/corpus';
 import { LiveTajweedTracker } from '@/lib/live';
 import { liveTextStep } from '@/lib/live-check';
+import { FOLLOW_SHIFT_MARGIN, FOLLOW_WINDOW_WORDS, cropTarget, needsWindow, readToAyah, sliceFollowRequest, type FollowRequest } from '@/lib/follow-window';
 import { scoreTranscriptMatch } from '@/lib/match';
 import { BASMALA_WORDS, buildTarget, targetTextOf } from '@/lib/quran';
 import { TEMPO_META, TEMPO_SCALE, analyzeTargetWords, analyzeWords } from '@/lib/tajweed';
@@ -58,7 +59,9 @@ const FOLLOW_WIN_S = 3;
 const FOLLOW_HOLD_S = 0.2;
 const FOLLOW_MAX_S = 10;
 
-type LastInput = { samples: Float32Array; url: string | null; demo: boolean; browserTranscript?: string } | null;
+/** `readTo`: آخرُ آيةٍ بلغها القارئ في تسميع السورة — يُحكم على ما قرأه وحده */
+type AnalysisInput = { samples: Float32Array; url: string | null; demo: boolean; browserTranscript?: string; readTo?: number | null };
+type LastInput = AnalysisInput | null;
 
 /**
  * آخرُ تسجيلٍ قُيّم — في نطاق الوحدة لا في `ref`.
@@ -116,7 +119,15 @@ export default function RecorderPanel() {
     dead: boolean;
     /** بعد تعثّرٍ متكرّر: لا يُعاد السماعُ قبل هذا الزمن (ث) */
     retryAt: number;
+    /** طلبُ المقطع كلّه حين يُتابَع بالنوافذ (السور الطويلة)، وإلا null */
+    full: FollowRequest | null;
+    /** أوّلُ كلمات النافذة الجارية وآخرُها (بفهرس كلمات الهدف) */
+    base: number;
+    winEnd: number;
+    total: number;
   } | null>(null);
+  /** أبعدُ كلمةٍ من الهدف ثبت سماعُها (بالنموذج أو بالسماع اللحظي) — منها يُعرف أين وقف القارئ */
+  const reachedRef = useRef(-1);
   const livePushRef = useRef(0);
   /** هل حلقة المستوى اللحظية (١٠ م.ث) هي التي تُغذّي المتتبّع؟ */
   const levelLoopRef = useRef(false);
@@ -191,6 +202,7 @@ export default function RecorderPanel() {
     if (!target.words.length) return;
     const tjs = analyzeTargetWords(target.words, riwayah, tempo);
     livePushRef.current = 0;
+    reachedRef.current = -1;
     setLive(null);
     liveTextRef.current = { busy: false, lastVoiced: 0, lastEnd: 0, heard: [], strikes: 0, fails: 0, done: false, rebased: false };
     liveSessionRef.current = { text: targetTextOf(target), surahId: data.id, scope, ayah: selectedAyah };
@@ -224,13 +236,25 @@ export default function RecorderPanel() {
 
   /** تهيئةُ المتابعة بنموذج التلاوة: إن لم يجهز النموذج بقيت المرافقةُ بالطاقة وحدها */
   async function beginFollow(tracker: LiveTajweedTracker, target: ReturnType<typeof buildTarget>) {
-    const st = { tracker, ready: false, busy: false, fedTo: 0, optional: 0, sawBasmala: false, fails: 0, dead: false, retryAt: 0 };
+    const total = target.words.length;
+    const st = {
+      tracker, ready: false, busy: false, fedTo: 0, optional: 0, sawBasmala: false, fails: 0, dead: false, retryAt: 0,
+      full: null as FollowRequest | null, base: 0, winEnd: total, total,
+    };
     followRef.current = st;
     try {
       const ok = harakatStatus() === 'ready' || (await loadHarakat());
       if (!ok || followRef.current !== st) return;
-      const req = await harakatRequestFor(target, '');
-      if (!req || followRef.current !== st) return;
+      const whole = await followRequestFor(target);
+      if (!whole || followRef.current !== st) return;
+      let req: FollowRequest | null = whole;
+      // السورةُ الطويلة (البقرة ٦١١٧ كلمة) لا تسعها المتابعةُ مرّةً واحدة: تُتابَع بنافذةٍ تمضي مع القارئ
+      if (needsWindow(whole)) {
+        st.full = whole;
+        req = sliceFollowRequest(whole, 0, FOLLOW_WINDOW_WORDS);
+        st.winEnd = Math.min(total, FOLLOW_WINDOW_WORDS);
+      }
+      if (!req) return;
       if (!(await startFollow(req)) || followRef.current !== st || trackerRef.current !== tracker) return;
       st.optional = req.optional;
       st.ready = true;
@@ -283,10 +307,35 @@ export default function RecorderPanel() {
       } else {
         // ابتدأ بالآية نفسها: بسملةٌ افتُرضت قبلها تُحذف
         if (P && !st.sawBasmala && tracker.prefixWords) tracker.dropPrefix();
-        tracker.noteFollow(tracker.prefixWords + (w - P));
+        const t = st.base + (w - P);
+        if (t > reachedRef.current) reachedRef.current = t;
+        tracker.noteFollow(tracker.prefixWords + t);
+        // قارب القارئُ آخرَ النافذة: تُنقل لتبدأ من كلمته الجارية
+        if (st.full && st.winEnd < st.total && t >= st.winEnd - FOLLOW_SHIFT_MARGIN) void shiftFollow(st, t);
       }
       setLive(tracker.snapshot());
     });
+  }
+
+  /** نقلُ نافذة المتابعة إلى موضع القارئ: يُعاد بدءُ المتابعة من كلمته الجارية */
+  async function shiftFollow(st: NonNullable<typeof followRef.current>, from: number) {
+    if (!st.full || !st.ready) return;
+    const req = sliceFollowRequest(st.full, from, FOLLOW_WINDOW_WORDS);
+    if (!req) return;
+    st.ready = false;
+    const ok = await startFollow(req);
+    if (followRef.current !== st) return;
+    if (!ok) {
+      // تعذّر النقل: تبقى المرافقةُ بالطاقة لبقية الجلسة
+      st.dead = true;
+      st.tracker.unfollow();
+      return;
+    }
+    st.base = from;
+    st.winEnd = Math.min(st.total, from + FOLLOW_WINDOW_WORDS);
+    st.optional = 0;
+    st.fails = 0;
+    st.ready = true;
   }
 
   /**
@@ -325,7 +374,10 @@ export default function RecorderPanel() {
           corpus,
           isTarget: (s, a) => s === sess.surahId && (sess.scope === 'surah' || a === sess.ayah),
         });
-        if (step.upTo) tracker.noteHeard(step.upTo);
+        if (step.upTo) {
+          tracker.noteHeard(step.upTo);
+          if (step.upTo - 1 > reachedRef.current) reachedRef.current = step.upTo - 1;
+        }
         // ابتدأ القارئ بالبسملة وليست من الآية: تُقدَّم على كلمات المرافقة وتُعاد المطابقة
         if (step.basmalaPrefix && !st.rebased && !tracker.following) {
           st.rebased = true;
@@ -349,13 +401,15 @@ export default function RecorderPanel() {
   }
 
   /** التحليل الكامل (بالسماع الذكي إن كان مُجهَّزًا) — يحجز الواجهة حتى ينتهي */
-  async function runAnalysis(input: { samples: Float32Array; url: string | null; demo: boolean; browserTranscript?: string }) {
+  async function runAnalysis(input: AnalysisInput) {
     if (!data || busyRef.current) return;
     busyRef.current = true;
     const session = ++sessionRef.current;
     lastInputRef.current = input;
     setHasLastInput(true);
-    const target = buildTarget(data, scope, selectedAyah);
+    // تسميعُ السورة وقد وقف القارئ بعد آياتٍ منها: يُحكم على ما قرأه وحده
+    const readTo = scope === 'surah' ? input.readTo ?? null : null;
+    const target = cropTarget(buildTarget(data, scope, selectedAyah), readTo);
     setProcessing(true, input.demo ? 'محاكاة تلاوة للتجربة…' : 'تهيئة الصوت…');
     const { reciter } = referenceOf();
     const t0 = performance.now();
@@ -381,7 +435,10 @@ export default function RecorderPanel() {
           ayahText:
             scope === 'ayah'
               ? (data.ayahs.find((a) => a.numberInSurah === selectedAyah)?.text ?? '')
-              : data.ayahs.map((a) => a.text).join(' '),
+              : data.ayahs
+                  .filter((a) => readTo == null || a.numberInSurah <= readTo)
+                  .map((a) => a.text)
+                  .join(' '),
           reference: { id: reciter.id, name: reciter.name, pace: reciter.pace },
         },
         {
@@ -389,7 +446,7 @@ export default function RecorderPanel() {
           model: modelHook,
         },
       );
-      if (sessionRef.current === session) setResult({ ...res, analysisMs: Math.round(performance.now() - t0) });
+      if (sessionRef.current === session) setResult({ ...res, analysisMs: Math.round(performance.now() - t0), readTo });
     } catch (e: any) {
       console.error('[TAHQIQQ] analysis failed:', e);
       useTahqiq.setState({ modelMessage: e?.message ?? 'حدث خطأ غير متوقع أثناء التحليل' });
@@ -409,7 +466,7 @@ export default function RecorderPanel() {
    * استبدالٍ لاحق) مع التنبيه إلى أنها غير معتمدةٍ حتى يُجهَّز السماع.
    * والمراجعة اليدوية متاحةٌ دائمًا بزرّ «إعادة تقييم آخر تسجيل».
    */
-  async function evaluate(input: { samples: Float32Array; url: string | null; demo: boolean; browserTranscript?: string }) {
+  async function evaluate(input: AnalysisInput) {
     if (!data || busyRef.current) return;
     const { modelStatus } = useTahqiq.getState();
     const fullOnce = !instantEval || input.demo || modelStatus === 'ready' || modelStatus === 'loading';
@@ -422,7 +479,8 @@ export default function RecorderPanel() {
     const session = ++sessionRef.current;
     lastInputRef.current = input;
     setHasLastInput(true);
-    const target = buildTarget(data, scope, selectedAyah);
+    const readTo = scope === 'surah' ? input.readTo ?? null : null;
+    const target = cropTarget(buildTarget(data, scope, selectedAyah), readTo);
     setProcessing(true, 'قياس لحظي للأزمنة…');
     let quick = null;
     const t0 = performance.now();
@@ -439,7 +497,7 @@ export default function RecorderPanel() {
     busyRef.current = false;
     if (sessionRef.current === session) setProcessing(false, '');
     if (!quick || sessionRef.current !== session) return;
-    setResult({ ...quick, analysisMs: Math.round(performance.now() - t0) }); // نتيجةٌ واحدة — لا يُستبدل بها شيء بعدها
+    setResult({ ...quick, analysisMs: Math.round(performance.now() - t0), readTo }); // نتيجةٌ واحدة — لا يُستبدل بها شيء بعدها
   }
 
   async function onToggleRecord() {
@@ -490,7 +548,10 @@ export default function RecorderPanel() {
             if (hit) hits++;
             if (hit && hits >= 0.6 * (j + 1)) upTo = j + 1;
           });
-          if (upTo) tracker.noteHeard(upTo);
+          if (upTo) {
+            tracker.noteHeard(upTo);
+            if (upTo - 1 > reachedRef.current) reachedRef.current = upTo - 1;
+          }
           // ابتدأ بالبسملة (والمتابعةُ بالنموذج لم تقم): تُقدَّم على كلمات المرافقة
           if (sc.basmalaPrefix && !tracker.following && !liveTextRef.current.rebased) {
             liveTextRef.current.rebased = true;
@@ -546,6 +607,8 @@ export default function RecorderPanel() {
       stoppingRef.current = true;
       setStopping(true);
       setRecording(false, null);
+      // تنتقل الواجهةُ فورًا إلى «جارٍ التحليل»: لا ينتظر القارئ ختمَ التسجيل على شاشةٍ متوقّفة
+      setProcessing(true, 'يُختم التسجيل…');
       await new Promise((res) => setTimeout(res, STOP_FLUSH_MS));
       stoppingRef.current = false;
       setStopping(false);
@@ -557,19 +620,24 @@ export default function RecorderPanel() {
       levelLoopRef.current = false;
       followRef.current = null;
       stopFollow();
+      // أين وقف القارئ في تسميع السورة: يُحكم على ما قرأه وحده
+      const readTo = liveTarget && scope === 'surah' ? readToAyah(liveTarget, reachedRef.current) : null;
       trackerRef.current?.finish();
       const snap = trackerRef.current?.snapshot() ?? null;
       if (snap) setLive(snap);
       trackerRef.current = null;
       const blob = await r.stop();
       recRef.current = null;
-      if (!blob || blob.size === 0) return;
+      if (!blob || blob.size === 0) {
+        setProcessing(false, '');
+        return;
+      }
       try {
         setProcessing(true, 'قراءة التسجيل…');
         const samples = await decodeBlobTo16k(blob);
         const url = URL.createObjectURL(blob);
-        setProcessing(false, '');
-        void evaluate({ samples, url, demo: false, browserTranscript });
+        // لا تُطفأ «جارٍ التحليل» قبل أن يبدأ التحليل: كانت تومض بالنتيجة السابقة
+        void evaluate({ samples, url, demo: false, browserTranscript, readTo });
       } catch {
         setProcessing(false, '');
         setRecording(false, 'تعذّرت قراءة التسجيل');
@@ -667,7 +735,10 @@ export default function RecorderPanel() {
     'inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[12px] font-semibold text-[#8FB3A8] transition hover:text-[#F1F7F4] disabled:opacity-40';
 
   return (
-    <div className="flex min-h-[100dvh] flex-col gap-[18px] bg-[#062E25] px-5 pb-9 pt-[52px] text-[#F1F7F4]">
+    <div
+      className="flex min-h-[100dvh] flex-col gap-[18px] bg-[#062E25] px-5 pt-[52px] text-[#F1F7F4]"
+      style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 300px)' }}
+    >
       {/* الترويسة: إغلاق، والسورة والآية، وحالة التسجيل */}
       <div className="flex items-center gap-3">
         <button
@@ -739,8 +810,19 @@ export default function RecorderPanel() {
         )}
       </div>
 
+      {/*
+        * لوحةُ التحكّم عائمةٌ في أسفل الشاشة: الموجةُ والأزرار والتلميح تبقى
+        * ظاهرةً مهما طال النصّ وتمرّر — فلا يخرج زرُّ التسميع من الشاشة أثناء القراءة.
+        */}
+      <div
+        className="fixed inset-x-0 bottom-0 z-30 flex flex-col gap-3 px-5 pt-8"
+        style={{
+          paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 18px)',
+          background: 'linear-gradient(to top, #062E25 78%, rgba(6, 46, 37, 0))',
+        }}
+      >
       {/* موجةُ صوتك من الميكروفون */}
-      <div className="flex h-14 items-center justify-center gap-1" aria-hidden="true">
+      <div className="flex h-12 items-center justify-center gap-1" aria-hidden="true">
         {Array.from({ length: BAR_COUNT }, (_, i) => (
           <span
             key={i}
@@ -844,6 +926,7 @@ export default function RecorderPanel() {
           </button>
         </div>
       ) : null}
+      </div>
     </div>
   );
 }

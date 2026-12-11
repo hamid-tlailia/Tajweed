@@ -39,7 +39,8 @@
     "make:synthetic": "tsx scripts/make-synthetic-errors.ts",
     "build:emphasis-fixture": "tsx scripts/build-emphasis-fixture.ts",
     "build:rule-fixture": "tsx scripts/build-rule-fixture.ts",
-    "lessons": "tsx scripts/build-lessons.mjs"
+    "lessons": "tsx scripts/build-lessons.mjs",
+    "test:follow-window": "tsx scripts/test-follow-window.ts"
   },
   "dependencies": {
     "@huggingface/transformers": "^3.0.0",
