@@ -578,6 +578,22 @@ export function raaExpectOf(word: string): { expect: 'tafkheem' | 'tarqeeq' | 'b
   return { expect, raaCount };
 }
 
+/**
+ * حكمُ الراء **عند الوقف** على كلمةٍ آخرُها راء: تُسكَّن الراءُ فيُحكم بما قبلها
+ * (﴿قُدِرَ﴾ مرقَّقةٌ بكسرة الدال، ﴿ٱلۡقَدۡرِ﴾ مفخَّمةٌ بفتحة القاف، ﴿شَرِّ﴾
+ * مفخَّمةٌ بفتحة الشين). ويُرجع `null` إن لم تكن الراءُ آخرَ حروف الكلمة أو
+ * كانت منوَّنةً بالفتح (فالوقفُ عليها بالألف، فهي مفتوحةٌ مفخَّمة لا موقوفٌ عليها).
+ */
+export function raaWaqfExpectOf(word: string): { expect: 'tafkheem' | 'tarqeeq' | 'both'; raaCount: number } | null {
+  if (!word) return null;
+  const w = word.replace(/[\u06D6-\u06ED]/g, '');
+  const m = w.match(/\u0631([\u064B-\u0652\u06E1\u08F0-\u08F2]*)$/);
+  if (!m) return null;
+  if (/[\u064B\u08F0]/.test(m[1])) return null;
+  const shadda = m[1].includes('\u0651') ? '\u0651' : '';
+  return raaExpectOf(w.slice(0, w.length - m[1].length) + shadda + '\u0652');
+}
+
 /* ------------------------------------------------------------------ */
 /* التحليل الرئيس                                                      */
 /* ------------------------------------------------------------------ */

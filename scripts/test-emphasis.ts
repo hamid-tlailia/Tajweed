@@ -9,8 +9,8 @@
 
 import fs from 'node:fs';
 import { formantsAt } from '../src/lib/dsp';
-import { EMPH_TARQEEQ_ERR, findRaaSites } from '../src/lib/emphasis';
-import { raaExpectOf } from '../src/lib/tajweed';
+import { EMPH_HEAVY_ERR, EMPH_TARQEEQ_ERR, findRaaSites, judgeHeavy, type EmphasisSite } from '../src/lib/emphasis';
+import { raaExpectOf, raaWaqfExpectOf } from '../src/lib/tajweed';
 
 let fails = 0;
 function check(name: string, cond: boolean, extra = '') {
@@ -136,6 +136,82 @@ console.log('\n════════ ٤) المواضعُ المقيسة ال
     `     متعمَّدةُ الترقيق: ${dropped.map((s) => `${s.word} ${s.ratio.toFixed(2)} (${s.atEnd ? 'عند وقف' : 'وصل'} · ${s.verdict})`).join(' · ')}`,
   );
   console.log('     واستدعاءُ الكاشف لم يُقَس بعد: ليس في المواضع المصنَّفة ترقيقٌ متعمَّدٌ لراءٍ متحرّكةٍ في الوصل.');
+}
+
+
+console.log('\n════════ ٥) حكمُ الراء الأخيرة وقفًا ووصلًا ════════');
+{
+  // [الكلمة، حكمُها وصلًا، حكمُها وقفًا] على رواية حفص
+  const W: [string, string | null, string | null][] = [
+    ['شَرِّ', 'tarqeeq', 'tafkheem'],             // وصلًا مكسورة، ووقفًا ساكنةٌ بعد فتح
+    ['ٱلۡفَجۡرِ', 'tarqeeq', 'tafkheem'],        // ساكنٌ قبلها فتحٌ
+    ['خُسۡرٍ', 'tarqeeq', 'tafkheem'],
+    ['قُدِرَ', 'tafkheem', 'tarqeeq'],            // مفتوحةٌ وصلًا، ووقفًا بعد كسرٍ
+    ['مُّنۡهَمِرࣲ', 'tarqeeq', 'tarqeeq'],
+    ['فَطَهِّرۡ', 'tarqeeq', 'tarqeeq'],
+    ['ٱلۡمُدَّثِّرُ', 'tafkheem', 'tarqeeq'],
+    ['نَصِیرࣰا', null, null],                        // تنوينُ فتحٍ: يُوقف بالألف فليست آخرَ الكلمة
+  ];
+  for (const [w, wasl, waqf] of W) {
+    const a = raaExpectOf(w)?.expect ?? null;
+    const b = raaWaqfExpectOf(w)?.expect ?? null;
+    check(`«${w}» وصلًا ${wasl ?? '—'} · وقفًا ${waqf ?? '—'}`, (wasl === null || a === wasl) && b === waqf, `قِيس ${a ?? '—'} · ${b ?? '—'}`);
+  }
+  // «شَرِّ» في الرسم الصوتيّ «شَررِ»: المشدَّدةُ راءان، وقبلها فتحةٌ على الشين، وهي آخرُ الكلمة
+  const sites = findRaaSites('شَررِمِن', [[0, 5], [5, 8]], 0, (wi) => (wi === 0 ? raaExpectOf('شَرِّ') : null), (wi) =>
+    wi === 0 ? raaWaqfExpectOf('شَرِّ') : null,
+  );
+  const s0 = sites[0];
+  check('الموضعُ آخرُ الكلمة وقبله فتحةٌ على الشين', !!s0?.final && s0.prevVowel === '\u064E' && s0.prevCons === 'ش', JSON.stringify(s0));
+  check('وحكمُه وقفًا التفخيم', s0?.waqfExpect === 'tafkheem');
+  check('والمشدَّدةُ تُعدّ راءً واحدة', sites.length === 1 && s0?.pos === 2 && s0.expect === 'tarqeeq');
+}
+
+console.log('\n════════ ٦) متى يُتّهم بتفخيم المرقَّقة ════════');
+{
+  const base: EmphasisSite = { wordIndex: 0, pos: 2, segPos: 3, haraka: '\u0650', sakin: false, expect: 'tarqeeq', prevVowel: '\u064E', prevCons: 'ش', final: true, waqfExpect: 'tafkheem' };
+  check('وصلًا بعد فتحةٍ منخفضة: يُتّهم', judgeHeavy(base, 'tarqeeq', 0.62));
+  check('والقياسُ فوق الحدّ: لا يُتّهم', !judgeHeavy(base, 'tarqeeq', EMPH_HEAVY_ERR + 0.01));
+  check('وقفًا وحكمُها التفخيم: لا يُتّهم', !judgeHeavy(base, 'tafkheem', 0.5));
+  check('بعد كسرةٍ: لا يُتّهم (التوزيعان متداخلان)', !judgeHeavy({ ...base, prevVowel: '\u0650' }, 'tarqeeq', 0.4));
+  check('بعد حرف استعلاء: لا يُتّهم', !judgeHeavy({ ...base, prevCons: 'ق' }, 'tarqeeq', 0.4));
+  check('بعد راءٍ: لا يُتّهم', !judgeHeavy({ ...base, prevCons: 'ر' }, 'tarqeeq', 0.4));
+  check('بلا حركةٍ قبلها (بعد ياءٍ ساكنة): لا يُتّهم', !judgeHeavy({ ...base, prevVowel: undefined, prevCons: undefined }, 'tarqeeq', 0.4));
+}
+
+
+console.log('\n════════ ٧) التحقّق المقيس: متقنون وتلاواتٌ صحيحةٌ وخاطئةٌ ومشوَّهة ════════');
+{
+  type R = { src: string; word: string; expect: string; expectHere: 'tarqeeq' | 'tafkheem'; atEnd: boolean; final: boolean; ratio: number; truth: 'correct' | 'heavy-deliberate' | 'other' };
+  const fx = JSON.parse(fs.readFileSync('scripts/fixtures/raa-heavy-sites.json', 'utf8')) as { sites: R[] };
+  // المواضعُ في المقياس كلُّها بعد فتحةٍ ولا استعلاءَ ولا راءَ قبلها
+  const site: EmphasisSite = { wordIndex: 0, pos: 2, segPos: 1, haraka: '\u064E', sakin: true, expect: 'tarqeeq', prevVowel: '\u064E', prevCons: 'ب' };
+  const accused = (r: R) => judgeHeavy(site, r.expectHere, r.ratio);
+  const of = (pre: string, truth: R['truth'], here?: R['expectHere']) =>
+    fx.sites.filter((r) => r.src.startsWith(pre + ':') && r.truth === truth && (!here || r.expectHere === here));
+
+  const exL = of('expert', 'correct', 'tarqeeq');
+  const exBad = exL.filter(accused);
+  check('١٤ متقنًا: لا اتّهامَ لراءٍ مرقَّقةٍ صحيحة', exL.length >= 200 && exBad.length === 0, `${exBad.length}/${exL.length} · أدنى نسبة ${Math.min(...exL.map((r) => r.ratio)).toFixed(2)} والحدّ ${EMPH_HEAVY_ERR}`);
+
+  const exH = of('expert', 'correct', 'tafkheem');
+  const seen = exH.filter((r) => r.ratio < EMPH_HEAVY_ERR).length;
+  check('والراءُ المفخَّمةُ حقًّا عندهم تقع تحت الحدّ في أغلبها (حساسيةُ القياس للمخرج)', seen / exH.length >= 0.7, `${seen}/${exH.length} (${Math.round((100 * seen) / exH.length)}٪)`);
+
+  const waqf = exH.filter((r) => r.atEnd && r.final && r.expect === 'tarqeeq');
+  const wouldWasl = waqf.filter((r) => r.ratio < EMPH_HEAVY_ERR).length;
+  check('والوقفُ على مثل «البشرِ» و«القمرِ» يُحكم بالتفخيم فلا يُتّهم', waqf.length >= 30 && waqf.filter(accused).length === 0, `${waqf.length} موضعًا · كان حكمُ الوصل سيظلم ${wouldWasl} منها`);
+
+  const owL = of('owner', 'correct', 'tarqeeq');
+  const owH = of('owner', 'heavy-deliberate');
+  check('تلاواتُ صاحب التطبيق الصحيحة: لا اتّهام', owL.length >= 10 && owL.filter(accused).length === 0, `${owL.filter(accused).length}/${owL.length}`);
+  check('و«شَرِّ» التي فخّمها عمدًا: تُكشف كلُّها', owH.length === 4 && owH.every(accused), `${owH.filter(accused).length}/${owH.length} · ${owH.map((r) => r.ratio.toFixed(2)).join(' ')}`);
+
+  const dgL = of('owner-degraded', 'correct');
+  const dgH = of('owner-degraded', 'heavy-deliberate');
+  const dgBad = dgL.filter((r) => r.expectHere === 'tarqeeq' && accused(r));
+  check('النسخُ المشوَّهة (ضجيجٌ، هاتف، خفوت، صدى، طبقةٌ ±٦٪): لا اتّهام للصحيح', dgBad.length === 0, `${dgBad.length}/${dgL.filter((r) => r.expectHere === 'tarqeeq').length}`);
+  check('والخطأُ يُكشف حيث قِيس', dgH.length >= 10 && dgH.filter(accused).length / dgH.length >= 0.9, `${dgH.filter(accused).length}/${dgH.length}`);
 }
 
 console.log(fails ? `\nFAILED: ${fails}` : '\nALL PASS');

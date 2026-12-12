@@ -835,6 +835,24 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
     for (const e of emphasis) {
       if (e.verdict === 'unknown') continue;
       const word = ayahWords[e.wordIndex]?.word ?? '';
+      if (e.verdict === 'heavy') {
+        // نموذجُ التلاوة سمع في الكلمة نفسها خطأَ تفخيمٍ؟ فلا يُعرض الخطأُ مرّتين
+        if ((lahnByWord.get(e.wordIndex) ?? []).some((l) => l.rule === 'emphasis')) continue;
+        const r = e.approachRatio ?? 0;
+        ruleChecks.push({
+          index: e.wordIndex,
+          word,
+          rule: 'emphasis',
+          label: 'راءٌ مرقَّقة',
+          verdict: 'long',
+          state: ruleState('long'),
+          measured: e.approach ?? 0,
+          expected: Math.round((e.approach ?? 0) / (r || 1)),
+          confidence: Math.round(r * 100) / 100,
+          note: `فخَّمتَ الراءَ في «${word}» وحكمُها الترقيق${e.atEnd && e.final ? ' (ولو وقفتَ عليها)' : ''}: التفخيمُ يجرّ الفتحةَ قبلها إلى الخلف فتنخفض صيغتُها الثانية — ${e.approach} هرتز ومسطرةُ الفتحة في تلاوتك ${Math.round((e.approach ?? 0) / (r || 1))} هرتز (${Math.round(r * 100)}٪)، والراءُ المرقَّقة عند القرّاء المتقنين لا تنزل تحت ٩٣٪.`,
+        });
+        continue;
+      }
       const pct = Math.round(e.ratio * 100);
       ruleChecks.push({
         index: e.wordIndex,

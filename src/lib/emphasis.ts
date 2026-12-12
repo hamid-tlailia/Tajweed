@@ -41,6 +41,8 @@ import type { CharAlignment } from './char-align';
 
 /** الحركاتُ القصيرة في الرسم الصوتيّ */
 const SHORT_VOWELS = new Set(['َ', 'ُ', 'ِ']);
+/** ما قد يلي الراءَ الأخيرةَ في الكلمة دون أن يكون حرفًا */
+const MARKS_AFTER = new Set(['َ', 'ُ', 'ِ', 'ّ', 'ْ', 'ۡ', 'ً', 'ٌ', 'ٍ', '\u08F0', '\u08F1', '\u08F2']);
 /**
  * الحركاتُ التي يُقاس عليها: الفتحةُ والكسرة.
  *
@@ -150,8 +152,16 @@ export interface EmphasisSite {
   haraka: string;
   /** أساكنةٌ الراء؟ (وهي وحدها التي تُقاس اليوم) */
   sakin: boolean;
-  /** حكمُ الرسم: تفخيمٌ أو ترقيقٌ أو يجوز الوجهان */
+  /** حكمُ الرسم: تفخيمٌ أو ترقيقٌ أو يجوز الوجهان (في الوصل) */
   expect: EmphasisExpect;
+  /** حكمُها عند الوقف إن كانت آخرَ حروف الكلمة (`raaWaqfExpectOf`)، وإلّا فلا وقفَ عليها */
+  waqfExpect?: EmphasisExpect;
+  /** أهي آخرُ حروف الكلمة (لا يليها إلا حركةٌ أو شدّةٌ أو سكون)؟ */
+  final?: boolean;
+  /** الحركةُ القصيرةُ التي تسبق الراءَ مباشرةً، إن كانت */
+  prevVowel?: string;
+  /** الحرفُ الذي عليه تلك الحركة */
+  prevCons?: string;
 }
 
 export interface EmphasisMeasure extends EmphasisSite {
@@ -162,11 +172,18 @@ export interface EmphasisMeasure extends EmphasisSite {
   ratio: number;
   /** أعند وقفٍ هذه الراء؟ (آخرُ الكلام أو بعدها سكتةٌ نصفُ ثانيةٍ فأكثر) */
   atEnd: boolean;
+  /** الصيغةُ الثانية في آخر الحركة السابقة قبيلَ الراء (−٨٠ إلى −٢٠ م.ث) */
+  approach?: number;
+  /** نسبتُها إلى مسطرة تلك الحركة */
+  approachRatio?: number;
+  /** الحكمُ في الصيغة التي قُرئت بها (وقفًا أو وصلًا) */
+  expectHere?: EmphasisExpect;
   /**
-   * `ok` تأكيدُ تفخيمٍ ظاهر · `long` ترقيقُ راءٍ مفخَّمة · `unknown` امتناع.
-   * ولا اتّهامَ إلا في الراء المتحرّكة المفتوحة في الوصل.
+   * `ok` تأكيدُ تفخيمٍ ظاهر · `long` ترقيقُ راءٍ مفخَّمة · `heavy` تفخيمُ راءٍ
+   * مرقَّقة · `unknown` امتناع. ولا يُتّهم بالترقيق إلا في الراء المتحرّكة
+   * المفتوحة في الوصل، ولا بالتفخيم إلا في موضعٍ قِيس انفصالُه (`judgeHeavy`).
    */
-  verdict: 'ok' | 'long' | 'unknown';
+  verdict: 'ok' | 'long' | 'heavy' | 'unknown';
 }
 
 /**
@@ -231,6 +248,8 @@ export function findRaaSites(
   words: [number, number][],
   optional: number,
   raaOf: (wordIndex: number) => { expect: EmphasisExpect; raaCount: number } | null,
+  /** حكمُ الراء عند الوقف على الكلمة (`raaWaqfExpectOf`) */
+  waqfOf?: (wordIndex: number) => { expect: EmphasisExpect; raaCount: number } | null,
 ): EmphasisSite[] {
   const syms = [...script];
   const out: EmphasisSite[] = [];
@@ -239,12 +258,28 @@ export function findRaaSites(
     if (wordIndex < 0 || a < 0) return;
     const info = raaOf(wordIndex);
     if (!info) return;
-    const inScript = [];
-    for (let p = a; p < b; p++) if (syms[p] === 'ر') inScript.push(p);
+    /**
+     * الراءُ المشدَّدة يكتبها الرسمُ الصوتيُّ راءين («شَررِ»)، فتُعدّ الراءاتُ
+     * المتتاليةُ راءً واحدة كما في الرسم. وكانت تُسقَط قبلُ لاختلاف العدد،
+     * فلم تُقَس ﴿شَرِّ﴾ قطّ.
+     */
+    const inScript: number[] = [];
+    let runEnd = -1;
+    for (let p = a; p < b; p++) {
+      if (syms[p] !== 'ر') continue;
+      if (p - 1 >= a && syms[p - 1] === 'ر') { runEnd = p; continue; }
+      inScript.push(p);
+      runEnd = p;
+    }
     // الرسمان يجب أن يتّفقا في عدد الراءات، وإلّا فقد أُدغمت واحدةٌ فيُمتنع
     if (!inScript.length || inScript.length !== info.raaCount) return;
     const pos = inScript[0]; // `raRule` يحكم على أوّل راءٍ في الكلمة
     const next = syms[pos + 1];
+    // ما بعد الراء إلى آخر الكلمة علاماتٌ فقط؟ فهي آخرُ حروفها
+    const final = inScript.length === 1 && syms.slice(runEnd + 1, b).every((c) => MARKS_AFTER.has(c));
+    const before = syms[pos - 1] ?? '';
+    const prevVowel = pos - 1 >= a && SHORT_VOWELS.has(before) ? before : undefined;
+    const prevCons = prevVowel ? syms[pos - 2] : undefined;
     const sakin = !(next != null && SHORT_VOWELS.has(next));
     const segPos = sakin ? pos - 1 : pos + 1;
     const haraka = syms[segPos] ?? '';
@@ -268,9 +303,70 @@ export function findRaaSites(
       : syms[pos + 1] === '\u0650'
         ? 'tarqeeq'
         : 'tafkheem';
-    out.push({ wordIndex, pos, segPos, haraka, sakin, expect });
+    const wq = final && waqfOf ? waqfOf(wordIndex) : null;
+    out.push({ wordIndex, pos, segPos, haraka, sakin, expect, final, prevVowel, prevCons, ...(wq ? { waqfExpect: wq.expect } : {}) });
   });
   return out;
+}
+
+/**
+ * حدُّ تفخيم الراء المرقَّقة، على **آخر الحركة التي قبلها** (من ٨٠ إلى ٢٠
+ * م.ث قبل الراء) مقسومًا على مسطرة تلك الحركة عند القارئ نفسه. فالراء
+ * المفخَّمة تجرّ ما قبلها إلى الخلف فتنخفض صيغتُه الثانية، وهذا أثرُ
+ * المخرج لا طبقةُ الصوت ولا جودةُ التسجيل، لأنّ القسمة على حركات القارئ
+ * نفسِه في التسجيل نفسِه تُسقطهما.
+ *
+ * القياس (١٢ ديسمبر، بمسار المحرّك نفسه) بعد فتحةٍ وحدها، ولا استعلاءَ ولا راءَ قبلها
+ * (الأرقامُ في scripts/fixtures/raa-heavy-sites.json، ويتحقّق منها test-emphasis):
+ * - مرقَّقة عند ١٤ قارئًا متقنًا (١٣٨٥ تلاوة آية، ٢٠٧ مواضع): أدناها ٠٫٩٣.
+ * - مفخَّمة عندهم (٥٢٥ موضعًا): ٧٨٪ منها تحت الحدّ، فهذا مدى حساسيته للمخرج.
+ * - ومنها ٥٨ وقفًا على مثل «البشرِ» و«القمرِ»: مكسورةٌ وصلًا مفخَّمةٌ وقفًا،
+ *   وكان حكمُ الوصل سيتّهم ٣٨ منها، فيُحكم عند الوقف بحكمه (`raaWaqfExpectOf`).
+ * - «شَرِّ» التي فخّمها صاحبُ التطبيق عمدًا في الفلق: ٠٫٥٩–٠٫٦٦ (٤ مواضع)،
+ *   والصحيحةُ منه ١٫٠١–١٫٨٠ (٢٦ موضعًا).
+ * - على ٨ تشويهات لتسجيلاته (ضجيج، هاتف، خفض الصوت، صدى، رفع الطبقة
+ *   وخفضها ٦٪): الصحيحة لا تنزل تحت ٠٫٩٢، والخطأ قد يفوت مع ضجيجٍ قويٍّ أو صدى.
+ * والكسرةُ قبل الراء **لا تُحكم**: المرقَّقة بعدها (٠٫٥٩–١٫٠٧) تتداخل مع
+ * المفخَّمة (٠٫٤٥–١٫١٩)، فالاتّهام فيها ظلمٌ للصحيح.
+ */
+export const EMPH_HEAVY_ERR = 0.84;
+/** ما يُعدّ قياسًا سليمًا لآخر الحركة */
+const APPROACH_RANGE: [number, number] = [700, 3000];
+
+/** الصيغةُ الثانية لآخر الحركة قبل الراء، ونسبتُها إلى مسطرة تلك الحركة */
+export function approachOf(
+  align: CharAlignment,
+  s: EmphasisSite,
+  samples: Float32Array,
+  sampleRate: number,
+  rulers: Record<string, number>,
+): { f2: number; ratio: number } | null {
+  if (!s.prevVowel) return null;
+  const ruler = rulers[s.prevVowel];
+  if (!ruler) return null;
+  const raa = align.spans.find((x) => x.pos === s.pos);
+  const vow = align.spans.find((x) => x.pos === s.pos - 1);
+  if (!raa || !vow || raa.prob < EMPH_MIN_PROB) return null;
+  const got: number[] = [];
+  for (let ms = raa.startMs - 80; ms <= raa.startMs - 20; ms += 10) {
+    const { f2 } = formantsAt(samples, ms, sampleRate);
+    if (f2 >= APPROACH_RANGE[0] && f2 <= APPROACH_RANGE[1]) got.push(f2);
+  }
+  if (got.length < 4) return null;
+  got.sort((a, b) => a - b);
+  const f2 = got[Math.floor(got.length / 2)];
+  return { f2: Math.round(f2), ratio: f2 / ruler };
+}
+
+/**
+ * أفُخِّمت راءٌ حكمُها الترقيقُ في الصيغة التي قُرئت بها؟ لا يُحكم إلا حيث
+ * انفصل التوزيعان: فتحةٌ قبل الراء مباشرةً، وليس قبلها حرفُ استعلاءٍ ولا راء.
+ */
+export function judgeHeavy(s: EmphasisSite, expectHere: EmphasisExpect, approachRatio: number): boolean {
+  if (expectHere !== 'tarqeeq') return false;
+  if (s.prevVowel !== '\u064E') return false;
+  if (!s.prevCons || ISTI_LA.has(s.prevCons) || s.prevCons === 'ر') return false;
+  return approachRatio < EMPH_HEAVY_ERR;
 }
 
 /**
@@ -295,26 +391,34 @@ export function measureEmphasis(
   const rulers = rulersOverride ?? vowelRuler(align, script, samples, sampleRate);
   const out: EmphasisMeasure[] = [];
   for (const s of sites) {
-    const ruler = rulers[s.haraka];
-    if (!ruler) continue;
-    const sp = align.spans.find((x) => x.pos === s.segPos);
-    if (!sp || sp.prob < EMPH_MIN_PROB) continue;
-    const f2 = robustF2(samples, sp.startMs, sp.endMs, sampleRate, s.haraka);
-    if (!f2) continue;
-    const ratio = f2 / ruler;
     /** أعند وقفٍ هذه الراء؟ آخرُ الكلام أو بعدها سكتةٌ نصفُ ثانيةٍ فأكثر */
     const self = align.spans.find((x) => x.pos === s.pos);
     const nxt = align.spans.find((x) => x.pos === s.pos + 1);
     const atEnd = !nxt || (self ? nxt.startMs - self.endMs >= 500 : false);
+    const expectHere: EmphasisExpect = atEnd && s.final ? (s.waqfExpect ?? s.expect) : s.expect;
+    const app = approachOf(align, s, samples, sampleRate, rulers);
+    const heavy = !!app && judgeHeavy(s, expectHere, app.ratio);
+    const ruler = rulers[s.haraka];
+    const sp = align.spans.find((x) => x.pos === s.segPos);
+    const f2 = ruler && sp && sp.prob >= EMPH_MIN_PROB ? robustF2(samples, sp.startMs, sp.endMs, sampleRate, s.haraka) : 0;
+    // يُسجَّل الموضعُ إن قِيس أحدُ الأمرين، ليُعرف ما فُحص ولم يُتّهم
+    if (!f2 && !app) continue;
+    const ratio = f2 ? f2 / ruler : 0;
     /** الموضعُ الذي انفصل توزيعُه فجاز الاتّهامُ فيه */
     const judgeable = !s.sakin && !atEnd && s.haraka === '\u064E' && s.expect === 'tafkheem';
-    const verdict: EmphasisMeasure['verdict'] =
-      judgeable && ratio >= EMPH_TARQEEQ_ERR
+    const verdict: EmphasisMeasure['verdict'] = heavy
+      ? 'heavy'
+      : !f2
+        ? 'unknown'
+        : judgeable && ratio >= EMPH_TARQEEQ_ERR
         ? 'long'
         : s.expect === 'tafkheem' && ratio <= EMPH_TAFKHEEM_OK
           ? 'ok'
           : 'unknown';
-    out.push({ ...s, f2, ruler: Math.round(ruler), ratio: Math.round(ratio * 1000) / 1000, atEnd, verdict });
+    out.push({
+      ...s, f2, ruler: Math.round(ruler ?? 0), ratio: Math.round(ratio * 1000) / 1000, atEnd, verdict, expectHere,
+      ...(app ? { approach: app.f2, approachRatio: Math.round(app.ratio * 1000) / 1000 } : {}),
+    });
   }
   return out;
 }

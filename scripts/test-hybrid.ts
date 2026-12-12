@@ -74,7 +74,8 @@ const FX = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/hybrid-regr
 /** حدُّ اللازم ثابتٌ هنا عمدًا لا يُقرأ من العتبات، فلا يُرخَّص فيه بتغييرها:
  *  أقصرُ لازمٍ عند المتقنين في المقياس ضعفا المنتظَر فأكثر إلا موضعًا واحدًا (٢٫٠) */
 const LAZIM_FLOOR = 2;
-const BASE = { recallAll: 27, recallConfirmed: 20, falseAll: 0, falseConfirmed: 0 };
+// ١٢ ديسمبر (ثانيًا): ٣١ — تفخيمُ الراء المرقَّقة في «شَرِّ» يُكشف ٤ من ٤ (`judgeHeavy` في emphasis.ts)
+const BASE = { recallAll: 31, recallConfirmed: 20, falseAll: 0, falseConfirmed: 0 };
 
 /** مقابلُ الأبواب في مفتاح الإجابة */
 const SITE_CAT: Record<string, string> = {
@@ -114,7 +115,8 @@ function judge(rec: Rec): { hits: Hit[]; verdicts: { site: Site; verdict: string
     if (confidence === 'confirmed' || confidence === 'possible') hits.push({ word: site.wordIndex, cat: SITE_CAT[site.name], confidence });
   }
   for (const e of rec.emph) {
-    if (e.verdict === 'long') hits.push({ word: e.wordIndex, cat: 'raa_tafkheem', confidence: confidenceOf({ state: 'error', support: supportOf('emphasis') }) });
+    // `long` ترقيقُ مفخَّمة و`heavy` تفخيمُ مرقَّقة: كلاهما من باب الراء في مفتاح الإجابة
+    if (e.verdict === 'long' || e.verdict === 'heavy') hits.push({ word: e.wordIndex, cat: 'raa_tafkheem', confidence: confidenceOf({ state: 'error', support: supportOf('emphasis') }) });
   }
   for (const f of rec.flags) {
     let cat = FLAG_CAT[f.kind] ?? f.kind;
@@ -214,6 +216,11 @@ check('وقصرُ «إنّا» في تسجيل الكوثر لا يُتّهم', 
   const ABTAR = 9; // ٱلۡأَبۡتَرُ: آخرُ كلمات السورة
   check('الضادُ في «المغضوب» ظاءً تُكشف (خطأٌ حقيقيّ أكّده القارئ)', !!fat && judge(fat).hits.some((h) => fat.realExtra.includes(h.word) && h.cat === 'letter'));
   check('وراءُ «الأبتر» المفخَّمة لا تُتّهم بالترقيق', !!kaw && !judge(kaw).hits.some((h) => h.word === ABTAR));
+  const heavy = FX.recordings['falaq-raa-tafkheem'];
+  const SHARR = [5, 9, 14, 19]; // «شَرِّ» في الآيات ٢–٥ فخّمها القارئُ عمدًا
+  check('وراءُ «شَرِّ» المرقَّقة إذا فُخِّمت تُكشف في مواضعها الأربعة', !!heavy && SHARR.every((w) => judge(heavy).hits.some((h) => h.word === w && h.cat === 'raa_tafkheem')));
+  const fal = FX.recordings['falaq-correct'];
+  check('ولا تُتّهم في التلاوة الصحيحة', !!fal && !judge(fal).hits.some((h) => SHARR.includes(h.word)));
 }
 check('اللازمُ لا يُقال «موفًّى» دون ضعفِ المنتظَر', lazim.length === 0, lazim.join(' · ') || 'لا شيء');
 check('والنسبةُ ٣٫٦ في التلاوة المقصورة ليست «موفّاة»', (() => {

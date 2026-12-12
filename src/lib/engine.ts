@@ -23,7 +23,7 @@ import {
 } from './harakat';
 import { findRuleSites, measureSites, withoutOptionalHead, type SiteMeasure } from './rule-measure';
 import { findRaaSites, measureEmphasis, type EmphasisMeasure } from './emphasis';
-import { raaExpectOf } from './tajweed';
+import { raaExpectOf, raaWaqfExpectOf } from './tajweed';
 import { dropTrailingNoise, loadQuranAsr, quranAsrDecode, quranAsrDecodeLong, quranAsrStatus, type AsrResult } from './quran-asr';
 import type { AlignmentResult, ModelSize } from './types';
 import type { EngineRequest, EngineResponse } from './engine.worker';
@@ -280,7 +280,13 @@ async function judgeLetters(
              */
             emphasis = measureEmphasis(
               align,
-              findRaaSites(use.script, use.words, req.optional, (wi) => raaExpectOf(opts.target.words[wi]?.word ?? '')),
+              findRaaSites(
+                use.script,
+                use.words,
+                req.optional,
+                (wi) => raaExpectOf(opts.target.words[wi]?.word ?? ''),
+                (wi) => raaWaqfExpectOf(opts.target.words[wi]?.word ?? ''),
+              ),
               use.script,
               samples,
             );
