@@ -188,7 +188,16 @@ export default function ResultSummary(p: ResultSummaryProps) {
   const approx = result.abstained
     ? []
     : result.words.filter(
-        (w) => (w.status === 'short' || w.status === 'long') && w.textHeard !== false && !w.timingUnmeasured && !byIndex.has(w.index),
+        /*
+         * ولا تُعرض كلمةُ الوقف: آخرُ الكلمة هناك نَفَسُ القارئ وسكونُه، فزمنُها
+         * لا يقيس حكمًا — وكان يُعرض «وَٱنۡحَرۡ أطول» فيُظنّ حكمًا على رائها.
+         */
+        (w) =>
+          (w.status === 'short' || w.status === 'long') &&
+          w.textHeard !== false &&
+          !w.timingUnmeasured &&
+          !w.tajweed?.atWaqf &&
+          !byIndex.has(w.index),
       );
 
   const hasPossible = shown.some((f) => f.confidence === 'possible');

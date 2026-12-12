@@ -129,6 +129,24 @@ function isSakin(syms: string[], p: number, wordEnd: number): boolean {
 /** الحروفُ الصامتة في الرسم الصوتيّ (ما عدا الحركاتِ ورموزِ المدّ والأحكام) */
 const CONS_RE = /[\u0621-\u064A]/;
 
+/**
+ * النصُّ الصوتيُّ بلا الكلمات الجائزةِ التركِ في أوّله (البسملة): تُبقى
+ * فهارسُ الكلمات كما هي، وتُجعل حدودُ المتروك [-1, -1] فلا يُقاس عليه شيء.
+ */
+export function withoutOptionalHead(req: {
+  script: string;
+  words: [number, number][];
+  optional: number;
+}): { script: string; words: [number, number][] } | null {
+  const k = req.optional;
+  if (!(k > 0) || k >= req.words.length) return null;
+  const b0 = req.words[k][0];
+  if (!(b0 > 0)) return null;
+  const script = [...req.script].slice(b0).join('');
+  const words = req.words.map(([a, b], i): [number, number] => (i < k ? [-1, -1] : [a - b0, b - b0]));
+  return { script, words };
+}
+
 export function findRuleSites(script: string, words: [number, number][], optional = 0): RuleSite[] {
   const syms = [...script];
   const out: RuleSite[] = [];

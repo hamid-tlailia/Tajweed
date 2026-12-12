@@ -21,7 +21,7 @@ import {
   loadHarakat,
   type HarakatOutcome,
 } from './harakat';
-import { findRuleSites, measureSites, type SiteMeasure } from './rule-measure';
+import { findRuleSites, measureSites, withoutOptionalHead, type SiteMeasure } from './rule-measure';
 import { findRaaSites, measureEmphasis, type EmphasisMeasure } from './emphasis';
 import { raaExpectOf } from './tajweed';
 import { dropTrailingNoise, loadQuranAsr, quranAsrDecode, quranAsrDecodeLong, quranAsrStatus, type AsrResult } from './quran-asr';
@@ -250,9 +250,25 @@ async function judgeLetters(
         hooks.stage('قياسُ الغُنّة والمدّ على حروفها…');
         const lp = await harakatLogprobs(samples);
         if (lp) {
-          const align = ctcForcedAlign(lp.lp, lp.T, lp.V, req.script, { stepMs: lp.stepMs, startMs: -HARAKAT_LEAD_MS });
+          /**
+           * البسملةُ في الآية الأولى جائزةُ الترك (`optional`)، والمحاذاةُ
+           * القسريّة لا تترك رمزًا: فإذا لم يقرأها القارئ لم تصلح محاذاةُ
+           * النصّ كلِّه (قِيس على تلاوات صاحب التطبيق: ملاءمةٌ ١٫٩–٣٫٢ في
+           * الآية الأولى من سبع سور، والحدُّ ٠٫٣٥) فلم يُقس حكمٌ على حرفه،
+           * فاتُّهم القارئ بقياس الكلمة كلّها — ومنه ما جرى في ﴿إِنَّآ﴾
+           * و﴿ٱلۡكَوۡثَرَ﴾. فتُحاذى الآيةُ بلا بسملةٍ أيضًا ويُؤخذ الأوفق.
+           */
+          let use = { align: ctcForcedAlign(lp.lp, lp.T, lp.V, req.script, { stepMs: lp.stepMs, startMs: -HARAKAT_LEAD_MS }), script: req.script, words: req.words };
+          if (req.optional > 0) {
+            const bare = withoutOptionalHead(req);
+            if (bare) {
+              const a2 = ctcForcedAlign(lp.lp, lp.T, lp.V, bare.script, { stepMs: lp.stepMs, startMs: -HARAKAT_LEAD_MS });
+              if (a2 && (!use.align || a2.fit < use.align.fit)) use = { align: a2, script: bare.script, words: bare.words };
+            }
+          }
+          const align = use.align;
           if (align && align.fit <= 0.35) {
-            const m = measureSites(align, findRuleSites(req.script, req.words, req.optional), { samples, words: req.words, script: req.script });
+            const m = measureSites(align, findRuleSites(use.script, use.words, req.optional), { samples, words: use.words, script: use.script });
             if (m) {
               sites = m.measures;
               madd2Ms = m.madd2Ms;
@@ -264,8 +280,8 @@ async function judgeLetters(
              */
             emphasis = measureEmphasis(
               align,
-              findRaaSites(req.script, req.words, req.optional, (wi) => raaExpectOf(opts.target.words[wi]?.word ?? '')),
-              req.script,
+              findRaaSites(use.script, use.words, req.optional, (wi) => raaExpectOf(opts.target.words[wi]?.word ?? '')),
+              use.script,
               samples,
             );
           }

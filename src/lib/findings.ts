@@ -362,7 +362,19 @@ export function wordFindings(result: AlignmentResult, only?: 'error'): WordFindi
      * ولا درجتُه، إنّما يتغيّر ما يُعرض اتّهامًا.
      */
     if (!(w.lahn ?? []).length && (w.status === 'short' || w.status === 'long' || w.status === 'silent')) {
-      const rule = w.tajweed?.rules?.[0]?.label;
+      /**
+       * اسمُ الحكم الذي يُقرن بزمن الكلمة: مدٌّ أو غُنّةٌ وحدهما، فهما ما يُطيل
+       * الكلمةَ أو يُقصّرها. وكان يُؤخذ أوّلُ أحكامها كائنًا ما كان، فقيل
+       * «راءٌ مفخَّمة: زمنُ الكلمة خارجُ مقدارها» في ﴿ٱلۡكَوۡثَرَ﴾ — والزمنُ
+       * لا يقيس الراء. والمنفصلُ لا يُسمّى مع «أقصر»: قصرُه وجهٌ صحيح.
+       */
+      const rule = (w.tajweed?.rules ?? [])
+        .map((r) => r.label)
+        .find(
+          (l) =>
+            /مَدّ|مَدُّ|مد|غُنّ|غنّ|غن|إخفاء|إِخْفَاء|إدغام|إِدْغَام|إقلاب|إِقْلَاب/.test(l) &&
+            !(w.status === 'short' && /مُنْفَصِل|منفصل/.test(l)),
+        );
       /*
        * كلمةٌ لم يتبيّن لفظُها في السماع الذكيّ: لا يُقال «أقصرُ من المقدار»،
        * فزمنُها ليس زمنَ قراءتها. قرأ صاحبُ التطبيق ﴿فِی قُلُوبِهِم مَّرَضࣱ﴾ ساكتًا
@@ -394,7 +406,12 @@ export function wordFindings(result: AlignmentResult, only?: 'error'): WordFindi
           : `قِيس ${((w.endMs - w.startMs) / 1000).toFixed(2)} ث · الجائز ${(w.tajweed.minMs / 1000).toFixed(2)}–${(w.tajweed.maxMs / 1000).toFixed(2)} ث`,
         heard: heardOf.get(w.word),
         support: coarse ? 'experimental' : supportOf('madd'),
-        sure: unheard ? w.status === 'silent' || wholeUnheard : undefined,
+        /*
+         * زمنُ الكلمة كلِّها لا يُجزم به ولو لم تقم المحاذاةُ على الحرف: فهو لا
+         * يميّز مدًّا من غيره، ولا وقفًا من وصل — فيُعرض «يحتاج مراجعة» لا
+         * «خطأ مؤكَّد» (قيل «مؤكَّد» في ﴿إِنَّآ﴾ و﴿ٱلۡكَوۡثَرَ﴾ لتلاوةٍ صحيحة).
+         */
+        sure: unheard ? w.status === 'silent' || wholeUnheard : false,
         weight: coarse ? 5 : (WEIGHT[unheard ? 'missing' : w.status] ?? 50),
       });
     }

@@ -618,12 +618,27 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
   });
 
   const meanConf = mean(alignWords.map((w) => w.confidence));
+  /**
+   * قِيست الأحكامُ على حروفها؟ فزمنُ الكلمة كلِّها قياسٌ تقريبيٌّ لا يُتَّهم به
+   * (findings.ts)، فلا يُنقص الدرجةَ أيضًا — وإلّا عُرضت ٦٢٪ وبطاقاتُ الأبواب
+   * كلُّها ١٠٠٪ و«لا ملاحظة» (تجربةُ صاحب التطبيق على ﴿الكافرون﴾ ٣، ١٢ ديسمبر).
+   * فالكلمةُ الخارجةُ عن نافذتها تُعدّ كالتي في طرف النافذة، والصامتةُ تبقى صامتة.
+   */
+  const charLevel =
+    !input.demo && !!input.harakat && 'flags' in input.harakat && (input.harakat.sites?.length ?? 0) > 0;
+  const COARSE_FLOOR = 0.88;
   // انتظام النسق: مطابقة الأزمنة بعدلة السرعة (وهو ما يُقاس عليه المتعلّم فعلًا) — لكلمات الآية دون البسملة
   const rhythm = mean(
-    measuredMs.slice(prefixCount).map((m, k) => tajweedScore(m, refMs[k + prefixCount], opts.tau, refWin[k + prefixCount])),
+    measuredMs.slice(prefixCount).map((m, k) => {
+      const v = tajweedScore(m, refMs[k + prefixCount], opts.tau, refWin[k + prefixCount]);
+      const st = alignWords[k]?.status;
+      return charLevel && (st === 'short' || st === 'long') ? Math.max(v, COARSE_FLOOR) : v;
+    }),
   );
   // ملاءمة سرعة القارئ المرجعي: انحراف السرعة وحده لا يُسقط الدرجة، لكن أثره يظهر فيها
-  const tempoFit = clamp(1 - Math.abs(Math.log2(Number.isFinite(tempoEst.raw) ? tempoEst.relative : 1)) / 2.4, 0, 1);
+  const tempoFit = charLevel
+    ? 1
+    : clamp(1 - Math.abs(Math.log2(Number.isFinite(tempoEst.raw) ? tempoEst.relative : 1)) / 2.4, 0, 1);
   const meanTj = 0.85 * rhythm + 0.15 * tempoFit;
   const voiced = alignWords.length ? alignWords.filter((w) => w.status !== 'silent').length / alignWords.length : 0;
 
@@ -887,7 +902,8 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
       heardOf,
       textUnavailable,
       extraVoiceMs: textCheck === 'unverified' ? extraVoiceMs : 0,
-      pace: suggestedTempo ? { suggested: suggestedTempo, ofTartil: paceOfTartil } : undefined,
+      pace: suggestedTempo && !charLevel ? { suggested: suggestedTempo, ofTartil: paceOfTartil } : undefined,
+      coarseTiming: charLevel && textOk,
       lahn: harakatSummary
         ? {
             jaliySure: lahnJaliySure.length,

@@ -10,6 +10,7 @@
 import fs from 'node:fs';
 import { ctcForcedAlign, PHONEMES, PHONEME_ID, spanOf } from '../src/lib/char-align';
 import { stitchLogprobs, type LogprobPart } from '../src/lib/harakat';
+import { withoutOptionalHead } from '../src/lib/rule-measure';
 
 let fails = 0;
 function check(name: string, cond: boolean, extra = '') {
@@ -143,6 +144,14 @@ console.log('\n════════ ٣) لا تُختلق حدودٌ ══�
     'اختلافُ حجم المفردات يُسقط الخَصف',
     stitchLogprobs([parts[0], { ...parts[1], V: 4 }], totalSamples, chunk, overlap, SR) === null,
   );
+}
+
+// الآيةُ الأولى تحمل البسملةَ كلماتٍ اختيارية؛ فإن لم تُقرأ قِيسَت الحروفُ على النصّ بدونها
+{
+  const cut = withoutOptionalHead({ script: 'ابج دهو زح', words: [[0, 3], [4, 7], [8, 10]], optional: 1 });
+  check('البسملة غير المقروءة: النصُّ يبدأ من أوّل كلمات الآية', cut?.script === 'دهو زح');
+  check('وكلماتُها تُعلَّم غائبةً، وما بعدها يُزاح إلى أوّل النصّ', JSON.stringify(cut?.words) === '[[-1,-1],[0,3],[4,6]]');
+  check('ولا قطعَ حين لا بسملة', withoutOptionalHead({ script: 'ابج', words: [[0, 3]], optional: 0 }) === null);
 }
 
 console.log(fails ? `\nFAILED: ${fails}` : '\nALL PASS');

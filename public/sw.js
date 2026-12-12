@@ -9,7 +9,7 @@
  *   cross-origin (fonts, HF CDN models) → untouched (browser HTTP cache +
  *     transformers.js Cache API handle the Whisper model cache)
  */
-const VERSION = 'tahqiq-v2.4.2';
+const VERSION = 'tahqiq-v2.4.3';
 const STATIC_CACHE = `${VERSION}-static`;
 const DATA_CACHE = `${VERSION}-data`;
 

@@ -19,7 +19,17 @@ function displayWord(w: string): string {
  */
 export function liveTip(rawWord: string, tj: WordTajweed, status: WordStatus, index = 0): CoachTip | null {
   const word = displayWord(rawWord);
-  const madd = tj.rules.find((x) => x.label.includes('مَدّ') || x.label.startsWith('مَدُّ'))?.label ?? tj.maddType;
+  /**
+   * المنفصلُ لا يُقال فيه «قصّرت»: قصرُه حركتين وجهٌ صحيحٌ لحفص. فإن قصرت
+   * الكلمةُ عن أدنى أوجهها فليس المنفصلُ سببَه (وكان يُقال «قصّرت مدًّا جائزًا
+   * منفصلًا في ﴿وَلَآ﴾» لمن قرأ بالقصر).
+   */
+  const isMunfasil = (l: string) => l.includes('مُنْفَصِل') || l.includes('منفصل');
+  const maddAny = tj.rules.find((x) => x.label.includes('مَدّ') || x.label.startsWith('مَدُّ'))?.label ?? tj.maddType;
+  const maddShort =
+    tj.rules.find((x) => (x.label.includes('مَدّ') || x.label.startsWith('مَدُّ')) && !isMunfasil(x.label))?.label ??
+    (tj.maddType && !isMunfasil(tj.maddType) ? tj.maddType : null);
+  const madd = status === 'short' ? maddShort : maddAny;
   const ghunna = tj.rules.find((x) => x.label.includes('غُن'))?.label ?? tj.ghunnaType;
   const qalqala = tj.rules.find((x) => x.label.includes('قَلْقَل'))?.label;
 
@@ -134,6 +144,12 @@ export interface TextGateInfo {
    * كلمةٍ منه «أقصر»، وليس ذلك خطأً في تجويده بل في المسطرة.
    */
   pace?: { suggested: Tempo; ofTartil: number };
+  /**
+   * قيست أحكامُ الأداء على حروفها (المحاذاة على مستوى الحرف): فزمنُ الكلمة
+   * كلِّها قياسٌ تقريبيٌّ لا يُتَّهم به (انظر findings.ts) — فلا يُسقط
+   * الاجتيازَ ولا يُذكر في الخلاصة ولا يُنصح فيه.
+   */
+  coarseTiming?: boolean;
 }
 
 /** «الفلق» (سُمع بدلها «الناس») */
@@ -236,12 +252,16 @@ export function buildCoach(
   pace?: { relative: number; anchored: boolean; refName?: string },
 ): { tips: CoachTip[]; summary: string; passed: boolean } {
   // لا نصيحة في زمن كلمةٍ لم يُسمع لفظُها — فليس زمنُها زمنَها
-  const tips = words.filter((w) => w.textHeard !== false).map(tipFor).filter((x): x is CoachTip => !!x);
+  const coarse = !!text.coarseTiming;
+  const tips = words
+    .filter((w) => w.textHeard !== false && !(coarse && (w.status === 'short' || w.status === 'long')))
+    .map(tipFor)
+    .filter((x): x is CoachTip => !!x);
   const n = words.length || 1;
   const silent = words.filter((w) => w.status === 'silent').length;
-  const short = words.filter((w) => w.status === 'short').length;
-  const long = words.filter((w) => w.status === 'long').length;
-  const good = words.filter((w) => w.status === 'excellent' || w.status === 'ok').length;
+  const short = coarse ? 0 : words.filter((w) => w.status === 'short').length;
+  const long = coarse ? 0 : words.filter((w) => w.status === 'long').length;
+  const good = Math.max(0, words.length - silent - short - long);
   const textOk = text.textCheck === 'ok' || text.textCheck === 'demo';
 
   /**
@@ -322,7 +342,11 @@ export function buildCoach(
     parts.push('واللحنُ الجليّ يُحيل الحرفَ أو بنيةَ الكلمة، فلا يُتجاوز عنه — أصلحه ثم أعد الآية.');
     if (tips[0]) parts.push(`ومن جهة الأزمنة: ${tips[0].action}`);
   } else if (passed) {
-    parts.push(`أحسنت — ${score}% درجة جيدة. ${good} من ${n} كلمة في المقدار.`);
+    parts.push(
+      coarse
+        ? `أحسنت — ${score}% درجة جيدة.`
+        : `أحسنت — ${score}% درجة جيدة. ${good} من ${n} كلمة في المقدار.`,
+    );
     if (text.lahnSkipped) {
       parts.push(
         `غير أنّ حروفك وحركاتك **لم تُفحص** في هذه التلاوة (${text.lahnSkipped}) — فالدرجةُ على الأزمنة وحدها، ` +
@@ -366,7 +390,7 @@ export function buildCoach(
 
   // ملاحظة السرعة لا معنى لها إن لم يكن المقروء هو الآية
   const rel = pace ? pace.relative : tempoScale;
-  if (textOk && rel && Number.isFinite(rel) && (rel < 0.8 || rel > 1.25)) {
+  if (!coarse && textOk && rel && Number.isFinite(rel) && (rel < 0.8 || rel > 1.25)) {
     const dir = rel < 1 ? 'أسرع' : 'أبطأ';
     const who = pace?.refName ? `من القارئ المرجعي (${pace.refName})` : 'من مرتبتك المختارة';
     parts.push(
