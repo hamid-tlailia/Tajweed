@@ -9,7 +9,7 @@
 
 import fs from 'node:fs';
 import { formantsAt } from '../src/lib/dsp';
-import { EMPH_HEAVY_ERR, EMPH_TARQEEQ_ERR, findRaaSites, judgeHeavy, type EmphasisSite } from '../src/lib/emphasis';
+import { EMPH_HEAVY_ERR, EMPH_HEAVY_ERR_KASRA, EMPH_TARQEEQ_ERR, findRaaSites, judgeHeavy, judgeHeavyKasra, type EmphasisSite } from '../src/lib/emphasis';
 import { raaExpectOf, raaWaqfExpectOf } from '../src/lib/tajweed';
 
 let fails = 0;
@@ -212,6 +212,31 @@ console.log('\n════════ ٧) التحقّق المقيس: متق�
   const dgBad = dgL.filter((r) => r.expectHere === 'tarqeeq' && accused(r));
   check('النسخُ المشوَّهة (ضجيجٌ، هاتف، خفوت، صدى، طبقةٌ ±٦٪): لا اتّهام للصحيح', dgBad.length === 0, `${dgBad.length}/${dgL.filter((r) => r.expectHere === 'tarqeeq').length}`);
   check('والخطأُ يُكشف حيث قِيس', dgH.length >= 10 && dgH.filter(accused).length / dgH.length >= 0.9, `${dgH.filter(accused).length}/${dgH.length}`);
+}
+
+console.log('\n════════ ٨) الراءُ المرقَّقة بعد كسرة: الحدّ من تلاوات المتقنين وحدها ════════');
+{
+  const K = '\u0650';
+  const site: EmphasisSite = { wordIndex: 0, pos: 4, segPos: 3, haraka: K, sakin: true, expect: 'tarqeeq', prevVowel: K, prevCons: 'ذ' };
+  const m = (v: number) => ({ app: v, late: v, drop: v, f2: 1200 });
+  check('بعد كسرةٍ والمقاييسُ الثلاثة تحت الحدّ: يُتّهم', judgeHeavyKasra(site, 'tarqeeq', m(0.5)));
+  check('وأحدُها فوق الحدّ: لا يُتّهم (لا يكفي مقياسٌ واحد)', !judgeHeavyKasra(site, 'tarqeeq', { app: 0.5, late: 0.5, drop: 0.9, f2: 1200 }));
+  check('وحكمُها التفخيم (مثل مرصاد): لا يُتّهم', !judgeHeavyKasra(site, 'tafkheem', m(0.4)));
+  check('بعد حرف استعلاء: لا يُتّهم', !judgeHeavyKasra({ ...site, prevCons: 'ظ' }, 'tarqeeq', m(0.4)));
+  check('بعد فتحة: ليس من هذا الباب', !judgeHeavyKasra({ ...site, prevVowel: '\u064E' }, 'tarqeeq', m(0.4)));
+  check('مقياسٌ ناقص: امتناع', !judgeHeavyKasra(site, 'tarqeeq', { app: 0.4, late: 0, drop: 0.4, f2: 1200 }));
+
+  type S = { rec: string; ayah: string; word: string; expectHere: 'tarqeeq' | 'tafkheem'; sakin: boolean; prevCons: string; app: number; late: number; drop: number };
+  const fx = JSON.parse(fs.readFileSync('scripts/fixtures/raa-kasra-sites.json', 'utf8')) as S[];
+  const as = (r: S): EmphasisSite => ({ ...site, sakin: r.sakin, prevCons: r.prevCons });
+  const acc = (r: S) => judgeHeavyKasra(as(r), r.expectHere, { app: r.app, late: r.late, drop: r.drop, f2: 0 });
+  const L = fx.filter((r) => r.expectHere === 'tarqeeq' && !'خصضطظغقر'.includes(r.prevCons));
+  const lo = Math.min(...L.map((r) => Math.max(r.app, r.late, r.drop)));
+  check('١٤ متقنًا: لا اتّهامَ لراءٍ مرقَّقةٍ صحيحةٍ بعد كسرة', L.length >= 90 && L.filter(acc).length === 0 && new Set(L.map((r) => r.rec)).size === 14, `${L.filter(acc).length}/${L.length} · أدناها ${lo.toFixed(3)} والحدّ ${EMPH_HEAVY_ERR_KASRA}`);
+  check('والحدُّ تحت أدناهم بهامش', EMPH_HEAVY_ERR_KASRA <= lo - 0.02);
+  const H = fx.filter((r) => r.expectHere === 'tafkheem' && r.sakin);
+  const below = H.filter((r) => Math.max(r.app, r.late, r.drop) < EMPH_HEAVY_ERR_KASRA).length;
+  check('والراءُ المفخَّمةُ حقًّا بعد كسرةٍ عندهم (مثل مرصاد) لا تقع تحته: يُكشف الظاهرُ وحده', H.length >= 10 && below === 0, `${below}/${H.length}`);
 }
 
 console.log(fails ? `\nFAILED: ${fails}` : '\nALL PASS');

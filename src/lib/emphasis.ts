@@ -326,8 +326,8 @@ export function findRaaSites(
  *   والصحيحةُ منه ١٫٠١–١٫٨٠ (٢٦ موضعًا).
  * - على ٨ تشويهات لتسجيلاته (ضجيج، هاتف، خفض الصوت، صدى، رفع الطبقة
  *   وخفضها ٦٪): الصحيحة لا تنزل تحت ٠٫٩٢، والخطأ قد يفوت مع ضجيجٍ قويٍّ أو صدى.
- * والكسرةُ قبل الراء **لا تُحكم**: المرقَّقة بعدها (٠٫٥٩–١٫٠٧) تتداخل مع
- * المفخَّمة (٠٫٤٥–١٫١٩)، فالاتّهام فيها ظلمٌ للصحيح.
+ * والكسرةُ قبل الراء لا تُحكم بهذا الحدّ: المرقَّقة بعدها (٠٫٥٩–١٫٠٧) تتداخل
+ * مع المفخَّمة (٠٫٤٥–١٫١٩). ولها حدٌّ ومقياسٌ خاصّان (`EMPH_HEAVY_ERR_KASRA`).
  */
 export const EMPH_HEAVY_ERR = 0.84;
 /** ما يُعدّ قياسًا سليمًا لآخر الحركة */
@@ -356,6 +356,81 @@ export function approachOf(
   got.sort((a, b) => a - b);
   const f2 = got[Math.floor(got.length / 2)];
   return { f2: Math.round(f2), ratio: f2 / ruler };
+}
+
+/**
+ * حدُّ تفخيم الراء المرقَّقة **بعد كسرة**، وقد كان هذا الموضعُ لا يُحكم.
+ *
+ * المقياسُ ثلاثةٌ في الكسرة التي قبل الراء، ويُتّهم القارئ إذا نزلت **كلُّها**
+ * تحت الحدّ (أكبرُها أدنى منه)، فلا يكفي واحدٌ منها:
+ * - آخرُها (−٨٠ إلى −٢٠ م.ث) إلى مسطرة الكسرة عند القارئ،
+ * - وأقصاه (−٤٠ إلى −١٠ م.ث) إلى المسطرة،
+ * - وآخرُها إلى أوّلها في الكسرة نفسِها (٢٠–٥٠٪ منها): هبوطُ الصيغة الثانية
+ *   داخل الحرف، فلا يتأثّر بالحرف الذي قبل الكسرة ولا بنطق القارئ للكسرة عامّة.
+ *
+ * وُضع الحدُّ من تلاوات المتقنين **وحدها** (١٤ قارئًا، ٩٧ موضعَ راءٍ مرقَّقةٍ
+ * بعد كسرةٍ قِيست، ليس قبلها حرفُ استعلاء): أدنى قياسٍ عندهم ٠٫٦٠٥ (تستكثر
+ * عند السديس)، ثم ٠٫٦٨ و٠٫٧١. فالحدُّ ٠٫٥٨ تحت أدناهم.
+ * والثمنُ معلوم: الراءُ المفخَّمة بحقٍّ بعد كسرةٍ عند المتقنين (مثل مرصاد)
+ * وسيطُها ٠٫٧٨ ولا ينزل منها شيءٌ تحت الحدّ، فلا يُكشف إلا التفخيمُ الظاهر،
+ * ويفوت الخفيف. والكسرةُ القصيرة (أقلُّ من ثلاث قراءاتٍ في أوّلها) لا تُقاس:
+ * ثلثُ مواضع المتقنين. وذلك ما يقتضيه «ألّا يُظلم القارئ الصحيح».
+ * والأرقام في scripts/fixtures/raa-kasra-sites.json ويتحقّق منها test-emphasis.
+ */
+export const EMPH_HEAVY_ERR_KASRA = 0.58;
+
+/** وسيطُ الصيغة الثانية بين زمنين (خطوةٌ ٥ م.ث)، أو ٠ إن قلّت القراءاتُ السليمة */
+function f2Between(samples: Float32Array, a: number, z: number, sampleRate: number): number {
+  const got: number[] = [];
+  for (let ms = a; ms <= z; ms += 5) {
+    const { f2 } = formantsAt(samples, ms, sampleRate);
+    if (f2 >= APPROACH_RANGE[0] && f2 <= APPROACH_RANGE[1]) got.push(f2);
+  }
+  if (got.length < 3) return 0;
+  got.sort((x, y) => x - y);
+  return got[Math.floor(got.length / 2)];
+}
+
+/** مقاييسُ الكسرة قبل الراء (انظر `EMPH_HEAVY_ERR_KASRA`) */
+export interface KasraApproach {
+  /** آخرُ الكسرة إلى مسطرتها */
+  app: number;
+  /** أقصاها إلى مسطرتها */
+  late: number;
+  /** آخرُها إلى أوّلها */
+  drop: number;
+  /** صيغةُ آخرها (هرتز) */
+  f2: number;
+}
+
+export function kasraApproachOf(
+  align: CharAlignment,
+  s: EmphasisSite,
+  samples: Float32Array,
+  sampleRate: number,
+  rulers: Record<string, number>,
+): KasraApproach | null {
+  if (s.prevVowel !== '\u0650') return null;
+  const ruler = rulers['\u0650'];
+  if (!ruler) return null;
+  const raa = align.spans.find((x) => x.pos === s.pos);
+  const vow = align.spans.find((x) => x.pos === s.pos - 1);
+  if (!raa || !vow || raa.prob < EMPH_MIN_PROB) return null;
+  const vd = vow.endMs - vow.startMs;
+  const app = f2Between(samples, raa.startMs - 80, raa.startMs - 20, sampleRate);
+  const late = f2Between(samples, raa.startMs - 40, raa.startMs - 10, sampleRate);
+  const early = f2Between(samples, vow.startMs + 0.2 * vd, vow.startMs + 0.5 * vd, sampleRate);
+  if (!app || !late || !early) return null;
+  return { app: app / ruler, late: late / ruler, drop: app / early, f2: Math.round(app) };
+}
+
+/** أفُخِّمت راءٌ حكمُها الترقيقُ بعد كسرة؟ (`EMPH_HEAVY_ERR_KASRA`) */
+export function judgeHeavyKasra(s: EmphasisSite, expectHere: EmphasisExpect, m: KasraApproach): boolean {
+  if (expectHere !== 'tarqeeq') return false;
+  if (s.prevVowel !== '\u0650') return false;
+  if (!s.prevCons || ISTI_LA.has(s.prevCons) || s.prevCons === 'ر') return false;
+  if (!(m.app > 0 && m.late > 0 && m.drop > 0)) return false;
+  return Math.max(m.app, m.late, m.drop) < EMPH_HEAVY_ERR_KASRA;
 }
 
 /**
@@ -396,8 +471,9 @@ export function measureEmphasis(
     const nxt = align.spans.find((x) => x.pos === s.pos + 1);
     const atEnd = !nxt || (self ? nxt.startMs - self.endMs >= 500 : false);
     const expectHere: EmphasisExpect = atEnd && s.final ? (s.waqfExpect ?? s.expect) : s.expect;
-    const app = approachOf(align, s, samples, sampleRate, rulers);
-    const heavy = !!app && judgeHeavy(s, expectHere, app.ratio);
+    const kas = kasraApproachOf(align, s, samples, sampleRate, rulers);
+    const app = kas ? { f2: kas.f2, ratio: Math.max(kas.app, kas.late, kas.drop) } : approachOf(align, s, samples, sampleRate, rulers);
+    const heavy = kas ? judgeHeavyKasra(s, expectHere, kas) : !!app && judgeHeavy(s, expectHere, app.ratio);
     const ruler = rulers[s.haraka];
     const sp = align.spans.find((x) => x.pos === s.segPos);
     const f2 = ruler && sp && sp.prob >= EMPH_MIN_PROB ? robustF2(samples, sp.startMs, sp.endMs, sampleRate, s.haraka) : 0;

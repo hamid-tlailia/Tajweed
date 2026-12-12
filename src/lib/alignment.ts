@@ -847,9 +847,12 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
           verdict: 'long',
           state: ruleState('long'),
           measured: e.approach ?? 0,
-          expected: Math.round((e.approach ?? 0) / (r || 1)),
+          expected: e.prevVowel === '\u0650' ? e.ruler : Math.round((e.approach ?? 0) / (r || 1)),
           confidence: Math.round(r * 100) / 100,
-          note: `فخَّمتَ الراءَ في «${word}» وحكمُها الترقيق${e.atEnd && e.final ? ' (ولو وقفتَ عليها)' : ''}: التفخيمُ يجرّ الفتحةَ قبلها إلى الخلف فتنخفض صيغتُها الثانية — ${e.approach} هرتز ومسطرةُ الفتحة في تلاوتك ${Math.round((e.approach ?? 0) / (r || 1))} هرتز (${Math.round(r * 100)}٪)، والراءُ المرقَّقة عند القرّاء المتقنين لا تنزل تحت ٩٣٪.`,
+          note:
+            e.prevVowel === '\u0650'
+              ? `فخَّمتَ الراءَ في «${word}» وحكمُها الترقيق${e.atEnd && e.final ? ' (ولو وقفتَ عليها)' : ''}: التفخيمُ يجرّ آخرَ الكسرة قبلها إلى الخلف فتهبط صيغتُها الثانية — هبطت إلى ${Math.round(r * 100)}٪ من كسرتك، والراءُ المرقَّقة بعد كسرةٍ عند القرّاء المتقنين لم تنزل تحت ٦٠٪.`
+              : `فخَّمتَ الراءَ في «${word}» وحكمُها الترقيق${e.atEnd && e.final ? ' (ولو وقفتَ عليها)' : ''}: التفخيمُ يجرّ الفتحةَ قبلها إلى الخلف فتنخفض صيغتُها الثانية — ${e.approach} هرتز ومسطرةُ الفتحة في تلاوتك ${Math.round((e.approach ?? 0) / (r || 1))} هرتز (${Math.round(r * 100)}٪)، والراءُ المرقَّقة عند القرّاء المتقنين لا تنزل تحت ٩٣٪.`,
         });
         continue;
       }
