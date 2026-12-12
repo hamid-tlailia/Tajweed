@@ -893,13 +893,7 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
    * وأمّا الطبقةُ الطيفيّة القديمة (حين لا تحضر المحاذاة) فتُؤكّد ولا تتّهم،
    * فلا نقصَ معها.
    */
-  const rulePenalty = charSites.length
-    ? Math.min(
-        20,
-        ruleChecks.filter((r) => r.verdict === 'missing').length * 5 +
-          ruleChecks.filter((r) => r.verdict === 'short').length * 3,
-      )
-    : 0;
+  const rulePenalty = charSites.length ? rulePenaltyOf(ruleChecks) : 0;
   if (rulePenalty) overallScore = Math.max(0, overallScore - rulePenalty);
   // واللحنُ الجليّ يُقيّد الدرجة: لا تبلغ حدَّ الاجتياز بحرفٍ أُحيل إلى غيره
   if (lahnJaliySure.length) overallScore = Math.min(overallScore, 55);
@@ -1033,6 +1027,20 @@ async function decoyTexts(target: TargetSpec): Promise<string[]> {
  * الإطارات همودًا، ومستوى الكلام من أعلاها (بترك ذروة الانفجارات)، وتُؤخذ
  * العتبة أبعدَ الحدّين عن الأرضية — فتعمل مع تسجيلٍ كثيرِ السكتات وآخرَ متصلٍ.
  */
+/**
+ * نقصُ الدرجة من الأحكام المقيسة: الناقصُ (`missing`) والقصيرُ (`short`) وحدهما،
+ * ولا يتجاوز عشرين. فما سواهما لا يمسّ الدرجة، ومنه تفخيمُ الراء المرقَّقة
+ * (`emphasis` بحكم `long`): تنبيهٌ تجريبيٌّ أصفر لم يُتحقَّق منه بعدُ تحقّقًا
+ * مستقلًّا، فلا يُنقص درجةً أبدًا (يتحقّق منه test-findings).
+ */
+export function rulePenaltyOf(ruleChecks: { rule: string; verdict: string }[]): number {
+  return Math.min(
+    20,
+    ruleChecks.filter((r) => r.verdict === 'missing' && r.rule !== 'emphasis').length * 5 +
+      ruleChecks.filter((r) => r.verdict === 'short' && r.rule !== 'emphasis').length * 3,
+  );
+}
+
 export function vadThreshold(energy: Float32Array): { thr: number; noiseFloor: number; speechLevel: number } {
   const n = energy.length;
   if (!n) return { thr: 1e-5, noiseFloor: 0, speechLevel: 0 };

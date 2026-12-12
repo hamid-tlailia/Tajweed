@@ -9,6 +9,7 @@
 
 import { CONFIDENCE_AR, RULE_SUPPORT, confidenceOf, findingTally, ruleLetterIn, supportOf, wordFindings, wordGaps } from '../src/lib/findings';
 import type { AlignmentResult } from '../src/lib/types';
+import { rulePenaltyOf } from '../src/lib/alignment';
 
 let fail = 0;
 const check = (name: string, ok: boolean, info = '') => {
@@ -101,6 +102,19 @@ check('ولا حكمَ في الجدول بلا درجة', Object.values(RULE_SU
   const f = wordFindings(r, 'error')[0];
   check('المُتحقَّقُ منه أصليٌّ والتجريبيُّ تابع', f.primary.rule === 'ghunna' && f.secondary[0].rule === 'emphasis', `${f.primary.rule} ثمّ ${f.secondary[0]?.rule}`);
   check('والتجريبيُّ موسومٌ بدرجته', f.secondary[0].support === 'experimental');
+}
+
+{
+  /** تفخيمُ الراء المرقَّقة: تنبيهٌ أصفرُ تجريبيّ، ولا يمسّ الدرجة أبدًا */
+  const heavy = { index: 0, word: 'شَرِّ', rule: 'emphasis', label: 'راءٌ مرقَّقة', verdict: 'long' as const, state: 'error' as const, measured: 1300, expected: 2000, confidence: 0.65, note: 'فخَّمتَ الراء.' };
+  const r = make([word(0, 'شَرِّ')], [heavy]);
+  const f = wordFindings(r, 'error')[0];
+  check('تفخيمُ المرقَّقة محتملٌ (أصفر) لا مؤكَّد', f?.primary.confidence === 'possible', `${f?.primary.confidence}`);
+  check('وموسومٌ تجريبيًّا', f?.primary.support === 'experimental');
+  check('ولا يُنقص الدرجة', rulePenaltyOf([heavy]) === 0, `${rulePenaltyOf([heavy])}`);
+  check('ولا عشرةٌ منه', rulePenaltyOf(Array(10).fill(heavy)) === 0);
+  check('ولو وُسم خطأً ناقصًا أو قصيرًا', rulePenaltyOf([{ ...heavy, verdict: 'missing' }, { ...heavy, verdict: 'short' }]) === 0);
+  check('والمدُّ الناقصُ يُنقص كما كان', rulePenaltyOf([{ rule: 'madd', verdict: 'missing' }, { rule: 'ghunna', verdict: 'short' }]) === 8);
 }
 
 /* ────────────────────────────────────────────────────────── */
