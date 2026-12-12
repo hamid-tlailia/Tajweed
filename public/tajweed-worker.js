@@ -462,6 +462,13 @@ function rulesLayer({ taf, state, T, rowTime, script, words, first, last, judge,
       if ((h.c === "r") === (want === "r") || h.p < TAF_MIN) continue;
       const z = gi + 1 < groups.length ? groups[gi + 1] : script.length;
       if (z >= words[w][1] && formDiffers(w)) continue;
+      // A heavy ر that ends a word at a stop is not judged light. On 14 expert
+      // reciters (1220 ayah recordings ending in ر) the head heard a correct
+      // heavy ر there as light in 71, and the vowel's F2 does not separate it
+      // either (heavy at a stop 0.60-1.25 of the reciter's fatha; the owner's
+      // deliberately light ones 0.75 and 0.88). Expected-light ones were never
+      // heard heavy, so that direction stays.
+      if (L === "ر" && want !== "r" && z >= words[w][1] && paused(w)) continue;
       if (taken(w, p, z)) continue;
       out.push({ word: w, pos: p + offset, kind: "tafkheem", llr: Math.round(h.p * 100) / 100, sure: h.p >= TAF_SURE, ...letterPlace(script, words[w][0], p), want: want === "r" ? "r" : "F", heard: h.c });
     }

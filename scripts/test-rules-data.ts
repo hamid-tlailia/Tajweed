@@ -156,10 +156,10 @@ async function main() {
     vm.createContext(ctx);
     vm.runInContext(
       fs.readFileSync('public/tajweed-worker.js', 'utf8') +
-        '\n;globalThis.__t = { editPairs, validRules, MODEL_URL, MODEL_SHA256 };',
+        '\n;globalThis.__t = { editPairs, validRules, rulesLayer, MODEL_URL, MODEL_SHA256 };',
       ctx,
     );
-    const { editPairs, validRules, MODEL_URL, MODEL_SHA256 } = ctx.__t;
+    const { editPairs, validRules, rulesLayer, MODEL_URL, MODEL_SHA256 } = ctx.__t;
     check('النموذجُ من هذا الموقع', typeof MODEL_URL === 'string' && MODEL_URL.startsWith('/'), MODEL_URL);
     check('وله بصمةٌ يُقابل بها', /^[0-9a-f]{64}$/.test(MODEL_SHA256));
     if (fs.existsSync(`public${MODEL_URL}`)) {
@@ -182,6 +182,32 @@ async function main() {
     check('رموزٌ غريبة: تُردّ', validRules({ taf: 'F.r<', lin: '....', aend: [] }, 'ابتث', words) === null);
     check('ومواضعُ آخرِ الآية الفاسدةُ تُسقط', JSON.stringify(validRules({ taf: 'F.r.', lin: '....', aend: [1, 7, -1, 'x'] }, 'ابتث', words).aend) === '[1]');
     check('ولا بيان: لا طبقة', validRules(null, 'ابتث', words) === null);
+    // راءٌ مفخَّمةٌ في آخر الكلمة سُمعت مرقَّقة: تُتّهم في الوصل، ولا يُحكم عليها عند الوقف
+    // (سمعها النموذجُ مرقَّقةً عند المتقنين في ٧١ تلاوةً صحيحة من ١٢٢٠)
+    {
+      const K = 4, FR = 5;
+      const raaAtEnd = (script: string, ws: number[][], taf: string, aend: number[]) => {
+        const T = script.length * FR;
+        const lg = new Float32Array(T * K).fill(Math.log(0.01));
+        const state = new Int32Array(T);
+        for (let p = 0; p < script.length; p++)
+          for (let k = 0; k < FR; k++) {
+            const t = p * FR + k;
+            state[t] = 2 * p + 1;
+            lg[t * K + (script[p] === 'ر' ? 2 : 0)] = Math.log(0.95); // الراءُ تُسمع مرقَّقة، ولا صنفَ لغيرها
+          }
+        const first = ws.map(([a]) => a * FR), last = ws.map(([, b]) => b * FR - 1);
+        return rulesLayer({
+          taf: lg, state, T, rowTime: new Float64Array(T), script, words: ws, first, last,
+          judge: ws.map((_, i) => i), stop: new Set([ws.length - 1]), pauses: [],
+          rules: { taf, lin: '.'.repeat(script.length), aend }, offset: 0, flags: [],
+        }).flags.filter((f: any) => f.kind === 'tafkheem');
+      };
+      const wasl = raaAtEnd('صبرصب', [[0, 3], [3, 5]], '..F..', [1]);
+      check('راءٌ مفخَّمةٌ سُمعت مرقَّقةً في الوصل: تُتّهم', wasl.length === 1 && wasl[0].word === 0, JSON.stringify(wasl));
+      const waqf = raaAtEnd('صبصبر', [[0, 2], [2, 5]], '....F', [1]);
+      check('وعند الوقف على آخر الكلمة: لا يُحكم عليها', waqf.length === 0, JSON.stringify(waqf));
+    }
   }
 
   if (fails) {
