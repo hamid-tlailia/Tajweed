@@ -153,6 +153,28 @@ const VOWELS = ["َ", "ُ", "ِ"];
 const CONS = new Set([..."ءبتثجحخدذرزسشصضطظعغفقكلمنهوي"]);
 const LONGS = new Set(["ا", "ۥ", "ۦ"]);
 const LONG_OF = { "َ": "ا", "ُ": "ۥ", "ِ": "ۦ" };
+// How far below the recording's loud frames a frame must be to count as the
+// silence of a stop the path hides. Set from the 1221 expert ayahs alone:
+// the quietest half second a ghunna held across two words leaves is no more
+// than 9.5 dB down (فِي ٱلنَّارِ, Fares Abbad 41:40), the stops at a waqf mark
+// 11.5 dB or more (ٱلۡيَوۡمَ, Nasser al-Qatami 40:16, in a reverberant room;
+// 29 to 56 dB for Minshawi, Abdul Basit, Basfar, Abdulsamad) - the midpoint.
+const STOP_ENERGY_DB = -10.5;
+// The reference the energy is measured from: the 95th percentile of the
+// recording's frame energies (its loud frames), or null when there are none.
+function energyRef(energy) {
+  if (!energy || !energy.length) return null;
+  const s = Array.from(energy).sort((a, b) => a - b);
+  return s[Math.floor(s.length * 0.95)];
+}
+// Whether frames a+1 .. b-1 hold half a second (25 frames) in a row that are
+// quiet by loudness and, where the energy is known, STOP_ENERGY_DB or more
+// below eref.
+function stillRun(loud, quiet, energy, eref, a, b) {
+  let run = 0;
+  for (let t = a + 1; t < b; t++) { run = loud[t] <= quiet && (eref == null || energy[t] <= eref + STOP_ENERGY_DB) ? run + 1 : 0; if (run >= 25) return true; }
+  return false;
+}
 const LEAD = Math.round(0.4 * SR); // the training clips start and end with silence
 
 // Per-frame log-probabilities [T, V] of one stretch of audio.
@@ -173,6 +195,15 @@ async function hear(x) {
     for (let f = 2 * t; f < Math.min(frames, 2 * t + 2); f++) for (let b = 0; b < MELS; b++) { e += mel[b * frames + f]; n++; }
     loud[t] = n ? e / n : 0;
   }
+  // And how much sound there is, in dB: the power summed over the bands, not
+  // their mean in log - which a ghunna, strong in the low bands alone, keeps
+  // low enough to pass for silence.
+  const energy = new Float32Array(T);
+  for (let t = 0; t < T; t++) {
+    let p = 0, n = 0;
+    for (let f = 2 * t; f < Math.min(frames, 2 * t + 2); f++) { for (let b = 0; b < MELS; b++) p += Math.pow(10, 4 * mel[b * frames + f] - 4); n++; }
+    energy[t] = n ? 10 * Math.log10(p / n + 1e-12) : -120;
+  }
   // How far below the voice's band (mel 5-50, ~0.2-3 kHz) the speech above
   // ~3.7 kHz (mel 61-79) is, in dB: some 20-35 dB for a microphone, far more
   // for a telephone band or a Bluetooth headset (8 kHz), which have none.
@@ -186,14 +217,14 @@ async function hear(x) {
     if (lo < floor + 1) continue;                      // not speech
     drop_ += (lo - hi) * 40; n++;                       // 0.25 of a unit is 10 dB
   }
-  return { lp: lp.data, T, V, taf, step: padded.length / SR / T, loud, band: n ? { gap: drop_ / n, n } : null };
+  return { lp: lp.data, T, V, taf, step: padded.length / SR / T, loud, energy, band: n ? { gap: drop_ / n, n } : null };
 }
 
 // The whole recording at 50 frames a second, heard in the pieces it was
 // decoded in (cut at its pauses, each with half a second either side for
 // context, keeping the frames inside it).
 async function hearAll(samples, cuts) {
-  const pad = Math.round(0.5 * SR), rows = [], times = [], louds = [], tafs = [];
+  const pad = Math.round(0.5 * SR), rows = [], times = [], louds = [], energies = [], tafs = [];
   let V = 0, gap = 0, gn = 0;
   for (let j = 0; j + 1 < cuts.length; j++) {
     const a = cuts[j], z = cuts[j + 1], a0 = Math.max(0, a - pad), z0 = Math.min(samples.length, z + pad);
@@ -201,14 +232,14 @@ async function hearAll(samples, cuts) {
     if (h.band) { gap += h.band.gap * h.band.n; gn += h.band.n; }
     for (let t = 0; t < h.T; t++) {
       const time = a0 / SR + t * h.step - LEAD / SR;
-      if (time * SR >= a && time * SR < z) { rows.push(h.lp.subarray(t * V, (t + 1) * V)); times.push(time); louds.push(h.loud[t]); tafs.push(h.taf ? h.taf.subarray(t * TAF_K, (t + 1) * TAF_K) : null); }
+      if (time * SR >= a && time * SR < z) { rows.push(h.lp.subarray(t * V, (t + 1) * V)); times.push(time); louds.push(h.loud[t]); energies.push(h.energy[t]); tafs.push(h.taf ? h.taf.subarray(t * TAF_K, (t + 1) * TAF_K) : null); }
     }
   }
   const T = rows.length, lp = new Float32Array(T * V);
   rows.forEach((r, t) => lp.set(r, t * V));
   let taf = null;
   if (T && tafs.every((r) => r)) { taf = new Float32Array(T * TAF_K); tafs.forEach((r, t) => taf.set(r, t * TAF_K)); }
-  return { lp, T, V, taf, rowTime: times, loud: louds, band: gn ? gap / gn : null };
+  return { lp, T, V, taf, rowTime: times, loud: louds, energy: energies, band: gn ? gap / gn : null };
 }
 
 // ---------- CTC
@@ -501,7 +532,7 @@ function rulesLayer({ taf, state, T, rowTime, script, words, first, last, judge,
 }
 
 const FIT_MAX = 0.35;
-function check({ lp, T, V, taf, rowTime, loud, band }, script, words, ends, judge, optional = 0, freeEnds = false, allSites = null, fitMax = FIT_MAX, rules = null) {
+function check({ lp, T, V, taf, rowTime, loud, energy = null, band }, script, words, ends, judge, optional = 0, freeEnds = false, allSites = null, fitMax = FIT_MAX, rules = null) {
   rules = validRules(rules, script, words);
   let seq = [...script].map((c) => ID.get(c));
   if (seq.some((x) => !x)) throw new Error("رمزٌ لا يعرفه النموذج");
@@ -571,6 +602,13 @@ function check({ lp, T, V, taf, rowTime, loud, band }, script, words, ends, judg
   // that opens the next word is silent too (ٱلدِّينِ, ٱلضَّاۤلِّينَ), and with the
   // gap before it reached 0.32 s in the owner's recordings, where the real
   // stops on خَيۡرْ were 0.70 and 0.90 s.
+  // A ghunna held across the two words (عِلۡمٍ وَلَا، حُصُونُهُم مِّنَ) can read
+  // as quiet that long too, and the path puts a real stop's silence on the
+  // next word's first letters as well, so where in the path the quiet lies
+  // tells nothing: the sound does. A frame counts as silence here only if it
+  // is also STOP_ENERGY_DB or more below the recording's loud frames (the
+  // twentieth from the top, in power).
+  const eref = energy && energy.length === T ? energyRef(energy) : null;
   const firstFrameOf = (pick) => { for (let t = 0; t < T; t++) if (state[t] >= 0 && state[t] & 1 && pick(state[t] >> 1)) return t; return -1; };
   const hiddenStop = (prev, w) => {
     if (!loud) return false;
@@ -581,9 +619,7 @@ function check({ lp, T, V, taf, rowTime, loud, band }, script, words, ends, judg
     const a = firstFrameOf((p) => p === lastLetter);
     const b = firstFrameOf((p) => p >= ns && p < ne && VOWELS.includes(script[p]));
     if (a < 0 || b <= a) return false;
-    let run = 0;
-    for (let t = a + 1; t < b; t++) { run = loud[t] <= quiet ? run + 1 : 0; if (run >= 25) return true; }
-    return false;
+    return stillRun(loud, quiet, energy, eref, a, b);
   };
   let prev = -1;
   for (let w = 0; w < words.length; w++) {
