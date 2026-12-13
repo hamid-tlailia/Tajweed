@@ -19,6 +19,7 @@
 import { recitationPieces } from './audio';
 import type { TargetSpec } from './types';
 import { drillSpanOf } from './quran';
+import { gapContexts, type GapContext } from './gap-context';
 
 /**
  * مواضعُ تقطيع التسجيل عند سكتاته — في audio.ts، فالسماعُ يحتاجها كذلك.
@@ -99,6 +100,12 @@ export interface HarakatResult {
   /** ضِيقُ نطاق التسجيل (dB) وعلوُّ الصوت على الضجيج — بهما تُرفع العتبات */
   band: number | null;
   snr: number | null;
+  /** EXPERIMENTAL: boundaries left undecided (word indices of the word before each) */
+  uncertain?: number[];
+  /** EXPERIMENTAL: the boundary list (class, context, evidence) — measurement only */
+  boundaries?: unknown[];
+  /** EXPERIMENTAL: findings held back at an undecided boundary (not shown) */
+  withheld?: unknown[];
   narrow: boolean;
   noisy: boolean;
 }
@@ -142,6 +149,12 @@ export interface HarakatRequest {
    * كلمةٍ وحدها (انظر withWaslHamza) — تُعين على المحاذاة ولا يُتّهم بها القارئ.
    */
   head?: number;
+  /**
+   * EXPERIMENTAL (claude/context-gap-experiment): for each request word, the
+   * context of the boundary to the next word, from the Uthmani text — see
+   * gap-context.ts. Absent: the worker behaves exactly as on main.
+   */
+  gapCtx?: GapContext[];
 }
 
 /**
@@ -577,6 +590,7 @@ export async function checkHarakat(
             judge: req.judge,
             optional: req.optional,
             rules: req.rules,
+            ...(req.gapCtx ? { gapCtx: req.gapCtx } : {}),
           },
           [copy.buffer],
         );
@@ -595,6 +609,7 @@ export async function checkHarakat(
     snr: r.snr ?? null,
     narrow: !!r.narrow,
     noisy: !!r.noisy,
+    ...(Array.isArray(r.uncertain) ? { uncertain: r.uncertain, boundaries: r.boundaries, withheld: r.withheld } : {}),
   };
 }
 
@@ -848,6 +863,28 @@ export function loadRules(surahId: number): Promise<{ a?: Record<string, RulesEn
  * كلّها تسجيلٌ واحدٌ لا يُقابَل بنصٍّ صوتيّ واحد في هذا المحرّك.
  */
 export async function harakatRequestFor(
+  target: TargetSpec,
+  ayahText: string,
+): Promise<HarakatRequest | null> {
+  return withGapContexts(await harakatRequestBase(target, ayahText), target);
+}
+
+/**
+ * EXPERIMENTAL: attaches the boundary contexts to a request whose words are
+ * the target's words (after any optional basmala words, which get none). A
+ * request whose words do not line up with the target's gets none, and is
+ * then checked exactly as on main.
+ */
+function withGapContexts(req: HarakatRequest | null, target: TargetSpec): HarakatRequest | null {
+  if (!req || req.words.length !== target.words.length + req.optional) return req;
+  const ctx = gapContexts(
+    target.words.map((w) => w.word),
+    target.words.map((w) => w.ayah),
+  );
+  return { ...req, gapCtx: [...new Array(req.optional).fill(null), ...ctx] };
+}
+
+async function harakatRequestBase(
   target: TargetSpec,
   ayahText: string,
 ): Promise<HarakatRequest | null> {

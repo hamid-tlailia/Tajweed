@@ -532,8 +532,16 @@ function rulesLayer({ taf, state, T, rowTime, script, words, first, last, judge,
 }
 
 const FIT_MAX = 0.35;
-function check({ lp, T, V, taf, rowTime, loud, energy = null, band }, script, words, ends, judge, optional = 0, freeEnds = false, allSites = null, fitMax = FIT_MAX, rules = null) {
+// EXPERIMENTAL: the boundary contexts sent with a check (see gap-context.ts),
+// one per word, or null - then the check is the one on main, unchanged.
+const GAP_CONTEXTS = new Set(["munfasil", "silah", "iqlab-nun", "iqlab-tanween"]);
+function validGapCtx(g, words) {
+  if (!Array.isArray(g) || g.length !== words.length) return null;
+  return g.every((x) => x === null || GAP_CONTEXTS.has(x)) ? g.slice() : null;
+}
+function check({ lp, T, V, taf, rowTime, loud, energy = null, band }, script, words, ends, judge, optional = 0, freeEnds = false, allSites = null, fitMax = FIT_MAX, rules = null, gapCtx = null) {
   rules = validRules(rules, script, words);
+  const gctx = validGapCtx(gapCtx, words);
   let seq = [...script].map((c) => ID.get(c));
   if (seq.some((x) => !x)) throw new Error("رمزٌ لا يعرفه النموذج");
   if (T * (2 * seq.length + 3) > 40e6) return { flags: [], judged: 0, pauses: [], fit: null, skipped: "long" };
@@ -621,166 +629,264 @@ function check({ lp, T, V, taf, rowTime, loud, energy = null, band }, script, wo
     if (a < 0 || b <= a) return false;
     return stillRun(loud, quiet, energy, eref, a, b);
   };
+  // EXPERIMENTAL: what each boundary rests on, recorded for the report only.
+  // None of it enters the decision. The longest still run is counted with the
+  // silence test's own frame condition (quiet by loudness and STOP_ENERGY_DB
+  // below the reference), over the silence test's own window. The final
+  // vowel's drop (silah kubra and iqlab after a tanween only) is the engine's
+  // own comparison: the audio against the two words with and without the
+  // first word's ending after its last letter, DROP_MARGIN either way.
+  const boundaryEvidence = (prev, w, ctx, cls, source, legacy, hidden, atMark) => {
+    const ev = { prev: prev, next: w, ctx, cls, source, legacy, hidden, atMark,
+      gapFrames: first[w] - last[prev], quietInGap: loud ? silentIn(last[prev] + 1, first[w]) : null,
+      prevEnd: Math.round((rowTime[last[prev]] + 0.02) * 100) / 100, nextStart: Math.round(rowTime[first[w]] * 100) / 100,
+      longestStill: null, longestStillSec: null, drop: null, dropLlr: null };
+    if (loud) {
+      const [s, e] = words[prev], [ns, ne] = words[w];
+      let lastLetter = -1;
+      for (let p = e - 1; p >= s; p--) if (!VOWELS.includes(script[p]) && !LONGS.has(script[p])) { lastLetter = p; break; }
+      const a = lastLetter < 0 ? -1 : firstFrameOf((p) => p === lastLetter);
+      const b = firstFrameOf((p) => p >= ns && p < ne && VOWELS.includes(script[p]));
+      if (a >= 0 && b > a) {
+        let run = 0, best = 0;
+        for (let t = a + 1; t < b; t++) { run = loud[t] <= quiet && (eref == null || energy[t] <= eref + STOP_ENERGY_DB) ? run + 1 : 0; if (run > best) best = run; }
+        ev.longestStill = best; ev.longestStillSec = Math.round(best * 0.02 * 100) / 100;
+      }
+    }
+    if (ctx === "silah" || ctx === "iqlab-tanween") {
+      const [s, e] = words[prev];
+      let lc = -1;
+      for (let p = e - 1; p >= s; p--) if (CONS.has(script[p])) { lc = p; break; }
+      if (lc >= 0 && lc + 1 < e) {
+        const ps = s, pe = words[w][1];
+        const t0 = Math.max(0, first[prev] - 8), t1 = Math.min(T, last[w] + 9);
+        const local = seq.slice(ps, pe);
+        const cut = local.slice(); cut.splice(lc + 1 - ps, e - lc - 1);
+        const d = ctc(lp, V, t0, t1, cut) - ctc(lp, V, t0, t1, local);
+        ev.dropLlr = Math.round(d * 10) / 10;
+        ev.drop = d >= DROP_MARGIN ? "dropped" : d <= -DROP_MARGIN ? "kept" : "undetermined";
+      }
+    }
+    return ev;
+  };
+  // EXPERIMENTAL (claude/context-gap-experiment, Stage 2 spec of Dec 14).
+  // Without gapCtx the loop below is the one on main, unchanged. With it,
+  // each boundary is classed as on main except in the three target contexts
+  // (madd munfasil, silah kubra before a hamzat qat', iqlab): there the old
+  // gap rule alone no longer makes a confirmed stop but an undecided one;
+  // the silence test (hiddenStop) still confirms one. No new number.
+  const uncertain = [], boundaries = [];
+  const endsSet = new Set(ends);
   let prev = -1;
   for (let w = 0; w < words.length; w++) {
     if (first[w] < 0) continue;
-    if (prev >= 0 && ((first[w] - last[prev] >= 15 && silentIn(last[prev] + 1, first[w]) >= 10) || hiddenStop(prev, w))) { stop.add(prev); pauses.push(prev); }
+    if (prev >= 0 && !gctx) {
+      if ((first[w] - last[prev] >= 15 && silentIn(last[prev] + 1, first[w]) >= 10) || hiddenStop(prev, w)) { stop.add(prev); pauses.push(prev); }
+    } else if (prev >= 0) {
+      const legacy = first[w] - last[prev] >= 15 && silentIn(last[prev] + 1, first[w]) >= 10;
+      const hidden = hiddenStop(prev, w);
+      // The context belongs to two words next to each other in the text.
+      const ctx = w === prev + 1 ? gctx[prev] : null;
+      let cls, source;
+      if (hidden) { cls = "waqf"; source = "hidden"; }
+      else if (legacy) { cls = ctx ? "uncertain" : "waqf"; source = "legacy"; }
+      else { cls = "wasl"; source = "none"; }
+      if (cls === "waqf") { stop.add(prev); pauses.push(prev); }
+      else if (cls === "uncertain") uncertain.push(prev);
+      boundaries.push(boundaryEvidence(prev, w, ctx, cls, source, legacy, hidden, endsSet.has(prev)));
+    }
     prev = w;
   }
   if (prev >= 0) stop.add(prev);
-  const flags = [];
-  let judged = 0, letters = 0;
-  for (const w of judge) {
-    const [s, e] = words[w] || [-1, -1];
-    if (s < 0 || first[w] < 0) continue;
-    let lastVowel = -1;
-    for (let p = s; p < e; p++) if (VOWELS.includes(script[p])) lastVowel = p;
-    // The word with the words either side of it, and the frames they took.
-    let wa = w, wz = w;
-    if (w > 0 && first[w - 1] >= 0 && words[w - 1][0] >= 0) wa = w - 1;
-    if (w + 1 < words.length && first[w + 1] >= 0 && words[w + 1][0] >= 0) wz = w + 1;
-    const ps = words[wa][0], pe = words[wz][1];
-    const t0 = Math.max(0, first[wa] - 8), t1 = Math.min(T, last[wz] + 9);
-    const local = seq.slice(ps, pe);
-    let base = null;
-    const alt = (edit) => { const a = local.slice(); edit(a); return ctc(lp, V, t0, t1, a) - base; };
-    const at = (p) => p - ps;
-    // Where a stop changes the word's end (pausal form: the last vowel goes,
-    // a tanween goes, ة is said ه), from the letter that carries the last vowel
-    // on: none of the new checks are made there.
-    const guard = stop.has(w) && lastVowel > s ? lastVowel - 1 : Infinity;
-    const site = (kind, p, llr, extra) => {
-      if (allSites) allSites.push({ kind, word: w, pos: p + offset, llr: Math.round(llr * 10) / 10, letter: script[p], alts: extra && extra.alts });
-      const base = kind === "del" && (script[p] === "ه" || script[p] === "ء") ? WEAK_DEL
-        : kind === "letter" && extra && extra.want === "ض" && extra.heard === "ظ" ? DAD_AS_ZA : TAU[kind];
-      const far = kind === "letterFar" && (boost.sure > 0) ? 4 : 0;
-      const tau = { sure: base.sure + boost.sure + far, maybe: base.maybe + boost.maybe + far };
-      if (!(llr > tau.maybe)) return;
-      // The letter it is on, and which letter of the word that is (counting
-      // the letters said, not the vowels).
-      let lp_ = p; while (lp_ > s && !CONS.has(script[lp_])) lp_--;
-      let nth = 0, occ = 0;
-      for (let k = s; k <= lp_; k++) if (CONS.has(script[k]) && script[k - 1] !== script[k]) { nth++; if (script[k] === script[lp_]) occ++; }
-      flags.push({ word: w, pos: p + offset, kind, llr: Math.round(llr * 10) / 10, sure: llr > tau.sure, letter: script[lp_], nth, occ, ...extra });
-    };
-    // The letters: each run of one letter (a shadda is the letter twice).
-    for (let p = s; p < e; p++) {
-      const want = script[p];
-      if (!CONS.has(want) || (p > s && script[p - 1] === want)) continue;
-      let q = p; while (q + 1 < pe && script[q + 1] === want) q++;
-      if (base === null) base = ctc(lp, V, t0, t1, local);
-      const ctx = script.slice(Math.max(0, p - 2), q + 2);
-      const run = q - p + 1, inWord = q < e;
-      // Said as a letter it is taken for - or as any other letter at all
-      // («ٱلْمَغْضُوبِ» said «المهضوب»), which takes more to be called so.
-      {
-        letters++;
-        let best = null, llr = -Infinity, far = null, farLlr = -Infinity;
-        const near = CONFUSED[want] || "";
-        const nearScores = {};
-        for (const c of CONS) {
-          if (c === want) continue;
-          const d = alt((a) => { for (let k = p; k <= q; k++) a[at(k)] = ID.get(c); });
-          if (near.includes(c)) { nearScores[c] = Math.round(d * 10) / 10; if (d > llr) { llr = d; best = c; } }
-          else if (d > farLlr) { farLlr = d; far = c; }
+  // The tajweed checks read the boundary classes and do not compute them:
+  // one evaluation for a set of stops (see the experimental block above).
+  const evaluate = (stop, pauses, allSites) => {
+    const flags = [];
+    let judged = 0, letters = 0;
+    for (const w of judge) {
+      const [s, e] = words[w] || [-1, -1];
+      if (s < 0 || first[w] < 0) continue;
+      let lastVowel = -1;
+      for (let p = s; p < e; p++) if (VOWELS.includes(script[p])) lastVowel = p;
+      // The word with the words either side of it, and the frames they took.
+      let wa = w, wz = w;
+      if (w > 0 && first[w - 1] >= 0 && words[w - 1][0] >= 0) wa = w - 1;
+      if (w + 1 < words.length && first[w + 1] >= 0 && words[w + 1][0] >= 0) wz = w + 1;
+      const ps = words[wa][0], pe = words[wz][1];
+      const t0 = Math.max(0, first[wa] - 8), t1 = Math.min(T, last[wz] + 9);
+      const local = seq.slice(ps, pe);
+      let base = null;
+      const alt = (edit) => { const a = local.slice(); edit(a); return ctc(lp, V, t0, t1, a) - base; };
+      const at = (p) => p - ps;
+      // Where a stop changes the word's end (pausal form: the last vowel goes,
+      // a tanween goes, ة is said ه), from the letter that carries the last vowel
+      // on: none of the new checks are made there.
+      const guard = stop.has(w) && lastVowel > s ? lastVowel - 1 : Infinity;
+      const site = (kind, p, llr, extra) => {
+        if (allSites) allSites.push({ kind, word: w, pos: p + offset, llr: Math.round(llr * 10) / 10, letter: script[p], alts: extra && extra.alts });
+        const base = kind === "del" && (script[p] === "ه" || script[p] === "ء") ? WEAK_DEL
+          : kind === "letter" && extra && extra.want === "ض" && extra.heard === "ظ" ? DAD_AS_ZA : TAU[kind];
+        const far = kind === "letterFar" && (boost.sure > 0) ? 4 : 0;
+        const tau = { sure: base.sure + boost.sure + far, maybe: base.maybe + boost.maybe + far };
+        if (!(llr > tau.maybe)) return;
+        // The letter it is on, and which letter of the word that is (counting
+        // the letters said, not the vowels).
+        let lp_ = p; while (lp_ > s && !CONS.has(script[lp_])) lp_--;
+        let nth = 0, occ = 0;
+        for (let k = s; k <= lp_; k++) if (CONS.has(script[k]) && script[k - 1] !== script[k]) { nth++; if (script[k] === script[lp_]) occ++; }
+        flags.push({ word: w, pos: p + offset, kind, llr: Math.round(llr * 10) / 10, sure: llr > tau.sure, letter: script[lp_], nth, occ, ...extra });
+      };
+      // The letters: each run of one letter (a shadda is the letter twice).
+      for (let p = s; p < e; p++) {
+        const want = script[p];
+        if (!CONS.has(want) || (p > s && script[p - 1] === want)) continue;
+        let q = p; while (q + 1 < pe && script[q + 1] === want) q++;
+        if (base === null) base = ctc(lp, V, t0, t1, local);
+        const ctx = script.slice(Math.max(0, p - 2), q + 2);
+        const run = q - p + 1, inWord = q < e;
+        // Said as a letter it is taken for - or as any other letter at all
+        // («ٱلْمَغْضُوبِ» said «المهضوب»), which takes more to be called so.
+        {
+          letters++;
+          let best = null, llr = -Infinity, far = null, farLlr = -Infinity;
+          const near = CONFUSED[want] || "";
+          const nearScores = {};
+          for (const c of CONS) {
+            if (c === want) continue;
+            const d = alt((a) => { for (let k = p; k <= q; k++) a[at(k)] = ID.get(c); });
+            if (near.includes(c)) { nearScores[c] = Math.round(d * 10) / 10; if (d > llr) { llr = d; best = c; } }
+            else if (d > farLlr) { farLlr = d; far = c; }
+          }
+          // Which letter it was said as is named only as surely as the audio
+          // tells it: a second letter heard nearly as well (ز and ظ for a ص,
+          // where the vowel after keeps the ص's heaviness either way) is named
+          // beside it rather than left out.
+          const runner = Object.entries(nearScores).filter(([c]) => c !== best).sort((a, b) => b[1] - a[1])[0];
+          let heard = best, heard2 = runner && llr - runner[1] < HEARD_TIE ? runner[0] : null;
+          // A ص said voiced: ز and ظ (as most say it, a heavy ز) the audio does
+          // not tell apart after a ص's heavy vowel, so both are named, ز first,
+          // the slip a reciter makes («زراط»).
+          const alike = SOUND_ALIKE[want];
+          if (alike && alike.includes(best)) { heard = alike[0]; heard2 = alike[1]; }
+          if (near) site("letter", p, llr, { want, heard, heard2, alts: nearScores, ctx });
+          if (!(near && llr > farLlr)) site("letterFar", p, farLlr, { want, heard: far, ctx });
         }
-        // Which letter it was said as is named only as surely as the audio
-        // tells it: a second letter heard nearly as well (ز and ظ for a ص,
-        // where the vowel after keeps the ص's heaviness either way) is named
-        // beside it rather than left out.
-        const runner = Object.entries(nearScores).filter(([c]) => c !== best).sort((a, b) => b[1] - a[1])[0];
-        let heard = best, heard2 = runner && llr - runner[1] < HEARD_TIE ? runner[0] : null;
-        // A ص said voiced: ز and ظ (as most say it, a heavy ز) the audio does
-        // not tell apart after a ص's heavy vowel, so both are named, ز first,
-        // the slip a reciter makes («زراط»).
-        const alike = SOUND_ALIKE[want];
-        if (alike && alike.includes(best)) { heard = alike[0]; heard2 = alike[1]; }
-        if (near) site("letter", p, llr, { want, heard, heard2, alts: nearScores, ctx });
-        if (!(near && llr > farLlr)) site("letterFar", p, farLlr, { want, heard: far, ctx });
+        if (p >= guard) continue;
+        // Left out (a single letter; not the hamza a recitation begins on).
+        if (run === 1 && !(p === s && want === "ء" && (w === 0 || stop.has(w - 1)))) {
+          letters++;
+          site("del", p, alt((a) => a.splice(at(p), 1)), { want, heard: "", ctx });
+        }
+        // A shadda said as one letter - inside the word only: across two words
+        // it is an assimilation (إدغام), which is tajweed.
+        // Nor at a word's first letter: a doubling there is the word before
+        // assimilated into it (نَوْمٌ لَّهُ), and is gone when the reciter stopped.
+        if (run === 2 && inWord && p > s) {
+          letters++;
+          site("shadda", p, alt((a) => a.splice(at(p), 1)), { want, heard: want, ctx });
+        }
+        // A sukun said with a vowel (عِلْم read عِلِم): a single letter with a
+        // letter after it in the same word.
+        if (run === 1 && q + 1 < e && CONS.has(script[q + 1]) && script[q + 1] !== want) {
+          letters++;
+          let best = null, llr = -Infinity;
+          for (const v of VOWELS) {
+            const d = alt((a) => a.splice(at(q + 1), 0, ID.get(v)));
+            if (d > llr) { llr = d; best = v; }
+          }
+          site("vowelIns", p, llr, { want: "", heard: best, ctx });
+        }
       }
-      if (p >= guard) continue;
-      // Left out (a single letter; not the hamza a recitation begins on).
-      if (run === 1 && !(p === s && want === "ء" && (w === 0 || stop.has(w - 1)))) {
-        letters++;
-        site("del", p, alt((a) => a.splice(at(p), 1)), { want, heard: "", ctx });
-      }
-      // A shadda said as one letter - inside the word only: across two words
-      // it is an assimilation (إدغام), which is tajweed.
-      // Nor at a word's first letter: a doubling there is the word before
-      // assimilated into it (نَوْمٌ لَّهُ), and is gone when the reciter stopped.
-      if (run === 2 && inWord && p > s) {
-        letters++;
-        site("shadda", p, alt((a) => a.splice(at(p), 1)), { want, heard: want, ctx });
-      }
-      // A sukun said with a vowel (عِلْم read عِلِم): a single letter with a
-      // letter after it in the same word.
-      if (run === 1 && q + 1 < e && CONS.has(script[q + 1]) && script[q + 1] !== want) {
-        letters++;
+      // The vowels.
+      for (let p = s; p < e; p++) {
+        const want = script[p];
+        if (!VOWELS.includes(want)) continue;
+        const pausal = p === lastVowel && stop.has(w);
+        if (base === null) base = ctc(lp, V, t0, t1, local);
+        const ctx = script.slice(Math.max(0, p - 2), p + 1);
+        let m = p; while (m + 1 < e && LONGS.has(script[m + 1])) m++;
+        // A long vowel said short (قال read قَلَ) - whatever its length: the
+        // length itself (2, 4, 6) is tajweed, and differs between reciters.
+        if (m > p && p < guard) { letters++; site("madd", p, alt((a) => a.splice(at(p + 1), m - p)), { want, heard: want, ctx }); }
+        if (pausal) continue;
+        judged++;
         let best = null, llr = -Infinity;
         for (const v of VOWELS) {
-          const d = alt((a) => a.splice(at(q + 1), 0, ID.get(v)));
+          if (v === want) continue;
+          const d = alt((a) => { a[at(p)] = ID.get(v); });
           if (d > llr) { llr = d; best = v; }
         }
-        site("vowelIns", p, llr, { want: "", heard: best, ctx });
+        if (m > p) { site("vowel", p, llr, { want, heard: best, ctx }); continue; }
+        // Or no vowel at all: the letter said with a sukun (عِلْمَ read عِلْمْ).
+        const dropped = alt((a) => a.splice(at(p), 1));
+        // A wrong vowel put in place of the right one also fits a little better
+        // without either: the vowel is called dropped only when that is clearly
+        // the better reading of the two.
+        if (dropped > llr + DROP_MARGIN) site("drop", p, dropped, { want, heard: "", ctx });
+        else site("vowel", p, llr, { want, heard: best, ctx });
+        // A short vowel drawn out into a long one (لَهُ read لَهُو). Before a
+        // hamza with a sukun this is the hamza left out (يُؤْمِنُونَ read
+        // يُومِنُونَ, as in Warsh, not Hafs): marked so it is named that way.
+        const beforeHamzaSakin = script[p + 1] === "ء" && !VOWELS.includes(script[p + 2]);
+        if (p < guard) site("lengthen", p, alt((a) => a.splice(at(p) + 1, 0, ID.get(LONG_OF[want]), ID.get(LONG_OF[want]))), { want, heard: want + LONG_OF[want], ctx, ...(beforeHamzaSakin ? { hamzaNext: true } : {}) });
       }
     }
-    // The vowels.
-    for (let p = s; p < e; p++) {
-      const want = script[p];
-      if (!VOWELS.includes(want)) continue;
-      const pausal = p === lastVowel && stop.has(w);
-      if (base === null) base = ctc(lp, V, t0, t1, local);
-      const ctx = script.slice(Math.max(0, p - 2), p + 1);
-      let m = p; while (m + 1 < e && LONGS.has(script[m + 1])) m++;
-      // A long vowel said short (قال read قَلَ) - whatever its length: the
-      // length itself (2, 4, 6) is tajweed, and differs between reciters.
-      if (m > p && p < guard) { letters++; site("madd", p, alt((a) => a.splice(at(p + 1), m - p)), { want, heard: want, ctx }); }
-      if (pausal) continue;
-      judged++;
-      let best = null, llr = -Infinity;
-      for (const v of VOWELS) {
-        if (v === want) continue;
-        const d = alt((a) => { a[at(p)] = ID.get(v); });
-        if (d > llr) { llr = d; best = v; }
-      }
-      if (m > p) { site("vowel", p, llr, { want, heard: best, ctx }); continue; }
-      // Or no vowel at all: the letter said with a sukun (عِلْمَ read عِلْمْ).
-      const dropped = alt((a) => a.splice(at(p), 1));
-      // A wrong vowel put in place of the right one also fits a little better
-      // without either: the vowel is called dropped only when that is clearly
-      // the better reading of the two.
-      if (dropped > llr + DROP_MARGIN) site("drop", p, dropped, { want, heard: "", ctx });
-      else site("vowel", p, llr, { want, heard: best, ctx });
-      // A short vowel drawn out into a long one (لَهُ read لَهُو). Before a
-      // hamza with a sukun this is the hamza left out (يُؤْمِنُونَ read
-      // يُومِنُونَ, as in Warsh, not Hafs): marked so it is named that way.
-      const beforeHamzaSakin = script[p + 1] === "ء" && !VOWELS.includes(script[p + 2]);
-      if (p < guard) site("lengthen", p, alt((a) => a.splice(at(p) + 1, 0, ID.get(LONG_OF[want]), ID.get(LONG_OF[want]))), { want, heard: want + LONG_OF[want], ctx, ...(beforeHamzaSakin ? { hamzaNext: true } : {}) });
+    // One error to a letter: a ص said as ز also fits a little better with the
+    // ص left out, and a vowel changed with it dropped - the strongest is kept.
+    const best = new Map();
+    for (const f of flags) {
+      const k = `${f.word}:${f.pos}`, o = best.get(k);
+      if (!o || (f.sure && !o.sure) || (f.sure === o.sure && f.llr > o.llr)) best.set(k, f);
     }
-  }
-  // One error to a letter: a ص said as ز also fits a little better with the
-  // ص left out, and a vowel changed with it dropped - the strongest is kept.
-  const best = new Map();
-  for (const f of flags) {
-    const k = `${f.word}:${f.pos}`, o = best.get(k);
-    if (!o || (f.sure && !o.sure) || (f.sure === o.sure && f.llr > o.llr)) best.set(k, f);
-  }
-  flags.splice(0, flags.length, ...best.values());
-  // The rules the letters and vowels above do not hear: tafkheem and tarqiq,
-  // and the length of a lin madd at a stop (see rulesLayer).
-  // The qalqala echo, heard as its own symbol (see qalqalaLayer).
-  if (!narrow && !noisy) {
-    let lastWord = -1; for (let w = 0; w < words.length; w++) if (first[w] >= 0) lastWord = w;
-    for (const f of qalqalaLayer({ lp, V, T, state, script, words, first, judge, pauses, lastWord, offset })) flags.push(f);
-  }
-  let rulesOut = null;
-  if (rules && !narrow && !noisy) {
-    rulesOut = rulesLayer({ taf, state, T, rowTime, script, words, first, last, judge, stop, pauses, rules, offset, flags, debug: !!allSites });
-    for (const f of rulesOut.flags) flags.push(f);
+    flags.splice(0, flags.length, ...best.values());
+    // The rules the letters and vowels above do not hear: tafkheem and tarqiq,
+    // and the length of a lin madd at a stop (see rulesLayer).
+    // The qalqala echo, heard as its own symbol (see qalqalaLayer).
+    if (!narrow && !noisy) {
+      let lastWord = -1; for (let w = 0; w < words.length; w++) if (first[w] >= 0) lastWord = w;
+      for (const f of qalqalaLayer({ lp, V, T, state, script, words, first, judge, pauses, lastWord, offset })) flags.push(f);
+    }
+    let rulesOut = null;
+    if (rules && !narrow && !noisy) {
+      rulesOut = rulesLayer({ taf, state, T, rowTime, script, words, first, last, judge, stop, pauses, rules, offset, flags, debug: !!allSites });
+      for (const f of rulesOut.flags) flags.push(f);
+    }
+    return { flags, judged, letters, rulesOut };
+  };
+  // Reading A: every undecided boundary taken as a stop - the stops main
+  // makes, so the findings are main's. Reading B: those boundaries read on.
+  const stopA = new Set(stop), pausesA = [];
+  if (uncertain.length) {
+    const u = new Set(uncertain);
+    for (const b of boundaries) if (b.cls === "waqf" || u.has(b.prev)) { stopA.add(b.prev); pausesA.push(b.prev); }
+  } else pausesA.push(...pauses);
+  const A = evaluate(stopA, pausesA, allSites);
+  let { flags } = A;
+  const { judged, letters, rulesOut } = A;
+  const withheld = [];
+  if (uncertain.length) {
+    // The two words each undecided boundary touches: a finding there is shown
+    // only if both readings give it (same word, same letter, same kind).
+    const u = new Set(uncertain), stopB = new Set(stop);
+    for (const p of uncertain) stopB.delete(p);
+    const B = evaluate(stopB, pauses, null);
+    const touched = new Map();
+    for (const b of boundaries) if (u.has(b.prev)) { touched.set(b.prev, b.prev); touched.set(b.next, b.prev); }
+    const key = (f) => `${f.word}:${f.pos}:${f.kind}`;
+    const inB = new Set(B.flags.map(key)), inA = new Set(flags.map(key));
+    const shown = [];
+    for (const f of flags) {
+      if (!touched.has(f.word) || inB.has(key(f))) shown.push(f);
+      else withheld.push({ boundary: touched.get(f.word), reading: "waqf", flag: f });
+    }
+    for (const f of B.flags) if (touched.has(f.word) && !inA.has(key(f))) withheld.push({ boundary: touched.get(f.word), reading: "wasl", flag: f });
+    flags = shown;
   }
   // The frames each word took, as times from the start of the audio.
   const times = words.map((_, w) => (first[w] < 0 ? null : [Math.round(rowTime[first[w]] * 100) / 100, Math.round((rowTime[last[w]] + 0.02) * 100) / 100]));
-  return { flags, judged, letters, pauses, times, sites: allSites, fit: Math.round(fit * 1000) / 1000, band: band == null ? null : Math.round(band), snr, narrow, noisy, rules: rulesOut ? rulesOut.info : null };
+  const out = { flags, judged, letters, pauses, times, sites: allSites, fit: Math.round(fit * 1000) / 1000, band: band == null ? null : Math.round(band), snr, narrow, noisy, rules: rulesOut ? rulesOut.info : null };
+  if (gctx) { out.uncertain = uncertain; out.boundaries = boundaries; out.withheld = withheld; }
+  return out;
 }
 
 // ---------- Following the reciter as they recite
@@ -921,7 +1027,7 @@ onmessage = async (e) => {
         : await hearAll(msg.samples, msg.cuts && msg.cuts.length > 1 ? msg.cuts : [0, msg.samples.length]);
       if (msg.key != null) heardCache = { key: msg.key, heard };
       const t1 = performance.now();
-      const r = heard.T ? check(heard, msg.script, msg.words, msg.ends || [], msg.judge || msg.words.map((_, i) => i), msg.optional || 0, !!msg.freeEnds, msg.allSites ? [] : null, msg.fitMax || FIT_MAX, msg.rules || null) : { flags: [], judged: 0, pauses: [], fit: null };
+      const r = heard.T ? check(heard, msg.script, msg.words, msg.ends || [], msg.judge || msg.words.map((_, i) => i), msg.optional || 0, !!msg.freeEnds, msg.allSites ? [] : null, msg.fitMax || FIT_MAX, msg.rules || null, msg.gapCtx || null) : { flags: [], judged: 0, pauses: [], fit: null };
       postMessage({ type: "result", id: msg.id, ...r, frames: heard.T, ms: { hear: Math.round(t1 - t0), check: Math.round(performance.now() - t1) } });
     } else if (msg.type === "followStart") {
       if (!session) throw new Error("نموذج الحركات لم يُحمَّل بعد");
