@@ -41,7 +41,8 @@
     "build:rule-fixture": "tsx scripts/build-rule-fixture.ts",
     "lessons": "tsx scripts/build-lessons.mjs",
     "test:follow-window": "tsx scripts/test-follow-window.ts",
-    "test:word-drill": "tsx scripts/test-word-drill.ts"
+    "test:word-drill": "tsx scripts/test-word-drill.ts",
+    "test:hidden-stop": "tsx scripts/test-hidden-stop.ts"
   },
   "dependencies": {
     "@huggingface/transformers": "^3.0.0",
