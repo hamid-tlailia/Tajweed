@@ -561,10 +561,34 @@ function check({ lp, T, V, taf, rowTime, loud, band }, script, words, ends, judg
   const silentIn = (a, b) => { if (!loud) return Infinity; let n = 0; for (let t = a; t < b; t++) if (loud[t] <= quiet) n++; return n; };
   const stop = new Set(ends);
   const pauses = [];
+  // A stop the path hides. When the reciter stops on a word that the text
+  // joins to the next (خَيۡرٌ مِنۡ read خَيۡرْ … مِنۡ), the path still has to
+  // place the joined form's damma and ghunna somewhere, and it spreads them
+  // over the silence: the two words then touch, the stop is missed, and the
+  // pausal ending is taken for a dropped vowel. So look also from the last
+  // letter of the word before to the first vowel of the next, for half a
+  // second of unbroken silence. Not less: the closure of a doubled letter
+  // that opens the next word is silent too (ٱلدِّينِ, ٱلضَّاۤلِّينَ), and with the
+  // gap before it reached 0.32 s in the owner's recordings, where the real
+  // stops on خَيۡرْ were 0.70 and 0.90 s.
+  const firstFrameOf = (pick) => { for (let t = 0; t < T; t++) if (state[t] >= 0 && state[t] & 1 && pick(state[t] >> 1)) return t; return -1; };
+  const hiddenStop = (prev, w) => {
+    if (!loud) return false;
+    const [s, e] = words[prev], [ns, ne] = words[w];
+    let lastLetter = -1;
+    for (let p = e - 1; p >= s; p--) if (!VOWELS.includes(script[p]) && !LONGS.has(script[p])) { lastLetter = p; break; }
+    if (lastLetter < 0) return false;
+    const a = firstFrameOf((p) => p === lastLetter);
+    const b = firstFrameOf((p) => p >= ns && p < ne && VOWELS.includes(script[p]));
+    if (a < 0 || b <= a) return false;
+    let run = 0;
+    for (let t = a + 1; t < b; t++) { run = loud[t] <= quiet ? run + 1 : 0; if (run >= 25) return true; }
+    return false;
+  };
   let prev = -1;
   for (let w = 0; w < words.length; w++) {
     if (first[w] < 0) continue;
-    if (prev >= 0 && first[w] - last[prev] >= 15 && silentIn(last[prev] + 1, first[w]) >= 10) { stop.add(prev); pauses.push(prev); }
+    if (prev >= 0 && ((first[w] - last[prev] >= 15 && silentIn(last[prev] + 1, first[w]) >= 10) || hiddenStop(prev, w))) { stop.add(prev); pauses.push(prev); }
     prev = w;
   }
   if (prev >= 0) stop.add(prev);
