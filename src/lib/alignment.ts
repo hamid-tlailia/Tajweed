@@ -12,6 +12,7 @@ import { energyEnvelope, speechPresence } from './audio';
 import { analyzeAudioQuality, shouldAbstain } from './audio-quality';
 import { RULE_TH, ghunnaLabelOf, judgeSite, measureRules, ruleState } from './tajweed-acoustics';
 import { RULE_LABEL } from './rule-measure';
+import { undecidedBoundaries, type GapContext } from './gap-context';
 import { buildCoach } from './coach';
 import { ayahLabel, classifyUtterance, loadCorpus, utteranceTokens } from './corpus';
 import { editClose, normalizeForMatch, scoreTranscriptMatch, textCheckOf } from './match';
@@ -727,6 +728,16 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
       : [],
   );
   stopWords.add(alignWords.length - 1);
+  /**
+   * EXPERIMENTAL (المرحلة الثانية): الحدودُ التي تركها محرّكُ الحروف غيرَ
+   * محسومة، بفهارس كلمات المحاذاة. تُمرَّر إلى الطبقة الاحتياطية وحدها؛
+   * وإن لم يترك المحرّكُ حدًّا معلّقًا (عاملُ main، أو بلا سياق) بقيت فارغةً فلا يتغيّر شيء.
+   */
+  const undecidedWords = new Map<number, GapContext>();
+  if (input.harakat && !input.demo && 'flags' in input.harakat) {
+    const off = (input.harakat as { offset: number }).offset ?? 0;
+    for (const [w, c] of undecidedBoundaries(input.harakat)) undecidedWords.set(w - off, c);
+  }
 
   /**
    * قياسُ أحكام الأداء على رموزها (المحاذاة على مستوى الحرف) — إن حضرت.
@@ -807,6 +818,7 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
             tempoScale,
             audioQuality: audioQ?.verdict ?? 'good',
             stops: stopWords,
+            ...(undecidedWords.size ? { undecided: undecidedWords } : {}),
           });
 
   /**

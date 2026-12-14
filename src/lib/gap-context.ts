@@ -55,3 +55,65 @@ export function gapContexts(words: string[], ayahs?: number[]): GapContext[] {
     return gapContextOf(w, words[i + 1]);
   });
 }
+
+const GAP_SET = new Set<GapContext>(['munfasil', 'silah', 'iqlab-nun', 'iqlab-tanween']);
+
+/** An iqlab boundary: its ghunnah exists only if the reader carried on. */
+export const isIqlabContext = (c: GapContext | undefined): boolean => c === 'iqlab-nun' || c === 'iqlab-tanween';
+
+/**
+ * The boundaries the worker left undecided (neither a confirmed stop nor a
+ * continuation), keyed by the worker's index of the word before the boundary,
+ * with that boundary's context. Read from the result's `uncertain` list and
+ * its boundary records; anything malformed is ignored. An undecided index
+ * whose record is missing keeps a null context. Without `uncertain` (main's
+ * worker, or no gapCtx) the map is empty and nothing downstream changes.
+ */
+export function undecidedBoundaries(
+  r: { uncertain?: unknown; boundaries?: unknown } | null | undefined,
+): Map<number, GapContext> {
+  const out = new Map<number, GapContext>();
+  if (!r || !Array.isArray(r.uncertain)) return out;
+  const ctxOf = new Map<number, GapContext>();
+  if (Array.isArray(r.boundaries)) {
+    for (const b of r.boundaries as Array<Record<string, unknown> | null>) {
+      if (!b || typeof b !== 'object' || b.cls !== 'uncertain' || !Number.isInteger(b.prev)) continue;
+      ctxOf.set(b.prev as number, GAP_SET.has(b.ctx as GapContext) ? (b.ctx as GapContext) : null);
+    }
+  }
+  for (const i of r.uncertain) {
+    if (Number.isInteger(i) && (i as number) >= 0) out.set(i as number, ctxOf.get(i as number) ?? null);
+  }
+  return out;
+}
+
+/**
+ * Character-level path: an iqlab ghunnah measured at the end of a word whose
+ * boundary to the next word is undecided rests on an assumed continuation.
+ * Mark it `atPause`, so the existing judgement (`judgeSite`) returns
+ * `unknown` for it, as it does for any ghunnah at a stop. Only ghunnah sites
+ * written with the ikhfa/iqlab symbols that end their word, at an undecided
+ * iqlab boundary, are touched. Returns how many sites were marked.
+ */
+export function holdIqlabGhunnaAtUndecided(
+  measures: Array<{ kind: string; name: string; wordIndex: number; to: number; atPause?: boolean }>,
+  undecided: Map<number, GapContext>,
+  words: [number, number][],
+  optional = 0,
+): number {
+  if (!undecided.size) return 0;
+  let n = 0;
+  for (const m of measures) {
+    // the iqlab ghunnah is written with the ikhfa symbols («۾», or «ں»)
+    if (m.kind !== 'ghunna' || (m.name !== 'ikhfa-shafawi' && m.name !== 'ikhfa')) continue;
+    const w = m.wordIndex + optional;
+    if (!isIqlabContext(undecided.get(w))) continue;
+    const span = words[w];
+    if (!span || m.to !== span[1] - 1) continue;
+    if (m.atPause !== true) {
+      m.atPause = true;
+      n++;
+    }
+  }
+  return n;
+}

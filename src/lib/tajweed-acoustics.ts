@@ -48,6 +48,7 @@
 import { spectralFrames, type SpectralFrame } from './dsp';
 import { HARAKA_MS } from './tajweed';
 import type { WordAlignment, WordTajweed } from './types';
+import { isIqlabContext, type GapContext } from './gap-context';
 
 export type RuleVerdict = 'ok' | 'short' | 'missing' | 'long' | 'unknown';
 
@@ -317,6 +318,12 @@ export function measureRules(
     audioQuality?: 'good' | 'fair' | 'unusable';
     /** فهارسُ الكلمات التي وقف عندها القارئ (من سكتات المحاذاة) */
     stops?: Set<number>;
+    /**
+     * EXPERIMENTAL (المرحلة الثانية): الكلماتُ التي لم يُحسم الحدُّ بعدها بين
+     * وقفٍ ووصل، مع سياق الحدّ. عندها لا تُؤكَّد قلقلةٌ كبرى (شرطُها الوقف)
+     * ولا غُنّةُ إقلاب (شرطُها الوصل). وبلا هذه القائمة لا يتغيّر شيء.
+     */
+    undecided?: Map<number, GapContext>;
   },
 ): RuleMeasurement[] {
   const sr = opts.sampleRate ?? 16000;
@@ -344,6 +351,8 @@ export function measureRules(
        */
       let verdict: RuleVerdict = 'unknown';
       if (run.confidence >= strict && run.ms >= AC.GHUNNA_CONFIRM_MS) verdict = 'ok';
+      // غُنّةُ إقلابٍ عند حدٍّ لم يُحسم: لا تُؤكَّد على وصلٍ مفترض
+      if (verdict === 'ok' && isIqlabContext(opts.undecided?.get(i))) verdict = 'unknown';
       out.push({
         index: i,
         word: w.word,
@@ -367,7 +376,7 @@ export function measureRules(
      * القلقلةُ الكبرى لا تكون إلا عند الوقف: فإن وصل القارئ فلا قلقلة أصلًا،
      * ولا يُسأل عنها. ومواضعُ الوقف تُعرف من سكتات المحاذاة.
      */
-    const stopped = opts.stops ? opts.stops.has(i) : i === words.length - 1;
+    const stopped = (opts.stops ? opts.stops.has(i) : i === words.length - 1) && !opts.undecided?.has(i);
     if (q && (!q.kubra || stopped)) {
       const win = qalqalaWindow(w.word, w.startMs, w.endMs, q.kubra);
       const b = detectBurst(samples, Math.max(0, win.from), win.to, sr);

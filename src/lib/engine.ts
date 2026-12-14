@@ -23,6 +23,7 @@ import {
 } from './harakat';
 import { findRuleSites, measureSites, type SiteMeasure } from './rule-measure';
 import { findRaaSites, measureEmphasis, type EmphasisMeasure } from './emphasis';
+import { holdIqlabGhunnaAtUndecided, undecidedBoundaries } from './gap-context';
 import { raaExpectOf } from './tajweed';
 import { dropTrailingNoise, loadQuranAsr, quranAsrDecode, quranAsrDecodeLong, quranAsrStatus, type AsrResult } from './quran-asr';
 import type { AlignmentResult, ModelSize } from './types';
@@ -253,6 +254,13 @@ async function judgeLetters(
           const align = ctcForcedAlign(lp.lp, lp.T, lp.V, req.script, { stepMs: lp.stepMs, startMs: -HARAKAT_LEAD_MS });
           if (align && align.fit <= 0.35) {
             const m = measureSites(align, findRuleSites(req.script, req.words, req.optional), { samples, words: req.words, script: req.script });
+            /**
+             * حدٌّ لم يُحسم بين وقفٍ ووصل (المرحلة الثانية): غُنّةُ الإقلاب في
+             * آخر الكلمة قبله لا تكون إلا مع الوصل، فلا تُؤكَّد على وصلٍ مفترض.
+             * تُعلَّم `atPause` فيردّها `judgeSite` «غير معلوم». وبلا حدودٍ
+             * غير محسومة لا يتغيّر شيء.
+             */
+            if (m) holdIqlabGhunnaAtUndecided(m.measures, undecidedBoundaries(r), req.words, req.optional);
             if (m) {
               sites = m.measures;
               madd2Ms = m.madd2Ms;
