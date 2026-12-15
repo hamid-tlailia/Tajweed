@@ -1,0 +1,128 @@
+recordings 3603
+errors 0 []
+noreq 0
+checked 3603 with violations 0
+by set {'P:e0': 407, 'P:e1': 407, 'P:e2': 407, 'P:a0': 224, 'P:a1': 223, 'P:a2': 223, 'P:tight': 180, 'P:rep': 57, 'P:ham': 83, 'W:fast': 648, 'W:codec': 436, 'W:plab': 48, 'W:alaf': 216, 'P:trw': 44}
+skipped (engine did not judge) {None: 3249, 'fit': 354}
+boundaries total 32523
+   ('iqlab-nun', 'uncertain', 'legacy') 12
+   ('iqlab-nun', 'wasl', 'none') 32
+   ('iqlab-tanween', 'uncertain', 'legacy') 6
+   ('iqlab-tanween', 'wasl', 'none') 214
+   ('munfasil', 'uncertain', 'legacy') 102
+   ('munfasil', 'waqf', 'hidden') 38
+   ('munfasil', 'wasl', 'none') 812
+   ('silah', 'uncertain', 'legacy') 10
+   ('silah', 'waqf', 'hidden') 25
+   ('silah', 'wasl', 'none') 84
+per set x ctx x class
+   ('P:a0', 'iqlab-nun', 'uncertain') 2
+   ('P:a0', 'iqlab-nun', 'wasl') 2
+   ('P:a0', 'iqlab-tanween', 'wasl') 19
+   ('P:a0', 'munfasil', 'uncertain') 8
+   ('P:a0', 'munfasil', 'waqf') 5
+   ('P:a0', 'munfasil', 'wasl') 50
+   ('P:a0', 'silah', 'waqf') 3
+   ('P:a0', 'silah', 'wasl') 1
+   ('P:a1', 'iqlab-nun', 'wasl') 2
+   ('P:a1', 'iqlab-tanween', 'wasl') 11
+   ('P:a1', 'munfasil', 'uncertain') 20
+   ('P:a1', 'munfasil', 'waqf') 4
+   ('P:a1', 'munfasil', 'wasl') 65
+   ('P:a1', 'silah', 'waqf') 1
+   ('P:a1', 'silah', 'wasl') 3
+   ('P:a2', 'iqlab-nun', 'uncertain') 3
+   ('P:a2', 'iqlab-nun', 'wasl') 3
+   ('P:a2', 'iqlab-tanween', 'wasl') 12
+   ('P:a2', 'munfasil', 'uncertain') 1
+   ('P:a2', 'munfasil', 'waqf') 3
+   ('P:a2', 'munfasil', 'wasl') 66
+   ('P:a2', 'silah', 'waqf') 2
+   ('P:a2', 'silah', 'wasl') 4
+   ('P:e0', 'iqlab-nun', 'wasl') 7
+   ('P:e0', 'iqlab-tanween', 'wasl') 28
+   ('P:e0', 'munfasil', 'uncertain') 5
+   ('P:e0', 'munfasil', 'waqf') 4
+   ('P:e0', 'munfasil', 'wasl') 88
+   ('P:e0', 'silah', 'uncertain') 1
+   ('P:e0', 'silah', 'waqf') 4
+   ('P:e0', 'silah', 'wasl') 11
+   ('P:e1', 'iqlab-nun', 'uncertain') 1
+   ('P:e1', 'iqlab-nun', 'wasl') 3
+   ('P:e1', 'iqlab-tanween', 'wasl') 30
+   ('P:e1', 'munfasil', 'uncertain') 4
+   ('P:e1', 'munfasil', 'waqf') 3
+   ('P:e1', 'munfasil', 'wasl') 87
+   ('P:e1', 'silah', 'uncertain') 1
+   ('P:e1', 'silah', 'waqf') 4
+   ('P:e1', 'silah', 'wasl') 12
+   ('P:e2', 'iqlab-nun', 'wasl') 3
+   ('P:e2', 'iqlab-tanween', 'uncertain') 1
+   ('P:e2', 'iqlab-tanween', 'wasl') 27
+   ('P:e2', 'munfasil', 'uncertain') 6
+   ('P:e2', 'munfasil', 'waqf') 4
+   ('P:e2', 'munfasil', 'wasl') 91
+   ('P:e2', 'silah', 'uncertain') 2
+   ('P:e2', 'silah', 'waqf') 3
+   ('P:e2', 'silah', 'wasl') 16
+   ('P:ham', 'iqlab-tanween', 'wasl') 6
+   ('P:ham', 'munfasil', 'wasl') 14
+   ('P:ham', 'silah', 'wasl') 4
+   ('P:rep', 'iqlab-nun', 'uncertain') 1
+   ('P:rep', 'iqlab-nun', 'wasl') 1
+   ('P:rep', 'iqlab-tanween', 'wasl') 2
+   ('P:rep', 'munfasil', 'uncertain') 5
+   ('P:rep', 'munfasil', 'waqf') 2
+   ('P:rep', 'munfasil', 'wasl') 19
+   ('P:tight', 'iqlab-nun', 'uncertain') 1
+   ('P:tight', 'iqlab-nun', 'wasl') 1
+   ('P:tight', 'iqlab-tanween', 'uncertain') 2
+   ('P:tight', 'iqlab-tanween', 'wasl') 11
+   ('P:tight', 'munfasil', 'uncertain') 5
+   ('P:tight', 'munfasil', 'waqf') 2
+   ('P:tight', 'munfasil', 'wasl') 39
+   ('P:tight', 'silah', 'waqf') 1
+   ('P:tight', 'silah', 'wasl') 4
+   ('P:trw', 'iqlab-tanween', 'uncertain') 1
+   ('P:trw', 'iqlab-tanween', 'wasl') 1
+   ('P:trw', 'munfasil', 'uncertain') 1
+   ('P:trw', 'munfasil', 'wasl') 12
+   ('P:trw', 'silah', 'wasl') 4
+   ('W:alaf', 'iqlab-nun', 'wasl') 3
+   ('W:alaf', 'iqlab-tanween', 'wasl') 15
+   ('W:alaf', 'munfasil', 'uncertain') 9
+   ('W:alaf', 'munfasil', 'waqf') 3
+   ('W:alaf', 'munfasil', 'wasl') 54
+   ('W:alaf', 'silah', 'uncertain') 4
+   ('W:alaf', 'silah', 'waqf') 2
+   ('W:alaf', 'silah', 'wasl') 5
+   ('W:codec', 'iqlab-nun', 'uncertain') 3
+   ('W:codec', 'iqlab-nun', 'wasl') 5
+   ('W:codec', 'iqlab-tanween', 'wasl') 28
+   ('W:codec', 'munfasil', 'uncertain') 20
+   ('W:codec', 'munfasil', 'waqf') 8
+   ('W:codec', 'munfasil', 'wasl') 113
+   ('W:codec', 'silah', 'waqf') 4
+   ('W:codec', 'silah', 'wasl') 4
+   ('W:fast', 'iqlab-nun', 'uncertain') 1
+   ('W:fast', 'iqlab-nun', 'wasl') 2
+   ('W:fast', 'iqlab-tanween', 'uncertain') 2
+   ('W:fast', 'iqlab-tanween', 'wasl') 24
+   ('W:fast', 'munfasil', 'uncertain') 12
+   ('W:fast', 'munfasil', 'wasl') 102
+   ('W:fast', 'silah', 'uncertain') 2
+   ('W:fast', 'silah', 'waqf') 1
+   ('W:fast', 'silah', 'wasl') 16
+   ('W:plab', 'munfasil', 'uncertain') 6
+   ('W:plab', 'munfasil', 'wasl') 12
+main stops in target ctx -> branch class {('munfasil', 'waqf'): 38, ('munfasil', 'uncertain'): 102, ('iqlab-nun', 'uncertain'): 12, ('silah', 'uncertain'): 10, ('silah', 'waqf'): 25, ('iqlab-tanween', 'uncertain'): 6}
+withheld {'wasl': 12}
+   ('wasl', 'del', False) 1
+   ('wasl', 'drop', False) 7
+   ('wasl', 'madd', True) 3
+   ('wasl', 'vowel', False) 1
+flags main 1377 branch shown 1377
+munfasil uncertain 102 longestStill frames min/med/max 0 8 23 drop {None: 102}
+silah uncertain 10 longestStill frames min/med/max 0 3 23 drop {'kept': 7, 'dropped': 3}
+iqlab-nun uncertain 12 longestStill frames min/med/max 0 1 4 drop {None: 12}
+iqlab-tanween uncertain 6 longestStill frames min/med/max 1 3 4 drop {'kept': 6}

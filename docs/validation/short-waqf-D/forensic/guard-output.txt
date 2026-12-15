@@ -1,0 +1,23 @@
+old-flag consistency mismatches 0
+engine               population calls  903 | sample stop->called 28 missed 91 | conn->called 9 | unc called 0
+   engine stops dropped in sample: []
+   population engine stops kept by cell: Counter({('notC', True): 850, ('C', True): 53})
+old+energy(count)    population calls  865 | sample stop->called 28 missed 91 | conn->called 2 | unc called 0
+   engine stops dropped in sample: [('KHSF7', 'Maher_AlMuaiqly', 'وَظَنُّوۤا۟', 'أَنَّهُم'), ('VYSHK', 'fares_abbad', 'ٱسۡتَكۡبَرُوۤا۟', 'إِنَّا'), ('Z8652', 'fares_abbad', 'ءَایَـٰتِهِۦۤ', 'أَنَّكَ'), ('TZNCC', 'Maher_AlMuaiqly', 'عَنۢ', 'بَعۡضࣲۖ'), ('GAVPD', 'fares_abbad', 'ضَرُّهُۥۤ', 'أَقۡرَبُ'), ('MACAY', 'Alafasy', 'كَفَرُوۤا۟', 'أَن'), ('X7V4Q', 'Alafasy', 'نَّتَّبِعُهُۥۤ', 'إِنَّاۤ')]
+   population engine stops kept by cell: Counter({('notC', True): 845, ('C', False): 33, ('C', True): 20, ('notC', False): 5})
+old+energy(run)      population calls  794 | sample stop->called 26 missed 93 | conn->called 2 | unc called 0
+   engine stops dropped in sample: [('KHSF7', 'Maher_AlMuaiqly', 'وَظَنُّوۤا۟', 'أَنَّهُم'), ('VYSHK', 'fares_abbad', 'ٱسۡتَكۡبَرُوۤا۟', 'إِنَّا'), ('Z8652', 'fares_abbad', 'ءَایَـٰتِهِۦۤ', 'أَنَّكَ'), ('TZNCC', 'Maher_AlMuaiqly', 'عَنۢ', 'بَعۡضࣲۖ'), ('GAVPD', 'fares_abbad', 'ضَرُّهُۥۤ', 'أَقۡرَبُ'), ('MACAY', 'Alafasy', 'كَفَرُوۤا۟', 'أَن'), ('X7V4Q', 'Alafasy', 'نَّتَّبِعُهُۥۤ', 'إِنَّاۤ'), ('R9FTZ', 'trw|mulk', 'وَیَقۡبِضۡنَۚ', 'مَا'), ('XPVAB', 'shura', 'ٱلۡأَرۡضِۗ', 'أَلَاۤ')]
+   population engine stops kept by cell: Counter({('notC', True): 781, ('notC', False): 69, ('C', False): 40, ('C', True): 13})
+
+nine cases detail:
+KHSF7 {'old': True, 'oldE': False, 'oldEc': False, 'hidden': False, 'cnt': 31, 'cntE': 1, 'run': 1}
+VYSHK {'old': True, 'oldE': False, 'oldEc': False, 'hidden': False, 'cnt': 19, 'cntE': 3, 'run': 3}
+Z8652 {'old': True, 'oldE': False, 'oldEc': False, 'hidden': False, 'cnt': 10, 'cntE': 7, 'run': 3}
+LQ84Y {'old': True, 'oldE': True, 'oldEc': True, 'hidden': False, 'cnt': 30, 'cntE': 14, 'run': 10}
+TZNCC {'old': True, 'oldE': False, 'oldEc': False, 'hidden': False, 'cnt': 23, 'cntE': 0, 'run': 0}
+GAVPD {'old': True, 'oldE': False, 'oldEc': False, 'hidden': False, 'cnt': 52, 'cntE': 0, 'run': 0}
+AQ54F {'old': True, 'oldE': True, 'oldEc': True, 'hidden': True, 'cnt': 101, 'cntE': 25, 'run': 25}
+MACAY {'old': True, 'oldE': False, 'oldEc': False, 'hidden': False, 'cnt': 19, 'cntE': 2, 'run': 2}
+X7V4Q {'old': True, 'oldE': False, 'oldEc': False, 'hidden': False, 'cnt': 21, 'cntE': 2, 'run': 2}
+
+sample genuine engine stops that are old-only: [('5S89E', 19, 15), ('QBFLN', 12, 12), ('C5AR8', 22, 19), ('P9KDT', 25, 17), ('KCRL8', 14, 14), ('NFQHW', 22, 12), ('PZP3H', 17, 17), ('JK9W7', 24, 11), ('T828V', 19, 19), ('XDMYR', 14, 14), ('UKMGU', 16, 16), ('G9HJE', 13, 13), ('R9FTZ', 10, 5), ('XPVAB', 10, 5), ('DT9UT', 20, 20), ('G72AK', 18, 10)]

@@ -1,0 +1,22 @@
+A1 human Counter({'stop': 54}) flags (S=red,m=amber) ({'S': 36, 'm': 15}, 48)
+A1 by auto Counter({('G', 'stop'): 25, ('U', 'stop'): 16, ('G?', 'stop'): 12, ('C', 'stop'): 1})
+   11 Salah_Al_Budair 35 [7] شَدِیدࣱۖ stop C
+real human stops missed by D 37 flags ({'S': 24, 'm': 10}, 31)
+  by quietRun<0.12 20  nasal>2 24  minE>-18 1  paus kept 0  no mark & not dropped 5
+Counter({'ghunna': 13, 'silence<0.12+ghunna': 9, 'silence<0.12': 9, 'no mark/no drop': 2, 'ghunna+no mark/no drop': 1, 'silence<0.12+no mark/no drop': 1, 'energy>-18': 1, 'silence<0.12+ghunna+no mark/no drop': 1})
+engine stop & auto C sampled 11 Counter({'conn': 9, 'stop': 2})
+engine stop & auto not C 26 Counter({'stop': 26})
+  FALSE 2 Maher_AlMuaiqly 31 [21] ٱللَّهُ | قَالُوا۟ 0.22 -21.1 2
+  FALSE 12 Alafasy 54 [24] نَّتَّبِعُهُۥۤ | إِنَّاۤ 0.04 -17.5 0
+  FALSE 108 Alafasy 58 [8] ٱللَّهُ | وَیَقُولُونَ 0.5 -30.8 109
+  FALSE 159 Alafasy 64 [7] كَفَرُوۤا۟ | أَن 0.04 -15.9 0
+  FALSE 166 Maher_AlMuaiqly 59 [2] وَظَنُّوۤا۟ | أَنَّهُم 0.02 -10.8 4
+  FALSE 190 Maher_AlMuaiqly 66 [3] عَنۢ | بَعۡضࣲۖ 0.0 -8.3 30
+  FALSE 195 fares_abbad 40 [47] ٱسۡتَكۡبَرُوۤا۟ | إِنَّا 0.06 -14.2 0
+  FALSE 224 fares_abbad 41 [39] ءَایَـٰتِهِۦۤ | أَنَّكَ 0.06 -15.2 1
+  FALSE 225 fares_abbad 22 [13] ضَرُّهُۥۤ | أَقۡرَبُ 0.0 -10.0 0
+A3 G? Counter({'conn': 8, 'stop': 4})
+U not eng not D sampled 19 Counter({'conn': 13, 'stop': 6})
+C not eng not D sampled 51 Counter({'conn': 50, 'unc': 1})
+final_vowel by judgement Counter({('stop', 'yes'): 124, ('conn', 'yes'): 85, ('stop', 'unc'): 2, ('unc', 'no'): 2, ('conn', 'unc'): 2})
+rawm/ishmam marked 0

@@ -1,0 +1,25 @@
+('idgham-ghunna', '1') 11
+('idgham-ghunna', '2') 4
+('ikhfa', '1') 36
+('ikhfa', '2') 4
+('ikhfa-shafawi', '1') 4
+('ikhfa-shafawi', '2') 2
+('ikhfa-shafawi', 'engine_abstained_witness_ok') 1
+('izhar (no ghunna)', '1') 70
+('izhar (no ghunna)', '2') 2
+('izhar (no ghunna)', 'engine_abstained_witness_ok') 17
+('qalqala', '1') 32
+('qalqala', '2') 1
+('qalqala', '3') 1
+('qalqala', 'engine_abstained_witness_ok') 11
+('qalqala', 'unmeasured') 2
+('shadda-ghunna', '1') 42
+('shadda-ghunna', '2') 3
+('shadda-ghunna', '4') 3
+('tafkheem lam al-jalala', '1') 2
+('tafkheem lam al-jalala', '2') 1
+('tafkheem raa', '1') 127
+('tafkheem raa', '2') 1
+('tafkheem raa', '4') 1
+('tafkheem raa', 'engine_abstained_witness_ok') 2
+missing witness: []

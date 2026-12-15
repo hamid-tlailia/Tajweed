@@ -1,0 +1,3 @@
+# The sealed key is NOT in this public repository: publishing it would void it.
+# Only its SHA-256 is recorded here. The owner holds the content.
+97ec0110949c19e68885c0d0672a9c1ac31e2dc99a09f061005915f40b5cf98f  SEALED-open-only-after-labelling/key-38.json

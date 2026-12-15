@@ -1,0 +1,16 @@
+mapped 215 unmapped 0
+cell                            N    n  stop  conn  unc  est_stop
+('D_new', '-')                 54   54    54     0    0      54.0  (p=1.00, 95% 50-54)
+('engine_stop', 'C')           53   11     2     9    0       9.6  (p=0.18, 95% 3-25)
+('engine_stop', 'notC')       850   26    26     0    0     850.0  (p=1.00, 95% 741-850)
+('neither', 'C')            13488   51     0    50    1       0.0  (p=0.00, 95% 0-962)
+('neither', 'G')               28   28    27     0    1      28.0  (p=1.00, 95% 25-28)
+('neither', 'G?')             116   12     4     8    0      38.7  (p=0.33, 95% 16-71)
+('neither', 'U')             1031   19     6    13    0     325.6  (p=0.32, 95% 158-557)
+
+Population real junctions 15620; estimated genuine stops 1306; connected 14314
+engine: calls 903, est. genuine 860, est. false 43, recall 0.658, false-stop rate 0.0030
+D:      calls 957, est. genuine 914, est. false 43, recall 0.700, false-stop rate 0.0030
+genuine stops not called by D: est 392, per-cell 95% range 199-1618
+engine recall range (D-new and engine cells at point est): 0.34-0.77; D 0.36-0.82
+engine false stops 95% range 27.719734708353023 - 50.277570164436966 (+ notC cell false upper 109.42308723392841 )

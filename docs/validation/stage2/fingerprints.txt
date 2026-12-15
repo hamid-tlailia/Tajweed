@@ -1,0 +1,18 @@
+# Stage 2 fingerprints 2026-12-13T22:06:30Z
+start-commit 79ed7fcbcab81d238968cc57325f429870ed988d
+result-commit 5cbe712260ad1e67bbca23b9c71b2ae8a88d156f
+result-tree f685802ee463a167ecc7fefb6c974851a1d2b285
+ls-files-sha256 ff7d034305d2c5c87d7f71014dff3f0909f3f7f50f504040bf81e96e74170f82
+bundle-sha256 22a20d4edbda3ef8aacbd2b45295279d01dbcf656dd016f8f99a0bc4b833c745 (full history; clone from bundle verified: HEAD 5cbe712, tree f685802, fsck clean)
+# changed files (sha256 at result commit)
+a0b7a37fd6d6376e9d2bd6b4f54da5061e744458fcd3def844dcefd0573963ac public/tajweed-worker.js
+38aa038ea2cd4cc5067532cd73a4562fb3c88ddb780de8e9b55ad5a724f06c2e src/lib/gap-context.ts
+a792ead8ab00d33171a38db5df3ebc0958a0b505a6022b05adbdd4da53bacaf6 src/lib/harakat.ts
+# diffstat
+ public/tajweed-worker.js | 394 ++++++++++++++++++++++++++++++-----------------
+ src/lib/gap-context.ts   |  57 +++++++
+ src/lib/harakat.ts       |  37 +++++
+ 3 files changed, 344 insertions(+), 144 deletions(-)
+# patch sha256 3016466a052d3a0e0fe5a66823d4b0faac6f0beb55f22bbbb07be62b52d09e46
+# push guard: branch.claude/context-gap-experiment.pushRemote=DO_NOT_PUSH; upstream: fatal: no upstream configured for branch 'claude/context-gap-experiment'
+# note: the local clone was shallow; fetched full history read-only (git fetch --unshallow) before bundling; nothing pushed

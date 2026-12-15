@@ -1,0 +1,19 @@
+recordings 3603 (stage2 3603 )
+unique names 3603 3603 same name set True
+records differing from stage2 0 []
+errors 0
+checked 3603 with violations 0
+main pauses 2903 branch confirmed 2773 uncertain 130 confirmed+uncertain 2903
+new confirmed stops 0
+flags main 1377 branch shown 1377
+   ('iqlab-nun', 'uncertain', 'legacy') 12
+   ('iqlab-nun', 'wasl', 'none') 32
+   ('iqlab-tanween', 'uncertain', 'legacy') 6
+   ('iqlab-tanween', 'wasl', 'none') 214
+   ('munfasil', 'uncertain', 'legacy') 102
+   ('munfasil', 'waqf', 'hidden') 38
+   ('munfasil', 'wasl', 'none') 812
+   ('silah', 'uncertain', 'legacy') 10
+   ('silah', 'waqf', 'hidden') 25
+   ('silah', 'wasl', 'none') 84
+withheld {'wasl': 12} total 12

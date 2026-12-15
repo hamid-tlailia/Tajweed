@@ -1,0 +1,111 @@
+
+## Tajweed rule at the junction (from the text)
+value                                           n stop conn unc | eng FP FN | D FP FN
+none                                          129   74   53   2 |      2  52 |  2  27
+idgham_with_ghunna                             31   22    9   0 |      0  20 |  0   6
+madd_munfasil                                  20   14    6   0 |      6  14 |  6   3
+izhar_halqi                                     5    3    2   0 |      0   2 |  0   1
+long_vowel_shortened_before_sukun (wasl)        5    0    5   0 |      0   0 |  0   0
+idgham_without_ghunna                           3    3    0   0 |      0   3 |  0   0
+ikhfa                                           3    2    1   0 |      0   0 |  0   0
+izhar_shafawi                                   3    1    2   0 |      0   0 |  0   0
+idgham_mithlayn_meem                            1    0    1   0 |      0   0 |  0   0
+iqlab                                           1    0    1   0 |      1   0 |  1   0
+
+## Next word opens with a doubled letter
+value                                           n stop conn unc | eng FP FN | D FP FN
+no                                            195  116   77   2 |      9  88 |  9  37
+mushaddad first                                 6    3    3   0 |      0   3 |  0   0
+
+## Expected final of the first word
+value                                           n stop conn unc | eng FP FN | D FP FN
+kasra                                          35   21   14   0 |      0  14 |  0   7
+ha_damir_silah                                 30   26    4   0 |      3  25 |  3   8
+long_vowel                                     28   10   18   0 |      3   5 |  3   3
+fatha                                          27   14   13   0 |      0   9 |  0   6
+damma                                          17   11    6   0 |      0   9 |  0   5
+tanween_damm                                   12    9    3   0 |      0   9 |  0   2
+tanween_kasr                                   11    8    3   0 |      0   6 |  0   2
+sukun                                          11    1   10   0 |      1   0 |  1   0
+tanween_fath                                   10   10    0   0 |      0   7 |  0   3
+tanween_fath_ta_marbuta                         7    3    4   0 |      0   3 |  0   0
+damma_lafdh_al_jalala                           4    0    4   0 |      2   0 |  2   0
+kasra_lafdh_al_jalala                           3    3    0   0 |      0   2 |  0   0
+none                                            2    1    0   1 |      0   1 |  0   1
+kasra_ta_marbuta                                2    1    0   1 |      0   0 |  0   0
+other                                           1    0    1   0 |      0   0 |  0   0
+fatha_ta_marbuta                                1    1    0   0 |      0   1 |  0   0
+
+## How the next word starts
+value                                           n stop conn unc | eng FP FN | D FP FN
+consonant                                     120   84   36   0 |      3  62 |  3  25
+hamzat_qat                                     40   28   12   0 |      6  23 |  6   9
+hamzat_wasl_lam_shamsiyya                      30    6   24   0 |      0   5 |  0   2
+hamzat_wasl_lam_qamariyya                       5    0    5   0 |      0   0 |  0   0
+hamzat_wasl                                     4    0    3   1 |      0   0 |  0   0
+none                                            2    1    0   1 |      0   1 |  0   1
+
+## First consonant class of the next word
+value                                           n stop conn unc | eng FP FN | D FP FN
+glide                                          69   54   15   0 |      1  41 |  1  17
+glottal_stop                                   40   28   12   0 |      6  23 |  6   9
+fricative                                      33   13   19   1 |      0   7 |  0   3
+liquid                                         22   13    9   0 |      0  11 |  0   4
+qalqala_plosive                                15    5   10   0 |      2   5 |  2   1
+nasal                                          13    4    9   0 |      0   3 |  0   2
+plosive                                         7    1    6   0 |      0   0 |  0   0
+                                                2    1    0   1 |      0   1 |  0   1
+
+## Waqf symbol on the first word
+value                                           n stop conn unc | eng FP FN | D FP FN
+none                                          104   24   79   1 |      9  14 |  9   8
+ۚ                                              51   50    0   1 |      0  42 |  0  18
+ۖ                                              38   37    1   0 |      0  30 |  0   9
+ۗ                                               8    8    0   0 |      0   5 |  0   2
+
+## Ayah end inside the junction
+value                                           n stop conn unc | eng FP FN | D FP FN
+False                                         201  119   80   2 |      9  91 |  9  37
+
+## Next word opens with a conjunction
+value                                           n stop conn unc | eng FP FN | D FP FN
+none                                          130   59   69   2 |      8  47 |  8  17
+wa                                             61   50   11   0 |      1  39 |  1  17
+fa                                             10   10    0   0 |      0   5 |  0   3
+
+## First word is a particle that needs continuation
+value                                           n stop conn unc | eng FP FN | D FP FN
+False                                         194  119   73   2 |      8  91 |  8  37
+True                                            7    0    7   0 |      1   0 |  1   0
+
+## Measured pausal form
+value                                           n stop conn unc | eng FP FN | D FP FN
+na                                             88   46   42   0 |      4  30 |  4  10
+dropped                                        74   72    1   1 |      0  61 |  0  27
+kept                                           39    1   37   1 |      5   0 |  5   0
+
+## Expected final x measured pausal (only where pausal applies)
+value                                           n stop conn unc | eng FP FN | D FP FN
+tanween / na                                   40   30   10   0 |      0  25 |  0   7
+long / na                                      28   10   18   0 |      3   5 |  3   3
+ha / dropped                                   25   25    0   0 |      0  25 |  0   8
+kasra / dropped                                22   21    1   0 |      0  16 |  0   7
+kasra / kept                                   14    0   13   1 |      0   0 |  0   0
+fatha / dropped                                14   14    0   0 |      0  10 |  0   6
+damma / dropped                                11   11    0   0 |      0   9 |  0   5
+sukun / na                                     11    1   10   0 |      1   0 |  1   0
+damma / kept                                   10    0   10   0 |      2   0 |  2   0
+fatha / kept                                   10    1    9   0 |      0   0 |  0   0
+ha / kept                                       4    0    4   0 |      3   0 |  3   0
+kasra / na                                      4    4    0   0 |      0   0 |  0   0
+fatha / na                                      4    0    4   0 |      0   0 |  0   0
+none / dropped                                  2    1    0   1 |      0   1 |  0   1
+other / kept                                    1    0    1   0 |      0   0 |  0   0
+ha / na                                         1    1    0   0 |      0   0 |  0   0
+
+## Recording condition
+value                                           n stop conn unc | eng FP FN | D FP FN
+studio                                        122   67   54   1 |      6  52 |  6  28
+studio_fast                                    46   34   11   1 |      3  32 |  3   7
+taraweeh                                       17   11    6   0 |      0   7 |  0   2
+hamid_own                                      16    7    9   0 |      0   0 |  0   0

@@ -1,0 +1,3 @@
+# Sealed before any measurement (Dec 15 2026): the «غير محسوم» rate that means "not worth shipping".
+# The content is NOT in this public repository. Only its SHA-256 is recorded here. The owner holds the content.
+47db17aa5758e8204e242dbcc00f734abd7f34f9eac0e33160b9d3b406173f6d  undecided-kill-threshold-v1.txt

@@ -1,0 +1,10 @@
+words 3,4,10,11: مَاۤءَۢ | بِقَدَرࣲ | ذَهَابِۭ | بِهِۦ
+main (uncertain counted as stop): stops=[3,10,12]
+  word 3 مَاۤءَۢ  ghunna  «غُنَّة الإقلاب»  verdict=ok
+  word 4 بِقَدَرࣲ  ghunna  «غُنَّة الإخفاء»  verdict=ok
+  word 10 ذَهَابِۭ  qalqala  «قَلْقَلَة كبرى (عند الوقف)»  verdict=unknown
+  all verdicts: ok,unknown
+branch (uncertain left out of pauses): stops=[12]
+  word 3 مَاۤءَۢ  ghunna  «غُنَّة الإقلاب»  verdict=ok
+  word 4 بِقَدَرࣲ  ghunna  «غُنَّة الإخفاء»  verdict=ok
+  all verdicts: ok

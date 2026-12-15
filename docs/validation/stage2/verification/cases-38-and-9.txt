@@ -1,0 +1,58 @@
+== 38 (Stage 1 blind labels)
+1 TRJZ5 wasl madd before hamza fares_abbad 41:39 ءَایَـٰتِهِۦۤ | P:e1|fares_abbad-41-39 | main stop | branch uncertain ctx=silah gap=28 quiet=10 still=3 drop=kept
+2 LW28X wasl madd before hamza ahmed_ibn_ali_al_ajamy 67:10 فِیۤ | P:e2|ahmed_ibn_ali_al_ajamy-67-10 | main stop | branch uncertain ctx=munfasil gap=24 quiet=10 still=0 drop=None
+3 UC9FY wasl madd before hamza abu_bakr_ash-shaatree 41:40 یَأۡتِیۤ | P:e0|abu_bakr_ash-shaatree-41-40 | main stop | branch uncertain ctx=munfasil gap=47 quiet=33 still=3 drop=None
+3 UC9FY wasl madd before hamza abu_bakr_ash-shaatree 41:40 یَأۡتِیۤ | P:tight|abu_bakr_ash-shaatree-41-40+tight | main stop | branch uncertain ctx=munfasil gap=47 quiet=46 still=3 drop=None
+3 UC9FY wasl madd before hamza abu_bakr_ash-shaatree 41:40 یَأۡتِیۤ | P:rep|abu_bakr_ash-shaatree-41-40 | main stop | branch uncertain ctx=munfasil gap=47 quiet=33 still=3 drop=None
+4 KTQDC waqf other hani_rifai 57:5 وَٱلۡأَرۡضِۚ | P:e0|hani_rifai-57-5 | main stop | branch waqf 
+5 JLV4U waqf other Maher_AlMuaiqly 57:23 ءَاتَىٰكُمۡۗ | W:fast|Maher_AlMuaiqly-57-23 | main stop | branch waqf 
+6 5BNLM wasl madd before hamza Maher_AlMuaiqly 64:7 كَفَرُوۤا۟ | W:fast|Maher_AlMuaiqly-64-7 | main stop | branch uncertain ctx=munfasil gap=36 quiet=31 still=0 drop=None
+7 VNCK7 wasl madd before hamza Alafasy 64:7 كَفَرُوۤا۟ | W:alaf|Alafasy-64-7 | main stop | branch uncertain ctx=munfasil gap=70 quiet=19 still=2 drop=None
+8 YJMYQ wasl madd before hamza Alafasy 40:6 كَفَرُوۤا۟ | W:alaf|Alafasy-40-6 | main stop | branch uncertain ctx=munfasil gap=74 quiet=63 still=1 drop=None
+9 6QA76 wasl madd before hamza Alafasy 60:4 وَحۡدَهُۥۤ | W:alaf|Alafasy-60-4 | main stop | branch uncertain ctx=silah gap=69 quiet=61 still=3 drop=kept
+10 MNADV waqf other Maher_AlMuaiqly 64:4 تُعۡلِنُونَۚ | W:fast|Maher_AlMuaiqly-64-4 | main stop | branch waqf 
+11 ESHSG waqf other Maher_AlMuaiqly 58:8 ٱللَّهُ | W:fast|Maher_AlMuaiqly-58-8 | main stop | branch waqf 
+12 45HSU wasl madd before hamza Alafasy 40:41 وَتَدۡعُونَنِیۤ | W:alaf|Alafasy-40-41 | main stop | branch uncertain ctx=munfasil gap=76 quiet=62 still=3 drop=None
+13 7SV6Y wasl madd before hamza Alafasy 40:47 ٱسۡتَكۡبَرُوۤا۟ | W:alaf|Alafasy-40-47 | main stop | branch uncertain ctx=munfasil gap=68 quiet=67 still=3 drop=None
+14 RPZ52 waqf other Maher_AlMuaiqly 67:19 وَیَقۡبِضۡنَۚ | W:fast|Maher_AlMuaiqly-67-19 | main stop | branch waqf 
+15 HN2DE waqf other Salah_Al_Budair 38:27 بَـٰطِلࣰاۚ | W:fast|Salah_Al_Budair-38-27 | main stop | branch waqf 
+16 XKG8Q wasl madd before hamza ahmed_ibn_ali_al_ajamy 58:1 وَتَشۡتَكِیۤ | P:e1|ahmed_ibn_ali_al_ajamy-58-1 | main False | branch wasl 
+17 8HXNR wasl madd before hamza Maher_AlMuaiqly 59:2 وَظَنُّوۤا۟ | W:fast|Maher_AlMuaiqly-59-2 | main stop | branch uncertain ctx=munfasil gap=35 quiet=31 still=1 drop=None
+18 RFAV3 wasl madd before hamza fares_abbad 22:13 ضَرُّهُۥۤ | P:e2|fares_abbad-22-13 | main stop | branch uncertain ctx=silah gap=66 quiet=52 still=0 drop=kept
+19 UQG62 waqf other Maher_AlMuaiqly 66:4 قُلُوبُكُمَاۖ | W:fast|Maher_AlMuaiqly-66-4 | main stop | branch waqf 
+20 5ZRD4 wasl madd before hamza Maher_AlMuaiqly 58:8 فِیۤ | W:fast|Maher_AlMuaiqly-58-8 | main stop | branch uncertain ctx=munfasil gap=34 quiet=24 still=1 drop=None
+21 J5PLH wasl iqlab hani_rifai 64:4 عَلِیمُۢ | P:e2|hani_rifai-64-4 | main stop | branch uncertain ctx=iqlab-tanween gap=18 quiet=15 still=1 drop=kept
+22 VQWR2 wasl iqlab Maher_AlMuaiqly 42:24 عَلِیمُۢ | W:fast|Maher_AlMuaiqly-42-24 | main stop | branch uncertain ctx=iqlab-tanween gap=28 quiet=18 still=2 drop=kept
+23 GUHF5 waqf other ahmed_ibn_ali_al_ajamy 67:19 ٱلرَّحۡمَـٰنُۚ | P:e0|ahmed_ibn_ali_al_ajamy-67-19 | main stop | branch waqf 
+24 JE46H waqf other Maher_AlMuaiqly 35:32 ٱللَّهِۚ | W:fast|Maher_AlMuaiqly-35-32 | main stop | branch waqf 
+25 4J95T wasl iqlab Maher_AlMuaiqly 42:22 وَاقِعُۢ | W:fast|Maher_AlMuaiqly-42-22 | main stop | branch uncertain ctx=iqlab-tanween gap=28 quiet=27 still=3 drop=kept
+26 K3RE9 wasl madd before hamza Alafasy 60:4 فِیۤ | W:alaf|Alafasy-60-4 | main stop | branch uncertain ctx=munfasil gap=61 quiet=13 still=3 drop=None
+27 P9G6F wasl madd before hamza fares_abbad 40:47 ٱسۡتَكۡبَرُوۤا۟ | P:tight|fares_abbad-40-47+tight | main stop | branch uncertain ctx=munfasil gap=21 quiet=20 still=4 drop=None
+27 P9G6F wasl madd before hamza fares_abbad 40:47 ٱسۡتَكۡبَرُوۤا۟ | P:rep|fares_abbad-40-47 | main stop | branch uncertain ctx=munfasil gap=21 quiet=19 still=3 drop=None
+27 P9G6F wasl madd before hamza fares_abbad 40:47 ٱسۡتَكۡبَرُوۤا۟ | P:e0|fares_abbad-40-47 | main stop | branch uncertain ctx=munfasil gap=21 quiet=19 still=3 drop=None
+28 KP9TS wasl madd before hamza parhizgar 54:24 نَّتَّبِعُهُۥۤ | P:e0|parhizgar-54-24 | main stop | branch uncertain ctx=silah gap=43 quiet=14 still=0 drop=kept
+29 QQ2U4 wasl madd before hamza Alafasy 54:24 نَّتَّبِعُهُۥۤ | W:alaf|Alafasy-54-24 | main stop | branch uncertain ctx=silah gap=77 quiet=21 still=2 drop=kept
+30 2593V wasl madd before hamza Alafasy 60:4 مَعَهُۥۤ | W:alaf|Alafasy-60-4 | main stop | branch uncertain ctx=silah gap=69 quiet=42 still=3 drop=kept
+31 XL9KK wasl iqlab hani_rifai 66:3 عَنۢ | P:tight|hani_rifai-66-3+tight | main stop | branch uncertain ctx=iqlab-nun gap=28 quiet=19 still=1 drop=None
+31 XL9KK wasl iqlab hani_rifai 66:3 عَنۢ | P:rep|hani_rifai-66-3 | main stop | branch uncertain ctx=iqlab-nun gap=28 quiet=12 still=1 drop=None
+31 XL9KK wasl iqlab hani_rifai 66:3 عَنۢ | P:e1|hani_rifai-66-3 | main stop | branch uncertain ctx=iqlab-nun gap=28 quiet=12 still=1 drop=None
+32 5Z3VX wasl madd before hamza Alafasy 74:31 ءَامَنُوۤا۟ | W:alaf|Alafasy-74-31 | main stop | branch uncertain ctx=munfasil gap=66 quiet=63 still=4 drop=None
+33 LSKBK wasl madd before hamza abu_bakr_ash-shaatree 40:6 كَفَرُوۤا۟ | P:e0|abu_bakr_ash-shaatree-40-6 | main stop | branch uncertain ctx=munfasil gap=40 quiet=30 still=3 drop=None
+34 TR78M wasl iqlab trw|mulk 67:19 شَیۡءِۭ | P:trw|trw|mulk-67-19 | main stop | branch uncertain ctx=iqlab-tanween gap=52 quiet=19 still=3 drop=kept
+35 G35ZR wasl iqlab Maher_AlMuaiqly 66:3 عَنۢ | W:fast|Maher_AlMuaiqly-66-3 | main stop | branch uncertain ctx=iqlab-nun gap=30 quiet=23 still=0 drop=None
+36 AEWHA wasl madd before hamza Maher_AlMuaiqly 54:24 نَّتَّبِعُهُۥۤ | W:fast|Maher_AlMuaiqly-54-24 | main stop | branch uncertain ctx=silah gap=25 quiet=16 still=1 drop=kept
+37 WY7FX waqf other Maher_AlMuaiqly 59:2 ٱللَّهِ | W:fast|Maher_AlMuaiqly-59-2 | main stop | branch waqf 
+38 E2FDR waqf other hani_rifai 57:2 وَٱلۡأَرۡضِۖ | P:tight|hani_rifai-57-2+tight | main stop | branch waqf 
+38 E2FDR waqf other hani_rifai 57:2 وَٱلۡأَرۡضِۖ | P:e2|hani_rifai-57-2 | main stop | branch waqf 
+== 9 disputed
+LQ84Y Maher_AlMuaiqly 31:21 ٱللَّهُ قَالُوا۟ | W:fast|Maher_AlMuaiqly-31-21 | main stop | branch waqf None
+X7V4Q Alafasy 54:24 نَّتَّبِعُهُۥۤ إِنَّاۤ | W:alaf|Alafasy-54-24 | main stop | branch uncertain silah
+AQ54F Alafasy 58:8 ٱللَّهُ وَیَقُولُونَ | W:alaf|Alafasy-58-8 | main stop | branch waqf None
+MACAY Alafasy 64:7 كَفَرُوۤا۟ أَن | W:alaf|Alafasy-64-7 | main stop | branch uncertain munfasil
+KHSF7 Maher_AlMuaiqly 59:2 وَظَنُّوۤا۟ أَنَّهُم | W:fast|Maher_AlMuaiqly-59-2 | main stop | branch uncertain munfasil
+TZNCC Maher_AlMuaiqly 66:3 عَنۢ بَعۡضࣲۖ | W:fast|Maher_AlMuaiqly-66-3 | main stop | branch uncertain iqlab-nun
+VYSHK fares_abbad 40:47 ٱسۡتَكۡبَرُوۤا۟ إِنَّا | P:tight|fares_abbad-40-47+tight | main stop | branch uncertain munfasil
+VYSHK fares_abbad 40:47 ٱسۡتَكۡبَرُوۤا۟ إِنَّا | P:rep|fares_abbad-40-47 | main stop | branch uncertain munfasil
+VYSHK fares_abbad 40:47 ٱسۡتَكۡبَرُوۤا۟ إِنَّا | P:e0|fares_abbad-40-47 | main stop | branch uncertain munfasil
+Z8652 fares_abbad 41:39 ءَایَـٰتِهِۦۤ أَنَّكَ | P:e1|fares_abbad-41-39 | main stop | branch uncertain silah
+GAVPD fares_abbad 22:13 ضَرُّهُۥۤ أَقۡرَبُ | P:e2|fares_abbad-22-13 | main stop | branch uncertain silah

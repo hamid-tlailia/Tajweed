@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>استماع ثانٍ: 38 موضعًا</title>
+<meta name="claude:search" content="صفحة استماع عمياء لـ38 مقطع تلاوة. يحكم المستمع على الموضع بين كلمتين: وقف حقيقي أو وصل أو غير متأكد، ويُحفظ الحكم الأول والحكم النهائي وعدد مرات الاستماع وملاحظة اختيارية. A blind listening labelling sheet for short Quran recitation clips.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#11161a);--ink:light-dark(#14181c,#e9ecef);--mute:light-dark(#5b6670,#9aa6b0);--line:light-dark(#dde3e8,#2a333a);--card:light-dark(#f6f8f9,#182027);--acc:light-dark(#0d6b62,#4fc3b4);--accbg:light-dark(#0d6b62,#1f6f66);--gold:light-dark(#b38a12,#e0bb4a);--band:light-dark(#0d6b62,#0e3d38)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:28px 16px 22px}
+header .w,main{max-width:860px;margin:0 auto}
+h1{font-size:34px;line-height:1.1;margin:0 0 10px;font-weight:700}
+header p{margin:4px 0;max-width:68ch;opacity:.95}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}
+.bar .w{max-width:860px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.prog{flex:1 1 200px;height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--gold)}
+input[type=text]{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-height:44px;width:100%}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+main{padding:16px}
+.rules{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:18px}
+.rules ul{margin:6px 0 0;padding-inline-start:20px}
+.who{display:grid;gap:6px;margin-bottom:18px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px;background:var(--bg)}
+.card.done{border-color:var(--acc)}
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.num{font-weight:700;color:var(--mute);font-size:14px}
+.words{font-family:"Amiri Quran","Amiri",serif;font-size:26px;line-height:1.9}
+.words b{font-weight:400;color:var(--acc)}
+audio{width:100%;margin:6px 0 10px;height:44px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.row .lab{width:100%;font-size:14px;color:var(--mute)}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opt span{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.opt input:checked+span{background:var(--accbg);color:#fff;border-color:var(--accbg)}
+.opt input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+.note{font-size:14px;color:var(--mute)}
+#out{width:100%;min-height:120px;font:13px/1.4 monospace;direction:ltr;margin-top:8px}
+.hide{display:none}
+.nav{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px;margin:4px 0 8px}.big{background:var(--gold);color:#14181c;border-color:var(--gold);font-weight:700;font-size:18px}
+.jump{margin:14px 0}.jump summary{cursor:pointer;min-height:44px;display:flex;align-items:center}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px}#grid button{padding:4px;min-height:40px;font-size:14px}#grid button.d{background:var(--accbg);color:#fff;border-color:var(--accbg)}#grid button.cur{outline:3px solid var(--gold)}
+.card .words{font-size:34px}
+footer{max-width:860px;margin:0 auto;padding:10px 16px 40px}
+
+.ctx{color:var(--mute)}.sep{color:var(--gold);font-family:system-ui;padding:0 6px}
+textarea.nt{font:inherit;font-size:16px;width:100%;min-height:64px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.fin{background:var(--accbg);color:#fff;border-color:var(--accbg);font-weight:700}
+.st{font-size:14px;color:var(--mute);margin:6px 0}
+#send{background:var(--gold);color:#14181c;border-color:var(--gold);font-weight:700}
+</style>
+</head>
+<body>
+<header><div class="w">
+<h1>وقف أم وصل؟ الجولة الثانية</h1>
+<p>38 مقطعًا من تلاوات حقيقية، كل مقطع كما هو في التسجيل الأصلي دون أي تعديل. احكم على الموضع بين الكلمتين الملوّنتين فقط.</p>
+</div></header>
+<div class="bar"><div class="w">
+<div class="prog" aria-hidden="true"><i id="pf"></i></div>
+<span id="cnt">0 من 38 معتمد</span>
+<button id="next">أول مقطع لم يُعتمد</button>
+<span class="note" id="save">يُحفظ على هذا الجهاز</span>
+</div></div>
+<main>
+<div class="rules">
+<strong>قبل أن تبدأ</strong>
+<ul>
+<li>احكم بما تسمعه فقط. الكلمات مكتوبة دون علامات الوقف عمدًا.</li>
+<li>اختر حكمك، ثم اضغط «اعتمد الحكم». يُحفظ أول اختيار لك وحكمك المعتمد كلٌّ على حدة، فلا بأس أن تغيّر رأيك بعد إعادة الاستماع.</li>
+<li>«غير متأكد» جواب صحيح، فاختره متى لم يكفِ الدليل.</li>
+<li>يبدأ المقطع قبل الموضع بنحو ثلاث ثوانٍ وينتهي بعده بنحو ثانيتين ونصف. استعمل سماعات إن أمكن.</li>
+</ul>
+</div>
+<div id="list"><p class="note" id="loading">يُحمّل قائمة المقاطع…</p></div>
+<div class="nav"><button id="prev">السابق</button><button id="play" class="big">▶ استمع</button><button id="fwd">التالي</button></div>
+<p class="note">اختصارات لوحة المفاتيح: 1 وقف حقيقي، 2 وصل، 3 غير متأكد، Enter للاعتماد، المسافة لإعادة الاستماع، والأسهم للتنقل.</p>
+<details class="jump"><summary>كل المقاطع</summary><div id="grid"></div></details>
+</main>
+<footer>
+<button id="send" hidden>أرسل الأحكام إلى Claude</button>
+<p class="note" id="sendnote"></p>
+<button id="copy">انسخ النتائج</button>
+<p class="note">بعد اعتماد المقاطع كلها، أرسلها بالزر أو انسخها والصقها في المحادثة.</p>
+<textarea id="out" class="hide" readonly></textarea>
+</footer>
+<script>
+{
+const KEY='e38-labels-v1';
+let items=[],A={},db=null,docRef=null,ready=false,timer=null,cur=0;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+try{A=JSON.parse(localStorage.getItem(KEY)||'{}').A||{};}catch(e){}
+const OPTS=[['waqf','وقف حقيقي'],['wasl','وصل'],['uncertain','غير متأكد']];
+const T=Object.fromEntries(OPTS);
+const done=id=>A[id]&&A[id].final;
+function rec(id){return A[id]=A[id]||{initial:'',initial_at:0,choice:'',final:'',final_at:0,replays:0,notes:'',history:[]};}
+function card(it){
+  const a=A[it.id]||{};const sel=a.choice||a.final||'';
+  let h=`<div class="card${a.final?' done':''}" id="c-${esc(it.id)}"><div class="top"><span class="num">${it.n} / ${items.length}</span></div>
+  <div class="words"><span class="ctx">${(it.before||[]).map(esc).join(' ')}</span> <b>${esc(it.prev)}</b><span class="sep">‖</span><b>${esc(it.next)}</b> <span class="ctx">${(it.after||[]).map(esc).join(' ')}</span></div>
+  <audio controls preload="auto" src="clips/${esc(it.id)}.wav"></audio>
+  <div class="row" role="radiogroup" aria-label="الحكم"><span class="lab">ماذا تسمع بين الكلمتين الملوّنتين؟</span>`+
+  OPTS.map(([v,t])=>`<label class="opt"><input type="radio" name="c-${esc(it.id)}" data-id="${esc(it.id)}" value="${v}"${sel===v?' checked':''}><span>${t}</span></label>`).join('')+`</div>
+  <label class="lab note" for="nt">ملاحظة (اختيارية)</label><textarea class="nt" id="nt" data-id="${esc(it.id)}">${esc(a.notes||'')}</textarea>
+  <div class="row"><button class="fin" id="fin">اعتمد الحكم</button></div>
+  <p class="st" id="st">${stat(a)}</p></div>`;
+  return h;
+}
+function stat(a){if(!a||!a.initial)return 'لم تختر بعد.';
+  let s=`أول اختيار: ${T[a.initial]}.`;
+  s+=a.final?` الحكم المعتمد: ${T[a.final]}.`:' لم يُعتمد بعد.';
+  if(a.choice&&a.final&&a.choice!==a.final)s+=` اخترت الآن «${T[a.choice]}»، اضغط «اعتمد الحكم» لتغييره.`;
+  return s+` مرات الاستماع: ${a.replays||0}.`;}
+function grid(){$('#grid').innerHTML=items.map((it,i)=>`<button data-j="${i}" class="${done(it.id)?'d':''}${i===cur?' cur':''}" aria-label="مقطع ${it.n}">${it.n}</button>`).join('');}
+function prog(){const n=items.filter(i=>done(i.id)).length;$('#cnt').textContent=`${n} من ${items.length} معتمد`;$('#pf').style.width=(items.length?100*n/items.length:0)+'%';}
+function show(i,play){cur=Math.max(0,Math.min(items.length-1,i));$('#list').innerHTML=card(items[cur]);prog();grid();
+  try{localStorage.setItem(KEY+'-pos',cur)}catch(e){}
+  const au=$('#list audio');au.addEventListener('play',()=>{const a=rec(items[cur].id);a.replays=(a.replays||0)+1;$('#st').textContent=stat(a);persist();});
+  $('#fin').addEventListener('click',finalize);
+  if(play)au.play().catch(()=>{});}
+function local(){try{localStorage.setItem(KEY,JSON.stringify({A}));}catch(e){}}
+function persist(){local();if(!ready||!docRef)return;clearTimeout(timer);timer=setTimeout(async()=>{
+  try{await docRef.set({answers:A,updated:Date.now(),items:items.length});$('#save').textContent='محفوظ';}catch(e){$('#save').textContent='محفوظ على هذا الجهاز فقط';}},1000);}
+function choose(id,v){const a=rec(id);const now=Date.now();
+  if(!a.initial){a.initial=v;a.initial_at=now;}
+  a.choice=v;a.history.push([v,now]);$('#st').textContent=stat(a);persist();}
+function finalize(){const it=items[cur];const a=A[it.id];
+  if(!a||!a.choice){$('#st').textContent='اختر حكمًا أولًا.';return;}
+  a.final=a.choice;a.final_at=Date.now();a.history.push(['final:'+a.final,a.final_at]);
+  persist();prog();grid();$('#c-'+CSS.escape(it.id)).classList.add('done');$('#st').textContent=stat(a);
+  const j=items.findIndex((x,k)=>k>cur&&!done(x.id));const k=j>=0?j:items.findIndex(x=>!done(x.id));
+  if(k>=0)setTimeout(()=>show(k,true),350);else{$('#st').textContent='اعتمدت المقاطع كلها. أرسل الأحكام أو انسخها من أسفل الصفحة.';}}
+document.addEventListener('change',e=>{const t=e.target;if(t.type==='radio'&&t.dataset.id)choose(t.dataset.id,t.value);});
+document.addEventListener('input',e=>{const t=e.target;if(t.classList&&t.classList.contains('nt')){rec(t.dataset.id).notes=t.value;persist();}});
+$('#next').addEventListener('click',()=>{const j=items.findIndex(i=>!done(i.id));if(j>=0)show(j,true);});
+$('#prev').addEventListener('click',()=>show(cur-1,true));
+$('#fwd').addEventListener('click',()=>show(cur+1,true));
+$('#play').addEventListener('click',()=>{const au=$('#list audio');if(au){au.currentTime=0;au.play().catch(()=>{});}});
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.j,true);});
+function setC(v){const r=$(`#list input[value="${v}"]`);if(r){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}));}}
+document.addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;
+  if(e.key==='1')setC('waqf');else if(e.key==='2')setC('wasl');else if(e.key==='3')setC('uncertain');
+  else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();finalize();}
+  else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('#play').click();}
+  else if(e.key==='ArrowLeft')show(cur+1,true);else if(e.key==='ArrowRight')show(cur-1,true);});
+function csv(){const q=s=>'"'+String(s||'').replace(/"/g,'""')+'"';
+  const rows=['n,blind_id,initial,final,changed,replays,notes,initial_at,final_at'];
+  for(const it of items){const a=A[it.id]||{};rows.push([it.n,it.id,a.initial||'',a.final||'',a.initial&&a.final?(a.initial!==a.final?1:0):'',a.replays||0,q(a.notes),a.initial_at?new Date(a.initial_at).toISOString():'',a.final_at?new Date(a.final_at).toISOString():''].join(','));}
+  return rows.join('\n');}
+$('#copy').addEventListener('click',()=>{const txt=csv();const o=$('#out');o.value=txt;o.classList.remove('hide');
+  navigator.clipboard.writeText(txt).then(()=>{$('#copy').textContent='نُسخت النتائج';}).catch(()=>{o.select();$('#copy').textContent='حدّد النص وانسخه';});});
+fetch('items.json').then(r=>r.json()).then(d=>{items=d;let i0=0;try{i0=+localStorage.getItem(KEY+'-pos')||0}catch(e){}show(Math.min(i0,items.length-1));}).catch(()=>{$('#loading').textContent='تعذّر تحميل القائمة. أعد فتح الصفحة.';});
+if(typeof claude!=='undefined'){
+ claude.use('room').then(async room=>{const b=$('#send');
+  const can=await room?.canSendToClaudeSession?.().catch(()=>'off');b.hidden=can!=='available';
+  const deliver='userActivation' in MessageEvent.prototype?'send':'stage';
+  b.onclick=()=>{$('#sendnote').textContent='';
+   room.sendToClaudeSession({round2_labels_csv:csv()},{deliver})
+    .then(()=>{$('#sendnote').textContent='Check the channel.';})
+    .catch(()=>{$('#sendnote').textContent='ربما لم تصل. انسخ النتائج والصقها في المحادثة.';});};
+ }).catch(()=>{});
+ Promise.all([claude.use('db'),claude.use('user')]).then(async([d,u])=>{
+  if(!d||!u){$('#save').textContent='يُحفظ على هذا الجهاز فقط';return;}
+  db=d;const uid=await u.id();docRef=db.doc('labels/'+uid);
+  const to=setTimeout(()=>{$('#save').textContent='يُحفظ على هذا الجهاز فقط';},10000);
+  try{const s=await docRef.get();clearTimeout(to);
+    if(s.exists){const R=(s.data().answers)||{};for(const id in R){if(!A[id]||(R[id].final_at||R[id].initial_at||0)>(A[id].final_at||A[id].initial_at||0))A[id]=R[id];}if(items.length)show(cur);}
+    ready=true;$('#save').textContent='محفوظ';if(Object.keys(A).length)persist();
+  }catch(e){clearTimeout(to);$('#save').textContent='يُحفظ على هذا الجهاز فقط';}
+ }).catch(()=>{$('#save').textContent='يُحفظ على هذا الجهاز فقط';});
+}else{$('#save').textContent='يُحفظ على هذا الجهاز فقط';}
+}
+</script>
+</body>
+</html>

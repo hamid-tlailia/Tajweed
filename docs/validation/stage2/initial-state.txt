@@ -1,0 +1,6 @@
+# Initial state 2026-12-13T21:54:48Z
+79ed7fcbcab81d238968cc57325f429870ed988d
+claude/context-gap-experiment
+!! node_modules
+tracked-tree-hash: 38e617f25cf9e71a4c2e6555e18b3c49ba538a30
+1dd5fece5a02f1dc3e6e5b68f332164cc6e302d360af10a0df644ca4218a02b1  -

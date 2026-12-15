@@ -1,0 +1,406 @@
+{
+ "recs": 108,
+ "withSites": 87,
+ "recordsUnchanged": 91,
+ "held": 18,
+ "siteChanges": [
+  {
+   "rec": "P:a0|hani_rifai-66-3+reverb",
+   "w": 16,
+   "word": "عَنۢ",
+   "kind": "ghunna",
+   "name": "ikhfa-shafawi",
+   "keys": [
+    "atPause",
+    "verdict"
+   ],
+   "before": {
+    "atPause": false,
+    "verdict": "ok"
+   },
+   "after": {
+    "atPause": true,
+    "verdict": "unknown"
+   },
+   "uncertain": [
+    16
+   ]
+  },
+  {
+   "rec": "W:fast|Maher_AlMuaiqly-66-3",
+   "w": 16,
+   "word": "عَنۢ",
+   "kind": "ghunna",
+   "name": "ikhfa-shafawi",
+   "keys": [
+    "atPause",
+    "verdict"
+   ],
+   "before": {
+    "atPause": false,
+    "verdict": "ok"
+   },
+   "after": {
+    "atPause": true,
+    "verdict": "unknown"
+   },
+   "uncertain": [
+    16
+   ]
+  },
+  {
+   "rec": "W:fast|Maher_AlMuaiqly-42-24",
+   "w": 19,
+   "word": "عَلِیمُۢ",
+   "kind": "ghunna",
+   "name": "ikhfa-shafawi",
+   "keys": [
+    "atPause",
+    "verdict"
+   ],
+   "before": {
+    "atPause": false,
+    "verdict": "ok"
+   },
+   "after": {
+    "atPause": true,
+    "verdict": "unknown"
+   },
+   "uncertain": [
+    19
+   ]
+  },
+  {
+   "rec": "W:codec|hani_rifai-66-3+aac32",
+   "w": 16,
+   "word": "عَنۢ",
+   "kind": "ghunna",
+   "name": "ikhfa-shafawi",
+   "keys": [
+    "atPause",
+    "verdict"
+   ],
+   "before": {
+    "atPause": false,
+    "verdict": "ok"
+   },
+   "after": {
+    "atPause": true,
+    "verdict": "unknown"
+   },
+   "uncertain": [
+    16
+   ]
+  },
+  {
+   "rec": "P:a2|hani_rifai-66-3+pink15",
+   "w": 16,
+   "word": "عَنۢ",
+   "kind": "ghunna",
+   "name": "ikhfa-shafawi",
+   "keys": [
+    "atPause",
+    "verdict"
+   ],
+   "before": {
+    "atPause": false,
+    "verdict": "ok"
+   },
+   "after": {
+    "atPause": true,
+    "verdict": "unknown"
+   },
+   "uncertain": [
+    16
+   ]
+  },
+  {
+   "rec": "W:codec|hani_rifai-66-3+opus24",
+   "w": 16,
+   "word": "عَنۢ",
+   "kind": "ghunna",
+   "name": "ikhfa-shafawi",
+   "keys": [
+    "atPause",
+    "verdict"
+   ],
+   "before": {
+    "atPause": false,
+    "verdict": "ok"
+   },
+   "after": {
+    "atPause": true,
+    "verdict": "unknown"
+   },
+   "uncertain": [
+    16
+   ]
+  },
+  {
+   "rec": "P:trw|trw|mulk-67-19",
+   "w": 13,
+   "word": "شَیۡءِۭ",
+   "kind": "ghunna",
+   "name": "ikhfa-shafawi",
+   "keys": [
+    "atPause",
+    "verdict"
+   ],
+   "before": {
+    "atPause": false,
+    "verdict": "ok"
+   },
+   "after": {
+    "atPause": true,
+    "verdict": "unknown"
+   },
+   "uncertain": [
+    13
+   ]
+  },
+  {
+   "rec": "P:a2|hani_rifai-66-3+phone",
+   "w": 16,
+   "word": "عَنۢ",
+   "kind": "ghunna",
+   "name": "ikhfa-shafawi",
+   "keys": [
+    "atPause",
+    "verdict"
+   ],
+   "before": {
+    "atPause": false,
+    "verdict": "ok"
+   },
+   "after": {
+    "atPause": true,
+    "verdict": "unknown"
+   },
+   "uncertain": [
+    16
+   ]
+  },
+  {
+   "rec": "P:tight|hani_rifai-66-3+tight",
+   "w": 16,
+   "word": "عَنۢ",
+   "kind": "ghunna",
+   "name": "ikhfa-shafawi",
+   "keys": [
+    "atPause",
+    "verdict"
+   ],
+   "before": {
+    "atPause": false,
+    "verdict": "ok"
+   },
+   "after": {
+    "atPause": true,
+    "verdict": "unknown"
+   },
+   "uncertain": [
+    16
+   ]
+  },
+  {
+   "rec": "P:rep|hani_rifai-66-3",
+   "w": 16,
+   "word": "عَنۢ",
+   "kind": "ghunna",
+   "name": "ikhfa-shafawi",
+   "keys": [
+    "atPause",
+    "verdict"
+   ],
+   "before": {
+    "atPause": false,
+    "verdict": "ok"
+   },
+   "after": {
+    "atPause": true,
+    "verdict": "unknown"
+   },
+   "uncertain": [
+    16
+   ]
+  },
+  {
+   "rec": "W:codec|hani_rifai-66-3+clean",
+   "w": 16,
+   "word": "عَنۢ",
+   "kind": "ghunna",
+   "name": "ikhfa-shafawi",
+   "keys": [
+    "atPause",
+    "verdict"
+   ],
+   "before": {
+    "atPause": false,
+    "verdict": "ok"
+   },
+   "after": {
+    "atPause": true,
+    "verdict": "unknown"
+   },
+   "uncertain": [
+    16
+   ]
+  },
+  {
+   "rec": "P:a2|hani_rifai-66-3+white20",
+   "w": 16,
+   "word": "عَنۢ",
+   "kind": "ghunna",
+   "name": "ikhfa-shafawi",
+   "keys": [
+    "atPause",
+    "verdict"
+   ],
+   "before": {
+    "atPause": false,
+    "verdict": "ok"
+   },
+   "after": {
+    "atPause": true,
+    "verdict": "unknown"
+   },
+   "uncertain": [
+    16
+   ]
+  },
+  {
+   "rec": "P:a0|hani_rifai-66-3+quiet",
+   "w": 16,
+   "word": "عَنۢ",
+   "kind": "ghunna",
+   "name": "ikhfa-shafawi",
+   "keys": [
+    "atPause",
+    "verdict"
+   ],
+   "before": {
+    "atPause": false,
+    "verdict": "ok"
+   },
+   "after": {
+    "atPause": true,
+    "verdict": "unknown"
+   },
+   "uncertain": [
+    16
+   ]
+  },
+  {
+   "rec": "W:fast|Maher_AlMuaiqly-42-22",
+   "w": 6,
+   "word": "وَاقِعُۢ",
+   "kind": "ghunna",
+   "name": "ikhfa-shafawi",
+   "keys": [
+    "atPause",
+    "verdict"
+   ],
+   "before": {
+    "atPause": false,
+    "verdict": "ok"
+   },
+   "after": {
+    "atPause": true,
+    "verdict": "unknown"
+   },
+   "uncertain": [
+    6
+   ]
+  },
+  {
+   "rec": "P:e2|hani_rifai-64-4",
+   "w": 11,
+   "word": "عَلِیمُۢ",
+   "kind": "ghunna",
+   "name": "ikhfa-shafawi",
+   "keys": [
+    "atPause",
+    "verdict"
+   ],
+   "before": {
+    "atPause": false,
+    "verdict": "ok"
+   },
+   "after": {
+    "atPause": true,
+    "verdict": "unknown"
+   },
+   "uncertain": [
+    11
+   ]
+  },
+  {
+   "rec": "P:tight|wav3/raa-list-correct-5+tight",
+   "w": 3,
+   "word": "مَاۤءَۢ",
+   "kind": "ghunna",
+   "name": "ikhfa-shafawi",
+   "keys": [
+    "atPause",
+    "verdict"
+   ],
+   "before": {
+    "atPause": false,
+    "verdict": "ok"
+   },
+   "after": {
+    "atPause": true,
+    "verdict": "unknown"
+   },
+   "uncertain": [
+    3,
+    10
+   ]
+  },
+  {
+   "rec": "P:tight|wav3/raa-list-correct-5+tight",
+   "w": 10,
+   "word": "ذَهَابِۭ",
+   "kind": "ghunna",
+   "name": "ikhfa-shafawi",
+   "keys": [
+    "atPause"
+   ],
+   "before": {
+    "atPause": false,
+    "verdict": "unknown"
+   },
+   "after": {
+    "atPause": true,
+    "verdict": "unknown"
+   },
+   "uncertain": [
+    3,
+    10
+   ]
+  },
+  {
+   "rec": "P:e1|hani_rifai-66-3",
+   "w": 16,
+   "word": "عَنۢ",
+   "kind": "ghunna",
+   "name": "ikhfa-shafawi",
+   "keys": [
+    "atPause",
+    "verdict"
+   ],
+   "before": {
+    "atPause": false,
+    "verdict": "ok"
+   },
+   "after": {
+    "atPause": true,
+    "verdict": "unknown"
+   },
+   "uncertain": [
+    16
+   ]
+  }
+ ],
+ "otherDiff": []
+}

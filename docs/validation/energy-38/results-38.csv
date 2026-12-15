@@ -1,0 +1,39 @@
+n,blind_id,human_initial,human_final,replays,reciter,condition,surah,ayah,word_index,prev,next,context,waqf_mark_on_prev,legacy_engine,method_D,energy_condition,energy_frames,frozen_C,outcome_if_energy_applied,earlier_label
+1,TRJZ5,wasl,wasl,2,fares_abbad,studio,41,39,1,ءَایَـٰتِهِۦۤ,أَنَّكَ,madd before hamza,0,stop,stop,no stop,7,conn,false stop removed,conn
+2,LW28X,wasl,wasl,2,ahmed_ibn_ali_al_ajamy,studio,67,10,8,فِیۤ,أَصۡحَـٰبِ,madd before hamza,0,stop,stop,no stop,0,unc,false stop removed,
+3,UC9FY,wasl,wasl,1,abu_bakr_ash-shaatree,studio,41,40,15,یَأۡتِیۤ,ءَامِنࣰا,madd before hamza,0,stop,stop,no stop,2,unc,false stop removed,
+4,KTQDC,waqf,waqf,1,hani_rifai,studio,57,5,3,وَٱلۡأَرۡضِۚ,وَإِلَى,other,1,stop,stop,no stop,9,unc,genuine stop lost,
+5,JLV4U,waqf,waqf,1,Maher_AlMuaiqly,studio_fast,57,23,8,ءَاتَىٰكُمۡۗ,وَٱللَّهُ,other,1,stop,stop,no stop,7,unc,genuine stop lost,
+6,5BNLM,wasl,wasl,1,Maher_AlMuaiqly,studio_fast,64,7,2,كَفَرُوۤا۟,أَن,madd before hamza,0,stop,stop,no stop,0,unc,false stop removed,
+7,VNCK7,wasl,wasl,1,Alafasy,studio,64,7,2,كَفَرُوۤا۟,أَن,madd before hamza,0,stop,stop,no stop,2,unc,false stop removed,conn
+8,YJMYQ,wasl,wasl,1,Alafasy,studio,40,6,6,كَفَرُوۤا۟,أَنَّهُمۡ,madd before hamza,0,stop,stop,no stop,1,unc,false stop removed,
+9,6QA76,wasl,wasl,1,Alafasy,studio,60,4,31,وَحۡدَهُۥۤ,إِلَّا,madd before hamza,0,stop,stop,no stop,3,conn,false stop removed,
+10,MNADV,waqf,waqf,1,Maher_AlMuaiqly,studio_fast,64,4,9,تُعۡلِنُونَۚ,وَٱللَّهُ,other,1,stop,stop,no stop,7,unc,genuine stop lost,
+11,ESHSG,waqf,waqf,1,Maher_AlMuaiqly,studio_fast,58,8,24,ٱللَّهُ,وَیَقُولُونَ,other,0,stop,stop,no stop,9,unc,genuine stop lost,
+12,45HSU,wasl,wasl,1,Alafasy,studio,40,41,6,وَتَدۡعُونَنِیۤ,إِلَى,madd before hamza,0,stop,stop,no stop,3,unc,false stop removed,
+13,7SV6Y,wasl,wasl,1,Alafasy,studio,40,47,7,ٱسۡتَكۡبَرُوۤا۟,إِنَّا,madd before hamza,0,stop,stop,no stop,2,unc,false stop removed,
+14,RPZ52,waqf,waqf,1,Maher_AlMuaiqly,studio_fast,67,19,6,وَیَقۡبِضۡنَۚ,مَا,other,1,stop,stop,no stop,5,unc,genuine stop lost,
+15,HN2DE,waqf,waqf,1,Salah_Al_Budair,studio_fast,38,27,6,بَـٰطِلࣰاۚ,ذَٰلِكَ,other,1,stop,stop,no stop,9,unc,genuine stop lost,
+16,XKG8Q,wasl,wasl,1,ahmed_ibn_ali_al_ajamy,studio,58,1,12,وَتَشۡتَكِیۤ,إِلَى,madd before hamza,0,stop,stop,no stop,0,unc,false stop removed,
+17,8HXNR,wasl,wasl,1,Maher_AlMuaiqly,studio_fast,59,2,16,وَظَنُّوۤا۟,أَنَّهُم,madd before hamza,0,stop,stop,no stop,1,unc,false stop removed,conn
+18,RFAV3,wasl,wasl,1,fares_abbad,studio,22,13,2,ضَرُّهُۥۤ,أَقۡرَبُ,madd before hamza,0,stop,stop,no stop,0,conn,false stop removed,conn
+19,UQG62,waqf,waqf,2,Maher_AlMuaiqly,studio_fast,66,4,6,قُلُوبُكُمَاۖ,وَإِن,other,1,stop,stop,no stop,4,unc,genuine stop lost,
+20,5ZRD4,wasl,wasl,2,Maher_AlMuaiqly,studio_fast,58,8,26,فِیۤ,أَنفُسِهِمۡ,madd before hamza,0,stop,stop,no stop,1,unc,false stop removed,
+21,J5PLH,wasl,wasl,1,hani_rifai,studio,64,4,11,عَلِیمُۢ,بِذَاتِ,iqlab,0,stop,stop,no stop,1,unc,false stop removed,
+22,VQWR2,wasl,wasl,1,Maher_AlMuaiqly,studio_fast,42,24,19,عَلِیمُۢ,بِذَاتِ,iqlab,0,stop,stop,no stop,2,unc,false stop removed,
+23,GUHF5,waqf,waqf,1,ahmed_ibn_ali_al_ajamy,studio,67,19,10,ٱلرَّحۡمَـٰنُۚ,إِنَّهُۥ,other,1,stop,stop,no stop,8,unc,genuine stop lost,
+24,JE46H,waqf,waqf,3,Maher_AlMuaiqly,studio_fast,35,32,16,ٱللَّهِۚ,ذَٰلِكَ,other,1,stop,stop,no stop,9,unc,genuine stop lost,
+25,4J95T,wasl,wasl,1,Maher_AlMuaiqly,studio_fast,42,22,6,وَاقِعُۢ,بِهِمۡۗ,iqlab,0,stop,stop,no stop,3,unc,false stop removed,
+26,K3RE9,wasl,wasl,1,Alafasy,studio,60,4,5,فِیۤ,إِبۡرَٰهِیمَ,madd before hamza,0,stop,stop,no stop,1,unc,false stop removed,
+27,P9G6F,wasl,wasl,1,fares_abbad,studio,40,47,7,ٱسۡتَكۡبَرُوۤا۟,إِنَّا,madd before hamza,0,stop,stop,no stop,3,unc,false stop removed,conn
+28,KP9TS,wasl,wasl,2,parhizgar,studio,54,24,4,نَّتَّبِعُهُۥۤ,إِنَّاۤ,madd before hamza,0,stop,stop,no stop,0,unc,false stop removed,
+29,QQ2U4,wasl,wasl,1,Alafasy,studio,54,24,4,نَّتَّبِعُهُۥۤ,إِنَّاۤ,madd before hamza,0,stop,stop,no stop,2,conn,false stop removed,conn
+30,2593V,wasl,wasl,1,Alafasy,studio,60,4,8,مَعَهُۥۤ,إِذۡ,madd before hamza,0,stop,stop,no stop,2,conn,false stop removed,
+31,XL9KK,wasl,wasl,1,hani_rifai,studio,66,3,16,عَنۢ,بَعۡضࣲۖ,iqlab,0,stop,stop,no stop,1,unc,false stop removed,
+32,5Z3VX,wasl,wasl,1,Alafasy,studio,74,31,19,ءَامَنُوۤا۟,إِیمَـٰنࣰا,madd before hamza,0,stop,stop,no stop,3,unc,false stop removed,
+33,LSKBK,wasl,wasl,3,abu_bakr_ash-shaatree,studio,40,6,6,كَفَرُوۤا۟,أَنَّهُمۡ,madd before hamza,0,stop,stop,no stop,2,unc,false stop removed,
+34,TR78M,wasl,wasl,1,trw|mulk,taraweeh,67,19,13,شَیۡءِۭ,بَصِیرٌ,iqlab,0,stop,stop,no stop,6,unc,false stop removed,
+35,G35ZR,wasl,wasl,2,Maher_AlMuaiqly,studio_fast,66,3,16,عَنۢ,بَعۡضࣲۖ,iqlab,0,stop,stop,no stop,0,unc,false stop removed,conn
+36,AEWHA,wasl,wasl,3,Maher_AlMuaiqly,studio_fast,54,24,4,نَّتَّبِعُهُۥۤ,إِنَّاۤ,madd before hamza,0,stop,stop,no stop,1,conn,false stop removed,
+37,WY7FX,waqf,waqf,2,Maher_AlMuaiqly,studio_fast,59,2,21,ٱللَّهِ,فَأَتَىٰهُمُ,other,0,stop,stop,no stop,9,unc,genuine stop lost,
+38,E2FDR,waqf,waqf,1,hani_rifai,studio,57,2,3,وَٱلۡأَرۡضِۖ,یُحۡیِۦ,other,1,stop,stop,no stop,7,unc,genuine stop lost,

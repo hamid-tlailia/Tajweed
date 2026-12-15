@@ -1,0 +1,288 @@
+== 1. RAW COUNTS (225 rows) ==
+human: {'stop': 133, 'conn': 90, 'unc': 2}
+repeat rows: 10
+synthetic: {'False': 210, 'True': 15}
+quality: {'ok': 222, 'bad': 3}
+condition: {'studio': 127, 'studio_fast': 48, 'synthetic_codec': 13, 'taraweeh': 17, 'hamid_own': 18, 'synthetic_phoneband': 2}
+repeat inconsistencies: []
+repeat quality differences: []
+
+== 2. DEDUPLICATED (215 items) ==
+human: {'stop': 126, 'conn': 87, 'unc': 2}
+junctions appearing more than once after dedup (same reciter, ayah, word): 7
+   [('XPDBV', 'synthetic_codec', 'True', 'conn'), ('89UYB', 'synthetic_codec', 'True', 'conn'), ('23LMZ', 'synthetic_codec', 'True', 'conn')]
+   [('J23QY', 'synthetic_codec', 'True', 'stop'), ('F63BL', 'studio', 'False', 'stop'), ('YT9HU', 'synthetic_codec', 'True', 'stop')]
+   [('VPCR7', 'synthetic_codec', 'True', 'stop'), ('YD992', 'synthetic_codec', 'True', 'stop')]
+   [('DEY9E', 'hamid_own', 'False', 'conn'), ('DLMSL', 'hamid_own', 'False', 'conn')]
+   [('WLEND', 'studio', 'False', 'conn'), ('Y6ATW', 'synthetic_codec', 'True', 'conn'), ('SJQPR', 'synthetic_codec', 'True', 'conn'), ('Q2A6L', 'synthetic_codec', 'True', 'conn')]
+   [('2YSBL', 'hamid_own', 'False', 'conn'), ('47VAS', 'hamid_own', 'False', 'conn')]
+   [('Y7VHN', 'synthetic_phoneband', 'True', 'stop'), ('CT34Y', 'synthetic_phoneband', 'True', 'stop')]
+sources of synthetic items:
+   XPDBV synthetic_codec nasser_alqatami-34-12+opus12.wav conn orig-in-set
+   YNNY5 synthetic_codec nasser_alqatami-42-7+aac32.wav conn 
+   J23QY synthetic_codec ahmed_ibn_ali_al_ajamy-64-2+aac32.wav stop orig-in-set
+   VPCR7 synthetic_codec fares_abbad-22-48+aac32.wav stop orig-in-set
+   89UYB synthetic_codec nasser_alqatami-34-12+aac32.wav conn orig-in-set
+   YD992 synthetic_codec fares_abbad-22-48+opus24.wav stop orig-in-set
+   Y6ATW synthetic_codec abdulsamad-54-45+aac32.wav conn orig-in-set
+   SJQPR synthetic_codec abdulsamad-54-45+opus24.wav conn orig-in-set
+   Y7VHN synthetic_phoneband hani_rifai-59-2+phone200.wav stop orig-in-set
+   Q2A6L synthetic_codec abdulsamad-54-45+opus12.wav conn orig-in-set
+   CT34Y synthetic_phoneband hani_rifai-59-2+hp200.wav stop orig-in-set
+   DXKXT synthetic_codec nasser_alqatami-40-16+opus24.wav stop 
+   YT9HU synthetic_codec ahmed_ibn_ali_al_ajamy-64-2+opus12.wav stop orig-in-set
+   23LMZ synthetic_codec nasser_alqatami-34-12+opus24.wav conn orig-in-set
+
+== 3. CONFUSION MATRICES (eligible = stop/conn; unc reported apart) ==
+
+-- RAW all 225 (n=225: stop 133, conn 90, unc 2) --
+engine   TP  29 FN 104 FP   9 TN  81 | recall 0.218 precision 0.763 false-stop rate 0.100 | unc 2 (called stop 0)
+D        TP  87 FN  46 FP   9 TN  81 | recall 0.654 precision 0.906 false-stop rate 0.100 | unc 2 (called stop 0)
+
+-- DEDUP all (n=215: stop 126, conn 87, unc 2) --
+engine   TP  28 FN  98 FP   9 TN  78 | recall 0.222 precision 0.757 false-stop rate 0.103 | unc 2 (called stop 0)
+D        TP  82 FN  44 FP   9 TN  78 | recall 0.651 precision 0.901 false-stop rate 0.103 | unc 2 (called stop 0)
+
+-- DEDUP original (n=201: stop 119, conn 80, unc 2) --
+engine   TP  28 FN  91 FP   9 TN  71 | recall 0.235 precision 0.757 false-stop rate 0.113 | unc 2 (called stop 0)
+D        TP  82 FN  37 FP   9 TN  71 | recall 0.689 precision 0.901 false-stop rate 0.113 | unc 2 (called stop 0)
+
+-- DEDUP synthetic (n=14: stop 7, conn 7, unc 0) --
+engine   TP   0 FN   7 FP   0 TN   7 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   0 FN   7 FP   0 TN   7 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- DEDUP original, quality ok (n=198: stop 118, conn 80, unc 0) --
+engine   TP  27 FN  91 FP   9 TN  71 | recall 0.229 precision 0.750 false-stop rate 0.113 | unc 0 (called stop 0)
+D        TP  81 FN  37 FP   9 TN  71 | recall 0.686 precision 0.900 false-stop rate 0.113 | unc 0 (called stop 0)
+
+-- DEDUP original, quality bad (n=3: stop 1, conn 0, unc 2) --
+engine   TP   1 FN   0 FP   0 TN   0 | recall 1.000 precision 1.000 false-stop rate 0.000 | unc 2 (called stop 0)
+D        TP   1 FN   0 FP   0 TN   0 | recall 1.000 precision 1.000 false-stop rate 0.000 | unc 2 (called stop 0)
+
+-- DEDUP original, Hamid own voice (n=16: stop 7, conn 9, unc 0) --
+engine   TP   7 FN   0 FP   0 TN   9 | recall 1.000 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   7 FN   0 FP   0 TN   9 | recall 1.000 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- DEDUP original, experts only (n=185: stop 112, conn 71, unc 2) --
+engine   TP  21 FN  91 FP   9 TN  62 | recall 0.188 precision 0.700 false-stop rate 0.127 | unc 2 (called stop 0)
+D        TP  75 FN  37 FP   9 TN  62 | recall 0.670 precision 0.893 false-stop rate 0.127 | unc 2 (called stop 0)
+
+== 4. BY CONDITION (dedup original) ==
+
+-- hamid_own (n=16: stop 7, conn 9, unc 0) --
+engine   TP   7 FN   0 FP   0 TN   9 | recall 1.000 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   7 FN   0 FP   0 TN   9 | recall 1.000 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- studio (n=122: stop 67, conn 54, unc 1) --
+engine   TP  15 FN  52 FP   6 TN  48 | recall 0.224 precision 0.714 false-stop rate 0.111 | unc 1 (called stop 0)
+D        TP  39 FN  28 FP   6 TN  48 | recall 0.582 precision 0.867 false-stop rate 0.111 | unc 1 (called stop 0)
+
+-- studio_fast (n=46: stop 34, conn 11, unc 1) --
+engine   TP   2 FN  32 FP   3 TN   8 | recall 0.059 precision 0.400 false-stop rate 0.273 | unc 1 (called stop 0)
+D        TP  27 FN   7 FP   3 TN   8 | recall 0.794 precision 0.900 false-stop rate 0.273 | unc 1 (called stop 0)
+
+-- taraweeh (n=17: stop 11, conn 6, unc 0) --
+engine   TP   4 FN   7 FP   0 TN   6 | recall 0.364 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   9 FN   2 FP   0 TN   6 | recall 0.818 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+== 5. BY RECITER (dedup original) ==
+
+-- Abdullaah (n=1: stop 1, conn 0, unc 0) --
+engine   TP   0 FN   1 FP   0 TN   0 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   0 FN   1 FP   0 TN   0 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- Alafasy (n=20: stop 8, conn 12, unc 0) --
+engine   TP   1 FN   7 FP   3 TN   9 | recall 0.125 precision 0.250 false-stop rate 0.250 | unc 0 (called stop 0)
+D        TP   3 FN   5 FP   3 TN   9 | recall 0.375 precision 0.500 false-stop rate 0.250 | unc 0 (called stop 0)
+
+-- Maher_AlMuaiqly (n=19: stop 9, conn 9, unc 1) --
+engine   TP   1 FN   8 FP   3 TN   6 | recall 0.111 precision 0.250 false-stop rate 0.333 | unc 1 (called stop 0)
+D        TP   5 FN   4 FP   3 TN   6 | recall 0.556 precision 0.625 false-stop rate 0.333 | unc 1 (called stop 0)
+
+-- Salah_Al_Budair (n=26: stop 24, conn 2, unc 0) --
+engine   TP   1 FN  23 FP   0 TN   2 | recall 0.042 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP  22 FN   2 FP   0 TN   2 | recall 0.917 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- abdul_basit (n=5: stop 2, conn 3, unc 0) --
+engine   TP   1 FN   1 FP   0 TN   3 | recall 0.500 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   2 FN   0 FP   0 TN   3 | recall 1.000 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- abdullah_basfar (n=5: stop 0, conn 5, unc 0) --
+engine   TP   0 FN   0 FP   0 TN   5 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   0 FN   0 FP   0 TN   5 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- abdulsamad (n=10: stop 4, conn 6, unc 0) --
+engine   TP   4 FN   0 FP   0 TN   6 | recall 1.000 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   4 FN   0 FP   0 TN   6 | recall 1.000 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- abdurrahmaan_as-sudais (n=7: stop 5, conn 2, unc 0) --
+engine   TP   1 FN   4 FP   0 TN   2 | recall 0.200 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   3 FN   2 FP   0 TN   2 | recall 0.600 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- abu_bakr_ash-shaatree (n=6: stop 6, conn 0, unc 0) --
+engine   TP   2 FN   4 FP   0 TN   0 | recall 0.333 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   2 FN   4 FP   0 TN   0 | recall 0.333 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- ahmed_ibn_ali_al_ajamy (n=11: stop 8, conn 2, unc 1) --
+engine   TP   1 FN   7 FP   0 TN   2 | recall 0.125 precision 1.000 false-stop rate 0.000 | unc 1 (called stop 0)
+D        TP   2 FN   6 FP   0 TN   2 | recall 0.250 precision 1.000 false-stop rate 0.000 | unc 1 (called stop 0)
+
+-- akram_alalaqimy (n=4: stop 1, conn 3, unc 0) --
+engine   TP   1 FN   0 FP   0 TN   3 | recall 1.000 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   1 FN   0 FP   0 TN   3 | recall 1.000 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- fares_abbad (n=18: stop 13, conn 5, unc 0) --
+engine   TP   2 FN  11 FP   3 TN   2 | recall 0.154 precision 0.400 false-stop rate 0.600 | unc 0 (called stop 0)
+D        TP  10 FN   3 FP   3 TN   2 | recall 0.769 precision 0.769 false-stop rate 0.600 | unc 0 (called stop 0)
+
+-- hamid (n=16: stop 7, conn 9, unc 0) --
+engine   TP   7 FN   0 FP   0 TN   9 | recall 1.000 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   7 FN   0 FP   0 TN   9 | recall 1.000 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- hani_rifai (n=5: stop 4, conn 1, unc 0) --
+engine   TP   0 FN   4 FP   0 TN   1 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   0 FN   4 FP   0 TN   1 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- minshawi (n=6: stop 1, conn 5, unc 0) --
+engine   TP   1 FN   0 FP   0 TN   5 | recall 1.000 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   1 FN   0 FP   0 TN   5 | recall 1.000 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- muhsin_al_qasim (n=4: stop 3, conn 1, unc 0) --
+engine   TP   0 FN   3 FP   0 TN   1 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   3 FN   0 FP   0 TN   1 | recall 1.000 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- nasser_alqatami (n=7: stop 3, conn 4, unc 0) --
+engine   TP   0 FN   3 FP   0 TN   4 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   1 FN   2 FP   0 TN   4 | recall 0.333 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- parhizgar (n=4: stop 1, conn 3, unc 0) --
+engine   TP   1 FN   0 FP   0 TN   3 | recall 1.000 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   1 FN   0 FP   0 TN   3 | recall 1.000 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- saood_ash-shuraym (n=10: stop 8, conn 2, unc 0) --
+engine   TP   0 FN   8 FP   0 TN   2 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   6 FN   2 FP   0 TN   2 | recall 0.750 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- shura (n=10: stop 4, conn 6, unc 0) --
+engine   TP   3 FN   1 FP   0 TN   6 | recall 0.750 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   4 FN   0 FP   0 TN   6 | recall 1.000 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- trw|mulk (n=7: stop 7, conn 0, unc 0) --
+engine   TP   1 FN   6 FP   0 TN   0 | recall 0.143 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   5 FN   2 FP   0 TN   0 | recall 0.714 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+== 6. BY STRATUM (dedup) ==
+
+-- A1_D_new_stop (n=54: stop 54, conn 0, unc 0) --
+engine   TP   0 FN  54 FP   0 TN   0 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP  54 FN   0 FP   0 TN   0 | recall 1.000 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- A2_auto_genuine_missed_by_engine (n=28: stop 27, conn 0, unc 1) --
+engine   TP   0 FN  27 FP   0 TN   0 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 1 (called stop 0)
+D        TP   0 FN  27 FP   0 TN   0 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 1 (called stop 0)
+
+-- A3_auto_probable_missed (n=12: stop 4, conn 8, unc 0) --
+engine   TP   0 FN   4 FP   0 TN   8 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   0 FN   4 FP   0 TN   8 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- B_engine_stop_on_auto_connected (n=10: stop 2, conn 8, unc 0) --
+engine   TP   2 FN   0 FP   8 TN   0 | recall 1.000 precision 0.200 false-stop rate 1.000 | unc 0 (called stop 0)
+D        TP   2 FN   0 FP   8 TN   0 | recall 1.000 precision 0.200 false-stop rate 1.000 | unc 0 (called stop 0)
+
+-- B_idgham_ghunna (n=6: stop 3, conn 3, unc 0) --
+engine   TP   0 FN   3 FP   0 TN   3 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   0 FN   3 FP   0 TN   3 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- B_natural (n=6: stop 0, conn 5, unc 1) --
+engine   TP   0 FN   0 FP   0 TN   5 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 1 (called stop 0)
+D        TP   0 FN   0 FP   0 TN   5 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 1 (called stop 0)
+
+-- B_nm_mushaddad (n=6: stop 1, conn 5, unc 0) --
+engine   TP   0 FN   1 FP   0 TN   5 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   0 FN   1 FP   0 TN   5 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- B_plosive (n=6: stop 0, conn 6, unc 0) --
+engine   TP   0 FN   0 FP   0 TN   6 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   0 FN   0 FP   0 TN   6 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- B_ss_mushaddad (n=6: stop 0, conn 6, unc 0) --
+engine   TP   0 FN   0 FP   0 TN   6 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   0 FN   0 FP   0 TN   6 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- C_ha_damir_connected (n=3: stop 0, conn 3, unc 0) --
+engine   TP   0 FN   0 FP   0 TN   3 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   0 FN   0 FP   0 TN   3 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- C_ha_damir_stop (n=2: stop 1, conn 1, unc 0) --
+engine   TP   1 FN   0 FP   1 TN   0 | recall 1.000 precision 0.500 false-stop rate 1.000 | unc 0 (called stop 0)
+D        TP   1 FN   0 FP   1 TN   0 | recall 1.000 precision 0.500 false-stop rate 1.000 | unc 0 (called stop 0)
+
+-- C_madd_connected (n=3: stop 0, conn 3, unc 0) --
+engine   TP   0 FN   0 FP   0 TN   3 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   0 FN   0 FP   0 TN   3 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- C_madd_stop (n=2: stop 2, conn 0, unc 0) --
+engine   TP   2 FN   0 FP   0 TN   0 | recall 1.000 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   2 FN   0 FP   0 TN   0 | recall 1.000 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- C_rawm_ishmam_candidate (n=8: stop 8, conn 0, unc 0) --
+engine   TP   8 FN   0 FP   0 TN   0 | recall 1.000 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   8 FN   0 FP   0 TN   0 | recall 1.000 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- C_tanween_connected (n=3: stop 0, conn 3, unc 0) --
+engine   TP   0 FN   0 FP   0 TN   3 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   0 FN   0 FP   0 TN   3 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- C_tanween_stop (n=2: stop 2, conn 0, unc 0) --
+engine   TP   2 FN   0 FP   0 TN   0 | recall 1.000 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   2 FN   0 FP   0 TN   0 | recall 1.000 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- D_hamid_connected (n=7: stop 0, conn 7, unc 0) --
+engine   TP   0 FN   0 FP   0 TN   7 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   0 FN   0 FP   0 TN   7 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- D_hamid_stop (n=3: stop 3, conn 0, unc 0) --
+engine   TP   3 FN   0 FP   0 TN   0 | recall 1.000 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   3 FN   0 FP   0 TN   0 | recall 1.000 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- D_synthetic_candidate (n=8: stop 7, conn 1, unc 0) --
+engine   TP   0 FN   7 FP   0 TN   1 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   0 FN   7 FP   0 TN   1 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- D_synthetic_connected (n=6: stop 0, conn 6, unc 0) --
+engine   TP   0 FN   0 FP   0 TN   6 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   0 FN   0 FP   0 TN   6 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- D_taraweeh_connected (n=8: stop 2, conn 6, unc 0) --
+engine   TP   0 FN   2 FP   0 TN   6 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   0 FN   2 FP   0 TN   6 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- D_taraweeh_stop (n=4: stop 4, conn 0, unc 0) --
+engine   TP   4 FN   0 FP   0 TN   0 | recall 1.000 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   4 FN   0 FP   0 TN   0 | recall 1.000 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- E_random_connected (n=16: stop 0, conn 16, unc 0) --
+engine   TP   0 FN   0 FP   0 TN  16 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   0 FN   0 FP   0 TN  16 | recall 0.000 precision 0.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+-- K_clear_long_stop (n=6: stop 6, conn 0, unc 0) --
+engine   TP   6 FN   0 FP   0 TN   0 | recall 1.000 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+D        TP   6 FN   0 FP   0 TN   0 | recall 1.000 precision 1.000 false-stop rate 0.000 | unc 0 (called stop 0)
+
+== 7. auto_label vs human (dedup original) ==
+G {'stop': 72, 'unc': 1}
+G? {'stop': 20, 'conn': 8}
+U {'stop': 24, 'conn': 13}
+C {'conn': 59, 'stop': 3, 'unc': 1}
+
+== 8. final_vowel field vs human (dedup original) ==
+{('stop', 'yes'): 117, ('conn', 'yes'): 79, ('stop', 'unc'): 2, ('unc', 'no'): 2, ('conn', 'unc'): 1}
+
+== 9. pausal vs human ==
+{('stop', 'dropped'): 72, ('conn', 'kept'): 37, ('stop', 'na'): 46, ('conn', 'na'): 42, ('unc', 'kept'): 1, ('conn', 'dropped'): 1, ('stop', 'kept'): 1, ('unc', 'dropped'): 1}
+
+== 10. waqf_mark vs human ==
+{('stop', 'True'): 95, ('conn', 'False'): 79, ('stop', 'False'): 24, ('unc', 'True'): 1, ('conn', 'True'): 1, ('unc', 'False'): 1}
+
+== 11. empty-word rows ==
+[('7ZK6E', 'ahmed_ibn_ali_al_ajamy', '54', '1', 'stop', 'ok'), ('6EBHV', 'ahmed_ibn_ali_al_ajamy', '58', '1', 'unc', 'bad')]

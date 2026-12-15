@@ -1,0 +1,3 @@
+# context-gap-experiment.bundle (36 MB, full history, head 5cbe712) is not committed: too large and redundant.
+# stage3/context-gap-experiment-stage3.bundle (needs 79ed7fc) contains 5cbe712 and 00b0ef4, and experiment.patch rebuilds 5cbe712.
+22a20d4edbda3ef8aacbd2b45295279d01dbcf656dd016f8f99a0bc4b833c745  context-gap-experiment.bundle

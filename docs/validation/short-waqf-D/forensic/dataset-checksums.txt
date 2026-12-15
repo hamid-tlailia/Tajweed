@@ -1,0 +1,3 @@
+e438e832eb687fac6b9244c20f7ce57e3df912662942670e0559f9dd2a84f42d  /mnt/project-files/tajweed-validation/short-waqf-D/SEALED-open-only-after-labelling/key.json
+cb9c36d7ac5734942a6ceaad7bd997dac47beb3b8d6317a846d7de0a86c9b40f  /mnt/project-files/tajweed-validation/short-waqf-D/SEALED-open-only-after-labelling/manifest.json
+79a11e1dd88161ee88a6736aabf1f16615f8112022b1aff9c1c295a231802e67  /mnt/project-files/tajweed-validation/short-waqf-D/results/comparison.csv

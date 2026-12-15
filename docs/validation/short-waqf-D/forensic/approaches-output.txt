@@ -1,0 +1,110 @@
+
+## All original (deduplicated) (n=201)
+approach                            TP    FP    FN    TN   unc unc|st redmiss supprFS
+A current engine                    28     9    91    71     0    0/0      60       9
+B Method D                          82     9    37    71     0    0/0      24       9
+C engine + Tajweed-aware            81     0    37    74     7    1/6      24       0
+D engine + linguistic context       78     8    41    71     1    0/1      28       8
+E combined                          81     0    37    74     7    1/6      24       0
+
+## Original, quality ok (n=198)
+approach                            TP    FP    FN    TN   unc unc|st redmiss supprFS
+A current engine                    27     9    91    71     0    0/0      60       9
+B Method D                          81     9    37    71     0    0/0      24       9
+C engine + Tajweed-aware            80     0    37    74     7    1/6      24       0
+D engine + linguistic context       77     8    41    71     1    0/1      28       8
+E combined                          80     0    37    74     7    1/6      24       0
+
+## Experts only (n=185)
+approach                            TP    FP    FN    TN   unc unc|st redmiss supprFS
+A current engine                    21     9    91    62     0    0/0      60       9
+B Method D                          75     9    37    62     0    0/0      24       9
+C engine + Tajweed-aware            74     0    37    65     7    1/6      24       0
+D engine + linguistic context       71     8    41    62     1    0/1      28       8
+E combined                          74     0    37    65     7    1/6      24       0
+
+## Hamid own voice (n=16)
+approach                            TP    FP    FN    TN   unc unc|st redmiss supprFS
+A current engine                     7     0     0     9     0    0/0       0       0
+B Method D                           7     0     0     9     0    0/0       0       0
+C engine + Tajweed-aware             7     0     0     9     0    0/0       0       0
+D engine + linguistic context        7     0     0     9     0    0/0       0       0
+E combined                           7     0     0     9     0    0/0       0       0
+
+## Condition studio (n=122)
+approach                            TP    FP    FN    TN   unc unc|st redmiss supprFS
+A current engine                    15     6    52    48     0    0/0      32       6
+B Method D                          39     6    28    48     0    0/0      16       6
+C engine + Tajweed-aware            39     0    28    51     3    0/3      16       0
+D engine + linguistic context       37     6    30    48     0    0/0      18       6
+E combined                          39     0    28    51     3    0/3      16       0
+
+## Condition studio_fast (n=46)
+approach                            TP    FP    FN    TN   unc unc|st redmiss supprFS
+A current engine                     2     3    32     8     0    0/0      21       3
+B Method D                          27     3     7     8     0    0/0       5       3
+C engine + Tajweed-aware            26     0     7     8     4    1/3       5       0
+D engine + linguistic context       25     2     9     8     1    0/1       7       2
+E combined                          26     0     7     8     4    1/3       5       0
+
+## Condition taraweeh (n=17)
+approach                            TP    FP    FN    TN   unc unc|st redmiss supprFS
+A current engine                     4     0     7     6     0    0/0       7       0
+B Method D                           9     0     2     6     0    0/0       3       0
+C engine + Tajweed-aware             9     0     2     6     0    0/0       3       0
+D engine + linguistic context        9     0     2     6     0    0/0       3       0
+E combined                           9     0     2     6     0    0/0       3       0
+
+## Synthetic copies (n=14)
+approach                            TP    FP    FN    TN   unc unc|st redmiss supprFS
+A current engine                     0     0     7     7     0    0/0       6       0
+B Method D                           0     0     7     7     0    0/0       6       0
+C engine + Tajweed-aware             0     0     7     7     0    0/0       6       0
+D engine + linguistic context        0     0     7     7     0    0/0       6       0
+E combined                           0     0     7     7     0    0/0       6       0
+
+## The nine disputed cases under each approach
+LQ84Y {'A': 'stop', 'B': 'stop', 'C': 'unc', 'D': 'stop', 'E': 'unc'} {'old': True, 'hidden': False, 'oldE': True, 'pausal': 'kept', 'deep': False, 'mark': False, 'conj': False, 'part': False}
+X7V4Q {'A': 'stop', 'B': 'stop', 'C': 'conn', 'D': 'stop', 'E': 'conn'} {'old': True, 'hidden': False, 'oldE': False, 'pausal': 'kept', 'deep': False, 'mark': False, 'conj': False, 'part': False}
+AQ54F {'A': 'stop', 'B': 'stop', 'C': 'unc', 'D': 'stop', 'E': 'unc'} {'old': True, 'hidden': True, 'oldE': True, 'pausal': 'kept', 'deep': False, 'mark': False, 'conj': True, 'part': False}
+MACAY {'A': 'stop', 'B': 'stop', 'C': 'unc', 'D': 'stop', 'E': 'unc'} {'old': True, 'hidden': False, 'oldE': False, 'pausal': 'na', 'deep': False, 'mark': False, 'conj': False, 'part': False}
+KHSF7 {'A': 'stop', 'B': 'stop', 'C': 'unc', 'D': 'stop', 'E': 'unc'} {'old': True, 'hidden': False, 'oldE': False, 'pausal': 'na', 'deep': False, 'mark': False, 'conj': False, 'part': False}
+TZNCC {'A': 'stop', 'B': 'stop', 'C': 'unc', 'D': 'unc', 'E': 'unc'} {'old': True, 'hidden': False, 'oldE': False, 'pausal': 'na', 'deep': False, 'mark': False, 'conj': False, 'part': True}
+VYSHK {'A': 'stop', 'B': 'stop', 'C': 'unc', 'D': 'stop', 'E': 'unc'} {'old': True, 'hidden': False, 'oldE': False, 'pausal': 'na', 'deep': False, 'mark': False, 'conj': False, 'part': False}
+Z8652 {'A': 'stop', 'B': 'stop', 'C': 'conn', 'D': 'stop', 'E': 'conn'} {'old': True, 'hidden': False, 'oldE': False, 'pausal': 'kept', 'deep': False, 'mark': False, 'conj': False, 'part': False}
+GAVPD {'A': 'stop', 'B': 'stop', 'C': 'conn', 'D': 'stop', 'E': 'conn'} {'old': True, 'hidden': False, 'oldE': False, 'pausal': 'kept', 'deep': False, 'mark': False, 'conj': False, 'part': False}
+
+## Genuine stops that change status vs Method D
+C engine + Tajweed-aware 1
+    ('KCRL8', 'Maher_AlMu', 'ٱلۡخَلۡقَۚ', 'ثُمَّ', 'stop', '->', 'unc')
+D engine + linguistic context 4
+    ('ZHFSC', 'Salah_Al_B', 'وَحۡدَهُۥۤ', 'إِلَّا', 'stop', '->', 'conn')
+    ('7FKRD', 'saood_ash-', 'وَحۡدَهُۥۤ', 'إِلَّا', 'stop', '->', 'conn')
+    ('RKXLR', 'saood_ash-', 'مَعَهُۥۤ', 'إِذۡ', 'stop', '->', 'conn')
+    ('4H4BK', 'Salah_Al_B', 'مَعَهُۥۤ', 'إِذۡ', 'stop', '->', 'conn')
+E combined 1
+    ('KCRL8', 'Maher_AlMu', 'ٱلۡخَلۡقَۚ', 'ثُمَّ', 'stop', '->', 'unc')
+
+## Per reciter, errors (FP+FN+unc) per approach
+reciter                    n    A    B    C    D    E
+Abdullaah                  1    1    1    1    1    1
+Alafasy                   20   10    8    7    8    7
+Maher_AlMuaiqly           18   11    7    8    7    8
+Salah_Al_Budair           26   23    2    2    4    2
+abdul_basit                5    1    0    0    0    0
+abdullah_basfar            5    0    0    0    0    0
+abdulsamad                10    0    0    0    0    0
+abdurrahmaan_as-sudais     7    4    2    2    2    2
+abu_bakr_ash-shaatree      6    4    4    4    4    4
+ahmed_ibn_ali_al_ajamy    10    7    6    6    6    6
+akram_alalaqimy            4    0    0    0    0    0
+fares_abbad               18   14    6    4    6    4
+hamid                     16    0    0    0    0    0
+hani_rifai                 5    4    4    4    4    4
+minshawi                   6    0    0    0    0    0
+muhsin_al_qasim            4    3    0    0    0    0
+nasser_alqatami            7    3    2    2    2    2
+parhizgar                  4    0    0    0    0    0
+saood_ash-shuraym         10    8    2    2    4    2
+shura                     10    1    0    0    0    0
+trw|mulk                   7    6    2    2    2    2
