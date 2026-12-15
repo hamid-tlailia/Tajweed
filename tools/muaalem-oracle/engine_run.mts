@@ -20,7 +20,7 @@ class VmWorker {
   constructor(_u: string) {
     const self = this;
     const ctx: any = { importScripts: () => {}, ort, self: { crossOriginIsolated: false }, navigator: { hardwareConcurrency: 4 },
-      postMessage: (m: any) => setImmediate(() => self.onmessage?.({ data: m })), performance, console, crypto: globalThis.crypto,
+      postMessage: (m: any) => { if (m && 'rules' in m && 'flags' in m) (globalThis as any).__lastCheck = m; setImmediate(() => self.onmessage?.({ data: m })); }, performance, console, crypto: globalThis.crypto,
       Response, Buffer, Float32Array, Float64Array, Uint8Array, Int32Array, BigInt64Array, Math, Map, Set, BigInt };
     ctx.fetch = async () => { const b = fs.readFileSync(MODEL); return new Response(b, { headers: { 'content-length': String(b.length) } }); };
     ctx.caches = { open: async () => { throw new Error('none'); }, delete: async () => true };
@@ -30,7 +30,9 @@ class VmWorker {
     vm.runInContext(src + '\n;globalThis.__on = onmessage;', ctx);
     this.ctx = ctx;
   }
-  postMessage(m: any) { setImmediate(() => this.ctx.__on({ data: m })); }
+  // Record-only: allSites makes the worker also return the rules layer's pairs and the char judgements;
+  // it changes no flag (see check() and rulesLayer() in public/tajweed-worker.js).
+  postMessage(m: any) { if (m?.type === 'check') m = { ...m, allSites: true }; setImmediate(() => this.ctx.__on({ data: m })); }
   terminate() {}
 }
 (globalThis as any).window = globalThis; (globalThis as any).Worker = VmWorker;
@@ -64,6 +66,8 @@ for (const [name, file, sid] of rows) {
   const rec: any = { name, sid, script: req.script, wordSpans: req.words, optional: req.optional,
     words: target.words.map((w: any) => [w.ayah, w.word]), skipped: r?.skipped ?? null, fit: r?.fit ?? null,
     pauses: r?.pauses ?? [], flags: r?.flags ?? [], noresult: !r };
+  const raw = (globalThis as any).__lastCheck; (globalThis as any).__lastCheck = null;
+  rec.rulesInfo = raw?.rules ?? null; rec.times = raw?.times ?? null;
   const lp = await H.harakatLogprobs(x);
   const align = lp ? CA.ctcForcedAlign(lp.lp, lp.T, lp.V, req.script, { stepMs: lp.stepMs, startMs: -H.HARAKAT_LEAD_MS }) : null;
   rec.alignFit = align?.fit ?? null;

@@ -14,3 +14,8 @@ Scripts (paths are always arguments; keep the model, recordings and outputs outs
 - `engine_run.mts`: offline engine on main (env ORT_DIR, APP, ROWS, OUT); ORT must match ORT_VERSION in public/tajweed-worker.js.
 - `window.py WITNESS_JSON T0_MS T1_MS`: head summary over a time window.
 - `peek.py WITNESS_JSON ENGINE_JSON NAME T0_MS T1_MS`: witness spikes next to engine letters.
+- `compare.py ENGINE_JSON WITNESS_DIR OUT_JSON [ANSWER_KEY_JSON]`: sorts every engine site into the four boxes
+  (ghunna and izhar from the phoneme head, qalqala from qalqla, raa and lam from tafkheem_or_taqeeq).
+- `tables.py CMP_JSON LISTEN_MD`: per-rule table (stdout) and the boxes 3 and 4 listening list.
+
+Report: docs/MUAALEM-ORACLE.md. Listening list: docs/validation/muaalem-oracle-listen.md.
