@@ -1,0 +1,416 @@
+{
+ "recordings": 3249,
+ "wordIdMismatches": 0,
+ "skippedRecordings": {
+  "harakatSkipped:fit": 354
+ },
+ "shown": 29236,
+ "shownByJudgment": {
+  "correct": 24984,
+  "error": 1896,
+  "insufficient": 2356
+ },
+ "shownByPath": {
+  "char": 27859,
+  "worker": 1377
+ },
+ "dependentAll": 14342,
+ "dependentAtRecordingEnd": 2003,
+ "dependentOnUndecided": 12339,
+ "undecidedByJudgment": {
+  "correct": 10448,
+  "insufficient": 950,
+  "error": 941
+ },
+ "fallbackPath": {
+  "recordings": 498,
+  "reasons": {
+   "charAlignFit>0.35": 144,
+   "harakatSkipped:fit": 354
+  },
+  "boundaries": 5538,
+  "ruleSites": 9829,
+  "dependent": 9829,
+  "byDep": {
+   "changes": 4682,
+   "waqfOnly": 3755,
+   "waslOnly": 1392
+  },
+  "byRule": {
+   "endVowel": 2556,
+   "aridMadd": 689,
+   "rawm": 1637,
+   "maddFinalDrop": 304,
+   "hamzatWaslStart": 1145,
+   "qalqalaFinal": 427,
+   "mushaddadFinal": 299,
+   "endTanween": 479,
+   "leenWaqf": 284,
+   "nunIkhfa": 246,
+   "meemIzhar": 234,
+   "silaKubra": 19,
+   "silaSughra": 135,
+   "nunIqlab": 66,
+   "lamJalala": 234,
+   "munfasil": 220,
+   "raaFinal": 173,
+   "meemIdgham": 37,
+   "hamzFinalAfterMadd": 48,
+   "nunIdghamGhunna": 184,
+   "mithlain": 3,
+   "nunIzhar": 162,
+   "taaMarbuta": 159,
+   "meemIkhfa": 30,
+   "nunIdghamNoGhunna": 53,
+   "waqfAlif": 3,
+   "kasrBeforeWasla": 3
+  }
+ },
+ "pct": 42.2,
+ "errorsOnly": {
+  "shown": 1896,
+  "dependent": 941
+ },
+ "byDependency": {
+  "waslOnly": {
+   "n": 6333,
+   "pctOfShown": 21.66
+  },
+  "waqfOnly": {
+   "n": 3701,
+   "pctOfShown": 12.66
+  },
+  "changes": {
+   "n": 2305,
+   "pctOfShown": 7.88
+  }
+ },
+ "byRule": {
+  "aridMadd": {
+   "n": 3688,
+   "pctOfShown": 12.61
+  },
+  "nunIdghamGhunna": {
+   "n": 1864,
+   "pctOfShown": 6.38
+  },
+  "nunIkhfa": {
+   "n": 1429,
+   "pctOfShown": 4.89
+  },
+  "munfasil": {
+   "n": 970,
+   "pctOfShown": 3.32
+  },
+  "silaSughra": {
+   "n": 863,
+   "pctOfShown": 2.95
+  },
+  "mushaddadFinal": {
+   "n": 706,
+   "pctOfShown": 2.41
+  },
+  "endTanween": {
+   "n": 498,
+   "pctOfShown": 1.7
+  },
+  "qalqalaFinal": {
+   "n": 393,
+   "pctOfShown": 1.34
+  },
+  "hamzFinalAfterMadd": {
+   "n": 331,
+   "pctOfShown": 1.13
+  },
+  "meemIdgham": {
+   "n": 284,
+   "pctOfShown": 0.97
+  },
+  "nunIqlab": {
+   "n": 258,
+   "pctOfShown": 0.88
+  },
+  "meemIkhfa": {
+   "n": 237,
+   "pctOfShown": 0.81
+  },
+  "meemIzhar": {
+   "n": 185,
+   "pctOfShown": 0.63
+  },
+  "silaKubra": {
+   "n": 140,
+   "pctOfShown": 0.48
+  },
+  "raaFinal": {
+   "n": 127,
+   "pctOfShown": 0.43
+  },
+  "endVowel": {
+   "n": 98,
+   "pctOfShown": 0.34
+  },
+  "nunIzhar": {
+   "n": 88,
+   "pctOfShown": 0.3
+  },
+  "taaMarbuta": {
+   "n": 76,
+   "pctOfShown": 0.26
+  },
+  "maddFinalDrop": {
+   "n": 70,
+   "pctOfShown": 0.24
+  },
+  "hamzatWaslStart": {
+   "n": 13,
+   "pctOfShown": 0.04
+  },
+  "mithlain": {
+   "n": 12,
+   "pctOfShown": 0.04
+  },
+  "waqfAlif": {
+   "n": 4,
+   "pctOfShown": 0.01
+  },
+  "nunIdghamNoGhunna": {
+   "n": 3,
+   "pctOfShown": 0.01
+  },
+  "lamJalala": {
+   "n": 2,
+   "pctOfShown": 0.01
+  }
+ },
+ "byCategory": {
+  "site:madd": {
+   "n": 6555,
+   "pctOfShown": 22.42
+  },
+  "site:ikhfa": {
+   "n": 1407,
+   "pctOfShown": 4.81
+  },
+  "site:idgham-ghunna": {
+   "n": 1400,
+   "pctOfShown": 4.79
+  },
+  "site:shadda-ghunna": {
+   "n": 1378,
+   "pctOfShown": 4.71
+  },
+  "site:ikhfa-shafawi": {
+   "n": 434,
+   "pctOfShown": 1.48
+  },
+  "site:qalqala": {
+   "n": 387,
+   "pctOfShown": 1.32
+  },
+  "drop": {
+   "n": 162,
+   "pctOfShown": 0.55
+  },
+  "emphasis": {
+   "n": 117,
+   "pctOfShown": 0.4
+  },
+  "letterFar": {
+   "n": 94,
+   "pctOfShown": 0.32
+  },
+  "site:izhar": {
+   "n": 91,
+   "pctOfShown": 0.31
+  },
+  "vowel": {
+   "n": 82,
+   "pctOfShown": 0.28
+  },
+  "madd": {
+   "n": 74,
+   "pctOfShown": 0.25
+  },
+  "del": {
+   "n": 69,
+   "pctOfShown": 0.24
+  },
+  "lengthen": {
+   "n": 60,
+   "pctOfShown": 0.21
+  },
+  "tafkheem": {
+   "n": 12,
+   "pctOfShown": 0.04
+  },
+  "letter": {
+   "n": 10,
+   "pctOfShown": 0.03
+  },
+  "qalqala": {
+   "n": 6,
+   "pctOfShown": 0.02
+  },
+  "vowelIns": {
+   "n": 1,
+   "pctOfShown": 0
+  }
+ },
+ "byClass": {
+  "irab": {
+   "n": 2838,
+   "pctOfShown": 9.71
+  },
+  "sakin": {
+   "n": 2067,
+   "pctOfShown": 7.07
+  },
+  "tanweenDammKasr": {
+   "n": 2026,
+   "pctOfShown": 6.93
+  },
+  "kinaya": {
+   "n": 1183,
+   "pctOfShown": 4.05
+  },
+  "tanweenFath": {
+   "n": 902,
+   "pctOfShown": 3.09
+  },
+  "madd": {
+   "n": 863,
+   "pctOfShown": 2.95
+  },
+  "qalqala": {
+   "n": 729,
+   "pctOfShown": 2.49
+  },
+  "mushaddad": {
+   "n": 717,
+   "pctOfShown": 2.45
+  },
+  "taaMarbuta": {
+   "n": 478,
+   "pctOfShown": 1.63
+  },
+  "hamzFinal": {
+   "n": 312,
+   "pctOfShown": 1.07
+  },
+  "silent": {
+   "n": 152,
+   "pctOfShown": 0.52
+  },
+  "alifMaqsura": {
+   "n": 54,
+   "pctOfShown": 0.18
+  },
+  "transient": {
+   "n": 13,
+   "pctOfShown": 0.04
+  },
+  "waqfAlif": {
+   "n": 4,
+   "pctOfShown": 0.01
+  },
+  "taaMaftuha": {
+   "n": 1,
+   "pctOfShown": 0
+  }
+ },
+ "byPosition": {
+  "inAyah": {
+   "n": 11915,
+   "pctOfShown": 40.75
+  },
+  "betweenAyahs": {
+   "n": 424,
+   "pctOfShown": 1.45
+  }
+ },
+ "byPath": {
+  "char": {
+   "n": 11769,
+   "pctOfShown": 40.26
+  },
+  "worker": {
+   "n": 570,
+   "pctOfShown": 1.95
+  }
+ },
+ "byMainState": {
+  "assumedWasl": {
+   "n": 10859,
+   "pctOfShown": 37.14
+  },
+  "workerPause": {
+   "n": 1470,
+   "pctOfShown": 5.03
+  },
+  "ayahEndAssumedWaqf": {
+   "n": 10,
+   "pctOfShown": 0.03
+  }
+ },
+ "byZone": {
+  "end": {
+   "n": 20232,
+   "pctOfShown": 69.2
+  },
+  "interior": {
+   "n": 4978,
+   "pctOfShown": 17.03
+  },
+  "start": {
+   "n": 3890,
+   "pctOfShown": 13.31
+  },
+  "recordingStart": {
+   "n": 136,
+   "pctOfShown": 0.47
+  }
+ },
+ "pendingSpecialist": {
+  "null": {
+   "n": 6486,
+   "pctOfShown": 22.18
+  },
+  "Q5": {
+   "n": 3688,
+   "pctOfShown": 12.61
+  },
+  "Q15": {
+   "n": 1110,
+   "pctOfShown": 3.8
+  },
+  "Q16": {
+   "n": 706,
+   "pctOfShown": 2.41
+  },
+  "Q4": {
+   "n": 331,
+   "pctOfShown": 1.13
+  },
+  "Q9": {
+   "n": 13,
+   "pctOfShown": 0.04
+  },
+  "Q2": {
+   "n": 4,
+   "pctOfShown": 0.01
+  },
+  "Q14": {
+   "n": 1,
+   "pctOfShown": 0
+  }
+ },
+ "crossPathState": {
+  "char|assumedWasl": 10376,
+  "char|workerPause": 1387,
+  "worker|assumedWasl": 483,
+  "worker|workerPause": 83,
+  "worker|ayahEndAssumedWaqf": 4,
+  "char|ayahEndAssumedWaqf": 6
+ }
+}

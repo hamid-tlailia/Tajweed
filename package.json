@@ -42,7 +42,9 @@
     "lessons": "tsx scripts/build-lessons.mjs",
     "test:follow-window": "tsx scripts/test-follow-window.ts",
     "test:word-drill": "tsx scripts/test-word-drill.ts",
-    "test:hidden-stop": "tsx scripts/test-hidden-stop.ts"
+    "test:hidden-stop": "tsx scripts/test-hidden-stop.ts",
+    "test:boundary-text": "tsx scripts/test-boundary-text.ts",
+    "boundary:report": "tsx scripts/boundary-report.ts"
   },
   "dependencies": {
     "@huggingface/transformers": "^3.0.0",

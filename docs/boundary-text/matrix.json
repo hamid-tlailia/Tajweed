@@ -1,0 +1,387 @@
+{
+ "formula": "أصناف الأحكام × حال الحدّ (٣) × السرعة (٣) × الجهاز (٢)، ثمّ حذفُ المستحيل نصًّا؛ والفرص = الخانات × ٣٠٠ (قاعدة الثلاثة: ٣ ÷ ١٪)",
+ "all": {
+  "rules": 36,
+  "rawCells": 648,
+  "impossible": 102,
+  "cells": 546,
+  "perCell": 300,
+  "opportunities": 163800
+ },
+ "boundaryOnly": {
+  "rules": 28,
+  "rawCells": 504,
+  "impossible": 102,
+  "cells": 402,
+  "perCell": 300,
+  "opportunities": 120600
+ },
+ "interiorOnly": {
+  "rules": 8,
+  "rawCells": 144,
+  "impossible": 0,
+  "cells": 144,
+  "perCell": 300,
+  "opportunities": 43200
+ },
+ "collapsedIndependent": {
+  "cells": 450,
+  "opportunities": 135000
+ },
+ "withRecordingCondition": {
+  "cells": 1638,
+  "opportunities": 491400
+ },
+ "exactClopperPearson": 299,
+ "impossible": [
+  "silaSughra×waqf",
+  "silaKubra×waqf",
+  "munfasil×waqf",
+  "aridMadd×wasl",
+  "leenWaqf×wasl",
+  "rawm×wasl",
+  "nunIzhar×waqf",
+  "nunIdghamGhunna×waqf",
+  "nunIdghamNoGhunna×waqf",
+  "nunIqlab×waqf",
+  "nunIkhfa×waqf",
+  "meemIkhfa×waqf",
+  "meemIdgham×waqf",
+  "meemIzhar×waqf",
+  "mithlain×waqf",
+  "kasrBeforeWasla×waqf",
+  "hamzatWaslStart×wasl"
+ ],
+ "rules": [
+  {
+   "rule": "endVowel",
+   "label": "حركة الآخر",
+   "dep": "changes",
+   "depLabel": "يتغيّر بين الحالين",
+   "pending": null,
+   "mushafSites": 32654
+  },
+  {
+   "rule": "endTanween",
+   "label": "التنوين",
+   "dep": "changes",
+   "depLabel": "يتغيّر بين الحالين",
+   "pending": null,
+   "mushafSites": 8871
+  },
+  {
+   "rule": "taaMarbuta",
+   "label": "التاء المربوطة",
+   "dep": "changes",
+   "depLabel": "يتغيّر بين الحالين",
+   "pending": null,
+   "mushafSites": 2344
+  },
+  {
+   "rule": "silaSughra",
+   "label": "صلة هاء الكناية الصغرى",
+   "dep": "waslOnly",
+   "depLabel": "يوجد وصلًا فقط",
+   "pending": null,
+   "mushafSites": 1837
+  },
+  {
+   "rule": "silaKubra",
+   "label": "صلة هاء الكناية الكبرى",
+   "dep": "waslOnly",
+   "depLabel": "يوجد وصلًا فقط",
+   "pending": "Q15",
+   "mushafSites": 323
+  },
+  {
+   "rule": "maddFinalDrop",
+   "label": "حرف المدّ قبل الساكن",
+   "dep": "changes",
+   "depLabel": "يتغيّر بين الحالين",
+   "pending": null,
+   "mushafSites": 2684
+  },
+  {
+   "rule": "waqfAlif",
+   "label": "الألف الموقوف عليها (۠)",
+   "dep": "changes",
+   "depLabel": "يتغيّر بين الحالين",
+   "pending": "Q2",
+   "mushafSites": 66
+  },
+  {
+   "rule": "munfasil",
+   "label": "المدّ المنفصل",
+   "dep": "waslOnly",
+   "depLabel": "يوجد وصلًا فقط",
+   "pending": "Q15",
+   "mushafSites": 2713
+  },
+  {
+   "rule": "aridMadd",
+   "label": "المدّ العارض للسكون",
+   "dep": "waqfOnly",
+   "depLabel": "يوجد وقفًا فقط",
+   "pending": "Q5",
+   "mushafSites": 14229
+  },
+  {
+   "rule": "leenWaqf",
+   "label": "مدّ اللين عند الوقف",
+   "dep": "waqfOnly",
+   "depLabel": "يوجد وقفًا فقط",
+   "pending": "Q5",
+   "mushafSites": 3304
+  },
+  {
+   "rule": "qalqalaFinal",
+   "label": "قلقلة الحرف الأخير",
+   "dep": "changes",
+   "depLabel": "يتغيّر بين الحالين",
+   "pending": null,
+   "mushafSites": 5219
+  },
+  {
+   "rule": "raaFinal",
+   "label": "الراء الأخيرة",
+   "dep": "changes",
+   "depLabel": "يتغيّر بين الحالين",
+   "pending": null,
+   "mushafSites": 3252
+  },
+  {
+   "rule": "mushaddadFinal",
+   "label": "المشدّد الأخير",
+   "dep": "changes",
+   "depLabel": "يتغيّر بين الحالين",
+   "pending": "Q16",
+   "mushafSites": 3651
+  },
+  {
+   "rule": "hamzFinalAfterMadd",
+   "label": "الهمز المتطرّف بعد مدّ",
+   "dep": "changes",
+   "depLabel": "يتغيّر بين الحالين",
+   "pending": "Q4",
+   "mushafSites": 937
+  },
+  {
+   "rule": "rawm",
+   "label": "الروم والإشمام",
+   "dep": "waqfOnly",
+   "depLabel": "يوجد وقفًا فقط",
+   "pending": "Q6",
+   "mushafSites": 19763
+  },
+  {
+   "rule": "sakt",
+   "label": "السكت",
+   "dep": "changes",
+   "depLabel": "يتغيّر بين الحالين",
+   "pending": "Q3",
+   "mushafSites": 5
+  },
+  {
+   "rule": "nunIzhar",
+   "label": "إظهار النون والتنوين",
+   "dep": "waslOnly",
+   "depLabel": "يوجد وصلًا فقط",
+   "pending": null,
+   "mushafSites": 2719
+  },
+  {
+   "rule": "nunIdghamGhunna",
+   "label": "إدغام بغنّة",
+   "dep": "waslOnly",
+   "depLabel": "يوجد وصلًا فقط",
+   "pending": null,
+   "mushafSites": 4876
+  },
+  {
+   "rule": "nunIdghamNoGhunna",
+   "label": "إدغام بلا غنّة",
+   "dep": "waslOnly",
+   "depLabel": "يوجد وصلًا فقط",
+   "pending": null,
+   "mushafSites": 1152
+  },
+  {
+   "rule": "nunIqlab",
+   "label": "الإقلاب",
+   "dep": "waslOnly",
+   "depLabel": "يوجد وصلًا فقط",
+   "pending": null,
+   "mushafSites": 484
+  },
+  {
+   "rule": "nunIkhfa",
+   "label": "الإخفاء",
+   "dep": "waslOnly",
+   "depLabel": "يوجد وصلًا فقط",
+   "pending": null,
+   "mushafSites": 3716
+  },
+  {
+   "rule": "meemIkhfa",
+   "label": "الإخفاء الشفويّ",
+   "dep": "waslOnly",
+   "depLabel": "يوجد وصلًا فقط",
+   "pending": null,
+   "mushafSites": 496
+  },
+  {
+   "rule": "meemIdgham",
+   "label": "إدغام المثلين الصغير (الميم)",
+   "dep": "waslOnly",
+   "depLabel": "يوجد وصلًا فقط",
+   "pending": null,
+   "mushafSites": 833
+  },
+  {
+   "rule": "meemIzhar",
+   "label": "الإظهار الشفويّ",
+   "dep": "waslOnly",
+   "depLabel": "يوجد وصلًا فقط",
+   "pending": null,
+   "mushafSites": 5446
+  },
+  {
+   "rule": "mithlain",
+   "label": "إدغام المثلين والمتجانسين عبر الكلمتين",
+   "dep": "waslOnly",
+   "depLabel": "يوجد وصلًا فقط",
+   "pending": null,
+   "mushafSites": 176
+  },
+  {
+   "rule": "kasrBeforeWasla",
+   "label": "كسر النون أو التنوين لالتقاء الساكنين",
+   "dep": "waslOnly",
+   "depLabel": "يوجد وصلًا فقط",
+   "pending": null,
+   "mushafSites": 113
+  },
+  {
+   "rule": "hamzatWaslStart",
+   "label": "همزة الوصل في أوّل التالية",
+   "dep": "waqfOnly",
+   "depLabel": "يوجد وقفًا فقط",
+   "pending": "Q9",
+   "mushafSites": 10771
+  },
+  {
+   "rule": "lamJalala",
+   "label": "لام لفظ الجلالة",
+   "dep": "changes",
+   "depLabel": "يتغيّر بين الحالين",
+   "pending": null,
+   "mushafSites": 2159
+  },
+  {
+   "rule": "interiorLetter",
+   "label": "مخارج الحروف داخل الكلمة",
+   "dep": "independent",
+   "depLabel": "لا يتأثّر بالحدّ",
+   "pending": null,
+   "mushafSites": null
+  },
+  {
+   "rule": "interiorVowel",
+   "label": "الحركات داخل الكلمة",
+   "dep": "independent",
+   "depLabel": "لا يتأثّر بالحدّ",
+   "pending": null,
+   "mushafSites": null
+  },
+  {
+   "rule": "interiorMadd",
+   "label": "المدود داخل الكلمة",
+   "dep": "independent",
+   "depLabel": "لا يتأثّر بالحدّ",
+   "pending": null,
+   "mushafSites": null
+  },
+  {
+   "rule": "interiorGhunna",
+   "label": "الغنن داخل الكلمة",
+   "dep": "independent",
+   "depLabel": "لا يتأثّر بالحدّ",
+   "pending": null,
+   "mushafSites": null
+  },
+  {
+   "rule": "interiorIzhar",
+   "label": "الإظهار داخل الكلمة",
+   "dep": "independent",
+   "depLabel": "لا يتأثّر بالحدّ",
+   "pending": null,
+   "mushafSites": null
+  },
+  {
+   "rule": "interiorQalqala",
+   "label": "القلقلة الصغرى داخل الكلمة",
+   "dep": "independent",
+   "depLabel": "لا يتأثّر بالحدّ",
+   "pending": null,
+   "mushafSites": null
+  },
+  {
+   "rule": "interiorRaa",
+   "label": "تفخيم الراء وترقيقها داخل الكلمة",
+   "dep": "independent",
+   "depLabel": "لا يتأثّر بالحدّ",
+   "pending": null,
+   "mushafSites": null
+  },
+  {
+   "rule": "interiorLeen",
+   "label": "اللين داخل الكلمة",
+   "dep": "independent",
+   "depLabel": "لا يتأثّر بالحدّ",
+   "pending": null,
+   "mushafSites": null
+  }
+ ],
+ "judgedToday": [
+  "nunIkhfa",
+  "mushaddadFinal",
+  "interiorMadd",
+  "aridMadd",
+  "raaFinal",
+  "munfasil",
+  "interiorRaa",
+  "interiorLetter",
+  "qalqalaFinal",
+  "silaSughra",
+  "interiorGhunna",
+  "nunIdghamGhunna",
+  "interiorQalqala",
+  "meemIkhfa",
+  "maddFinalDrop",
+  "nunIqlab",
+  "endTanween",
+  "nunIzhar",
+  "interiorVowel",
+  "hamzFinalAfterMadd",
+  "silaKubra",
+  "interiorIzhar",
+  "taaMarbuta",
+  "meemIzhar",
+  "meemIdgham",
+  "endVowel",
+  "interiorLeen",
+  "hamzatWaslStart",
+  "mithlain",
+  "waqfAlif",
+  "lamJalala",
+  "nunIdghamNoGhunna"
+ ],
+ "judgedTodayMatrix": {
+  "rules": 32,
+  "rawCells": 576,
+  "impossible": 84,
+  "cells": 492,
+  "perCell": 300,
+  "opportunities": 147600
+ }
+}

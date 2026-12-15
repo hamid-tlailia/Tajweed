@@ -1,0 +1,650 @@
+{
+ "source": "public/quran.json (ar.quran-uthmani)",
+ "boundaries": 77433,
+ "identity": "cd6eaca4c6920934a4edfa96191638f09ed6e0c9f15904467e445a9d75705039",
+ "byClass": {
+  "unclassified": {
+   "label": "غير مصنَّف",
+   "primary": 31,
+   "member": 31,
+   "byPosition": {
+    "betweenAyahs": 20,
+    "inAyah": 11
+   }
+  },
+  "silent": {
+   "label": "حرف مرسوم لا يُنطق (۟)",
+   "primary": 3706,
+   "member": 3706,
+   "byPosition": {
+    "inAyah": 3703,
+    "betweenAyahs": 2,
+    "betweenSurahs": 1
+   }
+  },
+  "waqfAlif": {
+   "label": "ألف تُنطق وقفًا فقط (۠)",
+   "primary": 66,
+   "member": 66,
+   "byPosition": {
+    "inAyah": 62,
+    "betweenAyahs": 4
+   }
+  },
+  "kinaya": {
+   "label": "هاء كناية",
+   "primary": 3419,
+   "member": 3419,
+   "byPosition": {
+    "inAyah": 3379,
+    "betweenAyahs": 38,
+    "betweenSurahs": 2
+   }
+  },
+  "taaMarbuta": {
+   "label": "تاء مربوطة",
+   "primary": 2344,
+   "member": 2344,
+   "byPosition": {
+    "inAyah": 2222,
+    "betweenAyahs": 117,
+    "betweenSurahs": 5
+   }
+  },
+  "tanweenFath": {
+   "label": "تنوين فتح",
+   "primary": 3230,
+   "member": 3230,
+   "byPosition": {
+    "inAyah": 2320,
+    "betweenAyahs": 896,
+    "betweenSurahs": 14
+   }
+  },
+  "tanweenDammKasr": {
+   "label": "تنوين ضمّ أو كسر",
+   "primary": 4396,
+   "member": 4399,
+   "byPosition": {
+    "inAyah": 3378,
+    "betweenAyahs": 1002,
+    "betweenSurahs": 16
+   }
+  },
+  "taaMaftuha": {
+   "label": "تاء مفتوحة (مرشّحة بالرسم، ينتظر المختصّ)",
+   "primary": 72,
+   "member": 75,
+   "byPosition": {
+    "inAyah": 72
+   }
+  },
+  "alifMaqsura": {
+   "label": "ألف مقصورة",
+   "primary": 2482,
+   "member": 2482,
+   "byPosition": {
+    "inAyah": 2249,
+    "betweenAyahs": 229,
+    "betweenSurahs": 4
+   }
+  },
+  "madd": {
+   "label": "حرف مدّ",
+   "primary": 12836,
+   "member": 16262,
+   "byPosition": {
+    "inAyah": 12774,
+    "betweenAyahs": 59,
+    "betweenSurahs": 3
+   }
+  },
+  "hamzFinal": {
+   "label": "همز متطرّف",
+   "primary": 944,
+   "member": 1380,
+   "byPosition": {
+    "inAyah": 935,
+    "betweenAyahs": 9
+   }
+  },
+  "mushaddad": {
+   "label": "مشدّد",
+   "primary": 3155,
+   "member": 3651,
+   "byPosition": {
+    "inAyah": 3148,
+    "betweenAyahs": 7
+   }
+  },
+  "qalqala": {
+   "label": "حرف قلقلة",
+   "primary": 3067,
+   "member": 5219,
+   "byPosition": {
+    "inAyah": 2837,
+    "betweenAyahs": 224,
+    "betweenSurahs": 6
+   }
+  },
+  "transient": {
+   "label": "حركة عارضة لالتقاء الساكنين",
+   "primary": 1711,
+   "member": 1746,
+   "byPosition": {
+    "inAyah": 1711
+   }
+  },
+  "irab": {
+   "label": "حركة إعراب أو بناء",
+   "primary": 22893,
+   "member": 30754,
+   "byPosition": {
+    "inAyah": 19411,
+    "betweenAyahs": 3422,
+    "betweenSurahs": 59,
+    "mushafEnd": 1
+   }
+  },
+  "sakin": {
+   "label": "ساكن في الحالين",
+   "primary": 13081,
+   "member": 13802,
+   "byPosition": {
+    "inAyah": 12985,
+    "betweenAyahs": 93,
+    "betweenSurahs": 3
+   }
+  }
+ },
+ "byPosition": {
+  "inAyah": {
+   "label": "داخل الآية",
+   "count": 71197
+  },
+  "betweenAyahs": {
+   "label": "بين آيتين",
+   "count": 6122
+  },
+  "betweenSurahs": {
+   "label": "بين سورتين",
+   "count": 113
+  },
+  "mushafEnd": {
+   "label": "آخر المصحف",
+   "count": 1
+  }
+ },
+ "ruleSites": {
+  "endVowel": {
+   "label": "حركة الآخر",
+   "dep": "changes",
+   "sites": 32654
+  },
+  "endTanween": {
+   "label": "التنوين",
+   "dep": "changes",
+   "sites": 8871
+  },
+  "taaMarbuta": {
+   "label": "التاء المربوطة",
+   "dep": "changes",
+   "sites": 2344
+  },
+  "silaSughra": {
+   "label": "صلة هاء الكناية الصغرى",
+   "dep": "waslOnly",
+   "sites": 1837
+  },
+  "silaKubra": {
+   "label": "صلة هاء الكناية الكبرى",
+   "dep": "waslOnly",
+   "sites": 323
+  },
+  "maddFinalDrop": {
+   "label": "حرف المدّ قبل الساكن",
+   "dep": "changes",
+   "sites": 2684
+  },
+  "waqfAlif": {
+   "label": "الألف الموقوف عليها (۠)",
+   "dep": "changes",
+   "sites": 66
+  },
+  "munfasil": {
+   "label": "المدّ المنفصل",
+   "dep": "waslOnly",
+   "sites": 2713
+  },
+  "aridMadd": {
+   "label": "المدّ العارض للسكون",
+   "dep": "waqfOnly",
+   "sites": 14229
+  },
+  "leenWaqf": {
+   "label": "مدّ اللين عند الوقف",
+   "dep": "waqfOnly",
+   "sites": 3304
+  },
+  "qalqalaFinal": {
+   "label": "قلقلة الحرف الأخير",
+   "dep": "changes",
+   "sites": 5219
+  },
+  "raaFinal": {
+   "label": "الراء الأخيرة",
+   "dep": "changes",
+   "sites": 3252
+  },
+  "mushaddadFinal": {
+   "label": "المشدّد الأخير",
+   "dep": "changes",
+   "sites": 3651
+  },
+  "hamzFinalAfterMadd": {
+   "label": "الهمز المتطرّف بعد مدّ",
+   "dep": "changes",
+   "sites": 937
+  },
+  "rawm": {
+   "label": "الروم والإشمام",
+   "dep": "waqfOnly",
+   "sites": 19763
+  },
+  "sakt": {
+   "label": "السكت",
+   "dep": "changes",
+   "sites": 5
+  },
+  "nunIzhar": {
+   "label": "إظهار النون والتنوين",
+   "dep": "waslOnly",
+   "sites": 2719
+  },
+  "nunIdghamGhunna": {
+   "label": "إدغام بغنّة",
+   "dep": "waslOnly",
+   "sites": 4876
+  },
+  "nunIdghamNoGhunna": {
+   "label": "إدغام بلا غنّة",
+   "dep": "waslOnly",
+   "sites": 1152
+  },
+  "nunIqlab": {
+   "label": "الإقلاب",
+   "dep": "waslOnly",
+   "sites": 484
+  },
+  "nunIkhfa": {
+   "label": "الإخفاء",
+   "dep": "waslOnly",
+   "sites": 3716
+  },
+  "meemIkhfa": {
+   "label": "الإخفاء الشفويّ",
+   "dep": "waslOnly",
+   "sites": 496
+  },
+  "meemIdgham": {
+   "label": "إدغام المثلين الصغير (الميم)",
+   "dep": "waslOnly",
+   "sites": 833
+  },
+  "meemIzhar": {
+   "label": "الإظهار الشفويّ",
+   "dep": "waslOnly",
+   "sites": 5446
+  },
+  "mithlain": {
+   "label": "إدغام المثلين والمتجانسين عبر الكلمتين",
+   "dep": "waslOnly",
+   "sites": 176
+  },
+  "kasrBeforeWasla": {
+   "label": "كسر النون أو التنوين لالتقاء الساكنين",
+   "dep": "waslOnly",
+   "sites": 113
+  },
+  "hamzatWaslStart": {
+   "label": "همزة الوصل في أوّل التالية",
+   "dep": "waqfOnly",
+   "sites": 10771
+  },
+  "lamJalala": {
+   "label": "لام لفظ الجلالة",
+   "dep": "changes",
+   "sites": 2159
+  }
+ },
+ "specialist": {
+  "Q1": {
+   "title": "هاء الكناية لحفص: المواضع الخاصّة",
+   "boundaries": 9,
+   "stage1Blocker": true,
+   "excluded": "الحكم على الصلة في الموضع"
+  },
+  "Q2": {
+   "title": "ألفات W7 وسَلَـٰسِلَا۟ وقَوَارِیرَا۟",
+   "boundaries": 68,
+   "stage1Blocker": true,
+   "excluded": "الحكم على الألف وما يتبعها من مدّ"
+  },
+  "Q3": {
+   "title": "السكت ومَالِیَهۡۜ",
+   "boundaries": 5,
+   "stage1Blocker": true,
+   "excluded": "حال الحدّ نفسه"
+  },
+  "Q4": {
+   "title": "المدّ عند الوقف على الهمز المتطرّف",
+   "boundaries": 937,
+   "stage1Blocker": false,
+   "excluded": "طول المدّ وقفًا"
+  },
+  "Q5": {
+   "title": "أوجه العارض للسكون وتسويتها",
+   "boundaries": 16862,
+   "stage1Blocker": false,
+   "excluded": "التسوية بين المواضع"
+  },
+  "Q6": {
+   "title": "الروم والإشمام",
+   "boundaries": 19763,
+   "stage1Blocker": false,
+   "excluded": "حركة الآخر الخافتة وقفًا"
+  },
+  "Q7": {
+   "title": "مقدار الروم المسموع",
+   "boundaries": 19762,
+   "stage1Blocker": false,
+   "excluded": "حركة الآخر الخافتة وقفًا"
+  },
+  "Q8": {
+   "title": "الوقف بالحركة الكاملة",
+   "boundaries": 44787,
+   "stage1Blocker": false,
+   "excluded": "إتمام الحركة وقفًا"
+  },
+  "Q9": {
+   "title": "نطق همزة الوصل في الدرج",
+   "boundaries": 10772,
+   "stage1Blocker": false,
+   "excluded": "همزة الوصل وصلًا"
+  },
+  "Q10": {
+   "title": "حركة البدء بهمزة الوصل في غير «ال»",
+   "boundaries": 774,
+   "stage1Blocker": false,
+   "excluded": "حركة الابتداء"
+  },
+  "Q11": {
+   "title": "الراء ذات الوجهين",
+   "boundaries": 125,
+   "stage1Blocker": false,
+   "excluded": "تفخيم الراء وترقيقها وقفًا"
+  },
+  "Q12": {
+   "title": "الوصل بين السورتين، والأنفال والتوبة",
+   "boundaries": 113,
+   "stage1Blocker": false,
+   "excluded": "حال الحدّ نفسه"
+  },
+  "Q13": {
+   "title": "علامات الوقف في المصدر ومعنى ۜ",
+   "boundaries": 4278,
+   "stage1Blocker": false,
+   "excluded": "لا شيء: العلامات خارج القرار أصلًا"
+  },
+  "Q14": {
+   "title": "التاء المفتوحة: قائمة الكلمات",
+   "boundaries": 75,
+   "stage1Blocker": false,
+   "excluded": "شكل التاء وقفًا"
+  },
+  "Q15": {
+   "title": "المنفصل بطرقه",
+   "boundaries": 3036,
+   "stage1Blocker": false,
+   "excluded": "طول المنفصل"
+  },
+  "Q16": {
+   "title": "المشدّد عند الوقف",
+   "boundaries": 3651,
+   "stage1Blocker": false,
+   "excluded": "التشديد وقفًا"
+  },
+  "Q17": {
+   "title": "الوقف والابتداء القبيحان",
+   "boundaries": 0,
+   "stage1Blocker": false,
+   "excluded": "لا يُستخرج من الرسم؛ لا موضع"
+  }
+ },
+ "boundaryExcluded": 118,
+ "unclassified": [
+  {
+   "id": "2:1:0",
+   "word": "الۤمۤ",
+   "next": "ذَٰلِكَ",
+   "reason": "حروف مقطّعة: تُقرأ بأسمائها، ولا يُعرف شكلُ آخرها وصلًا من الرسم"
+  },
+  {
+   "id": "3:1:0",
+   "word": "الۤمۤ",
+   "next": "ٱللَّهُ",
+   "reason": "حروف مقطّعة: تُقرأ بأسمائها، ولا يُعرف شكلُ آخرها وصلًا من الرسم"
+  },
+  {
+   "id": "7:1:0",
+   "word": "الۤمۤصۤ",
+   "next": "كِتَـٰبٌ",
+   "reason": "حروف مقطّعة: تُقرأ بأسمائها، ولا يُعرف شكلُ آخرها وصلًا من الرسم"
+  },
+  {
+   "id": "10:1:0",
+   "word": "الۤرۚ",
+   "next": "تِلۡكَ",
+   "reason": "حروف مقطّعة: تُقرأ بأسمائها، ولا يُعرف شكلُ آخرها وصلًا من الرسم"
+  },
+  {
+   "id": "11:1:0",
+   "word": "الۤرۚ",
+   "next": "كِتَـٰبٌ",
+   "reason": "حروف مقطّعة: تُقرأ بأسمائها، ولا يُعرف شكلُ آخرها وصلًا من الرسم"
+  },
+  {
+   "id": "12:1:0",
+   "word": "الۤرۚ",
+   "next": "تِلۡكَ",
+   "reason": "حروف مقطّعة: تُقرأ بأسمائها، ولا يُعرف شكلُ آخرها وصلًا من الرسم"
+  },
+  {
+   "id": "13:1:0",
+   "word": "الۤمۤرۚ",
+   "next": "تِلۡكَ",
+   "reason": "حروف مقطّعة: تُقرأ بأسمائها، ولا يُعرف شكلُ آخرها وصلًا من الرسم"
+  },
+  {
+   "id": "14:1:0",
+   "word": "الۤرۚ",
+   "next": "كِتَـٰبٌ",
+   "reason": "حروف مقطّعة: تُقرأ بأسمائها، ولا يُعرف شكلُ آخرها وصلًا من الرسم"
+  },
+  {
+   "id": "15:1:0",
+   "word": "الۤرۚ",
+   "next": "تِلۡكَ",
+   "reason": "حروف مقطّعة: تُقرأ بأسمائها، ولا يُعرف شكلُ آخرها وصلًا من الرسم"
+  },
+  {
+   "id": "19:1:0",
+   "word": "كۤهیعۤصۤ",
+   "next": "ذِكۡرُ",
+   "reason": "حروف مقطّعة: تُقرأ بأسمائها، ولا يُعرف شكلُ آخرها وصلًا من الرسم"
+  },
+  {
+   "id": "20:1:0",
+   "word": "طه",
+   "next": "مَاۤ",
+   "reason": "حروف مقطّعة: تُقرأ بأسمائها، ولا يُعرف شكلُ آخرها وصلًا من الرسم"
+  },
+  {
+   "id": "26:1:0",
+   "word": "طسۤمۤ",
+   "next": "تِلۡكَ",
+   "reason": "حروف مقطّعة: تُقرأ بأسمائها، ولا يُعرف شكلُ آخرها وصلًا من الرسم"
+  },
+  {
+   "id": "27:1:0",
+   "word": "طسۤۚ",
+   "next": "تِلۡكَ",
+   "reason": "حروف مقطّعة: تُقرأ بأسمائها، ولا يُعرف شكلُ آخرها وصلًا من الرسم"
+  },
+  {
+   "id": "28:1:0",
+   "word": "طسۤمۤ",
+   "next": "تِلۡكَ",
+   "reason": "حروف مقطّعة: تُقرأ بأسمائها، ولا يُعرف شكلُ آخرها وصلًا من الرسم"
+  },
+  {
+   "id": "29:1:0",
+   "word": "الۤمۤ",
+   "next": "أَحَسِبَ",
+   "reason": "حروف مقطّعة: تُقرأ بأسمائها، ولا يُعرف شكلُ آخرها وصلًا من الرسم"
+  },
+  {
+   "id": "30:1:0",
+   "word": "الۤمۤ",
+   "next": "غُلِبَتِ",
+   "reason": "حروف مقطّعة: تُقرأ بأسمائها، ولا يُعرف شكلُ آخرها وصلًا من الرسم"
+  },
+  {
+   "id": "31:1:0",
+   "word": "الۤمۤ",
+   "next": "تِلۡكَ",
+   "reason": "حروف مقطّعة: تُقرأ بأسمائها، ولا يُعرف شكلُ آخرها وصلًا من الرسم"
+  },
+  {
+   "id": "32:1:0",
+   "word": "الۤمۤ",
+   "next": "تَنزِیلُ",
+   "reason": "حروف مقطّعة: تُقرأ بأسمائها، ولا يُعرف شكلُ آخرها وصلًا من الرسم"
+  },
+  {
+   "id": "33:1:3",
+   "word": "ٱللَّهۚ",
+   "next": "وَلَا",
+   "reason": "الحرف الأخير بلا حركة ولا سكون في المصدر، ولا إدغامَ يفسّر ذلك"
+  },
+  {
+   "id": "36:1:0",
+   "word": "یسۤ",
+   "next": "وَٱلۡقُرۡءَانِ",
+   "reason": "حروف مقطّعة: تُقرأ بأسمائها، ولا يُعرف شكلُ آخرها وصلًا من الرسم"
+  },
+  {
+   "id": "38:1:0",
+   "word": "صۤۚ",
+   "next": "وَٱلۡقُرۡءَانِ",
+   "reason": "حروف مقطّعة: تُقرأ بأسمائها، ولا يُعرف شكلُ آخرها وصلًا من الرسم"
+  },
+  {
+   "id": "40:1:0",
+   "word": "حمۤ",
+   "next": "تَنزِیلُ",
+   "reason": "حروف مقطّعة: تُقرأ بأسمائها، ولا يُعرف شكلُ آخرها وصلًا من الرسم"
+  },
+  {
+   "id": "41:1:0",
+   "word": "حمۤ",
+   "next": "تَنزِیلࣱ",
+   "reason": "حروف مقطّعة: تُقرأ بأسمائها، ولا يُعرف شكلُ آخرها وصلًا من الرسم"
+  },
+  {
+   "id": "42:1:0",
+   "word": "حمۤ",
+   "next": "عۤسۤقۤ",
+   "reason": "حروف مقطّعة: تُقرأ بأسمائها، ولا يُعرف شكلُ آخرها وصلًا من الرسم"
+  },
+  {
+   "id": "42:2:0",
+   "word": "عۤسۤقۤ",
+   "next": "كَذَٰلِكَ",
+   "reason": "حروف مقطّعة: تُقرأ بأسمائها، ولا يُعرف شكلُ آخرها وصلًا من الرسم"
+  },
+  {
+   "id": "43:1:0",
+   "word": "حمۤ",
+   "next": "وَٱلۡكِتَـٰبِ",
+   "reason": "حروف مقطّعة: تُقرأ بأسمائها، ولا يُعرف شكلُ آخرها وصلًا من الرسم"
+  },
+  {
+   "id": "44:1:0",
+   "word": "حمۤ",
+   "next": "وَٱلۡكِتَـٰبِ",
+   "reason": "حروف مقطّعة: تُقرأ بأسمائها، ولا يُعرف شكلُ آخرها وصلًا من الرسم"
+  },
+  {
+   "id": "45:1:0",
+   "word": "حمۤ",
+   "next": "تَنزِیلُ",
+   "reason": "حروف مقطّعة: تُقرأ بأسمائها، ولا يُعرف شكلُ آخرها وصلًا من الرسم"
+  },
+  {
+   "id": "46:1:0",
+   "word": "حمۤ",
+   "next": "تَنزِیلُ",
+   "reason": "حروف مقطّعة: تُقرأ بأسمائها، ولا يُعرف شكلُ آخرها وصلًا من الرسم"
+  },
+  {
+   "id": "50:1:0",
+   "word": "قۤۚ",
+   "next": "وَٱلۡقُرۡءَانِ",
+   "reason": "حروف مقطّعة: تُقرأ بأسمائها، ولا يُعرف شكلُ آخرها وصلًا من الرسم"
+  },
+  {
+   "id": "68:1:0",
+   "word": "نۤۚ",
+   "next": "وَٱلۡقَلَمِ",
+   "reason": "حروف مقطّعة: تُقرأ بأسمائها، ولا يُعرف شكلُ آخرها وصلًا من الرسم"
+  }
+ ],
+ "basmalaDemo": [
+  {
+   "id": "112:b:0",
+   "word": "بِسۡمِ",
+   "next": "ٱللَّهِ",
+   "position": "inAyah",
+   "class": "irab"
+  },
+  {
+   "id": "112:b:1",
+   "word": "ٱللَّهِ",
+   "next": "ٱلرَّحۡمَـٰنِ",
+   "position": "inAyah",
+   "class": "irab"
+  },
+  {
+   "id": "112:b:2",
+   "word": "ٱلرَّحۡمَـٰنِ",
+   "next": "ٱلرَّحِیمِ",
+   "position": "inAyah",
+   "class": "irab"
+  },
+  {
+   "id": "112:b:3",
+   "word": "ٱلرَّحِیمِ",
+   "next": "قُلۡ",
+   "position": "afterBasmala",
+   "class": "irab"
+  },
+  {
+   "id": "112:1:0",
+   "word": "قُلۡ",
+   "next": "هُوَ",
+   "position": "inAyah",
+   "class": "sakin"
+  }
+ ]
+}
