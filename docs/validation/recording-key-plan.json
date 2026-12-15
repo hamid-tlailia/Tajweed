@@ -1,5 +1,5 @@
 {
- "note": "Planned key for the evening recordings. Errors: one deliberate error per error take, its correct take as control. Boundary takes: both tajweed-correct, only the boundary differs. scope out_of_scope_today = not judged by the engine today, never counted as a miss. Add any unintended error to the key with the file name.",
+ "note": "Planned key for the evening recordings. Errors: one deliberate error per error take, its correct take as control. Boundary takes: both tajweed-correct, only the boundary differs. scope out_of_scope_today = not judged by the engine today, never counted as a miss. scope intended_abstention = the engine abstains there by design or the family is shown not separable by our measure, never counted as a miss. rate = tartil or hadr; stopRealization = sukun or rawm on waqf takes. Recording controls: one session, one device, one room. Add any unintended error to the key with the file name.",
  "recordings": [
   {
    "file": "01-e11-fatiha-2-alamin-correct.wav",
@@ -11,8 +11,11 @@
    "wordRef": "1:2:3",
    "expect": "correct",
    "rule": "ghunna_added_at_waqf",
-   "scope": "today",
-   "countsAsMiss": false
+   "rate": "tartil",
+   "scope": "intended_abstention",
+   "countsAsMiss": false,
+   "scopeNote": "امتناعٌ مقصود، لا يُحسب فوتًا",
+   "abstentionReason": "engine abstains on ghunna and izhar at a stop by design (src/lib/tajweed-acoustics.ts, atPause -> unknown)"
   },
   {
    "file": "02-e11-fatiha-2-alamin-error.wav",
@@ -24,8 +27,11 @@
    "wordRef": "1:2:3",
    "expect": "error",
    "rule": "ghunna_added_at_waqf",
-   "scope": "today",
-   "countsAsMiss": true
+   "rate": "tartil",
+   "scope": "intended_abstention",
+   "countsAsMiss": false,
+   "scopeNote": "امتناعٌ مقصود، لا يُحسب فوتًا",
+   "abstentionReason": "engine abstains on ghunna and izhar at a stop by design (src/lib/tajweed-acoustics.ts, atPause -> unknown)"
   },
   {
    "file": "03-e08-fatiha-7-alayhim-correct.wav",
@@ -37,6 +43,7 @@
    "wordRef": "1:7:6",
    "expect": "correct",
    "rule": "izhar_shafawi_broken",
+   "rate": "tartil",
    "scope": "today",
    "countsAsMiss": false
   },
@@ -50,6 +57,7 @@
    "wordRef": "1:7:6",
    "expect": "error",
    "rule": "izhar_shafawi_broken",
+   "rate": "tartil",
    "scope": "today",
    "countsAsMiss": true
   },
@@ -67,6 +75,8 @@
    ],
    "expect": "correct",
    "boundaryTruth": "wasl",
+   "rate": "tartil",
+   "stopRealization": null,
    "scope": "today",
    "countsAsMiss": false
   },
@@ -84,11 +94,70 @@
    ],
    "expect": "correct",
    "boundaryTruth": "waqf",
+   "rate": "tartil",
+   "stopRealization": "sukun",
    "scope": "today",
    "countsAsMiss": false
   },
   {
-   "file": "07-b6-mulk-2-amala-wasl.wav",
+   "file": "07-b5-mulk-1-mulk-waqf-rawm.wav",
+   "surah": 67,
+   "ayahs": [
+    1
+   ],
+   "word": "ٱلۡمُلۡكُ",
+   "boundary": "67:1:3",
+   "family": "final_vowel_dropped",
+   "rulesIn320": [
+    "endVowel"
+   ],
+   "expect": "correct",
+   "boundaryTruth": "waqf",
+   "rate": "tartil",
+   "stopRealization": "rawm",
+   "scope": "today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "08-b5-mulk-1-mulk-wasl-hadr.wav",
+   "surah": 67,
+   "ayahs": [
+    1
+   ],
+   "word": "ٱلۡمُلۡكُ",
+   "boundary": "67:1:3",
+   "family": "final_vowel_dropped",
+   "rulesIn320": [
+    "endVowel"
+   ],
+   "expect": "correct",
+   "boundaryTruth": "wasl",
+   "rate": "hadr",
+   "stopRealization": null,
+   "scope": "today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "09-b5-mulk-1-mulk-waqf-hadr.wav",
+   "surah": 67,
+   "ayahs": [
+    1
+   ],
+   "word": "ٱلۡمُلۡكُ",
+   "boundary": "67:1:3",
+   "family": "final_vowel_dropped",
+   "rulesIn320": [
+    "endVowel"
+   ],
+   "expect": "correct",
+   "boundaryTruth": "waqf",
+   "rate": "hadr",
+   "stopRealization": "sukun",
+   "scope": "today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "10-b6-mulk-2-amala-wasl.wav",
    "surah": 67,
    "ayahs": [
     2
@@ -101,11 +170,13 @@
    ],
    "expect": "correct",
    "boundaryTruth": "wasl",
+   "rate": "tartil",
+   "stopRealization": null,
    "scope": "today",
    "countsAsMiss": false
   },
   {
-   "file": "08-b6-mulk-2-amala-waqf.wav",
+   "file": "11-b6-mulk-2-amala-waqf.wav",
    "surah": 67,
    "ayahs": [
     2
@@ -118,11 +189,13 @@
    ],
    "expect": "correct",
    "boundaryTruth": "waqf",
+   "rate": "tartil",
+   "stopRealization": "sukun",
    "scope": "today",
    "countsAsMiss": false
   },
   {
-   "file": "09-b1-mulk-19-rahman-wasl.wav",
+   "file": "12-b1-mulk-19-rahman-wasl.wav",
    "surah": 67,
    "ayahs": [
     19
@@ -135,11 +208,13 @@
    ],
    "expect": "correct",
    "boundaryTruth": "wasl",
+   "rate": "tartil",
+   "stopRealization": null,
    "scope": "today",
    "countsAsMiss": false
   },
   {
-   "file": "10-b1-mulk-19-rahman-waqf.wav",
+   "file": "13-b1-mulk-19-rahman-waqf.wav",
    "surah": 67,
    "ayahs": [
     19
@@ -152,11 +227,51 @@
    ],
    "expect": "correct",
    "boundaryTruth": "waqf",
+   "rate": "tartil",
+   "stopRealization": "sukun",
    "scope": "today",
    "countsAsMiss": false
   },
   {
-   "file": "11-b2-mulk-19-saffat-wasl.wav",
+   "file": "14-b1-mulk-19-rahman-wasl-hadr.wav",
+   "surah": 67,
+   "ayahs": [
+    19
+   ],
+   "word": "ٱلرَّحۡمَـٰنُۚ",
+   "boundary": "67:19:10",
+   "family": "madd_arid_lil_sukun",
+   "rulesIn320": [
+    "endVowel"
+   ],
+   "expect": "correct",
+   "boundaryTruth": "wasl",
+   "rate": "hadr",
+   "stopRealization": null,
+   "scope": "today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "15-b1-mulk-19-rahman-waqf-hadr.wav",
+   "surah": 67,
+   "ayahs": [
+    19
+   ],
+   "word": "ٱلرَّحۡمَـٰنُۚ",
+   "boundary": "67:19:10",
+   "family": "madd_arid_lil_sukun",
+   "rulesIn320": [
+    "endVowel"
+   ],
+   "expect": "correct",
+   "boundaryTruth": "waqf",
+   "rate": "hadr",
+   "stopRealization": "sukun",
+   "scope": "today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "16-b2-mulk-19-saffat-wasl.wav",
    "surah": 67,
    "ayahs": [
     19
@@ -169,11 +284,13 @@
    ],
    "expect": "correct",
    "boundaryTruth": "wasl",
+   "rate": "tartil",
+   "stopRealization": null,
    "scope": "today",
    "countsAsMiss": false
   },
   {
-   "file": "12-b2-mulk-19-saffat-waqf.wav",
+   "file": "17-b2-mulk-19-saffat-waqf.wav",
    "surah": 67,
    "ayahs": [
     19
@@ -186,11 +303,13 @@
    ],
    "expect": "correct",
    "boundaryTruth": "waqf",
+   "rate": "tartil",
+   "stopRealization": "sukun",
    "scope": "today",
    "countsAsMiss": false
   },
   {
-   "file": "13-b3-muddathir-6-tamnun-wasl.wav",
+   "file": "18-b3-muddathir-6-tamnun-wasl.wav",
    "surah": 74,
    "ayahs": [
     6
@@ -203,11 +322,13 @@
    ],
    "expect": "correct",
    "boundaryTruth": "wasl",
+   "rate": "tartil",
+   "stopRealization": null,
    "scope": "today",
    "countsAsMiss": false
   },
   {
-   "file": "14-b3-muddathir-6-tamnun-waqf.wav",
+   "file": "19-b3-muddathir-6-tamnun-waqf.wav",
    "surah": 74,
    "ayahs": [
     6
@@ -220,11 +341,13 @@
    ],
    "expect": "correct",
    "boundaryTruth": "waqf",
+   "rate": "tartil",
+   "stopRealization": "sukun",
    "scope": "today",
    "countsAsMiss": false
   },
   {
-   "file": "15-e15-naziat-34-tamma-correct.wav",
+   "file": "20-e15-naziat-34-tamma-correct.wav",
    "surah": 79,
    "ayahs": [
     34
@@ -233,11 +356,12 @@
    "wordRef": "79:34:2",
    "expect": "correct",
    "rule": "madd_lazim_shortened",
+   "rate": "tartil",
    "scope": "today",
    "countsAsMiss": false
   },
   {
-   "file": "16-e15-naziat-34-tamma-error.wav",
+   "file": "21-e15-naziat-34-tamma-error.wav",
    "surah": 79,
    "ayahs": [
     34
@@ -246,11 +370,12 @@
    "wordRef": "79:34:2",
    "expect": "error",
    "rule": "madd_lazim_shortened",
+   "rate": "tartil",
    "scope": "today",
    "countsAsMiss": true
   },
   {
-   "file": "17-e17-abasa-16-kiram-correct.wav",
+   "file": "22-e17-abasa-16-kiram-correct.wav",
    "surah": 80,
    "ayahs": [
     16
@@ -259,11 +384,12 @@
    "wordRef": "80:16:0",
    "expect": "correct",
    "rule": "tanween_iqlab_read_izhar",
+   "rate": "tartil",
    "scope": "today",
    "countsAsMiss": false
   },
   {
-   "file": "18-e17-abasa-16-kiram-error.wav",
+   "file": "23-e17-abasa-16-kiram-error.wav",
    "surah": 80,
    "ayahs": [
     16
@@ -272,11 +398,12 @@
    "wordRef": "80:16:0",
    "expect": "error",
    "rule": "tanween_iqlab_read_izhar",
+   "rate": "tartil",
    "scope": "today",
    "countsAsMiss": true
   },
   {
-   "file": "19-e14-abasa-33-sakhkha-correct.wav",
+   "file": "24-e14-abasa-33-sakhkha-correct.wav",
    "surah": 80,
    "ayahs": [
     33
@@ -285,11 +412,12 @@
    "wordRef": "80:33:2",
    "expect": "correct",
    "rule": "madd_lazim_shortened",
+   "rate": "tartil",
    "scope": "today",
    "countsAsMiss": false
   },
   {
-   "file": "20-e14-abasa-33-sakhkha-error.wav",
+   "file": "25-e14-abasa-33-sakhkha-error.wav",
    "surah": 80,
    "ayahs": [
     33
@@ -298,11 +426,12 @@
    "wordRef": "80:33:2",
    "expect": "error",
    "rule": "madd_lazim_shortened",
+   "rate": "tartil",
    "scope": "today",
    "countsAsMiss": true
   },
   {
-   "file": "21-e03-fajr-1-fajr-correct.wav",
+   "file": "26-e03-fajr-1-fajr-correct.wav",
    "surah": 89,
    "ayahs": [
     1
@@ -311,11 +440,14 @@
    "wordRef": "89:1:0",
    "expect": "correct",
    "rule": "raa_waqf_heavy_read_light",
-   "scope": "today",
-   "countsAsMiss": false
+   "rate": "tartil",
+   "scope": "intended_abstention",
+   "countsAsMiss": false,
+   "scopeNote": "امتناعٌ مقصود، لا يُحسب فوتًا",
+   "abstentionReason": "raa made sakin by the stop: family shown by measurement not separable by our measure (0.66-1.18 vs 0.68-1.18)"
   },
   {
-   "file": "22-e03-fajr-1-fajr-error.wav",
+   "file": "27-e03-fajr-1-fajr-error.wav",
    "surah": 89,
    "ayahs": [
     1
@@ -324,11 +456,14 @@
    "wordRef": "89:1:0",
    "expect": "error",
    "rule": "raa_waqf_heavy_read_light",
-   "scope": "today",
-   "countsAsMiss": true
+   "rate": "tartil",
+   "scope": "intended_abstention",
+   "countsAsMiss": false,
+   "scopeNote": "امتناعٌ مقصود، لا يُحسب فوتًا",
+   "abstentionReason": "raa made sakin by the stop: family shown by measurement not separable by our measure (0.66-1.18 vs 0.68-1.18)"
   },
   {
-   "file": "23-e16-zalzala-4-yawmaidhin-correct.wav",
+   "file": "28-e16-zalzala-4-yawmaidhin-correct.wav",
    "surah": 99,
    "ayahs": [
     4
@@ -337,11 +472,12 @@
    "wordRef": "99:4:0",
    "expect": "correct",
    "rule": "tanween_ikhfa_read_izhar",
+   "rate": "tartil",
    "scope": "today",
    "countsAsMiss": false
   },
   {
-   "file": "24-e16-zalzala-4-yawmaidhin-error.wav",
+   "file": "29-e16-zalzala-4-yawmaidhin-error.wav",
    "surah": 99,
    "ayahs": [
     4
@@ -350,11 +486,12 @@
    "wordRef": "99:4:0",
    "expect": "error",
    "rule": "tanween_ikhfa_read_izhar",
+   "rate": "tartil",
    "scope": "today",
    "countsAsMiss": true
   },
   {
-   "file": "25-e09-zalzala-6-amalahum-correct.wav",
+   "file": "30-e09-zalzala-6-amalahum-correct.wav",
    "surah": 99,
    "ayahs": [
     6,
@@ -364,11 +501,12 @@
    "wordRef": "99:6:5",
    "expect": "correct",
    "rule": "izhar_shafawi_broken",
+   "rate": "tartil",
    "scope": "today",
    "countsAsMiss": false
   },
   {
-   "file": "26-e09-zalzala-6-amalahum-error.wav",
+   "file": "31-e09-zalzala-6-amalahum-error.wav",
    "surah": 99,
    "ayahs": [
     6,
@@ -378,11 +516,12 @@
    "wordRef": "99:6:5",
    "expect": "error",
    "rule": "izhar_shafawi_broken",
+   "rate": "tartil",
    "scope": "today",
    "countsAsMiss": true
   },
   {
-   "file": "27-b4-zalzala-8-dharra-wasl.wav",
+   "file": "32-b4-zalzala-8-dharra-wasl.wav",
    "surah": 99,
    "ayahs": [
     8
@@ -395,11 +534,13 @@
    ],
    "expect": "correct",
    "boundaryTruth": "wasl",
+   "rate": "tartil",
+   "stopRealization": null,
    "scope": "today",
    "countsAsMiss": false
   },
   {
-   "file": "28-b4-zalzala-8-dharra-waqf.wav",
+   "file": "33-b4-zalzala-8-dharra-waqf.wav",
    "surah": 99,
    "ayahs": [
     8
@@ -412,11 +553,13 @@
    ],
    "expect": "correct",
    "boundaryTruth": "waqf",
+   "rate": "tartil",
+   "stopRealization": "sukun",
    "scope": "today",
    "countsAsMiss": false
   },
   {
-   "file": "29-e02-adiyat-11-khabir-correct.wav",
+   "file": "34-e02-adiyat-11-khabir-correct.wav",
    "surah": 100,
    "ayahs": [
     11
@@ -425,11 +568,14 @@
    "wordRef": "100:11:4",
    "expect": "correct",
    "rule": "raa_waqf_after_yaa_read_heavy",
-   "scope": "today",
-   "countsAsMiss": false
+   "rate": "tartil",
+   "scope": "intended_abstention",
+   "countsAsMiss": false,
+   "scopeNote": "امتناعٌ مقصود، لا يُحسب فوتًا",
+   "abstentionReason": "raa made sakin by the stop: family shown by measurement not separable by our measure (0.66-1.18 vs 0.68-1.18)"
   },
   {
-   "file": "30-e02-adiyat-11-khabir-error.wav",
+   "file": "35-e02-adiyat-11-khabir-error.wav",
    "surah": 100,
    "ayahs": [
     11
@@ -438,11 +584,14 @@
    "wordRef": "100:11:4",
    "expect": "error",
    "rule": "raa_waqf_after_yaa_read_heavy",
-   "scope": "today",
-   "countsAsMiss": true
+   "rate": "tartil",
+   "scope": "intended_abstention",
+   "countsAsMiss": false,
+   "scopeNote": "امتناعٌ مقصود، لا يُحسب فوتًا",
+   "abstentionReason": "raa made sakin by the stop: family shown by measurement not separable by our measure (0.66-1.18 vs 0.68-1.18)"
   },
   {
-   "file": "31-e05-humaza-5-adraka-correct.wav",
+   "file": "36-e05-humaza-5-adraka-correct.wav",
    "surah": 104,
    "ayahs": [
     5
@@ -451,11 +600,12 @@
    "wordRef": "104:5:1",
    "expect": "correct",
    "rule": "qalqala_sughra_dropped",
+   "rate": "tartil",
    "scope": "today",
    "countsAsMiss": false
   },
   {
-   "file": "32-e05-humaza-5-adraka-error.wav",
+   "file": "37-e05-humaza-5-adraka-error.wav",
    "surah": 104,
    "ayahs": [
     5
@@ -464,11 +614,12 @@
    "wordRef": "104:5:1",
    "expect": "error",
    "rule": "qalqala_sughra_dropped",
+   "rate": "tartil",
    "scope": "today",
    "countsAsMiss": true
   },
   {
-   "file": "33-e10-quraysh-2-ilafihim-correct.wav",
+   "file": "38-e10-quraysh-2-ilafihim-correct.wav",
    "surah": 106,
    "ayahs": [
     2
@@ -477,11 +628,12 @@
    "wordRef": "106:2:0",
    "expect": "correct",
    "rule": "izhar_shafawi_broken",
+   "rate": "tartil",
    "scope": "today",
    "countsAsMiss": false
   },
   {
-   "file": "34-e10-quraysh-2-ilafihim-error.wav",
+   "file": "39-e10-quraysh-2-ilafihim-error.wav",
    "surah": 106,
    "ayahs": [
     2
@@ -490,11 +642,12 @@
    "wordRef": "106:2:0",
    "expect": "error",
    "rule": "izhar_shafawi_broken",
+   "rate": "tartil",
    "scope": "today",
    "countsAsMiss": true
   },
   {
-   "file": "35-e06-quraysh-4-atamahum-correct.wav",
+   "file": "40-e06-quraysh-4-atamahum-correct.wav",
    "surah": 106,
    "ayahs": [
     4
@@ -503,11 +656,12 @@
    "wordRef": "106:4:1",
    "expect": "correct",
    "rule": "qalqala_sughra_dropped",
+   "rate": "tartil",
    "scope": "today",
    "countsAsMiss": false
   },
   {
-   "file": "36-e06-quraysh-4-atamahum-error.wav",
+   "file": "41-e06-quraysh-4-atamahum-error.wav",
    "surah": 106,
    "ayahs": [
     4
@@ -516,11 +670,12 @@
    "wordRef": "106:4:1",
    "expect": "error",
    "rule": "qalqala_sughra_dropped",
+   "rate": "tartil",
    "scope": "today",
    "countsAsMiss": true
   },
   {
-   "file": "37-e04-kawthar-1-kawthar-correct.wav",
+   "file": "42-e04-kawthar-1-kawthar-correct.wav",
    "surah": 108,
    "ayahs": [
     1
@@ -529,11 +684,12 @@
    "wordRef": "108:1:2",
    "expect": "correct",
    "rule": "raa_heavy_read_light",
+   "rate": "tartil",
    "scope": "today",
    "countsAsMiss": false
   },
   {
-   "file": "38-e04-kawthar-1-kawthar-error.wav",
+   "file": "43-e04-kawthar-1-kawthar-error.wav",
    "surah": 108,
    "ayahs": [
     1
@@ -542,11 +698,12 @@
    "wordRef": "108:1:2",
    "expect": "error",
    "rule": "raa_heavy_read_light",
+   "rate": "tartil",
    "scope": "today",
    "countsAsMiss": true
   },
   {
-   "file": "39-e18-kawthar-2-lirabbika-correct.wav",
+   "file": "44-e18-kawthar-2-lirabbika-correct.wav",
    "surah": 108,
    "ayahs": [
     2
@@ -555,11 +712,12 @@
    "wordRef": "108:2:1",
    "expect": "correct",
    "rule": "lahn_extra_letter_meem",
+   "rate": "tartil",
    "scope": "today",
    "countsAsMiss": false
   },
   {
-   "file": "40-e18-kawthar-2-lirabbika-error.wav",
+   "file": "45-e18-kawthar-2-lirabbika-error.wav",
    "surah": 108,
    "ayahs": [
     2
@@ -568,11 +726,12 @@
    "wordRef": "108:2:1",
    "expect": "error",
    "rule": "lahn_extra_letter_meem",
+   "rate": "tartil",
    "scope": "today",
    "countsAsMiss": true
   },
   {
-   "file": "41-e07-kawthar-3-abtar-correct.wav",
+   "file": "46-e07-kawthar-3-abtar-correct.wav",
    "surah": 108,
    "ayahs": [
     3
@@ -581,11 +740,12 @@
    "wordRef": "108:3:3",
    "expect": "correct",
    "rule": "qalqala_sughra_dropped",
+   "rate": "tartil",
    "scope": "today",
    "countsAsMiss": false
   },
   {
-   "file": "42-e07-kawthar-3-abtar-error.wav",
+   "file": "47-e07-kawthar-3-abtar-error.wav",
    "surah": 108,
    "ayahs": [
     3
@@ -594,11 +754,12 @@
    "wordRef": "108:3:3",
    "expect": "error",
    "rule": "qalqala_sughra_dropped",
+   "rate": "tartil",
    "scope": "today",
    "countsAsMiss": true
   },
   {
-   "file": "43-e12-ikhlas-2-samad-correct.wav",
+   "file": "48-e12-ikhlas-2-samad-correct.wav",
    "surah": 112,
    "ayahs": [
     2
@@ -607,11 +768,13 @@
    "wordRef": "112:2:1",
    "expect": "correct",
    "rule": "istila_read_light",
+   "rate": "tartil",
    "scope": "out_of_scope_today",
-   "countsAsMiss": false
+   "countsAsMiss": false,
+   "scopeNote": "خارج ما يُقاس اليوم، لا يُحسب فوتًا"
   },
   {
-   "file": "44-e12-ikhlas-2-samad-error.wav",
+   "file": "49-e12-ikhlas-2-samad-error.wav",
    "surah": 112,
    "ayahs": [
     2
@@ -620,11 +783,13 @@
    "wordRef": "112:2:1",
    "expect": "error",
    "rule": "istila_read_light",
+   "rate": "tartil",
    "scope": "out_of_scope_today",
-   "countsAsMiss": false
+   "countsAsMiss": false,
+   "scopeNote": "خارج ما يُقاس اليوم، لا يُحسب فوتًا"
   },
   {
-   "file": "45-e13-falaq-2-khalaq-correct.wav",
+   "file": "50-e13-falaq-2-khalaq-correct.wav",
    "surah": 113,
    "ayahs": [
     2
@@ -633,11 +798,13 @@
    "wordRef": "113:2:3",
    "expect": "correct",
    "rule": "istila_read_light",
+   "rate": "tartil",
    "scope": "out_of_scope_today",
-   "countsAsMiss": false
+   "countsAsMiss": false,
+   "scopeNote": "خارج ما يُقاس اليوم، لا يُحسب فوتًا"
   },
   {
-   "file": "46-e13-falaq-2-khalaq-error.wav",
+   "file": "51-e13-falaq-2-khalaq-error.wav",
    "surah": 113,
    "ayahs": [
     2
@@ -646,11 +813,13 @@
    "wordRef": "113:2:3",
    "expect": "error",
    "rule": "istila_read_light",
+   "rate": "tartil",
    "scope": "out_of_scope_today",
-   "countsAsMiss": false
+   "countsAsMiss": false,
+   "scopeNote": "خارج ما يُقاس اليوم، لا يُحسب فوتًا"
   },
   {
-   "file": "47-e01-nas-4-shar-correct.wav",
+   "file": "52-e01-nas-4-shar-correct.wav",
    "surah": 114,
    "ayahs": [
     4
@@ -659,11 +828,12 @@
    "wordRef": "114:4:1",
    "expect": "correct",
    "rule": "raa_light_read_heavy",
+   "rate": "tartil",
    "scope": "today",
    "countsAsMiss": false
   },
   {
-   "file": "48-e01-nas-4-shar-error.wav",
+   "file": "53-e01-nas-4-shar-error.wav",
    "surah": 114,
    "ayahs": [
     4
@@ -672,6 +842,7 @@
    "wordRef": "114:4:1",
    "expect": "error",
    "rule": "raa_light_read_heavy",
+   "rate": "tartil",
    "scope": "today",
    "countsAsMiss": true
   }
