@@ -17,5 +17,15 @@ Scripts (paths are always arguments; keep the model, recordings and outputs outs
 - `compare.py ENGINE_JSON WITNESS_DIR OUT_JSON [ANSWER_KEY_JSON]`: sorts every engine site into the four boxes
   (ghunna and izhar from the phoneme head, qalqala from qalqla, raa and lam from tafkheem_or_taqeeq).
 - `tables.py CMP_JSON LISTEN_MD`: per-rule table (stdout) and the boxes 3 and 4 listening list.
+- `subsets.py CMP_JSON`: agreement on the first 15 recordings, the held-out 10 and the strict 5.
+
+Outputs of the runs (no recordings, no model files): docs/validation/muaalem-oracle/.
 
 Report: docs/MUAALEM-ORACLE.md. Listening list: docs/validation/muaalem-oracle-listen.md.
+
+## AI notice (QML v1.0, section 2.1)
+
+These scripts run an AI model. Its outputs are machine estimates of recitation, can be wrong,
+and are no substitute for a qualified Quran teacher.
+
+هذه الأدوات تشغّل نموذجَ ذكاءٍ اصطناعيّ. مخرجاته تقديراتٌ آليّة للتلاوة قد تخطئ، ولا تُغني عن معلّمٍ متقنٍ للقرآن.

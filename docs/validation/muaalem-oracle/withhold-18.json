@@ -1,0 +1,247 @@
+{
+ "note": "Boundary decisions to withhold: flipped (A) decisions where the engine detected a stop and judged wasl (defect of the 43). Not applied: needs a src/ or public/ change outside this workshop.",
+ "decisions": [
+  {
+   "recording": "Alafasy-34-1",
+   "boundary": "34:1:13",
+   "in320": true,
+   "findings": 1,
+   "rules": [
+    "taaMarbuta"
+   ],
+   "words": [
+    "ٱلۡـَٔاخِرَةِۚ"
+   ]
+  },
+  {
+   "recording": "Alafasy-35-18",
+   "boundary": "35:18:25",
+   "in320": true,
+   "findings": 1,
+   "rules": [
+    "taaMarbuta"
+   ],
+   "words": [
+    "ٱلصَّلَوٰةَۚ"
+   ]
+  },
+  {
+   "recording": "Alafasy-35-7",
+   "boundary": "35:7:4",
+   "in320": true,
+   "findings": 1,
+   "rules": [
+    "nunIdghamGhunna"
+   ],
+   "words": [
+    "وَٱلَّذِینَ"
+   ]
+  },
+  {
+   "recording": "Maher_AlMuaiqly-40-43",
+   "boundary": "40:43:12",
+   "in320": true,
+   "findings": 1,
+   "rules": [
+    "taaMarbuta"
+   ],
+   "words": [
+    "ٱلۡـَٔاخِرَةِ"
+   ]
+  },
+  {
+   "recording": "Salah_Al_Budair-34-1",
+   "boundary": "34:1:13",
+   "in320": true,
+   "findings": 1,
+   "rules": [
+    "taaMarbuta"
+   ],
+   "words": [
+    "ٱلۡـَٔاخِرَةِۚ"
+   ]
+  },
+  {
+   "recording": "Salah_Al_Budair-35-18",
+   "boundary": "35:18:25",
+   "in320": true,
+   "findings": 1,
+   "rules": [
+    "taaMarbuta"
+   ],
+   "words": [
+    "ٱلصَّلَوٰةَۚ"
+   ]
+  },
+  {
+   "recording": "Salah_Al_Budair-42-8",
+   "boundary": "42:8:6",
+   "in320": true,
+   "findings": 1,
+   "rules": [
+    "nunIdghamGhunna"
+   ],
+   "words": [
+    "یُدۡخِلُ"
+   ]
+  },
+  {
+   "recording": "abdullah_basfar-54-5",
+   "boundary": "54:5:1",
+   "in320": true,
+   "findings": 1,
+   "rules": [
+    "taaMarbuta"
+   ],
+   "words": [
+    "بَـٰلِغَةࣱۖ"
+   ]
+  },
+  {
+   "recording": "abu_bakr_ash-shaatree-34-1",
+   "boundary": "34:1:13",
+   "in320": true,
+   "findings": 8,
+   "rules": [
+    "taaMarbuta"
+   ],
+   "words": [
+    "ٱلۡـَٔاخِرَةِۚ"
+   ]
+  },
+  {
+   "recording": "abu_bakr_ash-shaatree-40-43",
+   "boundary": "40:43:12",
+   "in320": true,
+   "findings": 1,
+   "rules": [
+    "taaMarbuta"
+   ],
+   "words": [
+    "ٱلۡـَٔاخِرَةِ"
+   ]
+  },
+  {
+   "recording": "abu_bakr_ash-shaatree-41-40",
+   "boundary": "41:40:18",
+   "in320": true,
+   "findings": 2,
+   "rules": [
+    "taaMarbuta"
+   ],
+   "words": [
+    "ٱلۡقِیَـٰمَةِۚ"
+   ]
+  },
+  {
+   "recording": "fares_abbad-22-48",
+   "boundary": "22:48:6",
+   "in320": true,
+   "findings": 3,
+   "rules": [
+    "taaMarbuta"
+   ],
+   "words": [
+    "ظَالِمَةࣱ"
+   ]
+  },
+  {
+   "recording": "hani_rifai-22-48",
+   "boundary": "22:48:6",
+   "in320": true,
+   "findings": 10,
+   "rules": [
+    "taaMarbuta"
+   ],
+   "words": [
+    "ظَالِمَةࣱ"
+   ]
+  },
+  {
+   "recording": "hani_rifai-66-3",
+   "boundary": "66:3:17",
+   "in320": true,
+   "findings": 1,
+   "rules": [
+    "nunIkhfa"
+   ],
+   "words": [
+    "بَعۡضࣲۖ"
+   ]
+  },
+  {
+   "recording": "minshawi-29-20",
+   "boundary": "29:20:12",
+   "in320": true,
+   "findings": 1,
+   "rules": [
+    "taaMarbuta"
+   ],
+   "words": [
+    "ٱلۡـَٔاخِرَةَۚ"
+   ]
+  },
+  {
+   "recording": "nasser_alqatami-42-15",
+   "boundary": "42:15:14",
+   "in320": true,
+   "findings": 4,
+   "rules": [
+    "nunIdghamGhunna"
+   ],
+   "words": [
+    "وَأُمِرۡتُ"
+   ]
+  },
+  {
+   "recording": "parhizgar-29-20",
+   "boundary": "29:20:12",
+   "in320": true,
+   "findings": 1,
+   "rules": [
+    "taaMarbuta"
+   ],
+   "words": [
+    "ٱلۡـَٔاخِرَةَۚ"
+   ]
+  },
+  {
+   "recording": "saood_ash-shuraym-29-20",
+   "boundary": "29:20:12",
+   "in320": true,
+   "findings": 4,
+   "rules": [
+    "taaMarbuta"
+   ],
+   "words": [
+    "ٱلۡـَٔاخِرَةَۚ"
+   ]
+  }
+ ],
+ "bucketC_same_defect": [
+  {
+   "rec": "W:codec|abu_bakr_ash-shaatree-41-40+clean",
+   "boundary": "41:40:18",
+   "word": "ٱلۡقِیَـٰمَةِۚ",
+   "rule": "taaMarbuta"
+  },
+  {
+   "rec": "P:tight|abu_bakr_ash-shaatree-41-40+tight",
+   "boundary": "41:40:18",
+   "word": "ٱلۡقِیَـٰمَةِۚ",
+   "rule": "taaMarbuta"
+  },
+  {
+   "rec": "W:alaf|Alafasy-41-40",
+   "boundary": "41:40:18",
+   "word": "ٱلۡقِیَـٰمَةِۚ",
+   "rule": "taaMarbuta"
+  },
+  {
+   "rec": "W:codec|abu_bakr_ash-shaatree-41-40+opus24",
+   "boundary": "41:40:18",
+   "word": "ٱلۡقِیَـٰمَةِۚ",
+   "rule": "taaMarbuta"
+  }
+ ]
+}

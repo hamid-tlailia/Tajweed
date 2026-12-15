@@ -1,0 +1,17 @@
+('idgham-ghunna', '1') 9
+('idgham-ghunna', '2') 4
+('ikhfa', '1') 8
+('ikhfa', '2') 1
+('ikhfa-shafawi', '1') 1
+('ikhfa-shafawi', '2') 1
+('izhar (no ghunna)', '1') 21
+('izhar (no ghunna)', 'engine_abstained_witness_ok') 6
+('qalqala', 'engine_abstained_witness_ok') 7
+('shadda-ghunna', '1') 20
+('shadda-ghunna', '2') 2
+('tafkheem lam al-jalala', '1') 1
+('tafkheem raa', '1') 53
+('tafkheem raa', '2') 1
+('tafkheem raa', '4') 1
+('tafkheem raa', 'engine_abstained_witness_ok') 2
+missing witness: ['falaq-correct', 'falaq-extra-ghunna', 'falaq-no-ghunna', 'falaq-no-ikhfa', 'falaq-no-qalqala-no-ikhfa', 'falaq-no-qalqala', 'falaq-raa-tafkheem', 'fatiha-correct', 'fatiha-extra-madd-short-lazim-sirat-ta', 'fatiha-falsa', 'fil-correct', 'fil-no-ikhfa-shafawi', 'fil-no-qalqala-sughra', 'humaza-correct', 'humaza-lam-tarqiq']

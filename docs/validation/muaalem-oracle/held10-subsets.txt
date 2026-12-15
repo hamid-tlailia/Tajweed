@@ -1,0 +1,36 @@
+== outside first 15 recs 10 rows 138
+izhar            n= 27 both= 21 agree= 21 100.0% b3=0 b4=0 abst_ok=6 unm=0
+ALL              n=138 both=123 agree=122  99.2% b3=0 b4=1 abst_ok=15 unm=0
+qalqala          n=  7 both=  0 agree=  0   0.0% b3=0 b4=0 abst_ok=7 unm=0
+ikhfa-shafawi    n=  2 both=  2 agree=  2 100.0% b3=0 b4=0 abst_ok=0 unm=0
+shadda-ghunna    n= 22 both= 22 agree= 22 100.0% b3=0 b4=0 abst_ok=0 unm=0
+ikhfa            n=  9 both=  9 agree=  9 100.0% b3=0 b4=0 abst_ok=0 unm=0
+raa              n= 57 both= 55 agree= 54  98.2% b3=0 b4=1 abst_ok=2 unm=0
+idgham-ghunna    n= 13 both= 13 agree= 13 100.0% b3=0 b4=0 abst_ok=0 unm=0
+lam              n=  1 both=  1 agree=  1 100.0% b3=0 b4=0 abst_ok=0 unm=0
+  box 2 humaza-no-iqlab لَيُ۾۾۾بَذَننننَ ۾ ikhfa-shafawi accused error error
+  box 2 humaza-no-iqlab لَيُ۾۾۾بَذَننننَ ن shadda-ghunna accused error real_extra_word
+  box 4 kawthar-raa-tarqiq لكَوثَر ر raa abstained error error
+  box 2 kawthar-raa-tarqiq وَنحَر ر raa accused error error
+  box 2 wasl-ayat ررَحِۦۦۦۦم م shadda-ghunna accused error no_key
+  box 2 zalzala-no-idgham يييَعمَل ي idgham-ghunna accused error error
+  box 2 zalzala-no-idgham يييَرَه ي idgham-ghunna accused error error
+  box 2 zalzala-no-idgham يييَعمَل ي idgham-ghunna accused error error
+  box 2 zalzala-no-idgham ذَررَتِںںں ں ikhfa accused error real_extra_word
+  box 2 zalzala-no-idgham يييَرَه ي idgham-ghunna accused error error
+== strict 5 recs 5 rows 88
+izhar            n= 18 both= 12 agree= 12 100.0% b3=0 b4=0 abst_ok=6 unm=0
+ALL              n= 88 both= 80 agree= 80 100.0% b3=0 b4=0 abst_ok=8 unm=0
+qalqala          n=  2 both=  0 agree=  0   0.0% b3=0 b4=0 abst_ok=2 unm=0
+shadda-ghunna    n=  9 both=  9 agree=  9 100.0% b3=0 b4=0 abst_ok=0 unm=0
+ikhfa            n=  8 both=  8 agree=  8 100.0% b3=0 b4=0 abst_ok=0 unm=0
+idgham-ghunna    n= 12 both= 12 agree= 12 100.0% b3=0 b4=0 abst_ok=0 unm=0
+raa              n= 39 both= 39 agree= 39 100.0% b3=0 b4=0 abst_ok=0 unm=0
+  box 2 wasl-ayat ررَحِۦۦۦۦم م shadda-ghunna accused error no_key
+  box 2 zalzala-no-idgham يييَعمَل ي idgham-ghunna accused error error
+  box 2 zalzala-no-idgham يييَرَه ي idgham-ghunna accused error error
+  box 2 zalzala-no-idgham يييَعمَل ي idgham-ghunna accused error error
+  box 2 zalzala-no-idgham ذَررَتِںںں ں ikhfa accused error real_extra_word
+  box 2 zalzala-no-idgham يييَرَه ي idgham-ghunna accused error error
+== first 15 recs 0 rows 0
+['fil-no-istila', 'humaza-no-iqlab', 'kawthar-correct', 'kawthar-no-muttasil', 'kawthar-raa-tarqiq', 'quraysh-correct', 'quraysh-no-leen', 'wasl-ayat', 'zalzala-correct', 'zalzala-no-idgham']

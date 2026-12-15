@@ -1,0 +1,10511 @@
+{
+"rows": [
+{
+"rec": "falaq-correct",
+"rule": "qalqala",
+"wordIndex": 3,
+"ayahWord": [
+1,
+"ٱلۡفَلَقِ"
+],
+"word": "لفَلَقڇ",
+"letter": "ق",
+"t0": 8123,
+"t1": 8183,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40.01252521856077,
+"ratio": 0.25
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+1.0,
+8117
+],
+[
+"[مقلقل]",
+1.0,
+8117
+]
+],
+"witnessPhonemes": "قڇ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-correct",
+"rule": "ikhfa",
+"wordIndex": 4,
+"ayahWord": [
+2,
+"مِن"
+],
+"word": "مِںںں",
+"letter": "ں",
+"t0": 9283,
+"t1": 10003,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 720.2254539340956,
+"ratio": 4.5000000000000115
+},
+"witnessPhonemes": "ِںںںشَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-correct",
+"rule": "qalqala",
+"wordIndex": 7,
+"ayahWord": [
+2,
+"خَلَقَ"
+],
+"word": "خَلَقڇ",
+"letter": "ق",
+"t0": 11584,
+"t1": 11644,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40.01252521856077,
+"ratio": 0.25
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+0.738,
+11556
+],
+[
+"[مقلقل]",
+0.738,
+11556
+],
+[
+"[مقلقل]",
+0.999,
+11596
+]
+],
+"witnessPhonemes": "قڇڇ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-correct",
+"rule": "ikhfa",
+"wordIndex": 8,
+"ayahWord": [
+3,
+"وَمِن"
+],
+"word": "وَمِںںں",
+"letter": "ں",
+"t0": 12844,
+"t1": 13524,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 680.2129287155349,
+"ratio": 4.2500000000000115
+},
+"witnessPhonemes": "ِںںںشَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-correct",
+"rule": "izhar (no ghunna)",
+"wordIndex": 10,
+"ayahWord": [
+3,
+"غَاسِقٍ"
+],
+"word": "غَااسِقِن",
+"letter": "ن",
+"t0": 15065,
+"t1": 15085,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 20.006262609280384,
+"ratio": 0.125
+},
+"witnessPhonemes": "ن",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-correct",
+"rule": "qalqala",
+"wordIndex": 12,
+"ayahWord": [
+3,
+"وَقَبَ"
+],
+"word": "وَقَبڇ",
+"letter": "ب",
+"t0": 16485,
+"t1": 16545,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 20.006262609280384,
+"ratio": 0.125
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+0.905,
+16474
+],
+[
+"[مقلقل]",
+0.905,
+16474
+],
+[
+"[مقلقل]",
+0.985,
+16514
+]
+],
+"witnessPhonemes": "بڇڇ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-correct",
+"rule": "ikhfa",
+"wordIndex": 13,
+"ayahWord": [
+4,
+"وَمِن"
+],
+"word": "وَمِںںں",
+"letter": "ں",
+"t0": 17706,
+"t1": 18406,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 700.2191913248171,
+"ratio": 4.375000000000023
+},
+"witnessPhonemes": "ِںںںشَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-correct",
+"rule": "shadda-ghunna",
+"wordIndex": 15,
+"ayahWord": [
+4,
+"ٱلنَّفَّـٰثَـٰتِ"
+],
+"word": "ننننَففَااثَااتِ",
+"letter": "ن",
+"t0": 18946,
+"t1": 19686,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 740.2317165433778,
+"ratio": 4.625000000000023
+},
+"witnessPhonemes": "رِننننَ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-correct",
+"rule": "qalqala",
+"wordIndex": 17,
+"ayahWord": [
+4,
+"ٱلۡعُقَدِ"
+],
+"word": "لعُقَدڇ",
+"letter": "د",
+"t0": 22227,
+"t1": 22287,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 20.006262609280384,
+"ratio": 0.125
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+1.0,
+22232
+],
+[
+"[مقلقل]",
+1.0,
+22232
+],
+[
+"[مقلقل]",
+1.0,
+22232
+]
+],
+"witnessPhonemes": "ددڇ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-correct",
+"rule": "ikhfa",
+"wordIndex": 18,
+"ayahWord": [
+5,
+"وَمِن"
+],
+"word": "وَمِںںں",
+"letter": "ں",
+"t0": 23407,
+"t1": 24088,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 680.2129287155367,
+"ratio": 4.250000000000023
+},
+"witnessPhonemes": "ِںںںشَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-correct",
+"rule": "izhar (no ghunna)",
+"wordIndex": 20,
+"ayahWord": [
+5,
+"حَاسِدٍ"
+],
+"word": "حَااسِدِن",
+"letter": "ن",
+"t0": 25708,
+"t1": 25748,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40.01252521856077,
+"ratio": 0.25
+},
+"witnessPhonemes": "ِن",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-correct",
+"rule": "qalqala",
+"wordIndex": 22,
+"ayahWord": [
+5,
+"حَسَدَ"
+],
+"word": "حَسَدڇ",
+"letter": "د",
+"t0": 27269,
+"t1": 27349,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40.01252521856077,
+"ratio": 0.25
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+0.998,
+27270
+],
+[
+"[مقلقل]",
+0.998,
+27270
+],
+[
+"[مقلقل]",
+0.998,
+27270
+]
+],
+"witnessPhonemes": "ددڇ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-correct",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 2,
+"ayahWord": [
+1,
+"بِرَبِّ"
+],
+"word": "بِرَببِ",
+"letter": "ر",
+"t0": 6802,
+"t1": 6842,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 0.97
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.999,
+6797
+]
+],
+"witnessPhonemes": "رََب",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-correct",
+"rule": "tafkheem raa (light)",
+"wordIndex": 9,
+"ayahWord": [
+3,
+"شَرِّ"
+],
+"word": "شَررِ",
+"letter": "ر",
+"t0": 13724,
+"t1": 13764,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مرقق]",
+0.536,
+13875
+]
+],
+"witnessPhonemes": "ررِِ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-correct",
+"rule": "tafkheem raa (light)",
+"wordIndex": 14,
+"ayahWord": [
+4,
+"شَرِّ"
+],
+"word": "شَررِ",
+"letter": "ر",
+"t0": 18626,
+"t1": 18666,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.99
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مرقق]",
+0.995,
+18833
+]
+],
+"witnessPhonemes": "رررِِ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-correct",
+"rule": "tafkheem raa (light)",
+"wordIndex": 19,
+"ayahWord": [
+5,
+"شَرِّ"
+],
+"word": "شَررِ",
+"letter": "ر",
+"t0": 24308,
+"t1": 24348,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.94
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مرقق]",
+0.995,
+24471
+]
+],
+"witnessPhonemes": "رررِ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-extra-ghunna",
+"rule": "qalqala",
+"wordIndex": 3,
+"ayahWord": [
+1,
+"ٱلۡفَلَقِ"
+],
+"word": "لفَلَقڇ",
+"letter": "ق",
+"t0": 7203,
+"t1": 7283,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40.016842105264004,
+"ratio": 0.25000000000000566
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+0.996,
+7198
+],
+[
+"[مقلقل]",
+0.996,
+7198
+],
+[
+"[مقلقل]",
+0.958,
+7238
+]
+],
+"witnessPhonemes": "قڇڇ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-extra-ghunna",
+"rule": "ikhfa",
+"wordIndex": 4,
+"ayahWord": [
+2,
+"مِن"
+],
+"word": "مِںںں",
+"letter": "ں",
+"t0": 8264,
+"t1": 9084,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 820.3452631578948,
+"ratio": 5.125000000000009
+},
+"witnessPhonemes": "ِںںںشَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-extra-ghunna",
+"rule": "qalqala",
+"wordIndex": 7,
+"ayahWord": [
+2,
+"خَلَقَ"
+],
+"word": "خَلَقڇ",
+"letter": "ق",
+"t0": 10585,
+"t1": 10645,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 20.00842105263291,
+"ratio": 0.12500000000000852
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+1.0,
+10597
+],
+[
+"[مقلقل]",
+1.0,
+10597
+],
+[
+"[مقلقل]",
+1.0,
+10597
+]
+],
+"witnessPhonemes": "قڇڇ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-extra-ghunna",
+"rule": "ikhfa",
+"wordIndex": 8,
+"ayahWord": [
+3,
+"وَمِن"
+],
+"word": "وَمِںںں",
+"letter": "ں",
+"t0": 11905,
+"t1": 12665,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 760.3199999999997,
+"ratio": 4.750000000000005
+},
+"witnessPhonemes": "ِںںںشَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-extra-ghunna",
+"rule": "izhar (no ghunna)",
+"wordIndex": 10,
+"ayahWord": [
+3,
+"غَاسِقٍ"
+],
+"word": "غَااسِقِن",
+"letter": "ن",
+"t0": 14346,
+"t1": 14386,
+"engine": "accused",
+"extra": {
+"engineVerdict": "long",
+"ms": 40.016842105264004,
+"ratio": 0.25000000000000566
+},
+"witnessPhonemes": "ںں",
+"witness": "error",
+"box": 2,
+"key": "error"
+},
+{
+"rec": "falaq-extra-ghunna",
+"rule": "qalqala",
+"wordIndex": 12,
+"ayahWord": [
+3,
+"وَقَبَ"
+],
+"word": "وَقَبڇ",
+"letter": "ب",
+"t0": 15907,
+"t1": 15967,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 20.008421052631093,
+"ratio": 0.12499999999999716
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+0.998,
+15915
+],
+[
+"[مقلقل]",
+0.998,
+15915
+],
+[
+"[مقلقل]",
+0.998,
+15915
+]
+],
+"witnessPhonemes": "ببڇ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-extra-ghunna",
+"rule": "ikhfa",
+"wordIndex": 13,
+"ayahWord": [
+4,
+"وَمِن"
+],
+"word": "وَمِںںں",
+"letter": "ں",
+"t0": 17067,
+"t1": 17768,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 700.2947368421046,
+"ratio": 4.375000000000003
+},
+"witnessPhonemes": "ِںںںشَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-extra-ghunna",
+"rule": "shadda-ghunna",
+"wordIndex": 15,
+"ayahWord": [
+4,
+"ٱلنَّفَّـٰثَـٰتِ"
+],
+"word": "ننننَففَااثَااتِ",
+"letter": "ن",
+"t0": 18268,
+"t1": 19028,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 760.3199999999997,
+"ratio": 4.750000000000005
+},
+"witnessPhonemes": "رِننننَ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-extra-ghunna",
+"rule": "qalqala",
+"wordIndex": 17,
+"ayahWord": [
+4,
+"ٱلۡعُقَدِ"
+],
+"word": "لعُقَدڇ",
+"letter": "د",
+"t0": 21489,
+"t1": 21549,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40.016842105262185,
+"ratio": 0.2499999999999943
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+0.988,
+21474
+],
+[
+"[مقلقل]",
+0.988,
+21474
+],
+[
+"[مقلقل]",
+0.988,
+21474
+],
+[
+"[مقلقل]",
+0.986,
+21514
+]
+],
+"witnessPhonemes": "ددڇڇ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-extra-ghunna",
+"rule": "ikhfa",
+"wordIndex": 18,
+"ayahWord": [
+5,
+"وَمِن"
+],
+"word": "وَمِںںں",
+"letter": "ں",
+"t0": 22730,
+"t1": 23330,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 600.2526315789473,
+"ratio": 3.7500000000000058
+},
+"witnessPhonemes": "ںںںشَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-extra-ghunna",
+"rule": "izhar (no ghunna)",
+"wordIndex": 20,
+"ayahWord": [
+5,
+"حَاسِدٍ"
+],
+"word": "حَااسِدِن",
+"letter": "ن",
+"t0": 25171,
+"t1": 25191,
+"engine": "accused",
+"extra": {
+"engineVerdict": "long",
+"ms": 20.00842105263291,
+"ratio": 0.12500000000000852
+},
+"witnessPhonemes": "ں",
+"witness": "error",
+"box": 2,
+"key": "error"
+},
+{
+"rec": "falaq-extra-ghunna",
+"rule": "qalqala",
+"wordIndex": 22,
+"ayahWord": [
+5,
+"حَسَدَ"
+],
+"word": "حَسَدڇ",
+"letter": "د",
+"t0": 26891,
+"t1": 26952,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 20.008421052629274,
+"ratio": 0.12499999999998579
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+0.812,
+26872
+],
+[
+"[مقلقل]",
+0.812,
+26872
+],
+[
+"[مقلقل]",
+0.999,
+26912
+]
+],
+"witnessPhonemes": "دڇڇ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-extra-ghunna",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 2,
+"ayahWord": [
+1,
+"بِرَبِّ"
+],
+"word": "بِرَببِ",
+"letter": "ر",
+"t0": 5963,
+"t1": 6003,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+5958
+]
+],
+"witnessPhonemes": "رَب",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-extra-ghunna",
+"rule": "tafkheem raa (light)",
+"wordIndex": 9,
+"ayahWord": [
+3,
+"شَرِّ"
+],
+"word": "شَررِ",
+"letter": "ر",
+"t0": 12846,
+"t1": 12886,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مرقق]",
+0.985,
+13036
+]
+],
+"witnessPhonemes": "ررِِ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-extra-ghunna",
+"rule": "tafkheem raa (light)",
+"wordIndex": 14,
+"ayahWord": [
+4,
+"شَرِّ"
+],
+"word": "شَررِ",
+"letter": "ر",
+"t0": 17968,
+"t1": 17988,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.99
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مرقق]",
+0.992,
+18155
+]
+],
+"witnessPhonemes": "ررِِ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-extra-ghunna",
+"rule": "tafkheem raa (light)",
+"wordIndex": 19,
+"ayahWord": [
+5,
+"شَرِّ"
+],
+"word": "شَررِ",
+"letter": "ر",
+"t0": 23530,
+"t1": 23570,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.91
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مرقق]",
+0.997,
+23713
+]
+],
+"witnessPhonemes": "ررِِ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-ghunna",
+"rule": "qalqala",
+"wordIndex": 3,
+"ayahWord": [
+1,
+"ٱلۡفَلَقِ"
+],
+"word": "لفَلَقڇ",
+"letter": "ق",
+"t0": 7381,
+"t1": 7441,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40.00635424940447,
+"ratio": 0.25
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+1.0,
+7407
+],
+[
+"[مقلقل]",
+1.0,
+7407
+],
+[
+"[مقلقل]",
+1.0,
+7407
+]
+],
+"witnessPhonemes": "قڇڇ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-ghunna",
+"rule": "ikhfa",
+"wordIndex": 4,
+"ayahWord": [
+2,
+"مِن"
+],
+"word": "مِںںں",
+"letter": "ں",
+"t0": 8181,
+"t1": 8781,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 600.0953137410634,
+"ratio": 3.7499999999999774
+},
+"witnessPhonemes": "ِںںںشَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-ghunna",
+"rule": "qalqala",
+"wordIndex": 7,
+"ayahWord": [
+2,
+"خَلَقَ"
+],
+"word": "خَلَقڇ",
+"letter": "ق",
+"t0": 10202,
+"t1": 10262,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40.00635424940265,
+"ratio": 0.24999999999998862
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+1.0,
+10210
+],
+[
+"[مقلقل]",
+1.0,
+10210
+]
+],
+"witnessPhonemes": "قڇ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-ghunna",
+"rule": "ikhfa",
+"wordIndex": 8,
+"ayahWord": [
+3,
+"وَمِن"
+],
+"word": "وَمِںںں",
+"letter": "ں",
+"t0": 11222,
+"t1": 11722,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 500.0794281175531,
+"ratio": 3.124999999999983
+},
+"witnessPhonemes": "ِںںںشَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-ghunna",
+"rule": "izhar (no ghunna)",
+"wordIndex": 10,
+"ayahWord": [
+3,
+"غَاسِقٍ"
+],
+"word": "غَااسِقِن",
+"letter": "ن",
+"t0": 13182,
+"t1": 13222,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40.00635424940447,
+"ratio": 0.25
+},
+"witnessPhonemes": "ِن",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-ghunna",
+"rule": "qalqala",
+"wordIndex": 12,
+"ayahWord": [
+3,
+"وَقَبَ"
+],
+"word": "وَقَبڇ",
+"letter": "ب",
+"t0": 14542,
+"t1": 14602,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 20.003177124701324,
+"ratio": 0.12499999999999431
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+1.0,
+14574
+],
+[
+"[مقلقل]",
+1.0,
+14574
+],
+[
+"[مقلقل]",
+1.0,
+14574
+]
+],
+"witnessPhonemes": "بڇڇ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-ghunna",
+"rule": "ikhfa",
+"wordIndex": 13,
+"ayahWord": [
+4,
+"وَمِن"
+],
+"word": "وَمِںںں",
+"letter": "ں",
+"t0": 15563,
+"t1": 16243,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 680.1080222398741,
+"ratio": 4.2499999999999885
+},
+"witnessPhonemes": "ِںںںشَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-ghunna",
+"rule": "shadda-ghunna",
+"wordIndex": 15,
+"ayahWord": [
+4,
+"ٱلنَّفَّـٰثَـٰتِ"
+],
+"word": "ننننَففَااثَااتِ",
+"letter": "ن",
+"t0": 16723,
+"t1": 17063,
+"engine": "accused",
+"extra": {
+"engineVerdict": "missing",
+"ms": 340.05401111993706,
+"ratio": 2.1249999999999942
+},
+"witnessPhonemes": "رِننَ",
+"witnessRun": 2,
+"witness": "error",
+"box": 2,
+"key": "error"
+},
+{
+"rec": "falaq-no-ghunna",
+"rule": "qalqala",
+"wordIndex": 17,
+"ayahWord": [
+4,
+"ٱلۡعُقَدِ"
+],
+"word": "لعُقَدڇ",
+"letter": "د",
+"t0": 19423,
+"t1": 19483,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 20.003177124701324,
+"ratio": 0.12499999999999431
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+1.0,
+19459
+],
+[
+"[مقلقل]",
+1.0,
+19459
+],
+[
+"[مقلقل]",
+1.0,
+19459
+]
+],
+"witnessPhonemes": "ددڇ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-ghunna",
+"rule": "ikhfa",
+"wordIndex": 18,
+"ayahWord": [
+5,
+"وَمِن"
+],
+"word": "وَمِںںں",
+"letter": "ں",
+"t0": 20423,
+"t1": 20943,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 520.0826052422562,
+"ratio": 3.2499999999999885
+},
+"witnessPhonemes": "ِںںںشَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-ghunna",
+"rule": "izhar (no ghunna)",
+"wordIndex": 20,
+"ayahWord": [
+5,
+"حَاسِدٍ"
+],
+"word": "حَااسِدِن",
+"letter": "ن",
+"t0": 22444,
+"t1": 22464,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 20.003177124701324,
+"ratio": 0.12499999999999431
+},
+"witnessPhonemes": "ِن",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-ghunna",
+"rule": "qalqala",
+"wordIndex": 22,
+"ayahWord": [
+5,
+"حَسَدَ"
+],
+"word": "حَسَدڇ",
+"letter": "د",
+"t0": 23924,
+"t1": 23984,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40.00635424940265,
+"ratio": 0.24999999999998862
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+0.978,
+23944
+],
+[
+"[مقلقل]",
+0.978,
+23944
+],
+[
+"[مقلقل]",
+0.995,
+23984
+]
+],
+"witnessPhonemes": "دڇڇ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-ghunna",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 2,
+"ayahWord": [
+1,
+"بِرَبِّ"
+],
+"word": "بِرَببِ",
+"letter": "ر",
+"t0": 6161,
+"t1": 6201,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.91
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.999,
+6166
+]
+],
+"witnessPhonemes": "رََ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-ghunna",
+"rule": "tafkheem raa (light)",
+"wordIndex": 5,
+"ayahWord": [
+2,
+"شَرِّ"
+],
+"word": "شَررِ",
+"letter": "ر",
+"t0": 8961,
+"t1": 9001,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.92
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مرقق]",
+0.934,
+9129
+],
+[
+"[مرقق]",
+0.934,
+9129
+]
+],
+"witnessPhonemes": "َرررِ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-ghunna",
+"rule": "tafkheem raa (light)",
+"wordIndex": 9,
+"ayahWord": [
+3,
+"شَرِّ"
+],
+"word": "شَررِ",
+"letter": "ر",
+"t0": 11922,
+"t1": 11962,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مرقق]",
+0.982,
+12092
+]
+],
+"witnessPhonemes": "َررِ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-ghunna",
+"rule": "tafkheem raa (light)",
+"wordIndex": 19,
+"ayahWord": [
+5,
+"شَرِّ"
+],
+"word": "شَررِ",
+"letter": "ر",
+"t0": 21123,
+"t1": 21163,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مرقق]",
+0.997,
+21341
+]
+],
+"witnessPhonemes": "َررِِ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-ikhfa",
+"rule": "qalqala",
+"wordIndex": 3,
+"ayahWord": [
+1,
+"ٱلۡفَلَقِ"
+],
+"word": "لفَلَقڇ",
+"letter": "ق",
+"t0": 8440,
+"t1": 8520,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40.00187366166938,
+"ratio": 0.2499999999999943
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+0.998,
+8447
+],
+[
+"[مقلقل]",
+0.998,
+8447
+],
+[
+"[مقلقل]",
+0.955,
+8487
+]
+],
+"witnessPhonemes": "قڇڇ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-ikhfa",
+"rule": "ikhfa",
+"wordIndex": 4,
+"ayahWord": [
+2,
+"مِن"
+],
+"word": "مِںںں",
+"letter": "ں",
+"t0": 9620,
+"t1": 9880,
+"engine": "accused",
+"extra": {
+"engineVerdict": "missing",
+"ms": 260.0121788008564,
+"ratio": 1.6249999999999971
+},
+"witnessPhonemes": "ںشَ",
+"witnessRun": 1,
+"witness": "error",
+"box": 2,
+"key": "error"
+},
+{
+"rec": "falaq-no-ikhfa",
+"rule": "qalqala",
+"wordIndex": 7,
+"ayahWord": [
+2,
+"خَلَقَ"
+],
+"word": "خَلَقڇ",
+"letter": "ق",
+"t0": 11441,
+"t1": 11521,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40.0018736616712,
+"ratio": 0.25000000000000566
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+0.683,
+11449
+],
+[
+"[مقلقل]",
+0.683,
+11449
+],
+[
+"[مقلقل]",
+0.999,
+11489
+]
+],
+"witnessPhonemes": "قڇڇ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-ikhfa",
+"rule": "ikhfa",
+"wordIndex": 8,
+"ayahWord": [
+3,
+"وَمِن"
+],
+"word": "وَمِںںں",
+"letter": "ں",
+"t0": 12741,
+"t1": 13021,
+"engine": "accused",
+"extra": {
+"engineVerdict": "missing",
+"ms": 280.0131156316929,
+"ratio": 1.7500000000000058
+},
+"witnessPhonemes": "ِںںشَ",
+"witnessRun": 2,
+"witness": "error",
+"box": 2,
+"key": "error"
+},
+{
+"rec": "falaq-no-ikhfa",
+"rule": "izhar (no ghunna)",
+"wordIndex": 10,
+"ayahWord": [
+3,
+"غَاسِقٍ"
+],
+"word": "غَااسِقِن",
+"letter": "ن",
+"t0": 14521,
+"t1": 14541,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 20.00093683083651,
+"ratio": 0.12500000000000852
+},
+"witnessPhonemes": "ِن",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-ikhfa",
+"rule": "qalqala",
+"wordIndex": 12,
+"ayahWord": [
+3,
+"وَقَبَ"
+],
+"word": "وَقَبڇ",
+"letter": "ب",
+"t0": 15921,
+"t1": 15981,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40.0018736616712,
+"ratio": 0.25000000000000566
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+0.994,
+15932
+],
+[
+"[مقلقل]",
+0.994,
+15932
+]
+],
+"witnessPhonemes": "بڇ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-ikhfa",
+"rule": "ikhfa",
+"wordIndex": 13,
+"ayahWord": [
+4,
+"وَمِن"
+],
+"word": "وَمِںںں",
+"letter": "ں",
+"t0": 17161,
+"t1": 17841,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 680.031852248394,
+"ratio": 4.249999999999995
+},
+"witnessPhonemes": "ِںںںشَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-ikhfa",
+"rule": "shadda-ghunna",
+"wordIndex": 15,
+"ayahWord": [
+4,
+"ٱلنَّفَّـٰثَـٰتِ"
+],
+"word": "ننننَففَااثَااتِ",
+"letter": "ن",
+"t0": 18361,
+"t1": 19141,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 780.0365364025674,
+"ratio": 4.8749999999999805
+},
+"witnessPhonemes": "رِننننَ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-ikhfa",
+"rule": "qalqala",
+"wordIndex": 17,
+"ayahWord": [
+4,
+"ٱلۡعُقَدِ"
+],
+"word": "لعُقَدڇ",
+"letter": "د",
+"t0": 21621,
+"t1": 21701,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40.00187366167302,
+"ratio": 0.25000000000001704
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+0.997,
+21657
+],
+[
+"[مقلقل]",
+0.997,
+21657
+],
+[
+"[مقلقل]",
+0.997,
+21657
+],
+[
+"[مقلقل]",
+0.902,
+21697
+]
+],
+"witnessPhonemes": "ددڇڇ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-ikhfa",
+"rule": "ikhfa",
+"wordIndex": 18,
+"ayahWord": [
+5,
+"وَمِن"
+],
+"word": "وَمِںںں",
+"letter": "ں",
+"t0": 22861,
+"t1": 23461,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 600.0281049250552,
+"ratio": 3.7500000000000058
+},
+"witnessPhonemes": "ِںںںشَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-ikhfa",
+"rule": "izhar (no ghunna)",
+"wordIndex": 20,
+"ayahWord": [
+5,
+"حَاسِدٍ"
+],
+"word": "حَااسِدِن",
+"letter": "ن",
+"t0": 25041,
+"t1": 25081,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40.00187366167302,
+"ratio": 0.25000000000001704
+},
+"witnessPhonemes": "ِن",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-ikhfa",
+"rule": "qalqala",
+"wordIndex": 22,
+"ayahWord": [
+5,
+"حَسَدَ"
+],
+"word": "حَسَدڇ",
+"letter": "د",
+"t0": 26461,
+"t1": 26541,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40.00187366166938,
+"ratio": 0.2499999999999943
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+0.996,
+26501
+],
+[
+"[مقلقل]",
+0.996,
+26501
+],
+[
+"[مقلقل]",
+0.996,
+26501
+],
+[
+"[مقلقل]",
+0.958,
+26541
+]
+],
+"witnessPhonemes": "ددڇڇ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-ikhfa",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 2,
+"ayahWord": [
+1,
+"بِرَبِّ"
+],
+"word": "بِرَببِ",
+"letter": "ر",
+"t0": 7060,
+"t1": 7100,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.831,
+7046
+]
+],
+"witnessPhonemes": "رَ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-ikhfa",
+"rule": "tafkheem raa (light)",
+"wordIndex": 5,
+"ayahWord": [
+2,
+"شَرِّ"
+],
+"word": "شَررِ",
+"letter": "ر",
+"t0": 10060,
+"t1": 10100,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.94
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مرقق]",
+0.98,
+10248
+]
+],
+"witnessPhonemes": "رررِِ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-ikhfa",
+"rule": "tafkheem raa (light)",
+"wordIndex": 9,
+"ayahWord": [
+3,
+"شَرِّ"
+],
+"word": "شَررِ",
+"letter": "ر",
+"t0": 13201,
+"t1": 13241,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.98
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مرقق]",
+0.996,
+13410
+]
+],
+"witnessPhonemes": "َررِِ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-ikhfa",
+"rule": "tafkheem raa (light)",
+"wordIndex": 14,
+"ayahWord": [
+4,
+"شَرِّ"
+],
+"word": "شَررِ",
+"letter": "ر",
+"t0": 18041,
+"t1": 18081,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.92
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مرقق]",
+0.957,
+18254
+]
+],
+"witnessPhonemes": "َررِ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-ikhfa",
+"rule": "tafkheem raa (light)",
+"wordIndex": 19,
+"ayahWord": [
+5,
+"شَرِّ"
+],
+"word": "شَررِ",
+"letter": "ر",
+"t0": 23661,
+"t1": 23701,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.98
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مرقق]",
+0.975,
+23859
+]
+],
+"witnessPhonemes": "ررِِ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-qalqala-no-ikhfa",
+"rule": "qalqala",
+"wordIndex": 3,
+"ayahWord": [
+1,
+"ٱلۡفَلَقِ"
+],
+"word": "لفَلَقڇ",
+"letter": "ق",
+"t0": 7940,
+"t1": 8020,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40,
+"ratio": 0.25
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+1.0,
+7960
+],
+[
+"[مقلقل]",
+1.0,
+7960
+],
+[
+"[مقلقل]",
+1.0,
+7960
+]
+],
+"witnessPhonemes": "ققڇ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-qalqala-no-ikhfa",
+"rule": "ikhfa",
+"wordIndex": 4,
+"ayahWord": [
+2,
+"مِن"
+],
+"word": "مِںںں",
+"letter": "ں",
+"t0": 9280,
+"t1": 9540,
+"engine": "accused",
+"extra": {
+"engineVerdict": "missing",
+"ms": 260,
+"ratio": 1.625
+},
+"witnessPhonemes": "ِنشَ",
+"witnessRun": 0,
+"witness": "error",
+"box": 2,
+"key": "error"
+},
+{
+"rec": "falaq-no-qalqala-no-ikhfa",
+"rule": "qalqala",
+"wordIndex": 7,
+"ayahWord": [
+2,
+"خَلَقَ"
+],
+"word": "خَلَقڇ",
+"letter": "ق",
+"t0": 11080,
+"t1": 11140,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 20,
+"ratio": 0.125
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+1.0,
+11080
+],
+[
+"[مقلقل]",
+1.0,
+11080
+],
+[
+"[مقلقل]",
+1.0,
+11080
+]
+],
+"witnessPhonemes": "ققڇ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-qalqala-no-ikhfa",
+"rule": "ikhfa",
+"wordIndex": 8,
+"ayahWord": [
+3,
+"وَمِن"
+],
+"word": "وَمِںںں",
+"letter": "ں",
+"t0": 12400,
+"t1": 13100,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 700,
+"ratio": 4.375
+},
+"witnessPhonemes": "ِںںںشَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-qalqala-no-ikhfa",
+"rule": "izhar (no ghunna)",
+"wordIndex": 10,
+"ayahWord": [
+3,
+"غَاسِقٍ"
+],
+"word": "غَااسِقِن",
+"letter": "ن",
+"t0": 14580,
+"t1": 14600,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 20,
+"ratio": 0.125
+},
+"witnessPhonemes": "ِن",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-qalqala-no-ikhfa",
+"rule": "qalqala",
+"wordIndex": 12,
+"ayahWord": [
+3,
+"وَقَبَ"
+],
+"word": "وَقَبڇ",
+"letter": "ب",
+"t0": 15900,
+"t1": 15940,
+"engine": "accused",
+"extra": {
+"engineVerdict": "missing",
+"ms": 20,
+"ratio": 0.125
+},
+"witness": "no_label",
+"witnessLabels": [],
+"witnessPhonemes": "ب",
+"box": "unmeasured",
+"key": "error"
+},
+{
+"rec": "falaq-no-qalqala-no-ikhfa",
+"rule": "ikhfa",
+"wordIndex": 13,
+"ayahWord": [
+4,
+"وَمِن"
+],
+"word": "وَمِںںں",
+"letter": "ں",
+"t0": 17020,
+"t1": 17600,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 580,
+"ratio": 3.625
+},
+"witnessPhonemes": "ِںںںشَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-qalqala-no-ikhfa",
+"rule": "shadda-ghunna",
+"wordIndex": 15,
+"ayahWord": [
+4,
+"ٱلنَّفَّـٰثَـٰتِ"
+],
+"word": "ننننَففَااثَااتِ",
+"letter": "ن",
+"t0": 18120,
+"t1": 18860,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 740,
+"ratio": 4.625
+},
+"witnessPhonemes": "ِننننَ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-qalqala-no-ikhfa",
+"rule": "qalqala",
+"wordIndex": 17,
+"ayahWord": [
+4,
+"ٱلۡعُقَدِ"
+],
+"word": "لعُقَدڇ",
+"letter": "د",
+"t0": 21220,
+"t1": 21300,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40,
+"ratio": 0.25
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+0.999,
+21240
+],
+[
+"[مقلقل]",
+0.999,
+21240
+],
+[
+"[مقلقل]",
+0.999,
+21240
+]
+],
+"witnessPhonemes": "ددڇ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-qalqala-no-ikhfa",
+"rule": "ikhfa",
+"wordIndex": 18,
+"ayahWord": [
+5,
+"وَمِن"
+],
+"word": "وَمِںںں",
+"letter": "ں",
+"t0": 22440,
+"t1": 23040,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 600,
+"ratio": 3.75
+},
+"witnessPhonemes": "ِںںںشَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-qalqala-no-ikhfa",
+"rule": "izhar (no ghunna)",
+"wordIndex": 20,
+"ayahWord": [
+5,
+"حَاسِدٍ"
+],
+"word": "حَااسِدِن",
+"letter": "ن",
+"t0": 24580,
+"t1": 24620,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40,
+"ratio": 0.25
+},
+"witnessPhonemes": "ِن",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-qalqala-no-ikhfa",
+"rule": "qalqala",
+"wordIndex": 22,
+"ayahWord": [
+5,
+"حَسَدَ"
+],
+"word": "حَسَدڇ",
+"letter": "د",
+"t0": 26060,
+"t1": 26100,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 20,
+"ratio": 0.125
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+1.0,
+26080
+],
+[
+"[مقلقل]",
+1.0,
+26080
+],
+[
+"[مقلقل]",
+1.0,
+26080
+]
+],
+"witnessPhonemes": "دڇڇ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-qalqala-no-ikhfa",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 2,
+"ayahWord": [
+1,
+"بِرَبِّ"
+],
+"word": "بِرَببِ",
+"letter": "ر",
+"t0": 6560,
+"t1": 6600,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.94
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+6560
+]
+],
+"witnessPhonemes": "رََب",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-qalqala-no-ikhfa",
+"rule": "tafkheem raa (light)",
+"wordIndex": 9,
+"ayahWord": [
+3,
+"شَرِّ"
+],
+"word": "شَررِ",
+"letter": "ر",
+"t0": 13280,
+"t1": 13320,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.93
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مرقق]",
+0.993,
+13480
+]
+],
+"witnessPhonemes": "ررِِ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-qalqala-no-ikhfa",
+"rule": "tafkheem raa (light)",
+"wordIndex": 14,
+"ayahWord": [
+4,
+"شَرِّ"
+],
+"word": "شَررِ",
+"letter": "ر",
+"t0": 17800,
+"t1": 17840,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مرقق]",
+0.995,
+18000
+]
+],
+"witnessPhonemes": "ررِِن",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-qalqala-no-ikhfa",
+"rule": "tafkheem raa (light)",
+"wordIndex": 19,
+"ayahWord": [
+5,
+"شَرِّ"
+],
+"word": "شَررِ",
+"letter": "ر",
+"t0": 23240,
+"t1": 23280,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مرقق]",
+0.985,
+23400
+]
+],
+"witnessPhonemes": "ررِِ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-qalqala",
+"rule": "qalqala",
+"wordIndex": 3,
+"ayahWord": [
+1,
+"ٱلۡفَلَقِ"
+],
+"word": "لفَلَقڇ",
+"letter": "ق",
+"t0": 7722,
+"t1": 8082,
+"engine": "accused",
+"extra": {
+"engineVerdict": "missing",
+"ms": 20.004759786477734,
+"ratio": 0.12500000000000283
+},
+"witness": "no_label",
+"witnessLabels": [],
+"witnessPhonemes": "قق",
+"box": "unmeasured",
+"key": "error"
+},
+{
+"rec": "falaq-no-qalqala",
+"rule": "ikhfa",
+"wordIndex": 4,
+"ayahWord": [
+2,
+"مِن"
+],
+"word": "مِںںں",
+"letter": "ں",
+"t0": 8842,
+"t1": 9522,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 680.1618327402139,
+"ratio": 4.249999999999915
+},
+"witnessPhonemes": "ِںںںشَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-qalqala",
+"rule": "qalqala",
+"wordIndex": 7,
+"ayahWord": [
+2,
+"خَلَقَ"
+],
+"word": "خَلَقڇ",
+"letter": "ق",
+"t0": 11043,
+"t1": 11363,
+"engine": "accused",
+"extra": {
+"engineVerdict": "missing",
+"ms": 20.004759786477734,
+"ratio": 0.12500000000000283
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+0.568,
+11115
+],
+[
+"[مقلقل]",
+0.568,
+11115
+]
+],
+"witnessPhonemes": "قق",
+"box": 3,
+"key": "error"
+},
+{
+"rec": "falaq-no-qalqala",
+"rule": "ikhfa",
+"wordIndex": 8,
+"ayahWord": [
+3,
+"وَمِن"
+],
+"word": "وَمِںںں",
+"letter": "ں",
+"t0": 12303,
+"t1": 12963,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 660.157072953738,
+"ratio": 4.124999999999924
+},
+"witnessPhonemes": "ِںںںشَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-qalqala",
+"rule": "izhar (no ghunna)",
+"wordIndex": 10,
+"ayahWord": [
+3,
+"غَاسِقٍ"
+],
+"word": "غَااسِقِن",
+"letter": "ن",
+"t0": 14424,
+"t1": 14464,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40.00951957295365,
+"ratio": 0.2499999999999943
+},
+"witnessPhonemes": "ِن",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-qalqala",
+"rule": "qalqala",
+"wordIndex": 12,
+"ayahWord": [
+3,
+"وَقَبَ"
+],
+"word": "وَقَبڇ",
+"letter": "ب",
+"t0": 15844,
+"t1": 15904,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40.00951957295365,
+"ratio": 0.2499999999999943
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+0.97,
+15832
+],
+[
+"[مقلقل]",
+0.97,
+15832
+]
+],
+"witnessPhonemes": "بڇ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-qalqala",
+"rule": "ikhfa",
+"wordIndex": 13,
+"ayahWord": [
+4,
+"وَمِن"
+],
+"word": "وَمِںںں",
+"letter": "ں",
+"t0": 17064,
+"t1": 17624,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 560.1332740213547,
+"ratio": 3.499999999999943
+},
+"witnessPhonemes": "ِںںںشَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-qalqala",
+"rule": "shadda-ghunna",
+"wordIndex": 15,
+"ayahWord": [
+4,
+"ٱلنَّفَّـٰثَـٰتِ"
+],
+"word": "ننننَففَااثَااتِ",
+"letter": "ن",
+"t0": 18124,
+"t1": 18845,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 720.1713523131693,
+"ratio": 4.49999999999992
+},
+"witnessPhonemes": "ِننننَ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-qalqala",
+"rule": "qalqala",
+"wordIndex": 17,
+"ayahWord": [
+4,
+"ٱلۡعُقَدِ"
+],
+"word": "لعُقَدڇ",
+"letter": "د",
+"t0": 21325,
+"t1": 21385,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40.00951957295547,
+"ratio": 0.25000000000000566
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+0.991,
+21310
+],
+[
+"[مقلقل]",
+0.991,
+21310
+],
+[
+"[مقلقل]",
+0.943,
+21350
+]
+],
+"witnessPhonemes": "دڇڇ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-qalqala",
+"rule": "ikhfa",
+"wordIndex": 18,
+"ayahWord": [
+5,
+"وَمِن"
+],
+"word": "وَمِںںں",
+"letter": "ں",
+"t0": 22465,
+"t1": 23046,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 580.1380338078307,
+"ratio": 3.6249999999999347
+},
+"witnessPhonemes": "ِںںںشَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-qalqala",
+"rule": "izhar (no ghunna)",
+"wordIndex": 20,
+"ayahWord": [
+5,
+"حَاسِدٍ"
+],
+"word": "حَااسِدِن",
+"letter": "ن",
+"t0": 24626,
+"t1": 24646,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 20.004759786479553,
+"ratio": 0.1250000000000142
+},
+"witnessPhonemes": "ن",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-qalqala",
+"rule": "qalqala",
+"wordIndex": 22,
+"ayahWord": [
+5,
+"حَسَدَ"
+],
+"word": "حَسَدڇ",
+"letter": "د",
+"t0": 26126,
+"t1": 26206,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40.00951957295183,
+"ratio": 0.24999999999998296
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+0.999,
+26147
+],
+[
+"[مقلقل]",
+0.999,
+26147
+],
+[
+"[مقلقل]",
+0.999,
+26147
+]
+],
+"witnessPhonemes": "دڇڇ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-qalqala",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 2,
+"ayahWord": [
+1,
+"بِرَبِّ"
+],
+"word": "بِرَببِ",
+"letter": "ر",
+"t0": 6442,
+"t1": 6462,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.91
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+6437
+],
+[
+"[مفخم]",
+1.0,
+6437
+]
+],
+"witnessPhonemes": "ررَب",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-qalqala",
+"rule": "tafkheem raa (light)",
+"wordIndex": 5,
+"ayahWord": [
+2,
+"شَرِّ"
+],
+"word": "شَررِ",
+"letter": "ر",
+"t0": 9722,
+"t1": 9762,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.97
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مرقق]",
+0.817,
+9875
+],
+[
+"[مرقق]",
+0.817,
+9875
+]
+],
+"witnessPhonemes": "رررِِ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-qalqala",
+"rule": "tafkheem raa (light)",
+"wordIndex": 9,
+"ayahWord": [
+3,
+"شَرِّ"
+],
+"word": "شَررِ",
+"letter": "ر",
+"t0": 13163,
+"t1": 13203,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.99
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مرقق]",
+0.996,
+13314
+]
+],
+"witnessPhonemes": "ررِِ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-qalqala",
+"rule": "tafkheem raa (light)",
+"wordIndex": 14,
+"ayahWord": [
+4,
+"شَرِّ"
+],
+"word": "شَررِ",
+"letter": "ر",
+"t0": 17824,
+"t1": 17884,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.95
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مرقق]",
+0.984,
+17991
+]
+],
+"witnessPhonemes": "رررِ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-no-qalqala",
+"rule": "tafkheem raa (light)",
+"wordIndex": 19,
+"ayahWord": [
+5,
+"شَرِّ"
+],
+"word": "شَررِ",
+"letter": "ر",
+"t0": 23246,
+"t1": 23286,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.92
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مرقق]",
+0.997,
+23429
+]
+],
+"witnessPhonemes": "ررِِ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-raa-tafkheem",
+"rule": "qalqala",
+"wordIndex": 3,
+"ayahWord": [
+1,
+"ٱلۡفَلَقِ"
+],
+"word": "لفَلَقڇ",
+"letter": "ق",
+"t0": 7264,
+"t1": 7344,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40.01932148040578,
+"ratio": 0.24999999999999717
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+1.0,
+7284
+],
+[
+"[مقلقل]",
+1.0,
+7284
+],
+[
+"[مقلقل]",
+1.0,
+7284
+]
+],
+"witnessPhonemes": "قڇڇ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-raa-tafkheem",
+"rule": "ikhfa",
+"wordIndex": 4,
+"ayahWord": [
+2,
+"مِن"
+],
+"word": "مِںںں",
+"letter": "ں",
+"t0": 8344,
+"t1": 9245,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 900.4347333091428,
+"ratio": 5.625000000000016
+},
+"witnessPhonemes": "ِںںںشَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-raa-tafkheem",
+"rule": "qalqala",
+"wordIndex": 7,
+"ayahWord": [
+2,
+"خَلَقَ"
+],
+"word": "خَلَقڇ",
+"letter": "ق",
+"t0": 10765,
+"t1": 10825,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40.01932148040578,
+"ratio": 0.24999999999999717
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+0.997,
+10765
+],
+[
+"[مقلقل]",
+0.997,
+10765
+]
+],
+"witnessPhonemes": "قڇ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-raa-tafkheem",
+"rule": "ikhfa",
+"wordIndex": 8,
+"ayahWord": [
+3,
+"وَمِن"
+],
+"word": "وَمِںںں",
+"letter": "ں",
+"t0": 12006,
+"t1": 12726,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 720.3477866473149,
+"ratio": 4.500000000000017
+},
+"witnessPhonemes": "ِںںںشَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-raa-tafkheem",
+"rule": "izhar (no ghunna)",
+"wordIndex": 10,
+"ayahWord": [
+3,
+"غَاسِقٍ"
+],
+"word": "غَااسِقِن",
+"letter": "ن",
+"t0": 14227,
+"t1": 14267,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40.0193214804076,
+"ratio": 0.25000000000000855
+},
+"witnessPhonemes": "ِن",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-raa-tafkheem",
+"rule": "qalqala",
+"wordIndex": 12,
+"ayahWord": [
+3,
+"وَقَبَ"
+],
+"word": "وَقَبڇ",
+"letter": "ب",
+"t0": 15548,
+"t1": 15608,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 20.00966074020289,
+"ratio": 0.12499999999999858
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+0.998,
+15568
+],
+[
+"[مقلقل]",
+0.998,
+15568
+],
+[
+"[مقلقل]",
+0.998,
+15568
+]
+],
+"witnessPhonemes": "ببڇ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-raa-tafkheem",
+"rule": "ikhfa",
+"wordIndex": 13,
+"ayahWord": [
+4,
+"وَمِن"
+],
+"word": "وَمِںںں",
+"letter": "ں",
+"t0": 16888,
+"t1": 17589,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 700.3381259071102,
+"ratio": 4.375000000000007
+},
+"witnessPhonemes": "ِںںںشَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-raa-tafkheem",
+"rule": "shadda-ghunna",
+"wordIndex": 15,
+"ayahWord": [
+4,
+"ٱلنَّفَّـٰثَـٰتِ"
+],
+"word": "ننننَففَااثَااتِ",
+"letter": "ن",
+"t0": 18129,
+"t1": 18969,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 840.4057510885323,
+"ratio": 5.250000000000009
+},
+"witnessPhonemes": "رِننننَ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-raa-tafkheem",
+"rule": "qalqala",
+"wordIndex": 17,
+"ayahWord": [
+4,
+"ٱلۡعُقَدِ"
+],
+"word": "لعُقَدڇ",
+"letter": "د",
+"t0": 21230,
+"t1": 21290,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40.01932148040578,
+"ratio": 0.24999999999999717
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+0.999,
+21251
+],
+[
+"[مقلقل]",
+0.999,
+21251
+],
+[
+"[مقلقل]",
+0.999,
+21251
+]
+],
+"witnessPhonemes": "ددڇ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-raa-tafkheem",
+"rule": "ikhfa",
+"wordIndex": 18,
+"ayahWord": [
+5,
+"وَمِن"
+],
+"word": "وَمِںںں",
+"letter": "ں",
+"t0": 22471,
+"t1": 23131,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 660.3188044267081,
+"ratio": 4.125000000000033
+},
+"witnessPhonemes": "ِںںںشَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-raa-tafkheem",
+"rule": "izhar (no ghunna)",
+"wordIndex": 20,
+"ayahWord": [
+5,
+"حَاسِدٍ"
+],
+"word": "حَااسِدِن",
+"letter": "ن",
+"t0": 24672,
+"t1": 24692,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 20.00966074020107,
+"ratio": 0.12499999999998722
+},
+"witnessPhonemes": "ِن",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-raa-tafkheem",
+"rule": "qalqala",
+"wordIndex": 22,
+"ayahWord": [
+5,
+"حَسَدَ"
+],
+"word": "حَسَدڇ",
+"letter": "د",
+"t0": 26013,
+"t1": 26073,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40.01932148040578,
+"ratio": 0.24999999999999717
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+1.0,
+26053
+],
+[
+"[مقلقل]",
+1.0,
+26053
+],
+[
+"[مقلقل]",
+1.0,
+26053
+]
+],
+"witnessPhonemes": "دڇڇ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-raa-tafkheem",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 2,
+"ayahWord": [
+1,
+"بِرَبِّ"
+],
+"word": "بِرَببِ",
+"letter": "ر",
+"t0": 5983,
+"t1": 6023,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.567,
+5963
+]
+],
+"witnessPhonemes": "رَ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "falaq-raa-tafkheem",
+"rule": "tafkheem raa (light)",
+"wordIndex": 9,
+"ayahWord": [
+3,
+"شَرِّ"
+],
+"word": "شَررِ",
+"letter": "ر",
+"t0": 12946,
+"t1": 12986,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.93
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مرقق]",
+0.997,
+13167
+],
+[
+"[مرقق]",
+0.997,
+13167
+]
+],
+"witnessPhonemes": "رررِِ",
+"box": 1,
+"key": "error"
+},
+{
+"rec": "falaq-raa-tafkheem",
+"rule": "tafkheem raa (light)",
+"wordIndex": 14,
+"ayahWord": [
+4,
+"شَرِّ"
+],
+"word": "شَررِ",
+"letter": "ر",
+"t0": 17789,
+"t1": 17849,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.86
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مرقق]",
+0.971,
+18009
+],
+[
+"[مرقق]",
+0.971,
+18009
+]
+],
+"witnessPhonemes": "رررِِ",
+"box": 1,
+"key": "error"
+},
+{
+"rec": "falaq-raa-tafkheem",
+"rule": "tafkheem raa (light)",
+"wordIndex": 19,
+"ayahWord": [
+5,
+"شَرِّ"
+],
+"word": "شَررِ",
+"letter": "ر",
+"t0": 23331,
+"t1": 23371,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.62
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مرقق]",
+0.999,
+23532
+]
+],
+"witnessPhonemes": "ررِِ",
+"box": 1,
+"key": "error"
+},
+{
+"rec": "fatiha-correct",
+"rule": "izhar (no ghunna)",
+"wordIndex": 3,
+"ayahWord": [
+1,
+"ٱلرَّحِیمِ"
+],
+"word": "ررَحِۦۦۦۦم",
+"letter": "م",
+"t0": 2940,
+"t1": 2980,
+"engine": "abstained",
+"extra": {
+"engineVerdict": "unknown",
+"ms": 40,
+"ratio": 0.3333333333333333
+},
+"witnessPhonemes": "ۦم",
+"witness": "ok",
+"box": "engine_abstained_witness_ok",
+"key": "correct"
+},
+{
+"rec": "fatiha-correct",
+"rule": "izhar (no ghunna)",
+"wordIndex": 4,
+"ayahWord": [
+2,
+"ٱلۡحَمۡدُ"
+],
+"word": "ءَلحَمدُ",
+"letter": "م",
+"t0": 5200,
+"t1": 5260,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 60,
+"ratio": 0.5
+},
+"witnessPhonemes": "َمد",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-correct",
+"rule": "izhar (no ghunna)",
+"wordIndex": 7,
+"ayahWord": [
+2,
+"ٱلۡعَـٰلَمِینَ"
+],
+"word": "لعَاالَمِۦۦۦۦن",
+"letter": "ن",
+"t0": 7300,
+"t1": 7320,
+"engine": "abstained",
+"extra": {
+"engineVerdict": "unknown",
+"ms": 20,
+"ratio": 0.16666666666666666
+},
+"witnessPhonemes": "ۦن",
+"witness": "ok",
+"box": "engine_abstained_witness_ok",
+"key": "correct"
+},
+{
+"rec": "fatiha-correct",
+"rule": "shadda-ghunna",
+"wordIndex": 9,
+"ayahWord": [
+3,
+"ٱلرَّحِیمِ"
+],
+"word": "ررَحِۦۦۦۦم",
+"letter": "م",
+"t0": 10700,
+"t1": 10740,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 2040,
+"ratio": 17
+},
+"witnessPhonemes": "ۦم",
+"witnessRun": 1,
+"witness": "error",
+"box": 4,
+"key": "correct"
+},
+{
+"rec": "fatiha-correct",
+"rule": "izhar (no ghunna)",
+"wordIndex": 12,
+"ayahWord": [
+4,
+"ٱلدِّینِ"
+],
+"word": "ددِۦۦۦۦن",
+"letter": "ن",
+"t0": 14380,
+"t1": 14400,
+"engine": "abstained",
+"extra": {
+"engineVerdict": "unknown",
+"ms": 20,
+"ratio": 0.16666666666666666
+},
+"witnessPhonemes": "ۦن",
+"witness": "ok",
+"box": "engine_abstained_witness_ok",
+"key": "correct"
+},
+{
+"rec": "fatiha-correct",
+"rule": "izhar (no ghunna)",
+"wordIndex": 16,
+"ayahWord": [
+5,
+"نَسۡتَعِینُ"
+],
+"word": "نَستَعِۦۦۦۦن",
+"letter": "ن",
+"t0": 19500,
+"t1": 19520,
+"engine": "abstained",
+"extra": {
+"engineVerdict": "unknown",
+"ms": 20,
+"ratio": 0.16666666666666666
+},
+"witnessPhonemes": "ۦن",
+"witness": "ok",
+"box": "engine_abstained_witness_ok",
+"key": "correct"
+},
+{
+"rec": "fatiha-correct",
+"rule": "izhar (no ghunna)",
+"wordIndex": 19,
+"ayahWord": [
+6,
+"ٱلۡمُسۡتَقِیمَ"
+],
+"word": "لمُستَقِۦۦۦۦم",
+"letter": "م",
+"t0": 23860,
+"t1": 23880,
+"engine": "abstained",
+"extra": {
+"engineVerdict": "unknown",
+"ms": 20,
+"ratio": 0.16666666666666666
+},
+"witnessPhonemes": "ۦم",
+"witness": "ok",
+"box": "engine_abstained_witness_ok",
+"key": "correct"
+},
+{
+"rec": "fatiha-correct",
+"rule": "izhar (no ghunna)",
+"wordIndex": 22,
+"ayahWord": [
+7,
+"أَنۡعَمۡتَ"
+],
+"word": "ءَنعَمتَ",
+"letter": "ن",
+"t0": 27340,
+"t1": 27360,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 20,
+"ratio": 0.16666666666666666
+},
+"witnessPhonemes": "نع",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-correct",
+"rule": "izhar (no ghunna)",
+"wordIndex": 22,
+"ayahWord": [
+7,
+"أَنۡعَمۡتَ"
+],
+"word": "ءَنعَمتَ",
+"letter": "م",
+"t0": 27540,
+"t1": 27600,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 60,
+"ratio": 0.5
+},
+"witnessPhonemes": "عَمت",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-correct",
+"rule": "izhar (no ghunna)",
+"wordIndex": 23,
+"ayahWord": [
+7,
+"عَلَیۡهِمۡ"
+],
+"word": "عَلَيهِم",
+"letter": "م",
+"t0": 28440,
+"t1": 28500,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 60,
+"ratio": 0.5
+},
+"witnessPhonemes": "ِم",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-correct",
+"rule": "izhar (no ghunna)",
+"wordIndex": 26,
+"ayahWord": [
+7,
+"عَلَیۡهِمۡ"
+],
+"word": "عَلَيهِم",
+"letter": "م",
+"t0": 30520,
+"t1": 30560,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40,
+"ratio": 0.3333333333333333
+},
+"witnessPhonemes": "ِمو",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-correct",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 2,
+"ayahWord": [
+1,
+"ٱلرَّحۡمَـٰنِ"
+],
+"word": "ررَحمَاانِ",
+"letter": "ر",
+"t0": 1380,
+"t1": 1420,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+1520
+]
+],
+"witnessPhonemes": "هِررََح",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-correct",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 3,
+"ayahWord": [
+1,
+"ٱلرَّحِیمِ"
+],
+"word": "ررَحِۦۦۦۦم",
+"letter": "ر",
+"t0": 2260,
+"t1": 2320,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+2360
+]
+],
+"witnessPhonemes": "ِررََح",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-correct",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 6,
+"ayahWord": [
+2,
+"رَبِّ"
+],
+"word": "رَببِ",
+"letter": "ر",
+"t0": 6060,
+"t1": 6100,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.92
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.979,
+6040
+]
+],
+"witnessPhonemes": "ِرَبب",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-correct",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 8,
+"ayahWord": [
+3,
+"ٱلرَّحۡمَـٰنِ"
+],
+"word": "ءَررَحمَاانِ",
+"letter": "ر",
+"t0": 9220,
+"t1": 9260,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+9320
+]
+],
+"witnessPhonemes": "َرررََح",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-correct",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 9,
+"ayahWord": [
+3,
+"ٱلرَّحِیمِ"
+],
+"word": "ررَحِۦۦۦۦم",
+"letter": "ر",
+"t0": 10020,
+"t1": 10060,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+10120
+]
+],
+"witnessPhonemes": "ِررَح",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-correct",
+"rule": "tafkheem raa (light)",
+"wordIndex": 24,
+"ayahWord": [
+7,
+"غَیۡرِ"
+],
+"word": "غَيرِ",
+"letter": "ر",
+"t0": 28940,
+"t1": 28960,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مرقق]",
+1.0,
+28920
+]
+],
+"witnessPhonemes": "رِل",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-extra-madd-short-lazim-sirat-ta",
+"rule": "izhar (no ghunna)",
+"wordIndex": 3,
+"ayahWord": [
+1,
+"ٱلرَّحِیمِ"
+],
+"word": "ررَحِۦۦۦۦم",
+"letter": "م",
+"t0": 3720,
+"t1": 3740,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 20,
+"ratio": 0.125
+},
+"witnessPhonemes": "م",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-extra-madd-short-lazim-sirat-ta",
+"rule": "izhar (no ghunna)",
+"wordIndex": 4,
+"ayahWord": [
+2,
+"ٱلۡحَمۡدُ"
+],
+"word": "ءَلحَمدُ",
+"letter": "م",
+"t0": 4840,
+"t1": 4880,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40,
+"ratio": 0.25
+},
+"witnessPhonemes": "َم",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-extra-madd-short-lazim-sirat-ta",
+"rule": "izhar (no ghunna)",
+"wordIndex": 7,
+"ayahWord": [
+2,
+"ٱلۡعَـٰلَمِینَ"
+],
+"word": "لعَاالَمِۦۦۦۦن",
+"letter": "ن",
+"t0": 8140,
+"t1": 8160,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 20,
+"ratio": 0.125
+},
+"witnessPhonemes": "ن",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-extra-madd-short-lazim-sirat-ta",
+"rule": "shadda-ghunna",
+"wordIndex": 9,
+"ayahWord": [
+3,
+"ٱلرَّحِیمِ"
+],
+"word": "ررَحِۦۦۦۦم",
+"letter": "م",
+"t0": 11080,
+"t1": 11100,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 580,
+"ratio": 3.625
+},
+"witnessPhonemes": "م",
+"witnessRun": 1,
+"witness": "error",
+"box": 4,
+"key": "correct"
+},
+{
+"rec": "fatiha-extra-madd-short-lazim-sirat-ta",
+"rule": "izhar (no ghunna)",
+"wordIndex": 12,
+"ayahWord": [
+4,
+"ٱلدِّینِ"
+],
+"word": "ددِۦۦۦۦن",
+"letter": "ن",
+"t0": 13980,
+"t1": 14000,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 20,
+"ratio": 0.125
+},
+"witnessPhonemes": "ن",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-extra-madd-short-lazim-sirat-ta",
+"rule": "izhar (no ghunna)",
+"wordIndex": 16,
+"ayahWord": [
+5,
+"نَسۡتَعِینُ"
+],
+"word": "نَستَعِۦۦۦۦن",
+"letter": "ن",
+"t0": 19020,
+"t1": 19040,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 20,
+"ratio": 0.125
+},
+"witnessPhonemes": "ن",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-extra-madd-short-lazim-sirat-ta",
+"rule": "izhar (no ghunna)",
+"wordIndex": 19,
+"ayahWord": [
+6,
+"ٱلۡمُسۡتَقِیمَ"
+],
+"word": "لمُستَقِۦۦۦۦم",
+"letter": "م",
+"t0": 23000,
+"t1": 23020,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 20,
+"ratio": 0.125
+},
+"witnessPhonemes": "م",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-extra-madd-short-lazim-sirat-ta",
+"rule": "izhar (no ghunna)",
+"wordIndex": 22,
+"ayahWord": [
+7,
+"أَنۡعَمۡتَ"
+],
+"word": "ءَنعَمتَ",
+"letter": "ن",
+"t0": 25560,
+"t1": 25600,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40,
+"ratio": 0.25
+},
+"witnessPhonemes": "َن",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-extra-madd-short-lazim-sirat-ta",
+"rule": "izhar (no ghunna)",
+"wordIndex": 22,
+"ayahWord": [
+7,
+"أَنۡعَمۡتَ"
+],
+"word": "ءَنعَمتَ",
+"letter": "م",
+"t0": 25980,
+"t1": 26020,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40,
+"ratio": 0.25
+},
+"witnessPhonemes": "م",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-extra-madd-short-lazim-sirat-ta",
+"rule": "izhar (no ghunna)",
+"wordIndex": 23,
+"ayahWord": [
+7,
+"عَلَیۡهِمۡ"
+],
+"word": "عَلَيهِم",
+"letter": "م",
+"t0": 27280,
+"t1": 27340,
+"engine": "abstained",
+"extra": {
+"engineVerdict": "unknown",
+"ms": 60,
+"ratio": 0.375
+},
+"witnessPhonemes": "ِم",
+"witness": "ok",
+"box": "engine_abstained_witness_ok",
+"key": "correct"
+},
+{
+"rec": "fatiha-extra-madd-short-lazim-sirat-ta",
+"rule": "izhar (no ghunna)",
+"wordIndex": 26,
+"ayahWord": [
+7,
+"عَلَیۡهِمۡ"
+],
+"word": "عَلَيهِم",
+"letter": "م",
+"t0": 30900,
+"t1": 30940,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40,
+"ratio": 0.25
+},
+"witnessPhonemes": "م",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-extra-madd-short-lazim-sirat-ta",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 2,
+"ayahWord": [
+1,
+"ٱلرَّحۡمَـٰنِ"
+],
+"word": "ررَحمَاانِ",
+"letter": "ر",
+"t0": 1740,
+"t1": 1760,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+1881
+]
+],
+"witnessPhonemes": "رررَ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-extra-madd-short-lazim-sirat-ta",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 3,
+"ayahWord": [
+1,
+"ٱلرَّحِیمِ"
+],
+"word": "ررَحِۦۦۦۦم",
+"letter": "ر",
+"t0": 2840,
+"t1": 2880,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.84
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.786,
+2961
+],
+[
+"[مفخم]",
+0.786,
+2961
+]
+],
+"witnessPhonemes": "ِِررررََ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-extra-madd-short-lazim-sirat-ta",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 6,
+"ayahWord": [
+2,
+"رَبِّ"
+],
+"word": "رَببِ",
+"letter": "ر",
+"t0": 6260,
+"t1": 6300,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 0.99
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.969,
+6242
+]
+],
+"witnessPhonemes": "رََ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-extra-madd-short-lazim-sirat-ta",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 8,
+"ayahWord": [
+3,
+"ٱلرَّحۡمَـٰنِ"
+],
+"word": "ءَررَحمَاانِ",
+"letter": "ر",
+"t0": 8860,
+"t1": 8900,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.97
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+9043
+]
+],
+"witnessPhonemes": "َرررََ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-extra-madd-short-lazim-sirat-ta",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 9,
+"ayahWord": [
+3,
+"ٱلرَّحِیمِ"
+],
+"word": "ررَحِۦۦۦۦم",
+"letter": "ر",
+"t0": 10040,
+"t1": 10080,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.99
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+10204
+]
+],
+"witnessPhonemes": "ِرررَ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-extra-madd-short-lazim-sirat-ta",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 18,
+"ayahWord": [
+6,
+"ٱلصِّرَٰطَ"
+],
+"word": "صصِرَااطَ",
+"letter": "ر",
+"t0": 20900,
+"t1": 20940,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.99
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.973,
+20848
+],
+[
+"[مفخم]",
+0.995,
+20928
+]
+],
+"witnessPhonemes": "ررَاا",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-extra-madd-short-lazim-sirat-ta",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 20,
+"ayahWord": [
+7,
+"صِرَٰطَ"
+],
+"word": "صِرَااطَ",
+"letter": "ر",
+"t0": 23680,
+"t1": 23720,
+"engine": "allowed",
+"extra": {
+"source": "f2-raa",
+"conf": null
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.671,
+23649
+]
+],
+"witnessPhonemes": "ِرَا",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-extra-madd-short-lazim-sirat-ta",
+"rule": "tafkheem raa (light)",
+"wordIndex": 24,
+"ayahWord": [
+7,
+"غَیۡرِ"
+],
+"word": "غَيرِ",
+"letter": "ر",
+"t0": 28520,
+"t1": 28540,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 0.88
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مرقق]",
+1.0,
+28531
+],
+[
+"[مرقق]",
+1.0,
+28531
+]
+],
+"witnessPhonemes": "ررِ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-falsa",
+"rule": "izhar (no ghunna)",
+"wordIndex": 3,
+"ayahWord": [
+1,
+"ٱلرَّحِیمِ"
+],
+"word": "ررَحِۦۦۦۦم",
+"letter": "م",
+"t0": 4060,
+"t1": 4100,
+"engine": "abstained",
+"extra": {
+"engineVerdict": "unknown",
+"ms": 40,
+"ratio": 0.25
+},
+"witnessPhonemes": "م",
+"witness": "ok",
+"box": "engine_abstained_witness_ok",
+"key": "correct"
+},
+{
+"rec": "fatiha-falsa",
+"rule": "izhar (no ghunna)",
+"wordIndex": 4,
+"ayahWord": [
+2,
+"ٱلۡحَمۡدُ"
+],
+"word": "ءَلحَمدُ",
+"letter": "م",
+"t0": 5820,
+"t1": 5860,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40,
+"ratio": 0.25
+},
+"witnessPhonemes": "َم",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-falsa",
+"rule": "izhar (no ghunna)",
+"wordIndex": 7,
+"ayahWord": [
+2,
+"ٱلۡعَـٰلَمِینَ"
+],
+"word": "لعَاالَمِۦۦۦۦن",
+"letter": "ن",
+"t0": 8780,
+"t1": 8800,
+"engine": "abstained",
+"extra": {
+"engineVerdict": "unknown",
+"ms": 20,
+"ratio": 0.125
+},
+"witnessPhonemes": "ن",
+"witness": "ok",
+"box": "engine_abstained_witness_ok",
+"key": "correct"
+},
+{
+"rec": "fatiha-falsa",
+"rule": "shadda-ghunna",
+"wordIndex": 9,
+"ayahWord": [
+3,
+"ٱلرَّحِیمِ"
+],
+"word": "ررَحِۦۦۦۦم",
+"letter": "م",
+"t0": 11840,
+"t1": 11860,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 920,
+"ratio": 5.75
+},
+"witnessPhonemes": "م",
+"witnessRun": 1,
+"witness": "error",
+"box": 4,
+"key": "correct"
+},
+{
+"rec": "fatiha-falsa",
+"rule": "izhar (no ghunna)",
+"wordIndex": 12,
+"ayahWord": [
+4,
+"ٱلدِّینِ"
+],
+"word": "ددِۦۦۦۦن",
+"letter": "ن",
+"t0": 14880,
+"t1": 14920,
+"engine": "abstained",
+"extra": {
+"engineVerdict": "unknown",
+"ms": 40,
+"ratio": 0.25
+},
+"witnessPhonemes": "ن",
+"witness": "ok",
+"box": "engine_abstained_witness_ok",
+"key": "correct"
+},
+{
+"rec": "fatiha-falsa",
+"rule": "izhar (no ghunna)",
+"wordIndex": 16,
+"ayahWord": [
+5,
+"نَسۡتَعِینُ"
+],
+"word": "نَستَعِۦۦۦۦن",
+"letter": "ن",
+"t0": 19380,
+"t1": 19400,
+"engine": "abstained",
+"extra": {
+"engineVerdict": "unknown",
+"ms": 20,
+"ratio": 0.125
+},
+"witnessPhonemes": "ن",
+"witness": "ok",
+"box": "engine_abstained_witness_ok",
+"key": "correct"
+},
+{
+"rec": "fatiha-falsa",
+"rule": "izhar (no ghunna)",
+"wordIndex": 19,
+"ayahWord": [
+6,
+"ٱلۡمُسۡتَقِیمَ"
+],
+"word": "لمُستَقِۦۦۦۦم",
+"letter": "م",
+"t0": 22860,
+"t1": 22880,
+"engine": "abstained",
+"extra": {
+"engineVerdict": "unknown",
+"ms": 20,
+"ratio": 0.125
+},
+"witnessPhonemes": "م",
+"witness": "ok",
+"box": "engine_abstained_witness_ok",
+"key": "correct"
+},
+{
+"rec": "fatiha-falsa",
+"rule": "izhar (no ghunna)",
+"wordIndex": 22,
+"ayahWord": [
+7,
+"أَنۡعَمۡتَ"
+],
+"word": "ءَنعَمتَ",
+"letter": "ن",
+"t0": 25400,
+"t1": 25440,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40,
+"ratio": 0.25
+},
+"witnessPhonemes": "َن",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-falsa",
+"rule": "izhar (no ghunna)",
+"wordIndex": 22,
+"ayahWord": [
+7,
+"أَنۡعَمۡتَ"
+],
+"word": "ءَنعَمتَ",
+"letter": "م",
+"t0": 25760,
+"t1": 25780,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 20,
+"ratio": 0.125
+},
+"witnessPhonemes": "َم",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-falsa",
+"rule": "izhar (no ghunna)",
+"wordIndex": 23,
+"ayahWord": [
+7,
+"عَلَیۡهِمۡ"
+],
+"word": "عَلَيهِم",
+"letter": "م",
+"t0": 26800,
+"t1": 26820,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 20,
+"ratio": 0.125
+},
+"witnessPhonemes": "ِم",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-falsa",
+"rule": "izhar (no ghunna)",
+"wordIndex": 26,
+"ayahWord": [
+7,
+"عَلَیۡهِمۡ"
+],
+"word": "عَلَيهِم",
+"letter": "م",
+"t0": 29100,
+"t1": 29160,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 60,
+"ratio": 0.375
+},
+"witnessPhonemes": "ِم",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-falsa",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 2,
+"ayahWord": [
+1,
+"ٱلرَّحۡمَـٰنِ"
+],
+"word": "ررَحمَاانِ",
+"letter": "ر",
+"t0": 2220,
+"t1": 2260,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.998,
+2360
+]
+],
+"witnessPhonemes": "ررََ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-falsa",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 3,
+"ayahWord": [
+1,
+"ٱلرَّحِیمِ"
+],
+"word": "ررَحِۦۦۦۦم",
+"letter": "ر",
+"t0": 3200,
+"t1": 3240,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.999,
+3321
+],
+[
+"[مفخم]",
+0.999,
+3321
+]
+],
+"witnessPhonemes": "ِرررَ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-falsa",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 6,
+"ayahWord": [
+2,
+"رَبِّ"
+],
+"word": "رَببِ",
+"letter": "ر",
+"t0": 7060,
+"t1": 7080,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.99,
+7041
+]
+],
+"witnessPhonemes": "رََ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-falsa",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 8,
+"ayahWord": [
+3,
+"ٱلرَّحۡمَـٰنِ"
+],
+"word": "ءَررَحمَاانِ",
+"letter": "ر",
+"t0": 9820,
+"t1": 9860,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.84
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+9962
+]
+],
+"witnessPhonemes": "َرررََ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-falsa",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 9,
+"ayahWord": [
+3,
+"ٱلرَّحِیمِ"
+],
+"word": "ررَحِۦۦۦۦم",
+"letter": "ر",
+"t0": 10860,
+"t1": 10900,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.84
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+11002
+]
+],
+"witnessPhonemes": "ِرررََ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-falsa",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 18,
+"ayahWord": [
+6,
+"ٱلصِّرَٰطَ"
+],
+"word": "صصِرَااطَ",
+"letter": "ر",
+"t0": 21160,
+"t1": 21180,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 0.86
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.601,
+21163
+]
+],
+"witnessPhonemes": "ِرَاا",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-falsa",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 20,
+"ayahWord": [
+7,
+"صِرَٰطَ"
+],
+"word": "صِرَااطَ",
+"letter": "ر",
+"t0": 23860,
+"t1": 23900,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 0.71
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.991,
+23884
+],
+[
+"[مفخم]",
+0.991,
+23884
+]
+],
+"witnessPhonemes": "ِررَا",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fatiha-falsa",
+"rule": "tafkheem raa (light)",
+"wordIndex": 24,
+"ayahWord": [
+7,
+"غَیۡرِ"
+],
+"word": "غَيرِ",
+"letter": "ر",
+"t0": 27320,
+"t1": 27340,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مرقق]",
+0.998,
+27284
+]
+],
+"witnessPhonemes": "رِِ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-correct",
+"rule": "izhar (no ghunna)",
+"wordIndex": 0,
+"ayahWord": [
+1,
+"أَلَمۡ"
+],
+"word": "ءَلَم",
+"letter": "م",
+"t0": 4340,
+"t1": 4380,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40,
+"ratio": 0.25
+},
+"witnessPhonemes": "َم",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-correct",
+"rule": "izhar (no ghunna)",
+"wordIndex": 7,
+"ayahWord": [
+2,
+"أَلَمۡ"
+],
+"word": "ءَلَم",
+"letter": "م",
+"t0": 10320,
+"t1": 10360,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40,
+"ratio": 0.25
+},
+"witnessPhonemes": "م",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-correct",
+"rule": "qalqala",
+"wordIndex": 8,
+"ayahWord": [
+2,
+"یَجۡعَلۡ"
+],
+"word": "يَجڇعَل",
+"letter": "ج",
+"t0": 10800,
+"t1": 10860,
+"engine": "abstained",
+"extra": {
+"engineVerdict": "unknown",
+"ms": 20,
+"ratio": 0.125
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+0.998,
+10796
+],
+[
+"[مقلقل]",
+0.998,
+10796
+],
+[
+"[مقلقل]",
+0.998,
+10796
+]
+],
+"witnessPhonemes": "ججڇ",
+"box": "engine_abstained_witness_ok",
+"key": "correct"
+},
+{
+"rec": "fil-correct",
+"rule": "izhar (no ghunna)",
+"wordIndex": 9,
+"ayahWord": [
+2,
+"كَیۡدَهُمۡ"
+],
+"word": "كَيدَهُم",
+"letter": "م",
+"t0": 12180,
+"t1": 12220,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40,
+"ratio": 0.25
+},
+"witnessPhonemes": "م",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-correct",
+"rule": "izhar (no ghunna)",
+"wordIndex": 13,
+"ayahWord": [
+3,
+"عَلَیۡهِمۡ"
+],
+"word": "عَلَيهِم",
+"letter": "م",
+"t0": 16780,
+"t1": 16820,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40,
+"ratio": 0.25
+},
+"witnessPhonemes": "م",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-correct",
+"rule": "izhar (no ghunna)",
+"wordIndex": 14,
+"ayahWord": [
+3,
+"طَیۡرًا"
+],
+"word": "طَيرَن",
+"letter": "ن",
+"t0": 17560,
+"t1": 17580,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 20,
+"ratio": 0.125
+},
+"witnessPhonemes": "ن",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-correct",
+"rule": "ikhfa-shafawi",
+"wordIndex": 16,
+"ayahWord": [
+4,
+"تَرۡمِیهِم"
+],
+"word": "تَرمِۦۦهِ۾۾۾",
+"letter": "۾",
+"t0": 20800,
+"t1": 21040,
+"engine": "abstained",
+"extra": {
+"engineVerdict": "unknown",
+"ms": 560,
+"ratio": 3.5
+},
+"witnessPhonemes": "ممم",
+"witnessRun": 3,
+"witness": "ok",
+"box": "engine_abstained_witness_ok",
+"key": "correct"
+},
+{
+"rec": "fil-correct",
+"rule": "shadda-ghunna",
+"wordIndex": 18,
+"ayahWord": [
+4,
+"مِّن"
+],
+"word": "ممممِںںں",
+"letter": "م",
+"t0": 22620,
+"t1": 23180,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 560,
+"ratio": 3.5
+},
+"witnessPhonemes": "ِممممِ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-correct",
+"rule": "ikhfa",
+"wordIndex": 18,
+"ayahWord": [
+4,
+"مِّن"
+],
+"word": "ممممِںںں",
+"letter": "ں",
+"t0": 23300,
+"t1": 24060,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 760,
+"ratio": 4.75
+},
+"witnessPhonemes": "ِںںںسِ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-correct",
+"rule": "izhar (no ghunna)",
+"wordIndex": 20,
+"ayahWord": [
+5,
+"فَجَعَلَهُمۡ"
+],
+"word": "فَجَعَلَهُم",
+"letter": "م",
+"t0": 27180,
+"t1": 27240,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 60,
+"ratio": 0.375
+},
+"witnessPhonemes": "م",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-correct",
+"rule": "shadda-ghunna",
+"wordIndex": 22,
+"ayahWord": [
+5,
+"مَّأۡكُولِۭ"
+],
+"word": "ممممَءكُۥۥۥۥل",
+"letter": "م",
+"t0": 28340,
+"t1": 28980,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 640,
+"ratio": 4
+},
+"witnessPhonemes": "ممممَ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-correct",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 1,
+"ayahWord": [
+1,
+"تَرَ"
+],
+"word": "تَرَ",
+"letter": "ر",
+"t0": 4740,
+"t1": 4780,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+4758
+],
+[
+"[مفخم]",
+1.0,
+4758
+]
+],
+"witnessPhonemes": "َررَ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-correct",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 4,
+"ayahWord": [
+1,
+"رَبُّكَ"
+],
+"word": "رَببُكَ",
+"letter": "ر",
+"t0": 6200,
+"t1": 6240,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.99
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+6198
+],
+[
+"[مفخم]",
+1.0,
+6198
+]
+],
+"witnessPhonemes": "ررَب",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-correct",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 12,
+"ayahWord": [
+3,
+"وَأَرۡسَلَ"
+],
+"word": "وَءَرسَلَ",
+"letter": "ر",
+"t0": 15360,
+"t1": 15400,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+15355
+]
+],
+"witnessPhonemes": "ر",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-correct",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 14,
+"ayahWord": [
+3,
+"طَیۡرًا"
+],
+"word": "طَيرَن",
+"letter": "ر",
+"t0": 17380,
+"t1": 17420,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 0.99
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.901,
+17354
+]
+],
+"witnessPhonemes": "رَ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-correct",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 16,
+"ayahWord": [
+4,
+"تَرۡمِیهِم"
+],
+"word": "تَرمِۦۦهِ۾۾۾",
+"letter": "ر",
+"t0": 19980,
+"t1": 20020,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.98
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.992,
+19953
+]
+],
+"witnessPhonemes": "ر",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-correct",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 17,
+"ayahWord": [
+4,
+"بِحِجَارَةࣲ"
+],
+"word": "بِحِجَاارَتِ",
+"letter": "ر",
+"t0": 22200,
+"t1": 22240,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+22192
+]
+],
+"witnessPhonemes": "رََ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-ikhfa-shafawi",
+"rule": "izhar (no ghunna)",
+"wordIndex": 0,
+"ayahWord": [
+1,
+"أَلَمۡ"
+],
+"word": "ءَلَم",
+"letter": "م",
+"t0": 4800,
+"t1": 4840,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40,
+"ratio": 0.25
+},
+"witnessPhonemes": "م",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-ikhfa-shafawi",
+"rule": "izhar (no ghunna)",
+"wordIndex": 7,
+"ayahWord": [
+2,
+"أَلَمۡ"
+],
+"word": "ءَلَم",
+"letter": "م",
+"t0": 11080,
+"t1": 11120,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40,
+"ratio": 0.25
+},
+"witnessPhonemes": "م",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-ikhfa-shafawi",
+"rule": "qalqala",
+"wordIndex": 8,
+"ayahWord": [
+2,
+"یَجۡعَلۡ"
+],
+"word": "يَجڇعَل",
+"letter": "ج",
+"t0": 11560,
+"t1": 11620,
+"engine": "abstained",
+"extra": {
+"engineVerdict": "unknown",
+"ms": 40,
+"ratio": 0.25
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+1.0,
+11555
+],
+[
+"[مقلقل]",
+1.0,
+11555
+],
+[
+"[مقلقل]",
+1.0,
+11555
+]
+],
+"witnessPhonemes": "ججڇ",
+"box": "engine_abstained_witness_ok",
+"key": "correct"
+},
+{
+"rec": "fil-no-ikhfa-shafawi",
+"rule": "izhar (no ghunna)",
+"wordIndex": 9,
+"ayahWord": [
+2,
+"كَیۡدَهُمۡ"
+],
+"word": "كَيدَهُم",
+"letter": "م",
+"t0": 13060,
+"t1": 13100,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40,
+"ratio": 0.25
+},
+"witnessPhonemes": "م",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-ikhfa-shafawi",
+"rule": "izhar (no ghunna)",
+"wordIndex": 13,
+"ayahWord": [
+3,
+"عَلَیۡهِمۡ"
+],
+"word": "عَلَيهِم",
+"letter": "م",
+"t0": 17180,
+"t1": 17200,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 20,
+"ratio": 0.125
+},
+"witnessPhonemes": "م",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-ikhfa-shafawi",
+"rule": "izhar (no ghunna)",
+"wordIndex": 14,
+"ayahWord": [
+3,
+"طَیۡرًا"
+],
+"word": "طَيرَن",
+"letter": "ن",
+"t0": 18040,
+"t1": 18060,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 20,
+"ratio": 0.125
+},
+"witnessPhonemes": "ن",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-ikhfa-shafawi",
+"rule": "ikhfa-shafawi",
+"wordIndex": 16,
+"ayahWord": [
+4,
+"تَرۡمِیهِم"
+],
+"word": "تَرمِۦۦهِ۾۾۾",
+"letter": "۾",
+"t0": 21200,
+"t1": 21340,
+"engine": "accused",
+"extra": {
+"engineVerdict": "missing",
+"ms": 140,
+"ratio": 0.875
+},
+"witnessPhonemes": "مب",
+"witnessRun": 1,
+"witness": "error",
+"box": 2,
+"key": "error"
+},
+{
+"rec": "fil-no-ikhfa-shafawi",
+"rule": "shadda-ghunna",
+"wordIndex": 18,
+"ayahWord": [
+4,
+"مِّن"
+],
+"word": "ممممِںںں",
+"letter": "م",
+"t0": 22760,
+"t1": 23440,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 680,
+"ratio": 4.25
+},
+"witnessPhonemes": "ممممِ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-ikhfa-shafawi",
+"rule": "ikhfa",
+"wordIndex": 18,
+"ayahWord": [
+4,
+"مِّن"
+],
+"word": "ممممِںںں",
+"letter": "ں",
+"t0": 23580,
+"t1": 24320,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 740,
+"ratio": 4.625
+},
+"witnessPhonemes": "ِںںںسِ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-ikhfa-shafawi",
+"rule": "izhar (no ghunna)",
+"wordIndex": 20,
+"ayahWord": [
+5,
+"فَجَعَلَهُمۡ"
+],
+"word": "فَجَعَلَهُم",
+"letter": "م",
+"t0": 27260,
+"t1": 27300,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40,
+"ratio": 0.25
+},
+"witnessPhonemes": "م",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-ikhfa-shafawi",
+"rule": "shadda-ghunna",
+"wordIndex": 22,
+"ayahWord": [
+5,
+"مَّأۡكُولِۭ"
+],
+"word": "ممممَءكُۥۥۥۥل",
+"letter": "م",
+"t0": 28360,
+"t1": 29020,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 660,
+"ratio": 4.125
+},
+"witnessPhonemes": "ممممَ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-ikhfa-shafawi",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 1,
+"ayahWord": [
+1,
+"تَرَ"
+],
+"word": "تَرَ",
+"letter": "ر",
+"t0": 5260,
+"t1": 5280,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.999,
+5238
+]
+],
+"witnessPhonemes": "رََ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-ikhfa-shafawi",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 4,
+"ayahWord": [
+1,
+"رَبُّكَ"
+],
+"word": "رَببُكَ",
+"letter": "ر",
+"t0": 6840,
+"t1": 6880,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+6837
+],
+[
+"[مفخم]",
+1.0,
+6837
+]
+],
+"witnessPhonemes": "ررَب",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-ikhfa-shafawi",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 12,
+"ayahWord": [
+3,
+"وَأَرۡسَلَ"
+],
+"word": "وَءَرسَلَ",
+"letter": "ر",
+"t0": 15640,
+"t1": 15680,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 0.96
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+15633
+],
+[
+"[مفخم]",
+1.0,
+15633
+]
+],
+"witnessPhonemes": "رر",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-ikhfa-shafawi",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 14,
+"ayahWord": [
+3,
+"طَیۡرًا"
+],
+"word": "طَيرَن",
+"letter": "ر",
+"t0": 17840,
+"t1": 17880,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.99
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+17832
+]
+],
+"witnessPhonemes": "رََ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-ikhfa-shafawi",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 16,
+"ayahWord": [
+4,
+"تَرۡمِیهِم"
+],
+"word": "تَرمِۦۦهِ۾۾۾",
+"letter": "ر",
+"t0": 20360,
+"t1": 20400,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+20351
+]
+],
+"witnessPhonemes": "ر",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-ikhfa-shafawi",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 17,
+"ayahWord": [
+4,
+"بِحِجَارَةࣲ"
+],
+"word": "بِحِجَاارَتِ",
+"letter": "ر",
+"t0": 22320,
+"t1": 22340,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+22310
+]
+],
+"witnessPhonemes": "رَ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-istila",
+"rule": "izhar (no ghunna)",
+"wordIndex": 0,
+"ayahWord": [
+1,
+"أَلَمۡ"
+],
+"word": "ءَلَم",
+"letter": "م",
+"t0": 4980,
+"t1": 5020,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40,
+"ratio": 0.25
+},
+"witnessPhonemes": "َم",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-istila",
+"rule": "izhar (no ghunna)",
+"wordIndex": 7,
+"ayahWord": [
+2,
+"أَلَمۡ"
+],
+"word": "ءَلَم",
+"letter": "م",
+"t0": 11200,
+"t1": 11240,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40,
+"ratio": 0.25
+},
+"witnessPhonemes": "َم",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-istila",
+"rule": "qalqala",
+"wordIndex": 8,
+"ayahWord": [
+2,
+"یَجۡعَلۡ"
+],
+"word": "يَجڇعَل",
+"letter": "ج",
+"t0": 11660,
+"t1": 11720,
+"engine": "abstained",
+"extra": {
+"engineVerdict": "unknown",
+"ms": 20,
+"ratio": 0.125
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+0.516,
+11644
+],
+[
+"[مقلقل]",
+0.516,
+11644
+],
+[
+"[مقلقل]",
+1.0,
+11684
+]
+],
+"witnessPhonemes": "جڇڇ",
+"box": "engine_abstained_witness_ok",
+"key": "correct"
+},
+{
+"rec": "fil-no-istila",
+"rule": "izhar (no ghunna)",
+"wordIndex": 9,
+"ayahWord": [
+2,
+"كَیۡدَهُمۡ"
+],
+"word": "كَيدَهُم",
+"letter": "م",
+"t0": 13140,
+"t1": 13180,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40,
+"ratio": 0.25
+},
+"witnessPhonemes": "م",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-istila",
+"rule": "izhar (no ghunna)",
+"wordIndex": 13,
+"ayahWord": [
+3,
+"عَلَیۡهِمۡ"
+],
+"word": "عَلَيهِم",
+"letter": "م",
+"t0": 17580,
+"t1": 17600,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 20,
+"ratio": 0.125
+},
+"witnessPhonemes": "م",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-istila",
+"rule": "izhar (no ghunna)",
+"wordIndex": 14,
+"ayahWord": [
+3,
+"طَیۡرًا"
+],
+"word": "طَيرَن",
+"letter": "ن",
+"t0": 18400,
+"t1": 18420,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 20,
+"ratio": 0.125
+},
+"witnessPhonemes": "َن",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-istila",
+"rule": "ikhfa-shafawi",
+"wordIndex": 16,
+"ayahWord": [
+4,
+"تَرۡمِیهِم"
+],
+"word": "تَرمِۦۦهِ۾۾۾",
+"letter": "۾",
+"t0": 21860,
+"t1": 22100,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 560,
+"ratio": 3.5
+},
+"witnessPhonemes": "ممم",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-istila",
+"rule": "shadda-ghunna",
+"wordIndex": 18,
+"ayahWord": [
+4,
+"مِّن"
+],
+"word": "ممممِںںں",
+"letter": "م",
+"t0": 23740,
+"t1": 24420,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 680,
+"ratio": 4.25
+},
+"witnessPhonemes": "ممممِ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-istila",
+"rule": "ikhfa",
+"wordIndex": 18,
+"ayahWord": [
+4,
+"مِّن"
+],
+"word": "ممممِںںں",
+"letter": "ں",
+"t0": 24540,
+"t1": 25260,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 720,
+"ratio": 4.5
+},
+"witnessPhonemes": "ِںںںسِ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-istila",
+"rule": "izhar (no ghunna)",
+"wordIndex": 20,
+"ayahWord": [
+5,
+"فَجَعَلَهُمۡ"
+],
+"word": "فَجَعَلَهُم",
+"letter": "م",
+"t0": 28320,
+"t1": 28380,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 60,
+"ratio": 0.375
+},
+"witnessPhonemes": "م",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-istila",
+"rule": "shadda-ghunna",
+"wordIndex": 22,
+"ayahWord": [
+5,
+"مَّأۡكُولِۭ"
+],
+"word": "ممممَءكُۥۥۥۥل",
+"letter": "م",
+"t0": 29500,
+"t1": 30200,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 700,
+"ratio": 4.375
+},
+"witnessPhonemes": "ممممَ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-istila",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 1,
+"ayahWord": [
+1,
+"تَرَ"
+],
+"word": "تَرَ",
+"letter": "ر",
+"t0": 5400,
+"t1": 5440,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.79
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.999,
+5402
+]
+],
+"witnessPhonemes": "َرََ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-istila",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 4,
+"ayahWord": [
+1,
+"رَبُّكَ"
+],
+"word": "رَببُكَ",
+"letter": "ر",
+"t0": 6980,
+"t1": 7020,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.993,
+6962
+]
+],
+"witnessPhonemes": "رََب",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-istila",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 12,
+"ayahWord": [
+3,
+"وَأَرۡسَلَ"
+],
+"word": "وَءَرسَلَ",
+"letter": "ر",
+"t0": 16120,
+"t1": 16160,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.91
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+16125
+]
+],
+"witnessPhonemes": "َر",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-istila",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 14,
+"ayahWord": [
+3,
+"طَیۡرًا"
+],
+"word": "طَيرَن",
+"letter": "ر",
+"t0": 18220,
+"t1": 18260,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.982,
+18206
+]
+],
+"witnessPhonemes": "رََ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-istila",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 16,
+"ayahWord": [
+4,
+"تَرۡمِیهِم"
+],
+"word": "تَرمِۦۦهِ۾۾۾",
+"letter": "ر",
+"t0": 20960,
+"t1": 21000,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 0.98
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+20967
+]
+],
+"witnessPhonemes": "َر",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-istila",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 17,
+"ayahWord": [
+4,
+"بِحِجَارَةࣲ"
+],
+"word": "بِحِجَاارَتِ",
+"letter": "ر",
+"t0": 23280,
+"t1": 23320,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+23288
+]
+],
+"witnessPhonemes": "ارََ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-qalqala-sughra",
+"rule": "izhar (no ghunna)",
+"wordIndex": 0,
+"ayahWord": [
+1,
+"أَلَمۡ"
+],
+"word": "ءَلَم",
+"letter": "م",
+"t0": 5060,
+"t1": 5100,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40,
+"ratio": 0.25
+},
+"witnessPhonemes": "َم",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-qalqala-sughra",
+"rule": "izhar (no ghunna)",
+"wordIndex": 7,
+"ayahWord": [
+2,
+"أَلَمۡ"
+],
+"word": "ءَلَم",
+"letter": "م",
+"t0": 10940,
+"t1": 10960,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 20,
+"ratio": 0.125
+},
+"witnessPhonemes": "َم",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-qalqala-sughra",
+"rule": "qalqala",
+"wordIndex": 8,
+"ayahWord": [
+2,
+"یَجۡعَلۡ"
+],
+"word": "يَجڇعَل",
+"letter": "ج",
+"t0": 11340,
+"t1": 11500,
+"engine": "accused",
+"extra": {
+"engineVerdict": "unknown",
+"ms": 20,
+"ratio": 0.125
+},
+"witness": "error",
+"witnessLabels": [
+[
+"[لا قلقلة]",
+0.655,
+11399
+]
+],
+"witnessPhonemes": "جع",
+"box": 2,
+"key": "error"
+},
+{
+"rec": "fil-no-qalqala-sughra",
+"rule": "izhar (no ghunna)",
+"wordIndex": 9,
+"ayahWord": [
+2,
+"كَیۡدَهُمۡ"
+],
+"word": "كَيدَهُم",
+"letter": "م",
+"t0": 12800,
+"t1": 12840,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40,
+"ratio": 0.25
+},
+"witnessPhonemes": "م",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-qalqala-sughra",
+"rule": "izhar (no ghunna)",
+"wordIndex": 13,
+"ayahWord": [
+3,
+"عَلَیۡهِمۡ"
+],
+"word": "عَلَيهِم",
+"letter": "م",
+"t0": 16940,
+"t1": 16980,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40,
+"ratio": 0.25
+},
+"witnessPhonemes": "ِم",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-qalqala-sughra",
+"rule": "izhar (no ghunna)",
+"wordIndex": 14,
+"ayahWord": [
+3,
+"طَیۡرًا"
+],
+"word": "طَيرَن",
+"letter": "ن",
+"t0": 17720,
+"t1": 17760,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40,
+"ratio": 0.25
+},
+"witnessPhonemes": "ن",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-qalqala-sughra",
+"rule": "ikhfa-shafawi",
+"wordIndex": 16,
+"ayahWord": [
+4,
+"تَرۡمِیهِم"
+],
+"word": "تَرمِۦۦهِ۾۾۾",
+"letter": "۾",
+"t0": 20800,
+"t1": 21020,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 560,
+"ratio": 3.5
+},
+"witnessPhonemes": "ممم",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-qalqala-sughra",
+"rule": "shadda-ghunna",
+"wordIndex": 18,
+"ayahWord": [
+4,
+"مِّن"
+],
+"word": "ممممِںںں",
+"letter": "م",
+"t0": 22680,
+"t1": 23320,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 640,
+"ratio": 4
+},
+"witnessPhonemes": "ممممِ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-qalqala-sughra",
+"rule": "ikhfa",
+"wordIndex": 18,
+"ayahWord": [
+4,
+"مِّن"
+],
+"word": "ممممِںںں",
+"letter": "ں",
+"t0": 23440,
+"t1": 24100,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 660,
+"ratio": 4.125
+},
+"witnessPhonemes": "ِںںںسِ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-qalqala-sughra",
+"rule": "izhar (no ghunna)",
+"wordIndex": 20,
+"ayahWord": [
+5,
+"فَجَعَلَهُمۡ"
+],
+"word": "فَجَعَلَهُم",
+"letter": "م",
+"t0": 27000,
+"t1": 27040,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40,
+"ratio": 0.25
+},
+"witnessPhonemes": "م",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-qalqala-sughra",
+"rule": "shadda-ghunna",
+"wordIndex": 22,
+"ayahWord": [
+5,
+"مَّأۡكُولِۭ"
+],
+"word": "ممممَءكُۥۥۥۥل",
+"letter": "م",
+"t0": 28020,
+"t1": 28660,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 640,
+"ratio": 4
+},
+"witnessPhonemes": "ممممَ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-qalqala-sughra",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 1,
+"ayahWord": [
+1,
+"تَرَ"
+],
+"word": "تَرَ",
+"letter": "ر",
+"t0": 5480,
+"t1": 5520,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+5480
+]
+],
+"witnessPhonemes": "رََ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-qalqala-sughra",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 4,
+"ayahWord": [
+1,
+"رَبُّكَ"
+],
+"word": "رَببُكَ",
+"letter": "ر",
+"t0": 6980,
+"t1": 7000,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.93
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.999,
+6959
+]
+],
+"witnessPhonemes": "رََب",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-qalqala-sughra",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 12,
+"ayahWord": [
+3,
+"وَأَرۡسَلَ"
+],
+"word": "وَءَرسَلَ",
+"letter": "ر",
+"t0": 15480,
+"t1": 15520,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 0.97
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+15479
+]
+],
+"witnessPhonemes": "َر",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-qalqala-sughra",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 14,
+"ayahWord": [
+3,
+"طَیۡرًا"
+],
+"word": "طَيرَن",
+"letter": "ر",
+"t0": 17540,
+"t1": 17580,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.97
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.634,
+17518
+]
+],
+"witnessPhonemes": "رَ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-qalqala-sughra",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 16,
+"ayahWord": [
+4,
+"تَرۡمِیهِم"
+],
+"word": "تَرمِۦۦهِ۾۾۾",
+"letter": "ر",
+"t0": 19960,
+"t1": 20000,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.97
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+19958
+]
+],
+"witnessPhonemes": "ر",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "fil-no-qalqala-sughra",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 17,
+"ayahWord": [
+4,
+"بِحِجَارَةࣲ"
+],
+"word": "بِحِجَاارَتِ",
+"letter": "ر",
+"t0": 22220,
+"t1": 22260,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.975,
+22198
+]
+],
+"witnessPhonemes": "رََ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "humaza-correct",
+"rule": "idgham-ghunna",
+"wordIndex": 7,
+"ayahWord": [
+2,
+"وَعَدَّدَهُۥ"
+],
+"word": "وووَعَددَدَه",
+"letter": "و",
+"t0": 10820,
+"t1": 11540,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 720,
+"ratio": 4.5
+},
+"witnessPhonemes": "وووَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "humaza-correct",
+"rule": "shadda-ghunna",
+"wordIndex": 9,
+"ayahWord": [
+3,
+"أَنَّ"
+],
+"word": "ءَننننَ",
+"letter": "ن",
+"t0": 14380,
+"t1": 15060,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 680,
+"ratio": 4.25
+},
+"witnessPhonemes": "َننننَ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "humaza-correct",
+"rule": "ikhfa-shafawi",
+"wordIndex": 13,
+"ayahWord": [
+4,
+"لَیُنۢبَذَنَّ"
+],
+"word": "لَيُ۾۾۾بَذَننننَ",
+"letter": "۾",
+"t0": 19940,
+"t1": 20200,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 720,
+"ratio": 4.5
+},
+"witnessPhonemes": "۾۾۾",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "humaza-correct",
+"rule": "shadda-ghunna",
+"wordIndex": 13,
+"ayahWord": [
+4,
+"لَیُنۢبَذَنَّ"
+],
+"word": "لَيُ۾۾۾بَذَننننَ",
+"letter": "ن",
+"t0": 21080,
+"t1": 21780,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 700,
+"ratio": 4.375
+},
+"witnessPhonemes": "ننننَ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "humaza-correct",
+"rule": "qalqala",
+"wordIndex": 17,
+"ayahWord": [
+5,
+"أَدۡرَىٰكَ"
+],
+"word": "ءَدڇرَااكَ",
+"letter": "د",
+"t0": 24700,
+"t1": 24760,
+"engine": "abstained",
+"extra": {
+"engineVerdict": "unknown",
+"ms": 20,
+"ratio": 0.125
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+1.0,
+24729
+],
+[
+"[مقلقل]",
+1.0,
+24729
+],
+[
+"[مقلقل]",
+1.0,
+24729
+]
+],
+"witnessPhonemes": "دڇڇ",
+"box": "engine_abstained_witness_ok",
+"key": "correct"
+},
+{
+"rec": "humaza-correct",
+"rule": "shadda-ghunna",
+"wordIndex": 27,
+"ayahWord": [
+8,
+"إِنَّهَا"
+],
+"word": "ءِننننَهَاا",
+"letter": "ن",
+"t0": 35280,
+"t1": 36040,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 760,
+"ratio": 4.75
+},
+"witnessPhonemes": "ءِننننَ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "humaza-correct",
+"rule": "shadda-ghunna",
+"wordIndex": 29,
+"ayahWord": [
+8,
+"مُّؤۡصَدَةࣱ"
+],
+"word": "ممممُءصَدَه",
+"letter": "م",
+"t0": 37540,
+"t1": 38100,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 560,
+"ratio": 3.5
+},
+"witnessPhonemes": "ممممُ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "humaza-correct",
+"rule": "shadda-ghunna",
+"wordIndex": 32,
+"ayahWord": [
+9,
+"مُّمَدَّدَةِۭ"
+],
+"word": "ممممُمَددَدَه",
+"letter": "م",
+"t0": 40780,
+"t1": 41380,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 600,
+"ratio": 3.75
+},
+"witnessPhonemes": "ممممُ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "humaza-correct",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 17,
+"ayahWord": [
+5,
+"أَدۡرَىٰكَ"
+],
+"word": "ءَدڇرَااكَ",
+"letter": "ر",
+"t0": 24960,
+"t1": 25000,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.89
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+25009
+]
+],
+"witnessPhonemes": "رََا",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "humaza-correct",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 20,
+"ayahWord": [
+6,
+"نَارُ"
+],
+"word": "نَاارُ",
+"letter": "ر",
+"t0": 27880,
+"t1": 27920,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.88
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+27890
+]
+],
+"witnessPhonemes": "رُ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "humaza-correct",
+"rule": "tafkheem lam al-jalala (heavy)",
+"wordIndex": 21,
+"ayahWord": [
+6,
+"ٱللَّهِ"
+],
+"word": "للَااهِ",
+"letter": "ل",
+"t0": 28060,
+"t1": 28100,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.89
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+28050
+],
+[
+"[مفخم]",
+1.0,
+28250
+],
+[
+"[مفخم]",
+1.0,
+28250
+]
+],
+"witnessPhonemes": "لللََا",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "humaza-lam-tarqiq",
+"rule": "idgham-ghunna",
+"wordIndex": 7,
+"ayahWord": [
+2,
+"وَعَدَّدَهُۥ"
+],
+"word": "وووَعَددَدَه",
+"letter": "و",
+"t0": 10960,
+"t1": 11600,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 640,
+"ratio": 4
+},
+"witnessPhonemes": "وووَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "humaza-lam-tarqiq",
+"rule": "shadda-ghunna",
+"wordIndex": 9,
+"ayahWord": [
+3,
+"أَنَّ"
+],
+"word": "ءَننننَ",
+"letter": "ن",
+"t0": 14620,
+"t1": 15300,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 680,
+"ratio": 4.25
+},
+"witnessPhonemes": "ننننَ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "humaza-lam-tarqiq",
+"rule": "ikhfa-shafawi",
+"wordIndex": 13,
+"ayahWord": [
+4,
+"لَیُنۢبَذَنَّ"
+],
+"word": "لَيُ۾۾۾بَذَننننَ",
+"letter": "۾",
+"t0": 20200,
+"t1": 20460,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 640,
+"ratio": 4
+},
+"witnessPhonemes": "۾۾۾",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "humaza-lam-tarqiq",
+"rule": "shadda-ghunna",
+"wordIndex": 13,
+"ayahWord": [
+4,
+"لَیُنۢبَذَنَّ"
+],
+"word": "لَيُ۾۾۾بَذَننننَ",
+"letter": "ن",
+"t0": 21240,
+"t1": 22000,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 760,
+"ratio": 4.75
+},
+"witnessPhonemes": "َننننَ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "humaza-lam-tarqiq",
+"rule": "qalqala",
+"wordIndex": 17,
+"ayahWord": [
+5,
+"أَدۡرَىٰكَ"
+],
+"word": "ءَدڇرَااكَ",
+"letter": "د",
+"t0": 25000,
+"t1": 25060,
+"engine": "abstained",
+"extra": {
+"engineVerdict": "unknown",
+"ms": 40,
+"ratio": 0.25
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+1.0,
+25003
+],
+[
+"[مقلقل]",
+1.0,
+25003
+],
+[
+"[مقلقل]",
+1.0,
+25003
+]
+],
+"witnessPhonemes": "ددڇ",
+"box": "engine_abstained_witness_ok",
+"key": "correct"
+},
+{
+"rec": "humaza-lam-tarqiq",
+"rule": "shadda-ghunna",
+"wordIndex": 27,
+"ayahWord": [
+8,
+"إِنَّهَا"
+],
+"word": "ءِننننَهَاا",
+"letter": "ن",
+"t0": 36020,
+"t1": 36840,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 820,
+"ratio": 5.125
+},
+"witnessPhonemes": "ءِننننَ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "humaza-lam-tarqiq",
+"rule": "shadda-ghunna",
+"wordIndex": 29,
+"ayahWord": [
+8,
+"مُّؤۡصَدَةࣱ"
+],
+"word": "ممممُءصَدَه",
+"letter": "م",
+"t0": 38460,
+"t1": 39080,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 620,
+"ratio": 3.875
+},
+"witnessPhonemes": "ممممُ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "humaza-lam-tarqiq",
+"rule": "shadda-ghunna",
+"wordIndex": 32,
+"ayahWord": [
+9,
+"مُّمَدَّدَةِۭ"
+],
+"word": "ممممُمَددَدَه",
+"letter": "م",
+"t0": 41920,
+"t1": 42540,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 620,
+"ratio": 3.875
+},
+"witnessPhonemes": "ِممممُ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "humaza-lam-tarqiq",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 17,
+"ayahWord": [
+5,
+"أَدۡرَىٰكَ"
+],
+"word": "ءَدڇرَااكَ",
+"letter": "ر",
+"t0": 25240,
+"t1": 25280,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.87
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.999,
+25283
+]
+],
+"witnessPhonemes": "رَاا",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "humaza-lam-tarqiq",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 20,
+"ayahWord": [
+6,
+"نَارُ"
+],
+"word": "نَاارُ",
+"letter": "ر",
+"t0": 28420,
+"t1": 28440,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.99
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+28403
+]
+],
+"witnessPhonemes": "رُُ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "humaza-lam-tarqiq",
+"rule": "tafkheem lam al-jalala (heavy)",
+"wordIndex": 21,
+"ayahWord": [
+6,
+"ٱللَّهِ"
+],
+"word": "للَااهِ",
+"letter": "ل",
+"t0": 28600,
+"t1": 28660,
+"engine": "accused",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "error",
+"witnessLabels": [
+[
+"[مرقق]",
+1.0,
+28803
+]
+],
+"witnessPhonemes": "ُللََا",
+"box": 2,
+"key": "error"
+},
+{
+"rec": "humaza-no-iqlab",
+"rule": "idgham-ghunna",
+"wordIndex": 7,
+"ayahWord": [
+2,
+"وَعَدَّدَهُۥ"
+],
+"word": "وووَعَددَدَه",
+"letter": "و",
+"t0": 10480,
+"t1": 11120,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 640,
+"ratio": 4
+},
+"witnessPhonemes": "وووَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "humaza-no-iqlab",
+"rule": "shadda-ghunna",
+"wordIndex": 9,
+"ayahWord": [
+3,
+"أَنَّ"
+],
+"word": "ءَننننَ",
+"letter": "ن",
+"t0": 14000,
+"t1": 14700,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 700,
+"ratio": 4.375
+},
+"witnessPhonemes": "ننننَ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "humaza-no-iqlab",
+"rule": "ikhfa-shafawi",
+"wordIndex": 13,
+"ayahWord": [
+4,
+"لَیُنۢبَذَنَّ"
+],
+"word": "لَيُ۾۾۾بَذَننننَ",
+"letter": "۾",
+"t0": 19420,
+"t1": 19520,
+"engine": "accused",
+"extra": {
+"engineVerdict": "missing",
+"ms": 220,
+"ratio": 1.375
+},
+"witnessPhonemes": "ن",
+"witnessRun": 0,
+"witness": "error",
+"box": 2,
+"key": "error"
+},
+{
+"rec": "humaza-no-iqlab",
+"rule": "shadda-ghunna",
+"wordIndex": 13,
+"ayahWord": [
+4,
+"لَیُنۢبَذَنَّ"
+],
+"word": "لَيُ۾۾۾بَذَننننَ",
+"letter": "ن",
+"t0": 20040,
+"t1": 20300,
+"engine": "accused",
+"extra": {
+"engineVerdict": "missing",
+"ms": 260,
+"ratio": 1.625
+},
+"witnessPhonemes": "ننَ",
+"witnessRun": 2,
+"witness": "error",
+"box": 2,
+"key": "real_extra_word"
+},
+{
+"rec": "humaza-no-iqlab",
+"rule": "qalqala",
+"wordIndex": 17,
+"ayahWord": [
+5,
+"أَدۡرَىٰكَ"
+],
+"word": "ءَدڇرَااكَ",
+"letter": "د",
+"t0": 23260,
+"t1": 23320,
+"engine": "abstained",
+"extra": {
+"engineVerdict": "unknown",
+"ms": 40,
+"ratio": 0.25
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+0.897,
+23240
+],
+[
+"[مقلقل]",
+0.897,
+23240
+]
+],
+"witnessPhonemes": "دڇ",
+"box": "engine_abstained_witness_ok",
+"key": "correct"
+},
+{
+"rec": "humaza-no-iqlab",
+"rule": "shadda-ghunna",
+"wordIndex": 27,
+"ayahWord": [
+8,
+"إِنَّهَا"
+],
+"word": "ءِننننَهَاا",
+"letter": "ن",
+"t0": 33900,
+"t1": 34740,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 840,
+"ratio": 5.25
+},
+"witnessPhonemes": "ءِننننَ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "humaza-no-iqlab",
+"rule": "shadda-ghunna",
+"wordIndex": 29,
+"ayahWord": [
+8,
+"مُّؤۡصَدَةࣱ"
+],
+"word": "ممممُءصَدَه",
+"letter": "م",
+"t0": 36300,
+"t1": 36960,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 660,
+"ratio": 4.125
+},
+"witnessPhonemes": "ممممُ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "humaza-no-iqlab",
+"rule": "shadda-ghunna",
+"wordIndex": 32,
+"ayahWord": [
+9,
+"مُّمَدَّدَةِۭ"
+],
+"word": "ممممُمَددَدَه",
+"letter": "م",
+"t0": 39760,
+"t1": 40340,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 580,
+"ratio": 3.625
+},
+"witnessPhonemes": "ممممُ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "humaza-no-iqlab",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 17,
+"ayahWord": [
+5,
+"أَدۡرَىٰكَ"
+],
+"word": "ءَدڇرَااكَ",
+"letter": "ر",
+"t0": 23480,
+"t1": 23520,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.91
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.998,
+23520
+]
+],
+"witnessPhonemes": "رَاا",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "humaza-no-iqlab",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 20,
+"ayahWord": [
+6,
+"نَارُ"
+],
+"word": "نَاارُ",
+"letter": "ر",
+"t0": 26440,
+"t1": 26480,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+26440
+]
+],
+"witnessPhonemes": "رُ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "humaza-no-iqlab",
+"rule": "tafkheem lam al-jalala (heavy)",
+"wordIndex": 21,
+"ayahWord": [
+6,
+"ٱللَّهِ"
+],
+"word": "للَااهِ",
+"letter": "ل",
+"t0": 26600,
+"t1": 26660,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.97
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+26600
+],
+[
+"[مفخم]",
+0.999,
+26800
+]
+],
+"witnessPhonemes": "للََاا",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "kawthar-correct",
+"rule": "shadda-ghunna",
+"wordIndex": 0,
+"ayahWord": [
+1,
+"إِنَّاۤ"
+],
+"word": "ءِننننَاااا",
+"letter": "ن",
+"t0": 5322,
+"t1": 6302,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 980.2592753984063,
+"ratio": 6.124999999999892
+},
+"witnessPhonemes": "ءِننننَا",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "kawthar-correct",
+"rule": "izhar (no ghunna)",
+"wordIndex": 5,
+"ayahWord": [
+2,
+"وَٱنۡحَرۡ"
+],
+"word": "وَنحَر",
+"letter": "ن",
+"t0": 13624,
+"t1": 13664,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40.01058266932341,
+"ratio": 0.25
+},
+"witnessPhonemes": "ن",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "kawthar-correct",
+"rule": "shadda-ghunna",
+"wordIndex": 6,
+"ayahWord": [
+3,
+"إِنَّ"
+],
+"word": "ءِننننَ",
+"letter": "ن",
+"t0": 14984,
+"t1": 15924,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 940.2486927290829,
+"ratio": 5.874999999999892
+},
+"witnessPhonemes": "ءِننننَ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "kawthar-correct",
+"rule": "qalqala",
+"wordIndex": 9,
+"ayahWord": [
+3,
+"ٱلۡأَبۡتَرُ"
+],
+"word": "لءَبڇتَر",
+"letter": "ب",
+"t0": 18245,
+"t1": 18305,
+"engine": "abstained",
+"extra": {
+"engineVerdict": "unknown",
+"ms": 40.01058266932159,
+"ratio": 0.24999999999998865
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+0.998,
+18245
+],
+[
+"[مقلقل]",
+0.998,
+18245
+],
+[
+"[مقلقل]",
+0.998,
+18245
+]
+],
+"witnessPhonemes": "ببڇ",
+"box": "engine_abstained_witness_ok",
+"key": "correct"
+},
+{
+"rec": "kawthar-correct",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 2,
+"ayahWord": [
+1,
+"ٱلۡكَوۡثَرَ"
+],
+"word": "لكَوثَر",
+"letter": "ر",
+"t0": 10563,
+"t1": 10583,
+"engine": "allowed",
+"extra": {
+"source": "f2-raa",
+"conf": null
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+10563
+]
+],
+"witnessPhonemes": "ر",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "kawthar-correct",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 4,
+"ayahWord": [
+2,
+"لِرَبِّكَ"
+],
+"word": "لِرَببِكَ",
+"letter": "ر",
+"t0": 12543,
+"t1": 12583,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.973,
+12523
+]
+],
+"witnessPhonemes": "رََ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "kawthar-correct",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 5,
+"ayahWord": [
+2,
+"وَٱنۡحَرۡ"
+],
+"word": "وَنحَر",
+"letter": "ر",
+"t0": 14164,
+"t1": 14184,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 0.85
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+14164
+]
+],
+"witnessPhonemes": "ر",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "kawthar-correct",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 9,
+"ayahWord": [
+3,
+"ٱلۡأَبۡتَرُ"
+],
+"word": "لءَبڇتَر",
+"letter": "ر",
+"t0": 18725,
+"t1": 18785,
+"engine": "abstained",
+"extra": {
+"source": "f2-raa",
+"conf": null
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+18765
+]
+],
+"witnessPhonemes": "ر",
+"box": "engine_abstained_witness_ok",
+"key": "correct"
+},
+{
+"rec": "kawthar-no-muttasil",
+"rule": "shadda-ghunna",
+"wordIndex": 0,
+"ayahWord": [
+1,
+"إِنَّاۤ"
+],
+"word": "ءِننننَاااا",
+"letter": "ن",
+"t0": 5120,
+"t1": 6120,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 1000,
+"ratio": 6.25
+},
+"witnessPhonemes": "ءِننننَا",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "valid_variant"
+},
+{
+"rec": "kawthar-no-muttasil",
+"rule": "izhar (no ghunna)",
+"wordIndex": 5,
+"ayahWord": [
+2,
+"وَٱنۡحَرۡ"
+],
+"word": "وَنحَر",
+"letter": "ن",
+"t0": 11820,
+"t1": 11840,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 20,
+"ratio": 0.125
+},
+"witnessPhonemes": "ن",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "kawthar-no-muttasil",
+"rule": "shadda-ghunna",
+"wordIndex": 6,
+"ayahWord": [
+3,
+"إِنَّ"
+],
+"word": "ءِننننَ",
+"letter": "ن",
+"t0": 13100,
+"t1": 13920,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 820,
+"ratio": 5.125
+},
+"witnessPhonemes": "ءِننننَ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "kawthar-no-muttasil",
+"rule": "qalqala",
+"wordIndex": 9,
+"ayahWord": [
+3,
+"ٱلۡأَبۡتَرُ"
+],
+"word": "لءَبڇتَر",
+"letter": "ب",
+"t0": 16180,
+"t1": 16240,
+"engine": "abstained",
+"extra": {
+"engineVerdict": "unknown",
+"ms": 40,
+"ratio": 0.25
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+1.0,
+16200
+],
+[
+"[مقلقل]",
+1.0,
+16200
+],
+[
+"[مقلقل]",
+1.0,
+16200
+]
+],
+"witnessPhonemes": "بڇڇ",
+"box": "engine_abstained_witness_ok",
+"key": "correct"
+},
+{
+"rec": "kawthar-no-muttasil",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 4,
+"ayahWord": [
+2,
+"لِرَبِّكَ"
+],
+"word": "لِرَببِكَ",
+"letter": "ر",
+"t0": 10760,
+"t1": 10780,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+10760
+],
+[
+"[مفخم]",
+1.0,
+10760
+]
+],
+"witnessPhonemes": "ررََب",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "kawthar-no-muttasil",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 5,
+"ayahWord": [
+2,
+"وَٱنۡحَرۡ"
+],
+"word": "وَنحَر",
+"letter": "ر",
+"t0": 12320,
+"t1": 12360,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 0.73
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.999,
+12320
+]
+],
+"witnessPhonemes": "ر",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "kawthar-raa-tarqiq",
+"rule": "shadda-ghunna",
+"wordIndex": 0,
+"ayahWord": [
+1,
+"إِنَّاۤ"
+],
+"word": "ءِننننَاااا",
+"letter": "ن",
+"t0": 6022,
+"t1": 7062,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 1040.2666505791503,
+"ratio": 6.499999999999801
+},
+"witnessPhonemes": "ءِننننَا",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "kawthar-raa-tarqiq",
+"rule": "izhar (no ghunna)",
+"wordIndex": 5,
+"ayahWord": [
+2,
+"وَٱنۡحَرۡ"
+],
+"word": "وَنحَر",
+"letter": "ن",
+"t0": 14084,
+"t1": 14124,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40.01025579150701,
+"ratio": 0.25
+},
+"witnessPhonemes": "ن",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "kawthar-raa-tarqiq",
+"rule": "shadda-ghunna",
+"wordIndex": 6,
+"ayahWord": [
+3,
+"إِنَّ"
+],
+"word": "ءِننننَ",
+"letter": "ن",
+"t0": 15464,
+"t1": 16264,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 800.2051158301165,
+"ratio": 4.999999999999853
+},
+"witnessPhonemes": "ءِننننَ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "kawthar-raa-tarqiq",
+"rule": "qalqala",
+"wordIndex": 9,
+"ayahWord": [
+3,
+"ٱلۡأَبۡتَرُ"
+],
+"word": "لءَبڇتَر",
+"letter": "ب",
+"t0": 18565,
+"t1": 18625,
+"engine": "abstained",
+"extra": {
+"engineVerdict": "unknown",
+"ms": 20.005127895750775,
+"ratio": 0.12499999999998296
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+0.874,
+18565
+],
+[
+"[مقلقل]",
+0.874,
+18565
+]
+],
+"witnessPhonemes": "بڇ",
+"box": "engine_abstained_witness_ok",
+"key": "correct"
+},
+{
+"rec": "kawthar-raa-tarqiq",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 2,
+"ayahWord": [
+1,
+"ٱلۡكَوۡثَرَ"
+],
+"word": "لكَوثَر",
+"letter": "ر",
+"t0": 10923,
+"t1": 10963,
+"engine": "abstained",
+"extra": {
+"source": "f2-raa",
+"conf": null
+},
+"witness": "error",
+"witnessLabels": [
+[
+"[مرقق]",
+0.968,
+10963
+]
+],
+"witnessPhonemes": "ر",
+"box": 4,
+"key": "error"
+},
+{
+"rec": "kawthar-raa-tarqiq",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 4,
+"ayahWord": [
+2,
+"لِرَبِّكَ"
+],
+"word": "لِرَببِكَ",
+"letter": "ر",
+"t0": 12963,
+"t1": 12983,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.99
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+12963
+]
+],
+"witnessPhonemes": "رَ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "kawthar-raa-tarqiq",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 5,
+"ayahWord": [
+2,
+"وَٱنۡحَرۡ"
+],
+"word": "وَنحَر",
+"letter": "ر",
+"t0": 14664,
+"t1": 14724,
+"engine": "accused",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 0.99
+},
+"witness": "error",
+"witnessLabels": [
+[
+"[مرقق]",
+0.992,
+14684
+]
+],
+"witnessPhonemes": "ر",
+"box": 2,
+"key": "error"
+},
+{
+"rec": "kawthar-raa-tarqiq",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 9,
+"ayahWord": [
+3,
+"ٱلۡأَبۡتَرُ"
+],
+"word": "لءَبڇتَر",
+"letter": "ر",
+"t0": 19045,
+"t1": 19085,
+"engine": "abstained",
+"extra": {
+"source": "f2-raa",
+"conf": null
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.999,
+19085
+]
+],
+"witnessPhonemes": "َر",
+"box": "engine_abstained_witness_ok",
+"key": "correct"
+},
+{
+"rec": "quraysh-correct",
+"rule": "izhar (no ghunna)",
+"wordIndex": 2,
+"ayahWord": [
+2,
+"إِۦلَـٰفِهِمۡ"
+],
+"word": "ءِۦۦلَاافِهِم",
+"letter": "م",
+"t0": 8560,
+"t1": 8600,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40,
+"ratio": 0.25
+},
+"witnessPhonemes": "م",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "quraysh-correct",
+"rule": "qalqala",
+"wordIndex": 11,
+"ayahWord": [
+4,
+"أَطۡعَمَهُم"
+],
+"word": "ءَطڇعَمَهُ",
+"letter": "ط",
+"t0": 19980,
+"t1": 20040,
+"engine": "abstained",
+"extra": {
+"engineVerdict": "unknown",
+"ms": 40,
+"ratio": 0.25
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+0.999,
+19960
+],
+[
+"[مقلقل]",
+0.999,
+19960
+]
+],
+"witnessPhonemes": "طڇ",
+"box": "engine_abstained_witness_ok",
+"key": "correct"
+},
+{
+"rec": "quraysh-correct",
+"rule": "shadda-ghunna",
+"wordIndex": 12,
+"ayahWord": [
+4,
+"مِّن"
+],
+"word": "ممممِںںں",
+"letter": "م",
+"t0": 20820,
+"t1": 21380,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 560,
+"ratio": 3.5
+},
+"witnessPhonemes": "ممممِ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "quraysh-correct",
+"rule": "ikhfa",
+"wordIndex": 12,
+"ayahWord": [
+4,
+"مِّن"
+],
+"word": "ممممِںںں",
+"letter": "ں",
+"t0": 21500,
+"t1": 22120,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 620,
+"ratio": 3.875
+},
+"witnessPhonemes": "ِںںںجُ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "quraysh-correct",
+"rule": "idgham-ghunna",
+"wordIndex": 14,
+"ayahWord": [
+4,
+"وَءَامَنَهُم"
+],
+"word": "وووَءَاامَنَهُ",
+"letter": "و",
+"t0": 22720,
+"t1": 23360,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 640,
+"ratio": 4
+},
+"witnessPhonemes": "وووَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "quraysh-correct",
+"rule": "shadda-ghunna",
+"wordIndex": 15,
+"ayahWord": [
+4,
+"مِّنۡ"
+],
+"word": "ممممِن",
+"letter": "م",
+"t0": 24700,
+"t1": 25380,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 680,
+"ratio": 4.25
+},
+"witnessPhonemes": "ممممِ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "quraysh-correct",
+"rule": "izhar (no ghunna)",
+"wordIndex": 15,
+"ayahWord": [
+4,
+"مِّنۡ"
+],
+"word": "ممممِن",
+"letter": "ن",
+"t0": 25540,
+"t1": 25560,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 20,
+"ratio": 0.125
+},
+"witnessPhonemes": "ِن",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "quraysh-correct",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 1,
+"ayahWord": [
+1,
+"قُرَیۡشٍ"
+],
+"word": "قُرَيييش",
+"letter": "ر",
+"t0": 5560,
+"t1": 5600,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.85
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+5560
+]
+],
+"witnessPhonemes": "رََ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "quraysh-correct",
+"rule": "tafkheem raa (light)",
+"wordIndex": 3,
+"ayahWord": [
+2,
+"رِحۡلَةَ"
+],
+"word": "رِحلَتَ",
+"letter": "ر",
+"t0": 8740,
+"t1": 8780,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مرقق]",
+0.996,
+8720
+]
+],
+"witnessPhonemes": "رِِ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "quraysh-correct",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 7,
+"ayahWord": [
+3,
+"رَبَّ"
+],
+"word": "رَببَ",
+"letter": "ر",
+"t0": 15520,
+"t1": 15560,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.91
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+15520
+]
+],
+"witnessPhonemes": "رَب",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "quraysh-no-leen",
+"rule": "izhar (no ghunna)",
+"wordIndex": 2,
+"ayahWord": [
+2,
+"إِۦلَـٰفِهِمۡ"
+],
+"word": "ءِۦۦلَاافِهِم",
+"letter": "م",
+"t0": 8383,
+"t1": 8403,
+"engine": "abstained",
+"extra": {
+"engineVerdict": "unknown",
+"ms": 20.006852465046904,
+"ratio": 0.12499999999999432
+},
+"witnessPhonemes": "م",
+"witness": "ok",
+"box": "engine_abstained_witness_ok",
+"key": "correct"
+},
+{
+"rec": "quraysh-no-leen",
+"rule": "qalqala",
+"wordIndex": 11,
+"ayahWord": [
+4,
+"أَطۡعَمَهُم"
+],
+"word": "ءَطڇعَمَهُ",
+"letter": "ط",
+"t0": 19107,
+"t1": 19167,
+"engine": "abstained",
+"extra": {
+"engineVerdict": "unknown",
+"ms": 20.006852465045085,
+"ratio": 0.12499999999998296
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مقلقل]",
+0.508,
+19072
+],
+[
+"[مقلقل]",
+0.508,
+19072
+],
+[
+"[مقلقل]",
+0.999,
+19112
+]
+],
+"witnessPhonemes": "طڇڇ",
+"box": "engine_abstained_witness_ok",
+"key": "correct"
+},
+{
+"rec": "quraysh-no-leen",
+"rule": "shadda-ghunna",
+"wordIndex": 12,
+"ayahWord": [
+4,
+"مِّن"
+],
+"word": "ممممِںںں",
+"letter": "م",
+"t0": 19927,
+"t1": 20487,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 560.1918690213388,
+"ratio": 3.5
+},
+"witnessPhonemes": "ممممِ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "quraysh-no-leen",
+"rule": "ikhfa",
+"wordIndex": 12,
+"ayahWord": [
+4,
+"مِّن"
+],
+"word": "ممممِںںں",
+"letter": "ں",
+"t0": 20627,
+"t1": 21207,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 580.1987214863875,
+"ratio": 3.6250000000000058
+},
+"witnessPhonemes": "ِںںںجُ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "quraysh-no-leen",
+"rule": "idgham-ghunna",
+"wordIndex": 14,
+"ayahWord": [
+4,
+"وَءَامَنَهُم"
+],
+"word": "وووَءَاامَنَهُ",
+"letter": "و",
+"t0": 21748,
+"t1": 22348,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 600.2055739514326,
+"ratio": 3.7499999999999885
+},
+"witnessPhonemes": "ِوووَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "quraysh-no-leen",
+"rule": "shadda-ghunna",
+"wordIndex": 15,
+"ayahWord": [
+4,
+"مِّنۡ"
+],
+"word": "ممممِن",
+"letter": "م",
+"t0": 23588,
+"t1": 24328,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 740.25354120677,
+"ratio": 4.625000000000005
+},
+"witnessPhonemes": "ممممِ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "quraysh-no-leen",
+"rule": "izhar (no ghunna)",
+"wordIndex": 15,
+"ayahWord": [
+4,
+"مِّنۡ"
+],
+"word": "ممممِن",
+"letter": "ن",
+"t0": 24469,
+"t1": 24509,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40.01370493009745,
+"ratio": 0.2500000000000114
+},
+"witnessPhonemes": "ِن",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "quraysh-no-leen",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 1,
+"ayahWord": [
+1,
+"قُرَیۡشٍ"
+],
+"word": "قُرَيييش",
+"letter": "ر",
+"t0": 5822,
+"t1": 5842,
+"engine": "allowed",
+"extra": {
+"source": "f2-raa",
+"conf": null
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.999,
+5798
+]
+],
+"witnessPhonemes": "رََ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "quraysh-no-leen",
+"rule": "tafkheem raa (light)",
+"wordIndex": 3,
+"ayahWord": [
+2,
+"رِحۡلَةَ"
+],
+"word": "رِحلَتَ",
+"letter": "ر",
+"t0": 9203,
+"t1": 9223,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مرقق]",
+0.998,
+9196
+],
+[
+"[مرقق]",
+0.998,
+9196
+]
+],
+"witnessPhonemes": "ررِ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "quraysh-no-leen",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 7,
+"ayahWord": [
+3,
+"رَبَّ"
+],
+"word": "رَببَ",
+"letter": "ر",
+"t0": 15105,
+"t1": 15145,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 0.99
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+15114
+]
+],
+"witnessPhonemes": "رَ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "wasl-ayat",
+"rule": "izhar (no ghunna)",
+"wordIndex": 3,
+"ayahWord": [
+1,
+"ٱلرَّحِیمِ"
+],
+"word": "ررَحِۦۦۦۦم",
+"letter": "م",
+"t0": 3760,
+"t1": 3780,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 20,
+"ratio": 0.14285714285714285
+},
+"witnessPhonemes": "ۦمِ",
+"witness": "ok",
+"box": 1,
+"key": "no_key"
+},
+{
+"rec": "wasl-ayat",
+"rule": "izhar (no ghunna)",
+"wordIndex": 4,
+"ayahWord": [
+2,
+"ٱلۡحَمۡدُ"
+],
+"word": "ءَلحَمدُ",
+"letter": "م",
+"t0": 4260,
+"t1": 4280,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 20,
+"ratio": 0.14285714285714285
+},
+"witnessPhonemes": "َم",
+"witness": "ok",
+"box": 1,
+"key": "no_key"
+},
+{
+"rec": "wasl-ayat",
+"rule": "izhar (no ghunna)",
+"wordIndex": 7,
+"ayahWord": [
+2,
+"ٱلۡعَـٰلَمِینَ"
+],
+"word": "لعَاالَمِۦۦۦۦن",
+"letter": "ن",
+"t0": 7060,
+"t1": 7100,
+"engine": "abstained",
+"extra": {
+"engineVerdict": "unknown",
+"ms": 40,
+"ratio": 0.2857142857142857
+},
+"witnessPhonemes": "ن",
+"witness": "ok",
+"box": "engine_abstained_witness_ok",
+"key": "no_key"
+},
+{
+"rec": "wasl-ayat",
+"rule": "shadda-ghunna",
+"wordIndex": 9,
+"ayahWord": [
+3,
+"ٱلرَّحِیمِ"
+],
+"word": "ررَحِۦۦۦۦم",
+"letter": "م",
+"t0": 11240,
+"t1": 11260,
+"engine": "accused",
+"extra": {
+"engineVerdict": "missing",
+"ms": 200,
+"ratio": 1.4285714285714286
+},
+"witnessPhonemes": "ۦمِ",
+"witnessRun": 1,
+"witness": "error",
+"box": 2,
+"key": "no_key"
+},
+{
+"rec": "wasl-ayat",
+"rule": "izhar (no ghunna)",
+"wordIndex": 12,
+"ayahWord": [
+4,
+"ٱلدِّینِ"
+],
+"word": "ددِۦۦۦۦن",
+"letter": "ن",
+"t0": 13300,
+"t1": 13340,
+"engine": "abstained",
+"extra": {
+"engineVerdict": "unknown",
+"ms": 40,
+"ratio": 0.2857142857142857
+},
+"witnessPhonemes": "ن",
+"witness": "ok",
+"box": "engine_abstained_witness_ok",
+"key": "no_key"
+},
+{
+"rec": "wasl-ayat",
+"rule": "izhar (no ghunna)",
+"wordIndex": 16,
+"ayahWord": [
+5,
+"نَسۡتَعِینُ"
+],
+"word": "نَستَعِۦۦۦۦن",
+"letter": "ن",
+"t0": 18380,
+"t1": 18400,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 20,
+"ratio": 0.14285714285714285
+},
+"witnessPhonemes": "ۦنُ",
+"witness": "ok",
+"box": 1,
+"key": "no_key"
+},
+{
+"rec": "wasl-ayat",
+"rule": "izhar (no ghunna)",
+"wordIndex": 19,
+"ayahWord": [
+6,
+"ٱلۡمُسۡتَقِیمَ"
+],
+"word": "لمُستَقِۦۦۦۦم",
+"letter": "م",
+"t0": 20880,
+"t1": 20900,
+"engine": "abstained",
+"extra": {
+"engineVerdict": "unknown",
+"ms": 20,
+"ratio": 0.14285714285714285
+},
+"witnessPhonemes": "ۦم",
+"witness": "ok",
+"box": "engine_abstained_witness_ok",
+"key": "no_key"
+},
+{
+"rec": "wasl-ayat",
+"rule": "izhar (no ghunna)",
+"wordIndex": 22,
+"ayahWord": [
+7,
+"أَنۡعَمۡتَ"
+],
+"word": "ءَنعَمتَ",
+"letter": "ن",
+"t0": 24580,
+"t1": 24620,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40,
+"ratio": 0.2857142857142857
+},
+"witnessPhonemes": "َنع",
+"witness": "ok",
+"box": 1,
+"key": "no_key"
+},
+{
+"rec": "wasl-ayat",
+"rule": "izhar (no ghunna)",
+"wordIndex": 22,
+"ayahWord": [
+7,
+"أَنۡعَمۡتَ"
+],
+"word": "ءَنعَمتَ",
+"letter": "م",
+"t0": 24840,
+"t1": 24880,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40,
+"ratio": 0.2857142857142857
+},
+"witnessPhonemes": "عَم",
+"witness": "ok",
+"box": 1,
+"key": "no_key"
+},
+{
+"rec": "wasl-ayat",
+"rule": "izhar (no ghunna)",
+"wordIndex": 23,
+"ayahWord": [
+7,
+"عَلَیۡهِمۡ"
+],
+"word": "عَلَيهِم",
+"letter": "م",
+"t0": 25800,
+"t1": 25860,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 60,
+"ratio": 0.42857142857142855
+},
+"witnessPhonemes": "ِم",
+"witness": "ok",
+"box": 1,
+"key": "no_key"
+},
+{
+"rec": "wasl-ayat",
+"rule": "izhar (no ghunna)",
+"wordIndex": 26,
+"ayahWord": [
+7,
+"عَلَیۡهِمۡ"
+],
+"word": "عَلَيهِم",
+"letter": "م",
+"t0": 28080,
+"t1": 28120,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40,
+"ratio": 0.2857142857142857
+},
+"witnessPhonemes": "ِم",
+"witness": "ok",
+"box": 1,
+"key": "no_key"
+},
+{
+"rec": "wasl-ayat",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 2,
+"ayahWord": [
+1,
+"ٱلرَّحۡمَـٰنِ"
+],
+"word": "ررَحمَاانِ",
+"letter": "ر",
+"t0": 2100,
+"t1": 2120,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+2241
+]
+],
+"witnessPhonemes": "ررََ",
+"box": 1,
+"key": "no_key"
+},
+{
+"rec": "wasl-ayat",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 3,
+"ayahWord": [
+1,
+"ٱلرَّحِیمِ"
+],
+"word": "ررَحِۦۦۦۦم",
+"letter": "ر",
+"t0": 3080,
+"t1": 3100,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+3201
+]
+],
+"witnessPhonemes": "ِرررََ",
+"box": 1,
+"key": "no_key"
+},
+{
+"rec": "wasl-ayat",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 6,
+"ayahWord": [
+2,
+"رَبِّ"
+],
+"word": "رَببِ",
+"letter": "ر",
+"t0": 5480,
+"t1": 5500,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.99
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+5482
+],
+[
+"[مفخم]",
+1.0,
+5482
+]
+],
+"witnessPhonemes": "ررَب",
+"box": 1,
+"key": "no_key"
+},
+{
+"rec": "wasl-ayat",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 8,
+"ayahWord": [
+3,
+"ٱلرَّحۡمَـٰنِ"
+],
+"word": "ءَررَحمَاانِ",
+"letter": "ر",
+"t0": 9560,
+"t1": 9600,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.999,
+9683
+],
+[
+"[مفخم]",
+0.999,
+9683
+]
+],
+"witnessPhonemes": "َرررَ",
+"box": 1,
+"key": "no_key"
+},
+{
+"rec": "wasl-ayat",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 9,
+"ayahWord": [
+3,
+"ٱلرَّحِیمِ"
+],
+"word": "ررَحِۦۦۦۦم",
+"letter": "ر",
+"t0": 10520,
+"t1": 10560,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+10643
+]
+],
+"witnessPhonemes": "ِررَ",
+"box": 1,
+"key": "no_key"
+},
+{
+"rec": "wasl-ayat",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 18,
+"ayahWord": [
+6,
+"ٱلصِّرَٰطَ"
+],
+"word": "صصِرَااطَ",
+"letter": "ر",
+"t0": 19280,
+"t1": 19300,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.974,
+19326
+]
+],
+"witnessPhonemes": "ِرَاا",
+"box": 1,
+"key": "no_key"
+},
+{
+"rec": "wasl-ayat",
+"rule": "tafkheem raa (light)",
+"wordIndex": 24,
+"ayahWord": [
+7,
+"غَیۡرِ"
+],
+"word": "غَيرِ",
+"letter": "ر",
+"t0": 26320,
+"t1": 26340,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مرقق]",
+1.0,
+26328
+],
+[
+"[مرقق]",
+1.0,
+26328
+]
+],
+"witnessPhonemes": "ررِ",
+"box": 1,
+"key": "no_key"
+},
+{
+"rec": "zalzala-correct",
+"rule": "ikhfa",
+"wordIndex": 8,
+"ayahWord": [
+3,
+"ٱلۡإِنسَـٰنُ"
+],
+"word": "لءِںںںسَاانُ",
+"letter": "ں",
+"t0": 14000,
+"t1": 14800,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 800,
+"ratio": 5
+},
+"witnessPhonemes": "ںںںسَا",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-correct",
+"rule": "ikhfa",
+"wordIndex": 11,
+"ayahWord": [
+4,
+"یَوۡمَىِٕذࣲ"
+],
+"word": "يَومَءِذِںںں",
+"letter": "ں",
+"t0": 18400,
+"t1": 19160,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 760,
+"ratio": 4.75
+},
+"witnessPhonemes": "ںںںتُ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-correct",
+"rule": "shadda-ghunna",
+"wordIndex": 14,
+"ayahWord": [
+5,
+"بِأَنَّ"
+],
+"word": "بِءَننننَ",
+"letter": "ن",
+"t0": 22700,
+"t1": 23460,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 760,
+"ratio": 4.75
+},
+"witnessPhonemes": "ننننَ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-correct",
+"rule": "idgham-ghunna",
+"wordIndex": 19,
+"ayahWord": [
+6,
+"یَصۡدُرُ"
+],
+"word": "يييَصدُرُ",
+"letter": "ي",
+"t0": 28160,
+"t1": 28900,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 740,
+"ratio": 4.625
+},
+"witnessPhonemes": "يييَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-correct",
+"rule": "shadda-ghunna",
+"wordIndex": 20,
+"ayahWord": [
+6,
+"ٱلنَّاسُ"
+],
+"word": "ننننَااسُ",
+"letter": "ن",
+"t0": 29660,
+"t1": 30440,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 780,
+"ratio": 4.875
+},
+"witnessPhonemes": "ُننننَا",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-correct",
+"rule": "izhar (no ghunna)",
+"wordIndex": 23,
+"ayahWord": [
+6,
+"أَعۡمَـٰلَهُمۡ"
+],
+"word": "ءَعمَاالَهُم",
+"letter": "م",
+"t0": 34380,
+"t1": 34440,
+"engine": "abstained",
+"extra": {
+"engineVerdict": "unknown",
+"ms": 60,
+"ratio": 0.375
+},
+"witnessPhonemes": "م",
+"witness": "ok",
+"box": "engine_abstained_witness_ok",
+"key": "correct"
+},
+{
+"rec": "zalzala-correct",
+"rule": "idgham-ghunna",
+"wordIndex": 25,
+"ayahWord": [
+7,
+"یَعۡمَلۡ"
+],
+"word": "يييَعمَل",
+"letter": "ي",
+"t0": 35840,
+"t1": 36480,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 640,
+"ratio": 4
+},
+"witnessPhonemes": "يييَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-correct",
+"rule": "izhar (no ghunna)",
+"wordIndex": 27,
+"ayahWord": [
+7,
+"ذَرَّةٍ"
+],
+"word": "ذَررَتِن",
+"letter": "ن",
+"t0": 39040,
+"t1": 39060,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 20,
+"ratio": 0.125
+},
+"witnessPhonemes": "ن",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-correct",
+"rule": "idgham-ghunna",
+"wordIndex": 29,
+"ayahWord": [
+7,
+"یَرَهُۥ"
+],
+"word": "يييَرَه",
+"letter": "ي",
+"t0": 39960,
+"t1": 40660,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 700,
+"ratio": 4.375
+},
+"witnessPhonemes": "يييَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-correct",
+"rule": "idgham-ghunna",
+"wordIndex": 31,
+"ayahWord": [
+8,
+"یَعۡمَلۡ"
+],
+"word": "يييَعمَل",
+"letter": "ي",
+"t0": 42800,
+"t1": 43500,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 700,
+"ratio": 4.375
+},
+"witnessPhonemes": "يييَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-correct",
+"rule": "ikhfa",
+"wordIndex": 33,
+"ayahWord": [
+8,
+"ذَرَّةࣲ"
+],
+"word": "ذَررَتِںںں",
+"letter": "ں",
+"t0": 46180,
+"t1": 47080,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 900,
+"ratio": 5.625
+},
+"witnessPhonemes": "ںںںشَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-correct",
+"rule": "idgham-ghunna",
+"wordIndex": 35,
+"ayahWord": [
+8,
+"یَرَهُۥ"
+],
+"word": "يييَرَه",
+"letter": "ي",
+"t0": 47700,
+"t1": 48580,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 880,
+"ratio": 5.5
+},
+"witnessPhonemes": "يييَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-correct",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 2,
+"ayahWord": [
+1,
+"ٱلۡأَرۡضُ"
+],
+"word": "لءَرضُ",
+"letter": "ر",
+"t0": 6220,
+"t1": 6260,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.96
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.574,
+6200
+]
+],
+"witnessPhonemes": "َر",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-correct",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 4,
+"ayahWord": [
+2,
+"وَأَخۡرَجَتِ"
+],
+"word": "وَءَخرَجَتِ",
+"letter": "ر",
+"t0": 9320,
+"t1": 9360,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+9320
+]
+],
+"witnessPhonemes": "رَ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-correct",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 5,
+"ayahWord": [
+2,
+"ٱلۡأَرۡضُ"
+],
+"word": "لءَرضُ",
+"letter": "ر",
+"t0": 10260,
+"t1": 10320,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+10280
+]
+],
+"witnessPhonemes": "َر",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-correct",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 13,
+"ayahWord": [
+4,
+"أَخۡبَارَهَا"
+],
+"word": "ءَخبَاارَهَاا",
+"letter": "ر",
+"t0": 20940,
+"t1": 20980,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.865,
+20920
+]
+],
+"witnessPhonemes": "رَ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-correct",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 15,
+"ayahWord": [
+5,
+"رَبَّكَ"
+],
+"word": "رَببَكَ",
+"letter": "ر",
+"t0": 23640,
+"t1": 23680,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+23640
+],
+[
+"[مفخم]",
+1.0,
+23640
+]
+],
+"witnessPhonemes": "ررَب",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-correct",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 19,
+"ayahWord": [
+6,
+"یَصۡدُرُ"
+],
+"word": "يييَصدُرُ",
+"letter": "ر",
+"t0": 29500,
+"t1": 29540,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.95
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+29480
+]
+],
+"witnessPhonemes": "رُُ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-correct",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 22,
+"ayahWord": [
+6,
+"لِّیُرَوۡا۟"
+],
+"word": "للِيُرَو",
+"letter": "ر",
+"t0": 32700,
+"t1": 32740,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 0.97
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.993,
+32680
+]
+],
+"witnessPhonemes": "رََو",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-correct",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 27,
+"ayahWord": [
+7,
+"ذَرَّةٍ"
+],
+"word": "ذَررَتِن",
+"letter": "ر",
+"t0": 38420,
+"t1": 38460,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.841,
+38560
+],
+[
+"[مفخم]",
+0.841,
+38560
+]
+],
+"witnessPhonemes": "َررررََ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-correct",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 28,
+"ayahWord": [
+7,
+"خَیۡرࣰا"
+],
+"word": "خَيرَ",
+"letter": "ر",
+"t0": 39760,
+"t1": 39780,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.671,
+39720
+]
+],
+"witnessPhonemes": "رَ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-correct",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 29,
+"ayahWord": [
+7,
+"یَرَهُۥ"
+],
+"word": "يييَرَه",
+"letter": "ر",
+"t0": 40820,
+"t1": 40860,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.95
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.592,
+40800
+]
+],
+"witnessPhonemes": "رََ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-correct",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 33,
+"ayahWord": [
+8,
+"ذَرَّةࣲ"
+],
+"word": "ذَررَتِںںں",
+"letter": "ر",
+"t0": 45500,
+"t1": 45520,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.999,
+45680
+]
+],
+"witnessPhonemes": "رررََ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-correct",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 34,
+"ayahWord": [
+8,
+"شَرࣰّا"
+],
+"word": "شَررَ",
+"letter": "ر",
+"t0": 47280,
+"t1": 47320,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.99
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.999,
+47480
+]
+],
+"witnessPhonemes": "ررََ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-correct",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 35,
+"ayahWord": [
+8,
+"یَرَهُۥ"
+],
+"word": "يييَرَه",
+"letter": "ر",
+"t0": 48760,
+"t1": 48800,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.998,
+48760
+]
+],
+"witnessPhonemes": "رََ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-no-idgham",
+"rule": "ikhfa",
+"wordIndex": 8,
+"ayahWord": [
+3,
+"ٱلۡإِنسَـٰنُ"
+],
+"word": "لءِںںںسَاانُ",
+"letter": "ں",
+"t0": 14180,
+"t1": 14940,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 760,
+"ratio": 4.75
+},
+"witnessPhonemes": "ِںںںسَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-no-idgham",
+"rule": "ikhfa",
+"wordIndex": 11,
+"ayahWord": [
+4,
+"یَوۡمَىِٕذࣲ"
+],
+"word": "يَومَءِذِںںں",
+"letter": "ں",
+"t0": 18300,
+"t1": 19000,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 700,
+"ratio": 4.375
+},
+"witnessPhonemes": "ِںںںتُ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-no-idgham",
+"rule": "shadda-ghunna",
+"wordIndex": 14,
+"ayahWord": [
+5,
+"بِأَنَّ"
+],
+"word": "بِءَننننَ",
+"letter": "ن",
+"t0": 22580,
+"t1": 23280,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 700,
+"ratio": 4.375
+},
+"witnessPhonemes": "ننننَ",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-no-idgham",
+"rule": "idgham-ghunna",
+"wordIndex": 19,
+"ayahWord": [
+6,
+"یَصۡدُرُ"
+],
+"word": "يييَصدُرُ",
+"letter": "ي",
+"t0": 27500,
+"t1": 28220,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 720,
+"ratio": 4.5
+},
+"witnessPhonemes": "ِيييَ",
+"witnessRun": 3,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-no-idgham",
+"rule": "shadda-ghunna",
+"wordIndex": 20,
+"ayahWord": [
+6,
+"ٱلنَّاسُ"
+],
+"word": "ننننَااسُ",
+"letter": "ن",
+"t0": 29000,
+"t1": 29820,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 820,
+"ratio": 5.125
+},
+"witnessPhonemes": "ُننننَا",
+"witnessRun": 4,
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-no-idgham",
+"rule": "izhar (no ghunna)",
+"wordIndex": 23,
+"ayahWord": [
+6,
+"أَعۡمَـٰلَهُمۡ"
+],
+"word": "ءَعمَاالَهُم",
+"letter": "م",
+"t0": 33820,
+"t1": 33880,
+"engine": "abstained",
+"extra": {
+"engineVerdict": "unknown",
+"ms": 60,
+"ratio": 0.375
+},
+"witnessPhonemes": "م",
+"witness": "ok",
+"box": "engine_abstained_witness_ok",
+"key": "correct"
+},
+{
+"rec": "zalzala-no-idgham",
+"rule": "idgham-ghunna",
+"wordIndex": 25,
+"ayahWord": [
+7,
+"یَعۡمَلۡ"
+],
+"word": "يييَعمَل",
+"letter": "ي",
+"t0": 35320,
+"t1": 35580,
+"engine": "accused",
+"extra": {
+"engineVerdict": "missing",
+"ms": 260,
+"ratio": 1.625
+},
+"witnessPhonemes": "َنيَ",
+"witnessRun": 1,
+"witness": "error",
+"box": 2,
+"key": "error"
+},
+{
+"rec": "zalzala-no-idgham",
+"rule": "izhar (no ghunna)",
+"wordIndex": 27,
+"ayahWord": [
+7,
+"ذَرَّةٍ"
+],
+"word": "ذَررَتِن",
+"letter": "ن",
+"t0": 38180,
+"t1": 38220,
+"engine": "allowed",
+"extra": {
+"engineVerdict": "ok",
+"ms": 40,
+"ratio": 0.25
+},
+"witnessPhonemes": "ِن",
+"witness": "ok",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-no-idgham",
+"rule": "idgham-ghunna",
+"wordIndex": 29,
+"ayahWord": [
+7,
+"یَرَهُۥ"
+],
+"word": "يييَرَه",
+"letter": "ي",
+"t0": 39060,
+"t1": 39300,
+"engine": "accused",
+"extra": {
+"engineVerdict": "missing",
+"ms": 240,
+"ratio": 1.5
+},
+"witnessPhonemes": "نيَ",
+"witnessRun": 1,
+"witness": "error",
+"box": 2,
+"key": "error"
+},
+{
+"rec": "zalzala-no-idgham",
+"rule": "idgham-ghunna",
+"wordIndex": 31,
+"ayahWord": [
+8,
+"یَعۡمَلۡ"
+],
+"word": "يييَعمَل",
+"letter": "ي",
+"t0": 41040,
+"t1": 41280,
+"engine": "accused",
+"extra": {
+"engineVerdict": "missing",
+"ms": 240,
+"ratio": 1.5
+},
+"witnessPhonemes": "َنيَ",
+"witnessRun": 1,
+"witness": "error",
+"box": 2,
+"key": "error"
+},
+{
+"rec": "zalzala-no-idgham",
+"rule": "ikhfa",
+"wordIndex": 33,
+"ayahWord": [
+8,
+"ذَرَّةࣲ"
+],
+"word": "ذَررَتِںںں",
+"letter": "ں",
+"t0": 43880,
+"t1": 44120,
+"engine": "accused",
+"extra": {
+"engineVerdict": "missing",
+"ms": 240,
+"ratio": 1.5
+},
+"witnessPhonemes": "نشَ",
+"witnessRun": 0,
+"witness": "error",
+"box": 2,
+"key": "real_extra_word"
+},
+{
+"rec": "zalzala-no-idgham",
+"rule": "idgham-ghunna",
+"wordIndex": 35,
+"ayahWord": [
+8,
+"یَرَهُۥ"
+],
+"word": "يييَرَه",
+"letter": "ي",
+"t0": 44680,
+"t1": 44940,
+"engine": "accused",
+"extra": {
+"engineVerdict": "missing",
+"ms": 260,
+"ratio": 1.625
+},
+"witnessPhonemes": "َنيَ",
+"witnessRun": 1,
+"witness": "error",
+"box": 2,
+"key": "error"
+},
+{
+"rec": "zalzala-no-idgham",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 2,
+"ayahWord": [
+1,
+"ٱلۡأَرۡضُ"
+],
+"word": "لءَرضُ",
+"letter": "ر",
+"t0": 6320,
+"t1": 6360,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 0.99
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+6321
+]
+],
+"witnessPhonemes": "ََر",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-no-idgham",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 4,
+"ayahWord": [
+2,
+"وَأَخۡرَجَتِ"
+],
+"word": "وَءَخرَجَتِ",
+"letter": "ر",
+"t0": 9600,
+"t1": 9640,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.999,
+9602
+]
+],
+"witnessPhonemes": "رََ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-no-idgham",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 5,
+"ayahWord": [
+2,
+"ٱلۡأَرۡضُ"
+],
+"word": "لءَرضُ",
+"letter": "ر",
+"t0": 10540,
+"t1": 10580,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 0.96
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.784,
+10522
+]
+],
+"witnessPhonemes": "َر",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-no-idgham",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 13,
+"ayahWord": [
+4,
+"أَخۡبَارَهَا"
+],
+"word": "ءَخبَاارَهَاا",
+"letter": "ر",
+"t0": 20860,
+"t1": 20900,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.99
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.956,
+20844
+]
+],
+"witnessPhonemes": "رََ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-no-idgham",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 15,
+"ayahWord": [
+5,
+"رَبَّكَ"
+],
+"word": "رَببَكَ",
+"letter": "ر",
+"t0": 23440,
+"t1": 23480,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+23444
+],
+[
+"[مفخم]",
+1.0,
+23444
+]
+],
+"witnessPhonemes": "ررَ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-no-idgham",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 19,
+"ayahWord": [
+6,
+"یَصۡدُرُ"
+],
+"word": "يييَصدُرُ",
+"letter": "ر",
+"t0": 28820,
+"t1": 28860,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+28805
+]
+],
+"witnessPhonemes": "رُُ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-no-idgham",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 22,
+"ayahWord": [
+6,
+"لِّیُرَوۡا۟"
+],
+"word": "للِيُرَو",
+"letter": "ر",
+"t0": 32120,
+"t1": 32140,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.926,
+32086
+]
+],
+"witnessPhonemes": "رََ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-no-idgham",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 27,
+"ayahWord": [
+7,
+"ذَرَّةٍ"
+],
+"word": "ذَررَتِن",
+"letter": "ر",
+"t0": 37560,
+"t1": 37600,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.996,
+37766
+]
+],
+"witnessPhonemes": "َررََ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-no-idgham",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 28,
+"ayahWord": [
+7,
+"خَیۡرࣰا"
+],
+"word": "خَيرَ",
+"letter": "ر",
+"t0": 38880,
+"t1": 38900,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 0.98
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+38887
+]
+],
+"witnessPhonemes": "رَ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-no-idgham",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 29,
+"ayahWord": [
+7,
+"یَرَهُۥ"
+],
+"word": "يييَرَه",
+"letter": "ر",
+"t0": 39480,
+"t1": 39520,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 0.98
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.999,
+39487
+]
+],
+"witnessPhonemes": "رََ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-no-idgham",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 33,
+"ayahWord": [
+8,
+"ذَرَّةࣲ"
+],
+"word": "ذَررَتِںںں",
+"letter": "ر",
+"t0": 43240,
+"t1": 43280,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 1
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+1.0,
+43407
+]
+],
+"witnessPhonemes": "َرررَ",
+"box": 1,
+"key": "real_extra_word"
+},
+{
+"rec": "zalzala-no-idgham",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 34,
+"ayahWord": [
+8,
+"شَرࣰّا"
+],
+"word": "شَررَ",
+"letter": "ر",
+"t0": 44300,
+"t1": 44340,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer",
+"conf": 0.78
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.999,
+44488
+]
+],
+"witnessPhonemes": "رررََ",
+"box": 1,
+"key": "correct"
+},
+{
+"rec": "zalzala-no-idgham",
+"rule": "tafkheem raa (heavy)",
+"wordIndex": 35,
+"ayahWord": [
+8,
+"یَرَهُۥ"
+],
+"word": "يييَرَه",
+"letter": "ر",
+"t0": 45120,
+"t1": 45160,
+"engine": "allowed",
+"extra": {
+"source": "rules-layer+f2-raa",
+"conf": 0.99
+},
+"witness": "ok",
+"witnessLabels": [
+[
+"[مفخم]",
+0.997,
+45128
+]
+],
+"witnessPhonemes": "رَََ",
+"box": 1,
+"key": "correct"
+}
+],
+"missingWitness": []
+}
