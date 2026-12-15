@@ -1,8 +1,8 @@
 diff --git a/public/tajweed-worker.js b/public/tajweed-worker.js
-index 1e2a8288dcb68aab474843a2b13c6a0e0cbe82ea..a78cf9b7382dc14421dc8b254ffa11c803a13de8 100644
+index e2aadea756fdfa622ed95b0cfd762acbbf4e7a6b..964d29324f2eeb587d4bb69820b7bdf39580085c 100644
 --- a/public/tajweed-worker.js
 +++ b/public/tajweed-worker.js
-@@ -153,6 +153,28 @@ const VOWELS = ["َ", "ُ", "ِ"];
+@@ -156,6 +156,28 @@ const VOWELS = ["َ", "ُ", "ِ"];
  const CONS = new Set([..."ءبتثجحخدذرزسشصضطظعغفقكلمنهوي"]);
  const LONGS = new Set(["ا", "ۥ", "ۦ"]);
  const LONG_OF = { "َ": "ا", "ُ": "ۥ", "ِ": "ۦ" };
@@ -31,7 +31,7 @@ index 1e2a8288dcb68aab474843a2b13c6a0e0cbe82ea..a78cf9b7382dc14421dc8b254ffa11c8
  const LEAD = Math.round(0.4 * SR); // the training clips start and end with silence
  
  // Per-frame log-probabilities [T, V] of one stretch of audio.
-@@ -173,6 +195,15 @@ async function hear(x) {
+@@ -176,6 +198,15 @@ async function hear(x) {
      for (let f = 2 * t; f < Math.min(frames, 2 * t + 2); f++) for (let b = 0; b < MELS; b++) { e += mel[b * frames + f]; n++; }
      loud[t] = n ? e / n : 0;
    }
@@ -47,7 +47,7 @@ index 1e2a8288dcb68aab474843a2b13c6a0e0cbe82ea..a78cf9b7382dc14421dc8b254ffa11c8
    // How far below the voice's band (mel 5-50, ~0.2-3 kHz) the speech above
    // ~3.7 kHz (mel 61-79) is, in dB: some 20-35 dB for a microphone, far more
    // for a telephone band or a Bluetooth headset (8 kHz), which have none.
-@@ -186,14 +217,14 @@ async function hear(x) {
+@@ -189,14 +220,14 @@ async function hear(x) {
      if (lo < floor + 1) continue;                      // not speech
      drop_ += (lo - hi) * 40; n++;                       // 0.25 of a unit is 10 dB
    }
@@ -64,7 +64,7 @@ index 1e2a8288dcb68aab474843a2b13c6a0e0cbe82ea..a78cf9b7382dc14421dc8b254ffa11c8
    let V = 0, gap = 0, gn = 0;
    for (let j = 0; j + 1 < cuts.length; j++) {
      const a = cuts[j], z = cuts[j + 1], a0 = Math.max(0, a - pad), z0 = Math.min(samples.length, z + pad);
-@@ -201,14 +232,14 @@ async function hearAll(samples, cuts) {
+@@ -204,14 +235,14 @@ async function hearAll(samples, cuts) {
      if (h.band) { gap += h.band.gap * h.band.n; gn += h.band.n; }
      for (let t = 0; t < h.T; t++) {
        const time = a0 / SR + t * h.step - LEAD / SR;
@@ -81,7 +81,7 @@ index 1e2a8288dcb68aab474843a2b13c6a0e0cbe82ea..a78cf9b7382dc14421dc8b254ffa11c8
  }
  
  // ---------- CTC
-@@ -501,7 +532,7 @@ function rulesLayer({ taf, state, T, rowTime, script, words, first, last, judge,
+@@ -504,7 +535,7 @@ function rulesLayer({ taf, state, T, rowTime, script, words, first, last, judge,
  }
  
  const FIT_MAX = 0.35;
@@ -90,7 +90,7 @@ index 1e2a8288dcb68aab474843a2b13c6a0e0cbe82ea..a78cf9b7382dc14421dc8b254ffa11c8
    rules = validRules(rules, script, words);
    let seq = [...script].map((c) => ID.get(c));
    if (seq.some((x) => !x)) throw new Error("رمزٌ لا يعرفه النموذج");
-@@ -561,10 +592,39 @@ function check({ lp, T, V, taf, rowTime, loud, band }, script, words, ends, judg
+@@ -564,10 +595,39 @@ function check({ lp, T, V, taf, rowTime, loud, band }, script, words, ends, judg
    const silentIn = (a, b) => { if (!loud) return Infinity; let n = 0; for (let t = a; t < b; t++) if (loud[t] <= quiet) n++; return n; };
    const stop = new Set(ends);
    const pauses = [];

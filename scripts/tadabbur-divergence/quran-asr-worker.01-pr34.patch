@@ -1,5 +1,5 @@
 diff --git a/public/quran-asr-worker.js b/public/quran-asr-worker.js
-index f3bd6347b4f32d61c10d85627d00f2c03699423f..3165d550f657d48ae3f266e519b62e3709e4d35b 100644
+index fc1175b4d9090cef36d11c5d534623c569f949ee..b6eb41783196a82a3767867857be611867427497 100644
 --- a/public/quran-asr-worker.js
 +++ b/public/quran-asr-worker.js
 @@ -18,8 +18,14 @@

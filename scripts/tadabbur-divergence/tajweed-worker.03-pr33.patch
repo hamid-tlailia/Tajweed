@@ -1,8 +1,8 @@
 diff --git a/public/tajweed-worker.js b/public/tajweed-worker.js
-index e9c90ec195ed652b09ded1a252e165a14e748fc5..2274374f843ee67c873940a59e9f507c00d5f680 100644
+index eedf529f2e4e2d4e6b192d882e107a7b08c449ba..a6fcbb9716054a0031abc25ed6fa7bbbebad2c0e 100644
 --- a/public/tajweed-worker.js
 +++ b/public/tajweed-worker.js
-@@ -312,7 +312,7 @@ const TAF_K = 4;                  // the tafkheem head: blank, mofakham, moraqaq
+@@ -315,7 +315,7 @@ const TAF_K = 4;                  // the tafkheem head: blank, mofakham, moraqaq
  const TAF_HEARD = "_FrF";         // a low-heavy one heard is heavy for this check
  const TAF_MIN = 0.6;              // the head's own probability of the opposite class, at least
  const TAF_SURE = 0.8;
@@ -11,7 +11,7 @@ index e9c90ec195ed652b09ded1a252e165a14e748fc5..2274374f843ee67c873940a59e9f507c
  // Only ر and the lam of Allah's name are judged. The istila letters were
  // left out: on the 25 test recordings they gave nearly all the wrong flags
  // (ق ط غ ص heard light in correct takes) and caught none of the errors.
-@@ -452,6 +452,12 @@ function rulesLayer({ taf, state, T, rowTime, script, words, first, last, judge,
+@@ -455,6 +455,12 @@ function rulesLayer({ taf, state, T, rowTime, script, words, first, last, judge,
        if (ga < 0) continue;
        const gz = gn > ga ? gn : ga + 1;
        if (h.z < ga - TAF_GATE || h.a > gz + TAF_GATE) continue;

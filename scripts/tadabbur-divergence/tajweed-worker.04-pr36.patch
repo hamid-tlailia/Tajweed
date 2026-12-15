@@ -1,8 +1,8 @@
 diff --git a/public/tajweed-worker.js b/public/tajweed-worker.js
-index 2274374f843ee67c873940a59e9f507c00d5f680..1e2a8288dcb68aab474843a2b13c6a0e0cbe82ea 100644
+index a6fcbb9716054a0031abc25ed6fa7bbbebad2c0e..e2aadea756fdfa622ed95b0cfd762acbbf4e7a6b 100644
 --- a/public/tajweed-worker.js
 +++ b/public/tajweed-worker.js
-@@ -691,8 +691,11 @@ function check({ lp, T, V, taf, rowTime, loud, band }, script, words, ends, judg
+@@ -708,8 +708,11 @@ function check({ lp, T, V, taf, rowTime, loud, band }, script, words, ends, judg
        // the better reading of the two.
        if (dropped > llr + DROP_MARGIN) site("drop", p, dropped, { want, heard: "", ctx });
        else site("vowel", p, llr, { want, heard: best, ctx });
@@ -16,7 +16,7 @@ index 2274374f843ee67c873940a59e9f507c00d5f680..1e2a8288dcb68aab474843a2b13c6a0e
      }
    }
    // One error to a letter: a ص said as ز also fits a little better with the
-@@ -730,6 +733,17 @@ function check({ lp, T, V, taf, rowTime, loud, band }, script, words, ends, judg
+@@ -747,6 +750,17 @@ function check({ lp, T, V, taf, rowTime, loud, band }, script, words, ends, judg
  // the reciter (the energy tracker was, 72% of the time, at hadr).
  // Before the script: silence (blank), or anything else at a cost per frame.
  const FOLLOW_PRE_COST = 1.5;
@@ -34,7 +34,7 @@ index 2274374f843ee67c873940a59e9f507c00d5f680..1e2a8288dcb68aab474843a2b13c6a0e
  let follow = null;
  const FOLLOW_MAX_SAMPLES = 12 * SR;  // one window of audio, at most
  function followStart(script, words, optional) {
-@@ -744,13 +758,25 @@ function followStart(script, words, optional) {
+@@ -761,13 +775,25 @@ function followStart(script, words, optional) {
    const S = 2 * seq.length + 1;
    const owner = new Int32Array(S + 1).fill(-1);
    words.forEach(([s, e], w) => { if (s >= 0) for (let p = 2 * s; p <= 2 * e; p++) if (p < S) owner[p] = w; });
@@ -62,7 +62,7 @@ index 2274374f843ee67c873940a59e9f507c00d5f680..1e2a8288dcb68aab474843a2b13c6a0e
    const lab = (s) => (s & 1 ? seq[s >> 1] : 0);
    let m = LOG0; for (let v = 0; v < row.length; v++) if (row[v] > m) m = row[v];
    b[S] = a[S] + Math.max(row[0], m - FOLLOW_PRE_COST);
-@@ -759,7 +785,9 @@ function followPush(row) {
+@@ -776,7 +802,9 @@ function followPush(row) {
      if (s > 0 && a[s - 1] > v) v = a[s - 1];
      if (s > 1 && lab(s) !== 0 && lab(s) !== lab(s - 2) && a[s - 2] > v) v = a[s - 2];
      if ((s <= 1 || s === enter || s === enter + 1) && a[S] > v) v = a[S];

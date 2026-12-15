@@ -1,8 +1,8 @@
 diff --git a/public/tajweed-worker.js b/public/tajweed-worker.js
-index 86df1674504fc568b328ece27d306e7d67354429..e9c90ec195ed652b09ded1a252e165a14e748fc5 100644
+index fa055faafe3d546a0eda1304fbc7bd7d07000867..eedf529f2e4e2d4e6b192d882e107a7b08c449ba 100644
 --- a/public/tajweed-worker.js
 +++ b/public/tajweed-worker.js
-@@ -362,6 +362,43 @@ function editPairs(a, b) {
+@@ -365,6 +365,43 @@ function editPairs(a, b) {
    return pairs.reverse();
  }
  
@@ -46,7 +46,7 @@ index 86df1674504fc568b328ece27d306e7d67354429..e9c90ec195ed652b09ded1a252e165a1
  function rulesLayer({ taf, state, T, rowTime, script, words, first, last, judge, stop, pauses, rules, offset, flags, debug = false }) {
    const out = [], info = { tafkheem: null, harakah: null, lin: [] };
    const owner = new Int32Array(script.length).fill(-1);
-@@ -662,6 +699,11 @@ function check({ lp, T, V, taf, rowTime, loud, band }, script, words, ends, judg
+@@ -679,6 +716,11 @@ function check({ lp, T, V, taf, rowTime, loud, band }, script, words, ends, judg
    flags.splice(0, flags.length, ...best.values());
    // The rules the letters and vowels above do not hear: tafkheem and tarqiq,
    // and the length of a lin madd at a stop (see rulesLayer).
@@ -58,7 +58,7 @@ index 86df1674504fc568b328ece27d306e7d67354429..e9c90ec195ed652b09ded1a252e165a1
    let rulesOut = null;
    if (rules && !narrow && !noisy) {
      rulesOut = rulesLayer({ taf, state, T, rowTime, script, words, first, last, judge, stop, pauses, rules, offset, flags, debug: !!allSites });
-@@ -672,6 +714,67 @@ function check({ lp, T, V, taf, rowTime, loud, band }, script, words, ends, judg
+@@ -689,6 +731,67 @@ function check({ lp, T, V, taf, rowTime, loud, band }, script, words, ends, judg
    return { flags, judged, letters, pauses, times, sites: allSites, fit: Math.round(fit * 1000) / 1000, band: band == null ? null : Math.round(band), snr, narrow, noisy, rules: rulesOut ? rulesOut.info : null };
  }
  
@@ -126,7 +126,7 @@ index 86df1674504fc568b328ece27d306e7d67354429..e9c90ec195ed652b09ded1a252e165a1
  async function sha256Hex(bytes) {
    const d = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
    return Array.from(d, (b) => b.toString(16).padStart(2, "0")).join("");
-@@ -726,6 +829,18 @@ onmessage = async (e) => {
+@@ -743,6 +846,18 @@ onmessage = async (e) => {
        const t1 = performance.now();
        const r = heard.T ? check(heard, msg.script, msg.words, msg.ends || [], msg.judge || msg.words.map((_, i) => i), msg.optional || 0, !!msg.freeEnds, msg.allSites ? [] : null, msg.fitMax || FIT_MAX, msg.rules || null) : { flags: [], judged: 0, pauses: [], fit: null };
        postMessage({ type: "result", id: msg.id, ...r, frames: heard.T, ms: { hear: Math.round(t1 - t0), check: Math.round(performance.now() - t1) } });
