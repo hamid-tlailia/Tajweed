@@ -1,0 +1,16 @@
+# muaalem-oracle (measurement workshop only, not app code)
+
+An independent second witness for the engine's judgements. Nothing here is used by the app,
+and the model is never to be added to the app or exported to ONNX for it.
+
+- Model: obadx/muaalem-model-v3_2, commit 5e1a7220bb4ff2f2db9072f4053cf2894c4255d3,
+  model.safetensors sha256 6b6a2e85303d17ff0f3af5e1fc79ac83daecee409c756ddf27f0ced59393bb41.
+- Licence: QML v1.0 (Apache 2.0 with extra conditions), read the model's LICENSE and NOTICE.
+- Loading: quran-muaalem 0.4.5 (installed --no-deps) with transformers 4.57.6 and torch 2.15.
+- The witness heads are read raw (per-frame softmax), never decoded against the reference text.
+
+Scripts (paths are always arguments; keep the model, recordings and outputs outside the repo):
+- `run_muaalem.py MODEL_DIR WAV OUT_JSON`: per-frame probabilities of all 11 heads.
+- `engine_run.mts`: offline engine on main (env ORT_DIR, APP, ROWS, OUT); ORT must match ORT_VERSION in public/tajweed-worker.js.
+- `window.py WITNESS_JSON T0_MS T1_MS`: head summary over a time window.
+- `peek.py WITNESS_JSON ENGINE_JSON NAME T0_MS T1_MS`: witness spikes next to engine letters.
