@@ -1,5 +1,7 @@
 # muaalem-oracle (measurement workshop only, not app code)
 
+Decision (Dec 15 2026): not a permanent pass. Kept here for occasional audits when a new rule family is added; never part of the pipeline. Inherited licence constraints: docs/INHERITED-CONSTRAINTS.md.
+
 An independent second witness for the engine's judgements. Nothing here is used by the app,
 and the model is never to be added to the app or exported to ONNX for it.
 

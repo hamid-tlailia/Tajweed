@@ -1,0 +1,679 @@
+{
+ "note": "Planned key for the evening recordings. Errors: one deliberate error per error take, its correct take as control. Boundary takes: both tajweed-correct, only the boundary differs. scope out_of_scope_today = not judged by the engine today, never counted as a miss. Add any unintended error to the key with the file name.",
+ "recordings": [
+  {
+   "file": "01-e11-fatiha-2-alamin-correct.wav",
+   "surah": 1,
+   "ayahs": [
+    2
+   ],
+   "word": "ٱلۡعَـٰلَمِینَ",
+   "wordRef": "1:2:3",
+   "expect": "correct",
+   "rule": "ghunna_added_at_waqf",
+   "scope": "today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "02-e11-fatiha-2-alamin-error.wav",
+   "surah": 1,
+   "ayahs": [
+    2
+   ],
+   "word": "ٱلۡعَـٰلَمِینَ",
+   "wordRef": "1:2:3",
+   "expect": "error",
+   "rule": "ghunna_added_at_waqf",
+   "scope": "today",
+   "countsAsMiss": true
+  },
+  {
+   "file": "03-e08-fatiha-7-alayhim-correct.wav",
+   "surah": 1,
+   "ayahs": [
+    7
+   ],
+   "word": "عَلَیۡهِمۡ",
+   "wordRef": "1:7:6",
+   "expect": "correct",
+   "rule": "izhar_shafawi_broken",
+   "scope": "today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "04-e08-fatiha-7-alayhim-error.wav",
+   "surah": 1,
+   "ayahs": [
+    7
+   ],
+   "word": "عَلَیۡهِمۡ",
+   "wordRef": "1:7:6",
+   "expect": "error",
+   "rule": "izhar_shafawi_broken",
+   "scope": "today",
+   "countsAsMiss": true
+  },
+  {
+   "file": "05-b5-mulk-1-mulk-wasl.wav",
+   "surah": 67,
+   "ayahs": [
+    1
+   ],
+   "word": "ٱلۡمُلۡكُ",
+   "boundary": "67:1:3",
+   "family": "final_vowel_dropped",
+   "rulesIn320": [
+    "endVowel"
+   ],
+   "expect": "correct",
+   "boundaryTruth": "wasl",
+   "scope": "today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "06-b5-mulk-1-mulk-waqf.wav",
+   "surah": 67,
+   "ayahs": [
+    1
+   ],
+   "word": "ٱلۡمُلۡكُ",
+   "boundary": "67:1:3",
+   "family": "final_vowel_dropped",
+   "rulesIn320": [
+    "endVowel"
+   ],
+   "expect": "correct",
+   "boundaryTruth": "waqf",
+   "scope": "today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "07-b6-mulk-2-amala-wasl.wav",
+   "surah": 67,
+   "ayahs": [
+    2
+   ],
+   "word": "عَمَلࣰاۚ",
+   "boundary": "67:2:7",
+   "family": "tanween_fath",
+   "rulesIn320": [
+    "endTanween"
+   ],
+   "expect": "correct",
+   "boundaryTruth": "wasl",
+   "scope": "today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "08-b6-mulk-2-amala-waqf.wav",
+   "surah": 67,
+   "ayahs": [
+    2
+   ],
+   "word": "عَمَلࣰاۚ",
+   "boundary": "67:2:7",
+   "family": "tanween_fath",
+   "rulesIn320": [
+    "endTanween"
+   ],
+   "expect": "correct",
+   "boundaryTruth": "waqf",
+   "scope": "today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "09-b1-mulk-19-rahman-wasl.wav",
+   "surah": 67,
+   "ayahs": [
+    19
+   ],
+   "word": "ٱلرَّحۡمَـٰنُۚ",
+   "boundary": "67:19:10",
+   "family": "madd_arid_lil_sukun",
+   "rulesIn320": [
+    "endVowel"
+   ],
+   "expect": "correct",
+   "boundaryTruth": "wasl",
+   "scope": "today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "10-b1-mulk-19-rahman-waqf.wav",
+   "surah": 67,
+   "ayahs": [
+    19
+   ],
+   "word": "ٱلرَّحۡمَـٰنُۚ",
+   "boundary": "67:19:10",
+   "family": "madd_arid_lil_sukun",
+   "rulesIn320": [
+    "endVowel"
+   ],
+   "expect": "correct",
+   "boundaryTruth": "waqf",
+   "scope": "today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "11-b2-mulk-19-saffat-wasl.wav",
+   "surah": 67,
+   "ayahs": [
+    19
+   ],
+   "word": "صَـٰۤفَّـٰتࣲ",
+   "boundary": "67:19:5",
+   "family": "nun_idgham_ghunna_across",
+   "rulesIn320": [
+    "nunIdghamGhunna"
+   ],
+   "expect": "correct",
+   "boundaryTruth": "wasl",
+   "scope": "today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "12-b2-mulk-19-saffat-waqf.wav",
+   "surah": 67,
+   "ayahs": [
+    19
+   ],
+   "word": "صَـٰۤفَّـٰتࣲ",
+   "boundary": "67:19:5",
+   "family": "nun_idgham_ghunna_across",
+   "rulesIn320": [
+    "nunIdghamGhunna"
+   ],
+   "expect": "correct",
+   "boundaryTruth": "waqf",
+   "scope": "today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "13-b3-muddathir-6-tamnun-wasl.wav",
+   "surah": 74,
+   "ayahs": [
+    6
+   ],
+   "word": "تَمۡنُن",
+   "boundary": "74:6:1",
+   "family": "nun_ikhfa_across",
+   "rulesIn320": [
+    "nunIkhfa"
+   ],
+   "expect": "correct",
+   "boundaryTruth": "wasl",
+   "scope": "today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "14-b3-muddathir-6-tamnun-waqf.wav",
+   "surah": 74,
+   "ayahs": [
+    6
+   ],
+   "word": "تَمۡنُن",
+   "boundary": "74:6:1",
+   "family": "nun_ikhfa_across",
+   "rulesIn320": [
+    "nunIkhfa"
+   ],
+   "expect": "correct",
+   "boundaryTruth": "waqf",
+   "scope": "today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "15-e15-naziat-34-tamma-correct.wav",
+   "surah": 79,
+   "ayahs": [
+    34
+   ],
+   "word": "ٱلطَّاۤمَّةُ",
+   "wordRef": "79:34:2",
+   "expect": "correct",
+   "rule": "madd_lazim_shortened",
+   "scope": "today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "16-e15-naziat-34-tamma-error.wav",
+   "surah": 79,
+   "ayahs": [
+    34
+   ],
+   "word": "ٱلطَّاۤمَّةُ",
+   "wordRef": "79:34:2",
+   "expect": "error",
+   "rule": "madd_lazim_shortened",
+   "scope": "today",
+   "countsAsMiss": true
+  },
+  {
+   "file": "17-e17-abasa-16-kiram-correct.wav",
+   "surah": 80,
+   "ayahs": [
+    16
+   ],
+   "word": "كِرَامِۭ",
+   "wordRef": "80:16:0",
+   "expect": "correct",
+   "rule": "tanween_iqlab_read_izhar",
+   "scope": "today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "18-e17-abasa-16-kiram-error.wav",
+   "surah": 80,
+   "ayahs": [
+    16
+   ],
+   "word": "كِرَامِۭ",
+   "wordRef": "80:16:0",
+   "expect": "error",
+   "rule": "tanween_iqlab_read_izhar",
+   "scope": "today",
+   "countsAsMiss": true
+  },
+  {
+   "file": "19-e14-abasa-33-sakhkha-correct.wav",
+   "surah": 80,
+   "ayahs": [
+    33
+   ],
+   "word": "ٱلصَّاۤخَّةُ",
+   "wordRef": "80:33:2",
+   "expect": "correct",
+   "rule": "madd_lazim_shortened",
+   "scope": "today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "20-e14-abasa-33-sakhkha-error.wav",
+   "surah": 80,
+   "ayahs": [
+    33
+   ],
+   "word": "ٱلصَّاۤخَّةُ",
+   "wordRef": "80:33:2",
+   "expect": "error",
+   "rule": "madd_lazim_shortened",
+   "scope": "today",
+   "countsAsMiss": true
+  },
+  {
+   "file": "21-e03-fajr-1-fajr-correct.wav",
+   "surah": 89,
+   "ayahs": [
+    1
+   ],
+   "word": "وَٱلۡفَجۡرِ",
+   "wordRef": "89:1:0",
+   "expect": "correct",
+   "rule": "raa_waqf_heavy_read_light",
+   "scope": "today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "22-e03-fajr-1-fajr-error.wav",
+   "surah": 89,
+   "ayahs": [
+    1
+   ],
+   "word": "وَٱلۡفَجۡرِ",
+   "wordRef": "89:1:0",
+   "expect": "error",
+   "rule": "raa_waqf_heavy_read_light",
+   "scope": "today",
+   "countsAsMiss": true
+  },
+  {
+   "file": "23-e16-zalzala-4-yawmaidhin-correct.wav",
+   "surah": 99,
+   "ayahs": [
+    4
+   ],
+   "word": "یَوۡمَىِٕذࣲ",
+   "wordRef": "99:4:0",
+   "expect": "correct",
+   "rule": "tanween_ikhfa_read_izhar",
+   "scope": "today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "24-e16-zalzala-4-yawmaidhin-error.wav",
+   "surah": 99,
+   "ayahs": [
+    4
+   ],
+   "word": "یَوۡمَىِٕذࣲ",
+   "wordRef": "99:4:0",
+   "expect": "error",
+   "rule": "tanween_ikhfa_read_izhar",
+   "scope": "today",
+   "countsAsMiss": true
+  },
+  {
+   "file": "25-e09-zalzala-6-amalahum-correct.wav",
+   "surah": 99,
+   "ayahs": [
+    6,
+    7
+   ],
+   "word": "أَعۡمَـٰلَهُمۡ",
+   "wordRef": "99:6:5",
+   "expect": "correct",
+   "rule": "izhar_shafawi_broken",
+   "scope": "today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "26-e09-zalzala-6-amalahum-error.wav",
+   "surah": 99,
+   "ayahs": [
+    6,
+    7
+   ],
+   "word": "أَعۡمَـٰلَهُمۡ",
+   "wordRef": "99:6:5",
+   "expect": "error",
+   "rule": "izhar_shafawi_broken",
+   "scope": "today",
+   "countsAsMiss": true
+  },
+  {
+   "file": "27-b4-zalzala-8-dharra-wasl.wav",
+   "surah": 99,
+   "ayahs": [
+    8
+   ],
+   "word": "ذَرَّةࣲ",
+   "boundary": "99:8:3",
+   "family": "taa_marbuta",
+   "rulesIn320": [
+    "nunIkhfa"
+   ],
+   "expect": "correct",
+   "boundaryTruth": "wasl",
+   "scope": "today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "28-b4-zalzala-8-dharra-waqf.wav",
+   "surah": 99,
+   "ayahs": [
+    8
+   ],
+   "word": "ذَرَّةࣲ",
+   "boundary": "99:8:3",
+   "family": "taa_marbuta",
+   "rulesIn320": [
+    "nunIkhfa"
+   ],
+   "expect": "correct",
+   "boundaryTruth": "waqf",
+   "scope": "today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "29-e02-adiyat-11-khabir-correct.wav",
+   "surah": 100,
+   "ayahs": [
+    11
+   ],
+   "word": "لَّخَبِیرُۢ",
+   "wordRef": "100:11:4",
+   "expect": "correct",
+   "rule": "raa_waqf_after_yaa_read_heavy",
+   "scope": "today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "30-e02-adiyat-11-khabir-error.wav",
+   "surah": 100,
+   "ayahs": [
+    11
+   ],
+   "word": "لَّخَبِیرُۢ",
+   "wordRef": "100:11:4",
+   "expect": "error",
+   "rule": "raa_waqf_after_yaa_read_heavy",
+   "scope": "today",
+   "countsAsMiss": true
+  },
+  {
+   "file": "31-e05-humaza-5-adraka-correct.wav",
+   "surah": 104,
+   "ayahs": [
+    5
+   ],
+   "word": "أَدۡرَىٰكَ",
+   "wordRef": "104:5:1",
+   "expect": "correct",
+   "rule": "qalqala_sughra_dropped",
+   "scope": "today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "32-e05-humaza-5-adraka-error.wav",
+   "surah": 104,
+   "ayahs": [
+    5
+   ],
+   "word": "أَدۡرَىٰكَ",
+   "wordRef": "104:5:1",
+   "expect": "error",
+   "rule": "qalqala_sughra_dropped",
+   "scope": "today",
+   "countsAsMiss": true
+  },
+  {
+   "file": "33-e10-quraysh-2-ilafihim-correct.wav",
+   "surah": 106,
+   "ayahs": [
+    2
+   ],
+   "word": "إِۦلَـٰفِهِمۡ",
+   "wordRef": "106:2:0",
+   "expect": "correct",
+   "rule": "izhar_shafawi_broken",
+   "scope": "today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "34-e10-quraysh-2-ilafihim-error.wav",
+   "surah": 106,
+   "ayahs": [
+    2
+   ],
+   "word": "إِۦلَـٰفِهِمۡ",
+   "wordRef": "106:2:0",
+   "expect": "error",
+   "rule": "izhar_shafawi_broken",
+   "scope": "today",
+   "countsAsMiss": true
+  },
+  {
+   "file": "35-e06-quraysh-4-atamahum-correct.wav",
+   "surah": 106,
+   "ayahs": [
+    4
+   ],
+   "word": "أَطۡعَمَهُم",
+   "wordRef": "106:4:1",
+   "expect": "correct",
+   "rule": "qalqala_sughra_dropped",
+   "scope": "today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "36-e06-quraysh-4-atamahum-error.wav",
+   "surah": 106,
+   "ayahs": [
+    4
+   ],
+   "word": "أَطۡعَمَهُم",
+   "wordRef": "106:4:1",
+   "expect": "error",
+   "rule": "qalqala_sughra_dropped",
+   "scope": "today",
+   "countsAsMiss": true
+  },
+  {
+   "file": "37-e04-kawthar-1-kawthar-correct.wav",
+   "surah": 108,
+   "ayahs": [
+    1
+   ],
+   "word": "ٱلۡكَوۡثَرَ",
+   "wordRef": "108:1:2",
+   "expect": "correct",
+   "rule": "raa_heavy_read_light",
+   "scope": "today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "38-e04-kawthar-1-kawthar-error.wav",
+   "surah": 108,
+   "ayahs": [
+    1
+   ],
+   "word": "ٱلۡكَوۡثَرَ",
+   "wordRef": "108:1:2",
+   "expect": "error",
+   "rule": "raa_heavy_read_light",
+   "scope": "today",
+   "countsAsMiss": true
+  },
+  {
+   "file": "39-e18-kawthar-2-lirabbika-correct.wav",
+   "surah": 108,
+   "ayahs": [
+    2
+   ],
+   "word": "لِرَبِّكَ",
+   "wordRef": "108:2:1",
+   "expect": "correct",
+   "rule": "lahn_extra_letter_meem",
+   "scope": "today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "40-e18-kawthar-2-lirabbika-error.wav",
+   "surah": 108,
+   "ayahs": [
+    2
+   ],
+   "word": "لِرَبِّكَ",
+   "wordRef": "108:2:1",
+   "expect": "error",
+   "rule": "lahn_extra_letter_meem",
+   "scope": "today",
+   "countsAsMiss": true
+  },
+  {
+   "file": "41-e07-kawthar-3-abtar-correct.wav",
+   "surah": 108,
+   "ayahs": [
+    3
+   ],
+   "word": "ٱلۡأَبۡتَرُ",
+   "wordRef": "108:3:3",
+   "expect": "correct",
+   "rule": "qalqala_sughra_dropped",
+   "scope": "today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "42-e07-kawthar-3-abtar-error.wav",
+   "surah": 108,
+   "ayahs": [
+    3
+   ],
+   "word": "ٱلۡأَبۡتَرُ",
+   "wordRef": "108:3:3",
+   "expect": "error",
+   "rule": "qalqala_sughra_dropped",
+   "scope": "today",
+   "countsAsMiss": true
+  },
+  {
+   "file": "43-e12-ikhlas-2-samad-correct.wav",
+   "surah": 112,
+   "ayahs": [
+    2
+   ],
+   "word": "ٱلصَّمَدُ",
+   "wordRef": "112:2:1",
+   "expect": "correct",
+   "rule": "istila_read_light",
+   "scope": "out_of_scope_today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "44-e12-ikhlas-2-samad-error.wav",
+   "surah": 112,
+   "ayahs": [
+    2
+   ],
+   "word": "ٱلصَّمَدُ",
+   "wordRef": "112:2:1",
+   "expect": "error",
+   "rule": "istila_read_light",
+   "scope": "out_of_scope_today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "45-e13-falaq-2-khalaq-correct.wav",
+   "surah": 113,
+   "ayahs": [
+    2
+   ],
+   "word": "خَلَقَ",
+   "wordRef": "113:2:3",
+   "expect": "correct",
+   "rule": "istila_read_light",
+   "scope": "out_of_scope_today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "46-e13-falaq-2-khalaq-error.wav",
+   "surah": 113,
+   "ayahs": [
+    2
+   ],
+   "word": "خَلَقَ",
+   "wordRef": "113:2:3",
+   "expect": "error",
+   "rule": "istila_read_light",
+   "scope": "out_of_scope_today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "47-e01-nas-4-shar-correct.wav",
+   "surah": 114,
+   "ayahs": [
+    4
+   ],
+   "word": "شَرِّ",
+   "wordRef": "114:4:1",
+   "expect": "correct",
+   "rule": "raa_light_read_heavy",
+   "scope": "today",
+   "countsAsMiss": false
+  },
+  {
+   "file": "48-e01-nas-4-shar-error.wav",
+   "surah": 114,
+   "ayahs": [
+    4
+   ],
+   "word": "شَرِّ",
+   "wordRef": "114:4:1",
+   "expect": "error",
+   "rule": "raa_light_read_heavy",
+   "scope": "today",
+   "countsAsMiss": true
+  }
+ ]
+}
