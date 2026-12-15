@@ -298,8 +298,23 @@ console.log('\n════════ ٩) ثباتُ عتبة المدّ مع 
 /** مقدارُ المدِّ المنتظَر: العارضُ للسكون أدنى جائزه، وما سواه بقدر رموزه */
 const maddExpected = (s: Site) => (s.aaridh ? Math.min(1, s.symbols / 2) : s.symbols / 2);
 const maddRel = (s: Site) => s.ratio / Math.max(0.5, maddExpected(s));
-const maddCorrect = sites.filter((s) => s.name === 'madd' && s.truth === 'correct' && s.prob >= RULE_TH.MIN_PROB);
+/**
+ * الأدنى يُحسب على **ما يُحكم فيه فعلًا** (أمرُ صاحب التطبيق، 16 ديسمبر 2026).
+ * المنفصلُ وصلةُ الهاء الكبرى لا يُتَّهمان ألبتّة (`judgeSite`)، فحسابُ الأدنى
+ * عليهما كان خطأً في الاختبار لا في التطبيق: أنزله ﴿بَلَىٰۤ﴾ (الحصري 84:15)
+ * موقوفًا عليه ولا يُحكم فيه. فلا يُسقَطان من البيان: يُعرضان موسومَين
+ * «ممتنعٌ عن الحكم فيه» ويُستثنيان من الأدنى، ويُفحص أنّ أحدًا منهما لا يُتَّهم.
+ */
+const maddJudgedPool = sites.filter((s) => s.name === 'madd' && s.truth === 'correct' && s.prob >= RULE_TH.MIN_PROB);
+const abstains = (s: Site) => Boolean((s as { munfasil?: boolean }).munfasil);
+const maddCorrect = maddJudgedPool.filter((s) => !abstains(s));
+const maddAbstained = maddJudgedPool.filter(abstains);
 const minCorrect = Math.min(...maddCorrect.map(maddRel));
+const minAbstained = Math.min(...maddAbstained.map(maddRel));
+console.log(
+  `   ممتنعٌ عن الحكم فيه (المنفصل وصلة الهاء الكبرى): ${maddAbstained.length} موضعًا صحيحًا · أدناها ${minAbstained.toFixed(3)} · يُعرض ولا يُحسب في الأدنى`,
+);
+check('والممتنعُ عن الحكم فيه لا يُتَّهم منه موضع', maddAbstained.every((s) => !accused(s as never)), `${maddAbstained.filter((s) => accused(s as never)).length} من ${maddAbstained.length}`);
 /**
  * ﴿إِنَّاۤ﴾ ضابطٌ موجبٌ مستقلٌّ عن المعايرة: أُخرجت تلاوتُه منها حتى تُتحقَّق
  * هويّتُها، فحُفظ موضعُه المقيسُ في `positive-controls.json` لئلّا يبقى الضمانُ
@@ -313,8 +328,13 @@ const innaaInCalib = sites.find((s) => s.name === 'madd' && s.truth === 'dropped
 if (innaaInCalib && (innaaInCalib.ratio !== innaa.ratio || innaaInCalib.startMs !== innaa.startMs))
   throw new Error('﴿إِنَّاۤ﴾ في المعايرة يخالف الضابطَ المستقلّ');
 const innaaRel = innaa ? maddRel(innaa) : NaN;
-/** لقطةُ المعايرة يومَ أُقِرَّت — وتحرّكُها يعني أنّ تعريفَ القياس تغيّر */
-const SNAPSHOT = { minCorrect: 0.688, innaa: 0.625, n: 4372, tol: 0.02 };
+/**
+ * لقطةُ المعايرة — وتحرّكُها يعني أنّ تعريفَ القياس تغيّر.
+ * أُعيد أخذُها في 16 ديسمبر 2026 لأنّ التعريفَ تغيّر **بأمرٍ مُعلَن** (الأدنى على ما
+ * يُحكم فيه وحده). كانت على التعريف السابق: أدنى 0.688 على 4372 موضعًا.
+ * وهي على الملفّ المعتمَد (6cd8958)؛ والرجوعُ عنها سطرٌ واحد.
+ */
+const SNAPSHOT = { minCorrect: 0.813, innaa: 0.625, n: 4139, tol: 0.02 };
 
 check(
   'العتبةُ تحت أدنى ما قِيس عند المتقنين',
