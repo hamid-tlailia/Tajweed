@@ -1,0 +1,51 @@
+# Guards the files copied from Tadabbur (hamid-tlailia/contemplating):
+# the 114 phonetic files stay byte-identical to the pinned commit, the two
+# engine workers equal the pinned commit plus the recorded patches, and the
+# source has not moved from the pinned commit. See docs/TADABBUR-DIVERGENCE.md.
+#
+# To block merging, mark the job "sync-tadabbur" as a required status check
+# in the repository's branch protection for main.
+name: sync-tadabbur
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    # Also daily, so a move in Tadabbur is reported even when nothing here changes.
+    - cron: '17 3 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-tadabbur-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sync-tadabbur:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out this repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Check out Tadabbur (full history, read only)
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: hamid-tlailia/contemplating
+          path: .tadabbur
+          fetch-depth: 0
+          persist-credentials: false
+          # If Tadabbur is private, add a read-only fine-grained token as the
+          # repository secret TADABBUR_READ_TOKEN (Contents: read on that one
+          # repository). Without it a private checkout fails, and so does this job.
+          token: ${{ secrets.TADABBUR_READ_TOKEN || github.token }}
+
+      - name: Verify the pinned guarantee
+        env:
+          TADABBUR_REF: HEAD
+        run: node scripts/sync-tadabbur.mjs .tadabbur
