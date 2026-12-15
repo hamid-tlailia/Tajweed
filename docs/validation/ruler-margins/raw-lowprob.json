@@ -1,0 +1,222 @@
+experts correct 7370; unmatched in variant 0; non-ratio field diffs 0
+[
+ {
+  "rule": "ikhfa",
+  "n": 9,
+  "th": "missing 2.4",
+  "base": {
+   "ext": 5.763,
+   "p5": 5.763,
+   "margin": 3.363,
+   "marginP5": 3.363
+  },
+  "ruler": {
+   "ext": 5.501,
+   "p5": 5.501,
+   "margin": 3.1010000000000004,
+   "marginP5": 3.1010000000000004
+  },
+  "states": {
+   "base": [
+    405,
+    12,
+    0
+   ],
+   "ruler": [
+    408,
+    9,
+    0
+   ]
+  },
+  "moves": {
+   "insufficient→correct": 3
+  }
+ },
+ {
+  "rule": "idgham-ghunna",
+  "n": 0,
+  "th": "missing 2.4",
+  "base": {
+   "ext": null,
+   "margin": null,
+   "marginP5": null
+  },
+  "ruler": {
+   "ext": null,
+   "margin": null,
+   "marginP5": null
+  },
+  "states": {
+   "base": [
+    249,
+    7,
+    1
+   ],
+   "ruler": [
+    257,
+    0,
+    0
+   ]
+  },
+  "moves": {
+   "insufficient→correct": 7,
+   "error→correct": 1
+  }
+ },
+ {
+  "rule": "shadda-ghunna",
+  "n": 3,
+  "th": "missing 2.3",
+  "base": {
+   "ext": 6.381,
+   "p5": 6.381,
+   "margin": 4.081,
+   "marginP5": 4.081
+  },
+  "ruler": {
+   "ext": 5.858,
+   "p5": 5.858,
+   "margin": 3.558,
+   "marginP5": 3.558
+  },
+  "states": {
+   "base": [
+    649,
+    13,
+    0
+   ],
+   "ruler": [
+    656,
+    6,
+    0
+   ]
+  },
+  "moves": {
+   "insufficient→correct": 7
+  }
+ },
+ {
+  "rule": "ikhfa-shafawi",
+  "n": 13,
+  "th": "missing 1.8",
+  "base": {
+   "ext": 2.182,
+   "p5": 2.182,
+   "margin": 0.3819999999999999,
+   "marginP5": 0.3819999999999999
+  },
+  "ruler": {
+   "ext": 2.25,
+   "p5": 2.25,
+   "margin": 0.44999999999999996,
+   "marginP5": 0.44999999999999996
+  },
+  "states": {
+   "base": [
+    480,
+    18,
+    0
+   ],
+   "ruler": [
+    484,
+    14,
+    0
+   ]
+  },
+  "moves": {
+   "insufficient→correct": 4
+  }
+ },
+ {
+  "rule": "izhar (ratio)",
+  "n": 638,
+  "th": "IZHAR_LONG 1.5",
+  "base": {
+   "ext": 0.833,
+   "p5": 0.625,
+   "margin": 0.667,
+   "marginP5": 0.875
+  },
+  "ruler": {
+   "ext": 0.864,
+   "p5": 0.552,
+   "margin": 0.636,
+   "marginP5": 0.948
+  },
+  "states": {
+   "base": [
+    638,
+    39,
+    0
+   ],
+   "ruler": [
+    638,
+    39,
+    0
+   ]
+  },
+  "moves": {}
+ },
+ {
+  "rule": "madd (rel)",
+  "n": 4081,
+  "th": "MADD_SHORT_REL 0.65",
+  "base": {
+   "ext": 0.813,
+   "p5": 1.381,
+   "margin": 0.16299999999999992,
+   "marginP5": 0.731
+  },
+  "ruler": {
+   "ext": 0.737,
+   "p5": 1.333,
+   "margin": 0.08699999999999997,
+   "marginP5": 0.6829999999999999
+  },
+  "states": {
+   "base": [
+    4311,
+    35,
+    0
+   ],
+   "ruler": [
+    4310,
+    36,
+    0
+   ]
+  },
+  "moves": {
+   "correct→insufficient": 1
+  }
+ },
+ {
+  "rule": "qalqala kubra (dB)",
+  "n": 224,
+  "th": "QALQALA_MISSING_DB 10",
+  "base": {
+   "ext": 9.6,
+   "p5": 15.3,
+   "margin": -0.40000000000000036,
+   "marginP5": 5.300000000000001
+  },
+  "ruler": {
+   "ext": 9.6,
+   "p5": 15.3,
+   "margin": -0.40000000000000036,
+   "marginP5": 5.300000000000001
+  },
+  "states": {
+   "base": [
+    220,
+    292,
+    1
+   ],
+   "ruler": [
+    220,
+    292,
+    1
+   ]
+  },
+  "moves": {}
+ }
+]
