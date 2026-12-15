@@ -1,0 +1,5 @@
+closure_below_vowel    experts min 9.9 p05 12.1 med 18.8 p95 25.1 | 85:10 29.6 (rank 224/224 from bottom) | dropped ٱلۡفَلَقِ 8.1, خَلَقَ 14.2
+burst_rise10ms         experts min 1.6 p05 2.3 med 4.9 p95 9.2 | 85:10 4.7 (rank 96/224 from bottom) | dropped ٱلۡفَلَقِ 10.8, خَلَقَ 6.9
+release_above_closure  experts min -10.6 p05 -4.7 med 10.6 p95 18.8 | 85:10 8.6 (rank 87/224 from bottom) | dropped ٱلۡفَلَقِ 12.4, خَلَقَ 11.7
+release_rel_vowel      experts min -27.0 p05 -23.8 med -9.0 p95 0.6 | 85:10 -21.1 (rank 26/224 from bottom) | dropped ٱلۡفَلَقِ 4.3, خَلَقَ -2.5
+85:10 vowel end 22940, qalqala symbol 23103 -> dipDb window starts 22983, after the vowel ended; closure found at 23076, burst at 23108
