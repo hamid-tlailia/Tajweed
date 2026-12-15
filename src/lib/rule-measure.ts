@@ -226,6 +226,27 @@ export function findRuleSites(script: string, words: [number, number][], optiona
  * المسطرةُ بوسيط الحركات القصيرة في التلاوة نفسِها: الحركتان لا تكونان أقلَّ
  * من ضِعفِ الحركة ولا أكثرَ من أربعة أضعافها.
  */
+/** الوسيطُ المُجمَّع لقيمٍ مكمّاةٍ بخطوةٍ ثابتة (انظر `paceUnit`) */
+export function groupedMedian(values: number[], step: number): number {
+  if (!values.length) return 0;
+  const bins = new Map<number, number>();
+  for (const v of values) {
+    const k = Math.round(v / step);
+    bins.set(k, (bins.get(k) ?? 0) + 1);
+  }
+  const keys = [...bins.keys()].sort((a, b) => a - b);
+  const half = values.length / 2;
+  let below = 0;
+  for (const k of keys) {
+    const f = bins.get(k) as number;
+    if (below + f >= half) return (k - 0.5) * step + ((half - below) / f) * step;
+    below += f;
+  }
+  return keys[keys.length - 1] * step;
+}
+
+const QALQALA_LETTERS_SET = new Set(['ق', 'ط', 'ب', 'ج', 'د']);
+
 export function paceUnit(align: CharAlignment, sites: RuleSite[]): { madd2Ms: number; from: number } | null {
   const durOf = (s: RuleSite) => {
     const sp = align.spans.filter((x) => x.pos >= s.from && x.pos <= s.to);
@@ -236,7 +257,15 @@ export function paceUnit(align: CharAlignment, sites: RuleSite[]): { madd2Ms: nu
     return s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : 0;
   };
   const shorts = align.spans.filter((x) => SYM.shortVowels.has(x.ch) && x.prob >= 0.2).map((x) => x.endMs - x.startMs);
-  const haraka = shorts.length >= 3 ? med(shorts) : 0;
+  /**
+   * **وسيطٌ مُجمَّعٌ لا وسيطٌ مجرّد.** المدَدُ هنا مضاعفاتُ خطوة الإطار (نحو ٢٠ م.ث)،
+   * فالوسيطُ المجرّدُ على عيّنةٍ منقسمةٍ بين قيمتين يقفز بينهما بإطارٍ واحد: رُصد
+   * في الحصري 71:12 (اثنتا عشرة حركةً عند ٤٠ وثلاث عشرة عند ٦٠) أنّ حركةً واحدةً
+   * تنقل المسطرة بين ٢٠٠ و٢٤٠ م.ث، فتنقلب غُنّةٌ صحيحةٌ اتّهامًا. والوسيطُ المُجمَّعُ
+   * يعدّ كلَّ قيمةٍ فئةً عرضُها خطوةُ الإطار ويُقحم الوسيطَ داخل فئته بالتناسب،
+   * فلا يتحرّك بإطارٍ واحدٍ إلا بجزءٍ من الإطار.
+   */
+  const haraka = shorts.length >= 3 ? groupedMedian(shorts, align.stepMs > 0 ? align.stepMs : 20) : 0;
   const natural = sites.filter((s) => s.kind === 'madd' && s.symbols === 2).map(durOf).filter((x) => x > 0);
 
   if (natural.length >= 2) {
@@ -583,7 +612,16 @@ export function measureSites(
       const wordFinal = wi >= 0 && s.to === (opts.words as [number, number][])[wi][1] - 1;
       const kubra = wordFinal && m.atPause === true;
       m.kubra = kubra;
-      const dip = qalqalaDip(opts.samples, startMs, endMs, sr);
+      /**
+       * **النافذةُ تبدأ من حرف القلقلة لا من رمزها.** فالإطباقُ للحرف والإطلاقُ
+       * للرمز «ڇ»، والمحاذي قد يؤخّر الرمزَ عن الحرف. ورُصد في الحصري 85:10
+       * ﴿ٱلۡحَرِیقِ﴾ أنّ الصائتَ انتهى عند ٢٢٩٤٠ م.ث والقافَ عند ٢٣٠٦٣ والرمزَ عند
+       * ٢٣١٠٣، فكانت النافذةُ (الرمز − ١٢٠) تبدأ بعد الصائت فلا ترى الإطباق،
+       * ويقلب إطارٌ واحدٌ حكمَها. والمرجعُ الآن بدايةُ الحرف إن كان قبل الرمز مباشرة.
+       */
+      const letter = spanAt(s.from - 1);
+      const dipStart = letter && QALQALA_LETTERS_SET.has(letter.ch) ? Math.min(startMs, letter.startMs) : startMs;
+      const dip = qalqalaDip(opts.samples, dipStart, endMs, sr);
       if (dip != null) m.dipDb = Math.round(dip * 10) / 10;
     }
     if (align.frameFit && align.freeTop) {
