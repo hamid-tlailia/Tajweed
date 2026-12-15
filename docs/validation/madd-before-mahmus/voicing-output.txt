@@ -1,0 +1,5 @@
+mahmus voice end minus measured madd end (ms): n=1052 min=-308 p05=-106 p25=-24 med=-8 p75=49 p95=1069
+mahmus unvoiced gap, measured madd end -> next consonant span (ms): n=1052 min=0 p05=0 p25=0 med=30 p75=90 p95=120
+voiced voice end minus measured madd end (ms): n=2044 min=-364 p05=-66 p25=-8 med=211 p75=560 p95=1504
+voiced unvoiced gap, measured madd end -> next consonant span (ms): n=2044 min=0 p05=0 p25=0 med=0 p75=0 p95=51
+lowest 20 before mahmus: |voice end - measured end| max = 18 ms

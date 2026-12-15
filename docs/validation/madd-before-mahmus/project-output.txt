@@ -1,0 +1,15 @@
+abdulbasit unit med 173 mahmus med 1.962 p05 1.353 min 0.737 voiced med 2.030 p05 1.526 min 1.242
+husary unit med 198 mahmus med 2.684 p05 1.543 min 1.198 voiced med 2.881 p05 1.851 min 1.238
+minshawi unit med 175 mahmus med 1.799 p05 1.249 min 1.000 voiced med 1.919 p05 1.520 min 1.184
+n 1057 2050
+f=1.00 mahmus<0.65 0 <0.80 1 | voiced<0.65 0 <0.80 0
+f=0.90 mahmus<0.65 0 <0.80 1 | voiced<0.65 0 <0.80 0
+f=0.82 mahmus<0.65 1 <0.80 1 | voiced<0.65 0 <0.80 0
+f=0.75 mahmus<0.65 1 <0.80 4 | voiced<0.65 0 <0.80 0
+f=0.67 mahmus<0.65 1 <0.80 15 | voiced<0.65 0 <0.80 1
+f=0.60 mahmus<0.65 4 <0.80 61 | voiced<0.65 0 <0.80 14
+f=0.55 mahmus<0.65 10 <0.80 124 | voiced<0.65 0 <0.80 37
+f that brings the 1-th lowest under 0.65: mahmus 0.882 voiced 0.549
+f that brings the 2-th lowest under 0.65: mahmus 0.650 voiced 0.525
+f that brings the 5-th lowest under 0.65: mahmus 0.585 voiced 0.500
+f that brings the 10-th lowest under 0.65: mahmus 0.557 voiced 0.495

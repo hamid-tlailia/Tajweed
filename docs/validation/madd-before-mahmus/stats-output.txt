@@ -1,0 +1,30 @@
+ratio voiceless n=1057 min=0.737 p05=1.313 p25=1.707 med=2.061 p75=2.542
+ratio voiced    n=2050 min=1.184 p05=1.556 p25=1.852 med=2.187 p75=2.749
+ms voiceless n=1057 min=130.000 p05=221.000 p25=290.000 med=380.000 p75=480.000
+ms voiced n=2050 min=200.000 p05=260.000 p25=320.000 med=390.000 p75=502.000
+unit voiceless 180.0 voiced 179.9640071985603
+combined(vowel+madd)/unit voiceless n=1057 min=1.077 p05=1.709 p25=2.104 med=2.488 p75=3.006
+combined voiced n=2050 min=1.558 p05=1.969 p25=2.272 med=2.662 p75=3.245
+prev short span ms voiceless med 60 voiced 60.0
+gap prevEnd->maddStart med voiceless 20 voiced 20.0
+lowest 20 overall: voiceless 19 of 20; lowest 100: 77
+share voiceless overall 0.3401995494045703
+خ M 38 1.712 1.167
+ح M 34 1.715 1.228
+س M 61 1.959 1.25
+د   77 2.056 1.5
+ك M 151 2.057 1.292
+ف M 137 2.064 1.247
+ي   131 2.077 1.552
+ت M 232 2.083 1.313
+ق   60 2.083 1.313
+ج   45 2.133 1.567
+ه M 349 2.143 1.529
+ن   424 2.157 1.583
+ل   366 2.171 1.571
+ع   120 2.221 1.5
+و   106 2.236 1.597
+ر   225 2.257 1.556
+ب   172 2.261 1.539
+م   195 2.264 1.625
+ذ   48 2.312 1.707
