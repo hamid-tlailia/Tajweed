@@ -5,6 +5,7 @@ import { engineAlign, engineTranscribe } from '@/lib/engine';
 import { feedFollow, followRequestFor, harakatStatus, loadHarakat, startFollow, stopFollow } from '@/lib/harakat';
 import { Recorder, decodeBlobTo16k, makeDemoSamples } from '@/lib/audio';
 import { browserSpeechAvailable, startBrowserSpeech } from '@/lib/browser-speech';
+import { MasterRecorder, masterSupported, removeLastTake, requestPersist, scanLastTake, type TakeReport, type TakeStats } from '@/lib/master-recorder';
 import { arabicDigits, ayahLabel, classifyUtterance, loadCorpus, utteranceTokens } from '@/lib/corpus';
 import { LiveTajweedTracker } from '@/lib/live';
 import { liveTextStep } from '@/lib/live-check';
@@ -19,6 +20,7 @@ import { wordViolation } from '@/lib/haptics';
 import { useTahqiq } from '@/store';
 import LiveCoach, { isAyahEnd } from './LiveCoach';
 import { AyahMarker } from './ornaments';
+import { MasterMeter, MasterTakeCard } from './MasterTake';
 import { useAyahAudio } from './ReciterListen';
 import { IconMic, IconPause, IconRefresh, IconWand } from './ui';
 
@@ -73,6 +75,41 @@ type LastInput = AnalysisInput | null;
  */
 let lastInput: LastInput = null;
 
+/**
+ * آخرُ تسجيلٍ أصليّ (WAV في تخزين الهاتف) — في نطاق الوحدة كـ`lastInput`، فاللوحةُ
+ * تُفكَّك عند الانتقال إلى النتيجة.
+ */
+let lastTake: TakeReport | null = null;
+/** آخرُ حذفٍ لتسجيلٍ متروك: لا يُفحص التخزين بعده مباشرةً فيُحسب الملفُّ الجاري حذفُه «غير مكتمل» */
+let lastDiscardAt = 0;
+
+/**
+ * التوقّف التلقائي (اختيارك يوم ١٥ ديسمبر: يستمرّ التسجيل مع قفل الشاشة بحدٍّ زمني):
+ * - الشاشة مفتوحة: بعد `silenceVisibleS` بلا صوت يظهر عدٌّ تنازلي `countdownS` ثم يُختم ويُحلَّل.
+ * - الشاشة مقفلة أو التطبيق في الخلفية: يُختم بعد `silenceHiddenS` بلا صوت، أو بعد `hiddenMaxS` مقفلًا.
+ * - أطول تسجيل `maxS` حمايةً لذاكرة الهاتف.
+ * كلّ ختمٍ تلقائيّ يُحلَّل كالإيقاف العادي، ويُذكر سببه في تقرير التسجيل.
+ * الصمتُ يُقاس في عامل الكتابة على العيّنات نفسها، لا بالساعة، ولا يدخل في أي حكم.
+ */
+const REC_LIMITS = { silenceVisibleS: 90, countdownS: 15, silenceHiddenS: 60, hiddenMaxS: 600, maxS: 1800 };
+type RecLimits = typeof REC_LIMITS;
+/** للاختبار الآلي فقط: مفتاحٌ محلّي يقصّر الحدود (بين ١ و٧٢٠٠ ث)، ولا أثر له إن غاب */
+function recLimits(): RecLimits {
+  try {
+    const raw = localStorage.getItem('tahqiq-rec-limits-test');
+    if (!raw) return REC_LIMITS;
+    const o = JSON.parse(raw) as Partial<Record<keyof RecLimits, unknown>>;
+    const out = { ...REC_LIMITS };
+    for (const k of Object.keys(REC_LIMITS) as (keyof RecLimits)[]) {
+      const v = o[k];
+      if (typeof v === 'number' && Number.isFinite(v) && v >= 1 && v <= 7200) out[k] = v;
+    }
+    return out;
+  } catch {
+    return REC_LIMITS;
+  }
+}
+
 /** الهدف: الآيةُ أو السورة، أو كلمةٌ واحدةٌ من الآية حين يُطلب تسميعُها وحدها */
 function targetOf(data: SurahData, scope: 'ayah' | 'surah', ayah: number, drillWord: number | null, drillTo: number | null = null): TargetSpec {
   const t = buildTarget(data, scope, ayah);
@@ -123,6 +160,21 @@ export default function RecorderPanel() {
   const startingRef = useRef(false);
 
   const recRef = useRef<Recorder | null>(null);
+  /** التسجيل الأصلي (WAV): مستهلكٌ ثالثٌ من المايك نفسه، لا يمسّ التحليل ولا المرافقة */
+  const masterRef = useRef<MasterRecorder | null>(null);
+  const [masterStats, setMasterStats] = useState<TakeStats | null>(null);
+  const [masterOff, setMasterOff] = useState<string | null>(null);
+  const [take, setTake] = useState<TakeReport | null>(lastTake);
+  const [countdown, setCountdown] = useState<number | null>(null);
+  const statsPaintRef = useRef(0);
+  const countdownMarkedRef = useRef(false);
+  const countdownShownRef = useRef<number | null>(null);
+  const wakeRef = useRef<{ released: boolean; release: () => Promise<void> } | null>(null);
+  const hiddenSinceRef = useRef<number | null>(null);
+  const stopReasonRef = useRef('stop');
+  const limitsRef = useRef<RecLimits>(REC_LIMITS);
+  /** أحدثُ نسخةٍ من onToggleRecord (للتوقّف التلقائي من أحداثٍ خارج دورة الرسم) */
+  const toggleRef = useRef<() => Promise<void>>(async () => {});
   const browserSpeechRef = useRef<{ stop: () => void; abort: () => void; text: () => string } | null>(null);
   const barsRef = useRef<(HTMLSpanElement | null)[]>([]);
   const lastInputRef = { get current() { return lastInput; }, set current(v: LastInput) { lastInput = v; } };
@@ -200,6 +252,121 @@ export default function RecorderPanel() {
     return () => window.clearInterval(id);
   }, [recording]);
 
+  /** إبقاء الشاشة مضاءة أثناء التسجيل (القفل التلقائي بلا لمس أكثرُ ما يقطع السورة الطويلة) */
+  async function acquireWake() {
+    const nav = navigator as Navigator & { wakeLock?: { request: (t: 'screen') => Promise<{ released: boolean; release: () => Promise<void> }> } };
+    if (!nav.wakeLock || document.visibilityState !== 'visible') return;
+    if (wakeRef.current && !wakeRef.current.released) return;
+    try {
+      const w = await nav.wakeLock.request('screen');
+      if (!useTahqiq.getState().recording) {
+        void w.release().catch(() => {});
+        return;
+      }
+      wakeRef.current = w;
+      masterRef.current?.mark('wake-lock', 'on');
+    } catch (e: any) {
+      masterRef.current?.mark('wake-lock', `refused ${String(e?.name ?? '')}`);
+    }
+  }
+  function releaseWake() {
+    const w = wakeRef.current;
+    wakeRef.current = null;
+    if (w && !w.released) void w.release().catch(() => {});
+  }
+
+  /** ختمٌ تلقائيّ: يمرّ بطريق «إيقاف» نفسه (مهلة الختم، ثم الختم، ثم التحليل) */
+  function autoStop(reason: string) {
+    if (!useTahqiq.getState().recording || stoppingRef.current || startingRef.current) return;
+    stopReasonRef.current = reason;
+    void toggleRef.current();
+  }
+
+  function onMasterStats(st: TakeStats) {
+    const L = limitsRef.current;
+    if (st.samples / st.sampleRate >= L.maxS) return autoStop('max-length');
+    let cd: number | null = null;
+    if (document.visibilityState === 'hidden') {
+      if (st.silentSec >= L.silenceHiddenS) return autoStop('silence-locked');
+      const hs = hiddenSinceRef.current;
+      if (hs != null && performance.now() - hs >= L.hiddenMaxS * 1000) return autoStop('locked-max');
+    } else {
+      if (st.silentSec >= L.silenceVisibleS + L.countdownS) return autoStop('silence');
+      if (st.silentSec >= L.silenceVisibleS) {
+        cd = L.silenceVisibleS + L.countdownS - st.silentSec;
+        if (!countdownMarkedRef.current) {
+          countdownMarkedRef.current = true;
+          masterRef.current?.mark('silence-countdown');
+        }
+      } else countdownMarkedRef.current = false;
+    }
+    const now = performance.now();
+    const cdShown = cd == null ? null : Math.ceil(cd);
+    if (now - statsPaintRef.current > 100 || cdShown !== countdownShownRef.current) {
+      statsPaintRef.current = now;
+      countdownShownRef.current = cdShown;
+      setMasterStats(st);
+      setCountdown(cdShown);
+    }
+  }
+
+  useEffect(() => {
+    if (!recording) return;
+    const L = recLimits();
+    limitsRef.current = L;
+    const t0 = performance.now();
+    void acquireWake();
+    hiddenSinceRef.current = document.visibilityState === 'hidden' ? performance.now() : null;
+    const onVis = () => {
+      if (document.visibilityState === 'hidden') {
+        hiddenSinceRef.current = performance.now();
+        masterRef.current?.mark('hidden');
+      } else {
+        hiddenSinceRef.current = null;
+        masterRef.current?.mark('visible');
+        void acquireWake();
+      }
+    };
+    document.addEventListener('visibilitychange', onVis);
+    // احتياطٌ بالساعة: مدة القفل، وأطول تسجيلٍ إن لم يعمل التسجيل الأصلي
+    const tick = window.setInterval(() => {
+      const now = performance.now();
+      const hs = hiddenSinceRef.current;
+      if (hs != null && now - hs >= L.hiddenMaxS * 1000) autoStop('locked-max');
+      else if (!masterRef.current?.active && now - t0 >= L.maxS * 1000) autoStop('max-length');
+    }, 1000);
+    return () => {
+      document.removeEventListener('visibilitychange', onVis);
+      window.clearInterval(tick);
+      hiddenSinceRef.current = null;
+      releaseWake();
+      setCountdown(null);
+      countdownShownRef.current = null;
+      countdownMarkedRef.current = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [recording]);
+
+  // آخر تسجيلٍ أصليّ من جلسةٍ سابقة (ومنه ما لم يُختم لإغلاق التطبيق أثناءه)
+  useEffect(() => {
+    if (lastTake || Date.now() - lastDiscardAt < 5000) return;
+    let alive = true;
+    void scanLastTake().then((t) => {
+      if (!alive || !t || t.state === 'recording' || masterRef.current || useTahqiq.getState().recording) return;
+      lastTake = t;
+      setTake(t);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  async function onRemoveTake() {
+    await removeLastTake();
+    lastTake = null;
+    setTake(null);
+  }
+
   /** غادر القارئُ الشاشة: لا يُكمَل بدءٌ معلّق، ولا يُترك المايك مفتوحًا */
   const unmountedRef = useRef(false);
   useEffect(() => {
@@ -232,6 +399,13 @@ export default function RecorderPanel() {
     if (recRef.current === r) recRef.current = null;
     r.stopWaveLoop();
     r.stopLevelLoop();
+    // التسجيل الأصلي المتروك يُحذف ولا يُحفظ، كما لا يُحلَّل
+    if (masterRef.current) {
+      masterRef.current.discard();
+      masterRef.current = null;
+      lastDiscardAt = Date.now();
+    }
+    releaseWake();
     // يُغلق المايكَ وMediaRecorder والسياقَ الصوتي في الحال؛ والتسجيلُ المتروك لا يُحلَّل
     r.discard();
     if (useTahqiq.getState().recording) useTahqiq.getState().setRecording(false, null);
@@ -609,10 +783,36 @@ export default function RecorderPanel() {
           closeLateRecorder(r);
           return;
         }
+        // التسجيل الأصلي يبدأ بالتوازي ولا يُنتظر: لا يؤخّر المرافقة ولا التعرّف ولا التحليل
+        stopReasonRef.current = 'stop';
+        setMasterStats(null);
+        setMasterOff(null);
+        setCountdown(null);
+        countdownShownRef.current = null;
+        lastTake = null;
+        setTake(null);
+        const stream = r.mediaStream;
+        if (stream && masterSupported()) {
+          const m = new MasterRecorder();
+          masterRef.current = m;
+          m.onStats = onMasterStats;
+          void requestPersist()
+            .then((p) => m.start(stream, p))
+            .then((ok) => {
+              if (!ok && masterRef.current === m) {
+                masterRef.current = null;
+                setMasterOff(m.error ?? 'unavailable');
+              }
+            });
+        } else {
+          masterRef.current = null;
+          setMasterOff('unsupported');
+        }
         startLiveSession();
         // قناة ثانية اختيارية: تعرّف المتصفح أفضل من Whisper في كثير من
         // الهواتف، خصوصًا فواتح السور. لا تُستعمل إن لم يدعمها المتصفح.
-        browserSpeechRef.current = startBrowserSpeech(({ text }) => {
+        browserSpeechRef.current = startBrowserSpeech(
+          ({ text }) => {
           const tracker = trackerRef.current;
           const sess = liveSessionRef.current;
           if (!tracker || !text || !sess.text) return;
@@ -663,7 +863,9 @@ export default function RecorderPanel() {
               source: 'browser',
             });
           }).catch(() => {});
-        });
+          },
+          (kind, detail) => masterRef.current?.mark(`speech-${kind}`, detail),
+        );
         // خيطُ الصوت أوّلًا: لا يسقط منه شيءٌ متى انشغل الخيطُ الرئيس بالرسم
         levelLoopRef.current = (await r.startCapture()) !== null;
         if (unmountedRef.current) {
@@ -681,6 +883,8 @@ export default function RecorderPanel() {
         }
         browserSpeechRef.current?.stop();
         browserSpeechRef.current = null;
+        masterRef.current?.discard();
+        masterRef.current = null;
         void r.stop().catch(() => {});
         setRecording(false, r.micError);
         recRef.current = null;
@@ -699,6 +903,10 @@ export default function RecorderPanel() {
       // تنتقل الواجهةُ فورًا إلى «جارٍ التحليل»: لا ينتظر القارئ ختمَ التسجيل على شاشةٍ متوقّفة
       setProcessing(true, 'يُختم التسجيل…');
       await new Promise((res) => setTimeout(res, STOP_FLUSH_MS));
+      // الختم في اللحظة نفسها التي يُوقف فيها الباقي (لا يطيل تسجيلَ التحليل)، ويُنتظر قبل التحليل
+      const master = masterRef.current;
+      masterRef.current = null;
+      const sealP = master ? master.seal(stopReasonRef.current) : Promise.resolve(null);
       stoppingRef.current = false;
       setStopping(false);
       const browserTranscript = browserSpeechRef.current?.text() ?? '';
@@ -717,6 +925,11 @@ export default function RecorderPanel() {
       trackerRef.current = null;
       const blob = await r.stop();
       recRef.current = null;
+      const sealed = await sealP;
+      if (sealed) {
+        lastTake = sealed;
+        setTake(sealed);
+      } else if (master) setMasterOff(master.error ?? 'لم يُختم التسجيل الأصلي');
       if (!blob || blob.size === 0) {
         setProcessing(false, '');
         return;
@@ -733,6 +946,8 @@ export default function RecorderPanel() {
       }
     }
   }
+
+  toggleRef.current = onToggleRecord;
 
   async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
@@ -830,7 +1045,7 @@ export default function RecorderPanel() {
   return (
     <div
       className="flex min-h-[100dvh] flex-col gap-[18px] bg-[#062E25] px-5 pt-[52px] text-[#F1F7F4]"
-      style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 300px)' }}
+      style={{ paddingBottom: `calc(env(safe-area-inset-bottom, 0px) + ${take && !recording ? 380 : 320}px)` }}
     >
       {/* الترويسة: إغلاق، والسورة والآية، وحالة التسجيل */}
       <div className="flex items-center gap-3">
@@ -944,6 +1159,13 @@ export default function RecorderPanel() {
           />
         ))}
       </div>
+
+      {/* التسجيل الأصلي: مستواه أثناء التسجيل، وتقريره وحفظه بعده */}
+      {recording ? (
+        <MasterMeter stats={masterStats} unavailable={masterOff} countdown={countdown} />
+      ) : take && !stopping && !processing ? (
+        <MasterTakeCard take={take} onRemove={() => void onRemoveTake()} />
+      ) : null}
 
       {/* الأزرار: اسمع القارئ · سجّل · ارفع ملفًّا */}
       <div className="mx-auto flex w-full max-w-[420px] items-center justify-between px-2">

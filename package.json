@@ -43,7 +43,9 @@
     "test:follow-window": "tsx scripts/test-follow-window.ts",
     "test:word-drill": "tsx scripts/test-word-drill.ts",
     "test:hidden-stop": "tsx scripts/test-hidden-stop.ts",
-    "test:mic-leave": "node scripts/test-mic-leave.mjs"
+    "test:mic-leave": "node scripts/test-mic-leave.mjs",
+    "test:wav": "tsx scripts/test-wav.ts",
+    "test:master-writer": "tsx scripts/test-master-writer.ts"
   },
   "dependencies": {
     "@huggingface/transformers": "^3.0.0",
