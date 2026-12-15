@@ -20,6 +20,8 @@ import {
   harakatPieces,
   lahnLetterIndex,
   lahnWhere,
+  sliceWordRequest,
+  taaMarbutaEnds,
   waqfAfter,
   type HarakatFlag,
   type PhoneticEntry,
@@ -70,6 +72,29 @@ console.log('════════ ١) مواضعُ الوقف الجائز �
   check('ترتيبُ مواضع الوقف ترتيبُ كلمات التطبيق', [...w].every((i) => i >= 0 && i < target.words.length), `{${[...w].join(',')}} من ${target.words.length}`);
   check('وقفٌ بعد ﴿رَيْبَ﴾ و﴿فِيهِ﴾', w.has(3) && w.has(4), target.words.map((x, i) => `${i}:${x.word}`).join(' '));
   check('لا علامةَ وقفٍ في آيةٍ ليس فيها', waqfAfter('قُلْ هُوَ ٱللَّهُ أَحَدٌ').size === 0);
+}
+
+console.log('\n════════ ١ب) الكلماتُ المختومة بتاءٍ مربوطة ════════');
+{
+  // ﴿…وَإِن تَدۡعُ مُثۡقَلَةٌ… وَأَقَامُوا۟ ٱلصَّلَوٰةَۚ…﴾ (فاطر ١٨): النصُّ الصوتيّ يكتب التاءَ المربوطة تاءً،
+  // والواقفُ عليها يقولها هاءً، فلا يُحكم عند الوقف بإبدال حرفها الأخير
+  const { text, req, target } = reqFor(35, 18);
+  const t = taaMarbutaEnds(text);
+  check('وَازِرَةٌ ومُثۡقَلَةٌ وٱلصَّلَوٰةَ', [...t].join(',') === '2,7,25', target.words.map((x, i) => `${i}:${x.word}`).filter((_, i) => t.has(i)).join(' '));
+  check('تُرسل مع الطلب بترتيب كلماته', !!req && (req.taa ?? []).join(',') === '2,7,25', req ? `${req.taa}` : '—');
+  check('التاءُ المفتوحة ليست منها', taaMarbutaEnds('قَالَتِ ٱمۡرَأَتُ').size === 0);
+  check('علامةُ الوقف والتنوين لا يغيّران الحكم', [...taaMarbutaEnds('ظَالِمَةࣱۖ بَـٰلِغَةࣱ')].join(',') === '0,1');
+  if (req) {
+    const one = sliceWordRequest(req, 25, false);
+    check('وتُقتطع مع الكلمة وحدها', !!one && (one.taa ?? []).join(',') === '0');
+    const none = sliceWordRequest(req, 24, false);
+    check('ولا تُنسب إلى كلمةٍ غيرها', !!none && !none.taa);
+  }
+  // أوّلُ السورة: كلماتُ البسملة الأربع قبلها، فتُزاح
+  const b = reqFor(98, 3);
+  const b1 = reqFor(98, 1);
+  check('بلا بسملة: «قَيِّمَةࣱ» آخرُ البيّنة ٣', !!b.req && (b.req.taa ?? []).includes(b.target.words.length - 1), b.req ? `${b.req.taa}` : '—');
+  check('مع البسملة تُزاح أربعًا', !!b1.req && (b1.req.taa ?? []).every((i) => i >= 4) && (b1.req.taa ?? []).includes(b1.target.words.length - 1 + 4), b1.req ? `${b1.req.taa}` : '—');
 }
 
 console.log('\n════════ ٢) بناءُ رسالة الفحص ════════');

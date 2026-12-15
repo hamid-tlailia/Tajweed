@@ -7,3 +7,6 @@ out
 !.env.example
 next-env.d.ts
 *.tsbuildinfo
+
+# Tadabbur checkout used by the sync check
+.tadabbur

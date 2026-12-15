@@ -126,6 +126,23 @@ export function waqfAfter(text: string): Set<number> {
   return out;
 }
 
+/**
+ * الكلماتُ المختومةُ بتاءٍ مربوطة (ة)، بترتيبها في كلمات الآية كـ`waqfAfter`.
+ * النصُّ الصوتيّ يكتبها تاءً على الوصل («ظَالِمَتُن»)، والواقفُ عليها يقولها هاءً:
+ * فلا يُحكم عند الوقف على حرفها الأخير بالإبدال (انظر `taa` في `HarakatRequest`).
+ */
+export function taaMarbutaEnds(text: string): Set<number> {
+  const out = new Set<number>();
+  let n = -1;
+  for (const raw of String(text ?? '').replace(/[\u200A\u2060\u200C\uFEFF]/g, '').split(/\s+/)) {
+    const letters = raw.replace(/[^ء-ي]/g, '');
+    if (!letters) continue;
+    n++;
+    if (letters.endsWith('ة')) out.add(n);
+  }
+  return out;
+}
+
 /** مرجعُ آيةٍ من `data/phonetic`: نصُّها الصوتيّ وحدودُ كلماتها فيه */
 export type PhoneticEntry = [string, number[]];
 
@@ -142,6 +159,11 @@ export interface HarakatRequest {
    * كلمةٍ وحدها (انظر withWaslHamza) — تُعين على المحاذاة ولا يُتّهم بها القارئ.
    */
   head?: number;
+  /**
+   * الكلماتُ المختومةُ بتاءٍ مربوطة. النصُّ الصوتيّ لا يفرّقها من التاء المفتوحة،
+   * وعند الوقف تُقال هاءً: فلا يحكم العاملُ هناك بإبدال حرفها الأخير (ولا نون تنوينها).
+   */
+  taa?: number[];
 }
 
 /**
@@ -254,6 +276,12 @@ export function buildHarakatRequest(
   }
   if (withBasmala) ends.push(3); // يُوقف على «الرحيم» قبل الآية
   const req: HarakatRequest = { script: sub, words, ends, judge, optional: withBasmala ? 4 : 0 };
+  const taa: number[] = [];
+  for (const k of taaMarbutaEnds(ayahText)) {
+    const i = k - from + offset;
+    if (i >= 0 && i < words.length) taa.push(i);
+  }
+  if (taa.length) req.taa = taa;
   if (perSymbol) {
     req.rules = {
       taf: perSymbol.taf.slice(lo, hi),
@@ -577,6 +605,7 @@ export async function checkHarakat(
             judge: req.judge,
             optional: req.optional,
             rules: req.rules,
+            taa: req.taa,
           },
           [copy.buffer],
         );
@@ -893,6 +922,7 @@ export function wordRequest(
   const whole = buildHarakatRequest(entry, '', n - lead, undefined, { surahId, from: lead, rules });
   if (!whole) return null;
   const one = sliceWordRequest(whole, k, to === whole.words.length - 1, to);
+  if (one && to === k && taaMarbutaEnds(written).has(0)) one.taa = [0];
   return one ? withWaslHamza(one, written) : null;
 }
 
@@ -949,6 +979,8 @@ export function sliceWordRequest(req: HarakatRequest, k: number, ayahEnd: boolea
   const n = to - k + 1;
   const words = req.words.slice(k, to + 1).map(([a, b]) => [a - s, b - s] as [number, number]);
   const out: HarakatRequest = { script, words, ends: [n - 1], judge: words.map((_, i) => i), optional: 0 };
+  const taa = (req.taa ?? []).filter((i) => i >= k && i <= to).map((i) => i - k);
+  if (taa.length) out.taa = taa;
   if (req.rules) {
     let taf = req.rules.taf.slice(s, e);
     if (!ayahEnd) {
@@ -1018,6 +1050,7 @@ async function buildSurahRequest(surahId: number, target: TargetSpec, lenient = 
   let taf: string | null = '';
   let lin = '';
   const aend: number[] = [];
+  const taa: number[] = [];
 
   for (const ayah of order) {
     const entry = data.a[String(ayah)];
@@ -1051,6 +1084,7 @@ async function buildSurahRequest(surahId: number, target: TargetSpec, lenient = 
     script += req.script;
     for (const [a, b] of req.words) words.push(a < 0 ? [-1, -1] : [a + scriptShift, b + scriptShift]);
     for (const e of req.ends) ends.push(e + wordShift);
+    for (const t of req.taa ?? []) taa.push(t + wordShift);
     for (const j of req.judge) judge.push(j + wordShift);
     ends.push(words.length - 1); // آخرُ كلّ آيةٍ موضعُ وقف
   }
@@ -1060,6 +1094,7 @@ async function buildSurahRequest(surahId: number, target: TargetSpec, lenient = 
    */
   if (words.length !== target.words.length + optional) return null;
   const out: HarakatRequest = { script, words, ends: [...new Set(ends)], judge, optional };
+  if (taa.length) out.taa = taa;
   if (taf !== null && taf.length === script.length) out.rules = { taf, lin, aend: [...new Set(aend)] };
   return out;
 }

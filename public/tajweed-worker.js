@@ -63,6 +63,9 @@ const TAU = {
   lengthen: { sure: 25, maybe: 15 },  // a short vowel drawn out long
 };
 const DROP_MARGIN = 3;
+// The pausal form (a tanween fatha as a long alif) has to fit this much
+// better than the joined one to be taken for a stop.
+const PAUSAL_MARGIN = 2;
 // Two letters this close (natural log-likelihood) are both named.
 const HEARD_TIE = 3;
 // Letters said in place of a letter that sound alike there: named together.
@@ -350,6 +353,12 @@ const TAF_GATE = 4;                // frames: the heard run may end this far bef
 const LIN_MIN = 3.0;              // counts: a lin at a stop held shorter than this is pointed out
 const NATURAL_MIN = 3;            // natural madds needed to know this reciter's harakah
 
+// Word indices from the request (the words that end in ة), kept only where
+// they name a word of this request.
+function validWords(list, words) {
+  return Array.isArray(list) && Array.isArray(words) ? list.filter((i) => Number.isInteger(i) && i >= 0 && i < words.length) : [];
+}
+
 function validRules(r, script, words) {
   if (!r || typeof r !== "object") return null;
   const { taf, lin } = r;
@@ -532,7 +541,7 @@ function rulesLayer({ taf, state, T, rowTime, script, words, first, last, judge,
 }
 
 const FIT_MAX = 0.35;
-function check({ lp, T, V, taf, rowTime, loud, energy = null, band }, script, words, ends, judge, optional = 0, freeEnds = false, allSites = null, fitMax = FIT_MAX, rules = null) {
+function check({ lp, T, V, taf, rowTime, loud, energy = null, band }, script, words, ends, judge, optional = 0, freeEnds = false, allSites = null, fitMax = FIT_MAX, rules = null, taa = []) {
   rules = validRules(rules, script, words);
   let seq = [...script].map((c) => ID.get(c));
   if (seq.some((x) => !x)) throw new Error("رمزٌ لا يعرفه النموذج");
@@ -591,6 +600,7 @@ function check({ lp, T, V, taf, rowTime, loud, energy = null, band }, script, wo
   const boost = { sure: (narrow ? NARROW_BOOST.sure : 0) + (noisy ? NOISY_BOOST.sure : 0), maybe: (narrow ? NARROW_BOOST.maybe : 0) + (noisy ? NOISY_BOOST.maybe : 0) };
   const silentIn = (a, b) => { if (!loud) return Infinity; let n = 0; for (let t = a; t < b; t++) if (loud[t] <= quiet) n++; return n; };
   const stop = new Set(ends);
+  const taaEnd = new Set(taa);
   const pauses = [];
   // A stop the path hides. When the reciter stops on a word that the text
   // joins to the next (خَيۡرٌ مِنۡ read خَيۡرْ … مِنۡ), the path still has to
@@ -648,6 +658,20 @@ function check({ lp, T, V, taf, rowTime, loud, energy = null, band }, script, wo
     // Where a stop changes the word's end (pausal form: the last vowel goes,
     // a tanween goes, ة is said ه), from the letter that carries the last vowel
     // on: none of the new checks are made there.
+    // Said in its pausal form, though the stop was too short to be heard as
+    // one: a tanween fatha said as a long alif («خَيرَا», where joined to the
+    // next word it is «خَيرَنِ») is the form of a stop and of nothing else -
+    // the reciter stopped there. Taken as a stop, its end is not judged as if
+    // it ran on (it was flagged «مددت الحركة»).
+    if (!stop.has(w)) {
+      const tail = /\u064Eن\u0650?$/.exec(script.slice(s, e));
+      if (tail) {
+        const nAt = s + tail.index + 1;
+        if (base === null) base = ctc(lp, V, t0, t1, local);
+        const d = alt((a) => a.splice(at(nAt), e - nAt, ID.get("ا"), ID.get("ا")));
+        if (d > PAUSAL_MARGIN) stop.add(w);
+      }
+    }
     const guard = stop.has(w) && lastVowel > s ? lastVowel - 1 : Infinity;
     const site = (kind, p, llr, extra) => {
       if (allSites) allSites.push({ kind, word: w, pos: p + offset, llr: Math.round(llr * 10) / 10, letter: script[p], alts: extra && extra.alts });
@@ -673,7 +697,11 @@ function check({ lp, T, V, taf, rowTime, loud, energy = null, band }, script, wo
       const run = q - p + 1, inWord = q < e;
       // Said as a letter it is taken for - or as any other letter at all
       // («ٱلْمَغْضُوبِ» said «المهضوب»), which takes more to be called so.
-      {
+      // Not at a stop on a word that ends in ة: the script writes it ت (its
+      // wasl form, «ظَالِمَتُن»), and at a stop it is said ه - so from the
+      // letter that carries the last vowel on (the ت, and a tanween's nun
+      // after it) there is nothing to compare it with.
+      if (!(p >= guard && taaEnd.has(w))) {
         letters++;
         let best = null, llr = -Infinity, far = null, farLlr = -Infinity;
         const near = CONFUSED[want] || "";
@@ -921,7 +949,7 @@ onmessage = async (e) => {
         : await hearAll(msg.samples, msg.cuts && msg.cuts.length > 1 ? msg.cuts : [0, msg.samples.length]);
       if (msg.key != null) heardCache = { key: msg.key, heard };
       const t1 = performance.now();
-      const r = heard.T ? check(heard, msg.script, msg.words, msg.ends || [], msg.judge || msg.words.map((_, i) => i), msg.optional || 0, !!msg.freeEnds, msg.allSites ? [] : null, msg.fitMax || FIT_MAX, msg.rules || null) : { flags: [], judged: 0, pauses: [], fit: null };
+      const r = heard.T ? check(heard, msg.script, msg.words, msg.ends || [], msg.judge || msg.words.map((_, i) => i), msg.optional || 0, !!msg.freeEnds, msg.allSites ? [] : null, msg.fitMax || FIT_MAX, msg.rules || null, validWords(msg.taa, msg.words)) : { flags: [], judged: 0, pauses: [], fit: null };
       postMessage({ type: "result", id: msg.id, ...r, frames: heard.T, ms: { hear: Math.round(t1 - t0), check: Math.round(performance.now() - t1) } });
     } else if (msg.type === "followStart") {
       if (!session) throw new Error("نموذج الحركات لم يُحمَّل بعد");
