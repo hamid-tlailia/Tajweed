@@ -69,6 +69,14 @@ const bare = (x: string) =>
  * في تلاواته الأخرى ٤٫٥٠–٤٫٨٨). فإن كان المتروكُ غيرَه فهو نقصُ تصنيفٍ لا
  * اتّهامٌ كاذب.
  */
+/**
+ * تلاواتٌ مُخرَجةٌ من المعايرة لأنّ هويّتَها لم تُتحقَّق — لا تدخل بياناتٍ مجمّدةً
+ * حتى تُتحقَّق (أمرُ صاحب التطبيق، 15 ديسمبر 2026).
+ */
+const EXCLUDED: Record<string, string> = {
+  'kawthar-no-madd': 'أصلُها في Drive محذوف، والنسخةُ المحلّيّة اسمُها kawthar-no-muttasil، ومطابقتُها مفترضة',
+};
+
 const ERRORS: Record<string, [string, string, number][]> = {
   'falaq-no-ikhfa': [['ikhfa', 'من', 2], ['ikhfa', 'ومن', 3]],
   'falaq-no-qalqala': [['qalqala', 'الفلق', 1], ['qalqala', 'خلق', 2]],
@@ -152,6 +160,8 @@ function rows(charDir: string, audioDir: string, file: string, src: string, fitD
     ...(x.atPause ? { atPause: true } : {}),
     ...(x.wordAtPause ? { wordAtPause: true } : {}),
     ...(x.aaridh ? { aaridh: true } : {}),
+    // علامةُ المنفصل تُنقل من الموضع إلى الملفّ، فبدونها يُعامَل المنفصلُ معاملةَ غيره
+    ...((x as { munfasil?: boolean }).munfasil ? { munfasil: true } : {}),
     _m: x,
   }));
 }
@@ -176,6 +186,10 @@ out.push(...masterRows);
 const ownRows: Record<string, unknown>[] = [];
 for (const f of fs.readdirSync(OWN).filter((x) => x.endsWith('.json'))) {
   const src = f.replace('.json', '');
+  if (src in EXCLUDED) {
+    console.error(`مُخرَج: ${src} · ${EXCLUDED[src]}`);
+    continue;
+  }
   const err = ERRORS[src] ?? [];
   for (const r of rows(OWN, OWN_AUDIO ?? OWN, f, src, OWN_FIT)) {
     const isErr = err.some(([n, w, a]) => n === r.name && bare(w) === bare(r.word) && a === r.ayah);
@@ -233,10 +247,10 @@ for (const r of ownRows) {
 }
 for (const r of ownRows) delete r._key;
 out.push(...ownRows);
-const declared = Object.values(ERRORS).flat().length;
+const declared = Object.entries(ERRORS).filter(([k]) => !(k in EXCLUDED)).flatMap(([, v]) => v).length;
 const found = out.filter((r) => r.truth === 'dropped').length;
 if (found !== declared) {
-  for (const [src, list] of Object.entries(ERRORS)) {
+  for (const [src, list] of Object.entries(ERRORS).filter(([k]) => !(k in EXCLUDED))) {
     for (const [n, w, a] of list) {
       const hit = out.some((r: any) => r.src === src && r.truth === 'dropped' && r.name === n && bare(r.word) === bare(w) && r.ayah === a);
       if (!hit) console.error(`  لم يُوجد: ${src} · ${n} · ${w} · آية ${a}`);
