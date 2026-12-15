@@ -43,6 +43,12 @@
           "pr": 38,
           "mainCommit": "79ed7fc",
           "sha256": "3a9fae90013291eb4ebf62c18619ad8eb52385bbfe2fe2f08231f2dcdee2ce5f"
+        },
+        {
+          "file": "scripts/tadabbur-divergence/tajweed-worker.06-pr39.patch",
+          "pr": 39,
+          "mainCommit": "28f712b",
+          "sha256": "431d45fd64e4dea5961ff0aeb5b59a89dc3911eecbebb5c17a2716e68b318ff7"
         }
       ]
     },
