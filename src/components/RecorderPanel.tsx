@@ -184,13 +184,41 @@ export default function RecorderPanel() {
     return () => window.clearInterval(id);
   }, [recording]);
 
-  useEffect(
-    () => () => {
-      recRef.current?.stopWaveLoop();
-      recRef.current?.stopLevelLoop();
-    },
-    [],
-  );
+  /** غادر القارئُ الشاشة: لا يُكمَل بدءٌ معلّق، ولا يُترك المايك مفتوحًا */
+  const unmountedRef = useRef(false);
+  useEffect(() => {
+    unmountedRef.current = false;
+    return () => {
+      unmountedRef.current = true;
+      const r = recRef.current;
+      r?.stopWaveLoop();
+      r?.stopLevelLoop();
+      // الإيقاف العادي جارٍ (مهلة الختم): هو يُغلق المايك بنفسه ويُكمل التحليل كما كان
+      if (stoppingRef.current || !r) return;
+      abandonRecording(r);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /**
+   * تسجيلٌ تُرك دون إيقاف (مغادرة الشاشة أثناء التسجيل أو أثناء طلب الإذن):
+   * يُغلق كلَّ ما فُتح (التعرّف في المتصفّح، والمتابعة، والمايك وMediaRecorder
+   * والسياق الصوتي) ولا يُحلَّل شيء، كما كان سلوكُ المغادرة من قبل.
+   */
+  function abandonRecording(r: Recorder) {
+    browserSpeechRef.current?.stop();
+    browserSpeechRef.current = null;
+    followRef.current = null;
+    stopFollow();
+    trackerRef.current = null;
+    levelLoopRef.current = false;
+    if (recRef.current === r) recRef.current = null;
+    r.stopWaveLoop();
+    r.stopLevelLoop();
+    // يُغلق المايكَ وMediaRecorder والسياقَ الصوتي؛ والتسجيلُ المتروك لا يُحلَّل
+    void r.stop().catch(() => {});
+    if (useTahqiq.getState().recording) useTahqiq.getState().setRecording(false, null);
+  }
 
   // تغيير المقاطع أثناء التسجيل → تُبنى جلسة المرافقة الحية للمقاطع الجديدة
   const targetKey = `${data?.id ?? 0}:${scope}:${selectedAyah}:${drillWord ?? '-'}-${drillTo ?? '-'}:${riwayah}:${tempo}`;
@@ -546,6 +574,11 @@ export default function RecorderPanel() {
       };
       try {
         await r.start();
+        // غادر القارئُ الشاشة وهو ينتظر إذنَ المايك: يُغلق ما فُتح ولا يبدأ شيء
+        if (unmountedRef.current) {
+          abandonRecording(r);
+          return;
+        }
         startLiveSession();
         // قناة ثانية اختيارية: تعرّف المتصفح أفضل من Whisper في كثير من
         // الهواتف، خصوصًا فواتح السور. لا تُستعمل إن لم يدعمها المتصفح.
@@ -603,10 +636,18 @@ export default function RecorderPanel() {
         });
         // خيطُ الصوت أوّلًا: لا يسقط منه شيءٌ متى انشغل الخيطُ الرئيس بالرسم
         levelLoopRef.current = (await r.startCapture()) !== null;
+        if (unmountedRef.current) {
+          abandonRecording(r);
+          return;
+        }
         micSettingsRef.current = r.micSettings;
         r.startWaveLoop();
         setRecording(true, null);
       } catch {
+        // تعذّر البدء بعد فتح المايك (السياق أو MediaRecorder مثلًا): لا يبقى مفتوحًا
+        browserSpeechRef.current?.stop();
+        browserSpeechRef.current = null;
+        void r.stop().catch(() => {});
         setRecording(false, r.micError);
         recRef.current = null;
         trackerRef.current = null;
