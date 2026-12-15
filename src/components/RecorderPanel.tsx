@@ -105,6 +105,8 @@ export default function RecorderPanel() {
   /** الإيقاف جارٍ (مهلة ختم الصوت) — يمنع بدء تسجيلٍ جديد قبل أن يُختم السابق */
   const stoppingRef = useRef(false);
   const [stopping, setStopping] = useState(false);
+  /** البدء جارٍ (انتظار إذن المايك وتهيئة الالتقاط) — ضغطةٌ ثانية لا تفتح مايكًا ثانيًا */
+  const startingRef = useRef(false);
 
   const recRef = useRef<Recorder | null>(null);
   const browserSpeechRef = useRef<{ stop: () => void; text: () => string } | null>(null);
@@ -218,6 +220,18 @@ export default function RecorderPanel() {
     // يُغلق المايكَ وMediaRecorder والسياقَ الصوتي؛ والتسجيلُ المتروك لا يُحلَّل
     void r.stop().catch(() => {});
     if (useTahqiq.getState().recording) useTahqiq.getState().setRecording(false, null);
+  }
+
+  /**
+   * بدءٌ معلّق اكتمل بعد مغادرة الشاشة: الجلسةُ أُغلقت عند المغادرة، فلا يُغلق هنا
+   * إلا هذا المسجّل. لا تُمسّ الحالةُ العامّة ولا المتابعة، فقد يكون القارئ عاد
+   * وبدأ تسجيلًا جديدًا في شاشةٍ أخرى.
+   */
+  function closeLateRecorder(r: Recorder) {
+    if (recRef.current === r) recRef.current = null;
+    r.stopWaveLoop();
+    r.stopLevelLoop();
+    void r.stop().catch(() => {});
   }
 
   // تغيير المقاطع أثناء التسجيل → تُبنى جلسة المرافقة الحية للمقاطع الجديدة
@@ -541,8 +555,9 @@ export default function RecorderPanel() {
   }
 
   async function onToggleRecord() {
-    if (processing || stoppingRef.current) return;
+    if (processing || stoppingRef.current || startingRef.current) return;
     if (!recording) {
+      startingRef.current = true;
       const r = new Recorder();
       recRef.current = r;
       const pushLive = (tracker: LiveTajweedTracker) => {
@@ -574,9 +589,9 @@ export default function RecorderPanel() {
       };
       try {
         await r.start();
-        // غادر القارئُ الشاشة وهو ينتظر إذنَ المايك: يُغلق ما فُتح ولا يبدأ شيء
+        // غادر القارئُ الشاشة وهو ينتظر إذنَ المايك: يُغلق المايكُ فور وصوله ولا يبدأ شيء
         if (unmountedRef.current) {
-          abandonRecording(r);
+          closeLateRecorder(r);
           return;
         }
         startLiveSession();
@@ -637,7 +652,7 @@ export default function RecorderPanel() {
         // خيطُ الصوت أوّلًا: لا يسقط منه شيءٌ متى انشغل الخيطُ الرئيس بالرسم
         levelLoopRef.current = (await r.startCapture()) !== null;
         if (unmountedRef.current) {
-          abandonRecording(r);
+          closeLateRecorder(r);
           return;
         }
         micSettingsRef.current = r.micSettings;
@@ -645,12 +660,18 @@ export default function RecorderPanel() {
         setRecording(true, null);
       } catch {
         // تعذّر البدء بعد فتح المايك (السياق أو MediaRecorder مثلًا): لا يبقى مفتوحًا
+        if (unmountedRef.current) {
+          closeLateRecorder(r);
+          return;
+        }
         browserSpeechRef.current?.stop();
         browserSpeechRef.current = null;
         void r.stop().catch(() => {});
         setRecording(false, r.micError);
         recRef.current = null;
         trackerRef.current = null;
+      } finally {
+        startingRef.current = false;
       }
     } else {
       const r = recRef.current;
