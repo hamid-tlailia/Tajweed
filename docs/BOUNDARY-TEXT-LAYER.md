@@ -424,3 +424,8 @@ git diff main -- src ':(exclude)src/lib/boundary-text.ts' ':(exclude)src/lib/bou
 ## ١٥. اقتراحاتٌ مكتوبة لم تُنفَّذ (١٥ ديسمبر)
 - `docs/proposals/letter-path-worker-pauses.md`: تمريرُ سكتات العامل إلى مسار الحرف.
 - `docs/proposals/tanween-fath-pausal-49.md`: الـ٤٩ الباقية من «مددتَ الحركة».
+
+## ١٦. تقريرا ١٥ ديسمبر الآخران
+- `docs/validation/madd-calibration/`: المعايرة والحشو ٠٫٤ ث (أدنى نسبةٍ ٠٫٧١٩ على المحرّك الحاليّ لا ٠٫٦٨٨).
+- `docs/validation/port-c6ade7d/`: أثرُ نقل c6ade7d و90cbded (قبل إصلاح التاء المربوطة، الطلب #39).
+الأدواتُ فيهما مكتوبةٌ بمسارات الحاوية التي شُغّلت فيها، والصوتُ ليس في المستودع.
