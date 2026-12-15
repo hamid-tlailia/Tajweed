@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { engineAlign, engineTranscribe } from '@/lib/engine';
 import { feedFollow, followRequestFor, harakatStatus, loadHarakat, startFollow, stopFollow } from '@/lib/harakat';
 import { Recorder, decodeBlobTo16k, makeDemoSamples } from '@/lib/audio';
@@ -17,7 +17,8 @@ import type { LiveSnapshot, LiveTextCheck, ModelEvent, SurahData, TargetSpec } f
 import { fmtTime, plainSurahName } from '@/lib/util';
 import { wordViolation } from '@/lib/haptics';
 import { useTahqiq } from '@/store';
-import LiveCoach from './LiveCoach';
+import LiveCoach, { isAyahEnd } from './LiveCoach';
+import { AyahMarker } from './ornaments';
 import { useAyahAudio } from './ReciterListen';
 import { IconMic, IconPause, IconRefresh, IconWand } from './ui';
 
@@ -79,6 +80,19 @@ function targetOf(data: SurahData, scope: 'ayah' | 'surah', ayah: number, drillW
   return wordTarget(t, drillWord, drillTo ?? drillWord) ?? wordTarget(t, drillWord) ?? t;
 }
 
+/**
+ * نصُّ الهدف قبل التسجيل، وبعد آخر كلمةٍ من كلّ آيةٍ رقمُها كما في المصحف.
+ * لا يُرقَّم تسميعُ كلمةٍ من الآية: آخرُ كلماته ليس آخرَ الآية.
+ */
+function withAyahMarkers(words: TargetSpec['words'], marks: boolean, fontScale: number) {
+  const out: ReactNode[] = [];
+  words.forEach((w, i) => {
+    out.push(w.word, ' ');
+    if (marks && isAyahEnd(words, i)) out.push(<AyahMarker key={`a${i}`} n={w.ayah} size={Math.round(34 * fontScale)} />, ' ');
+  });
+  return out;
+}
+
 export default function RecorderPanel() {
   const data = useTahqiq((s) => s.surahCache[s.selectedSurahId] ?? null);
   const scope = useTahqiq((s) => s.scope);
@@ -109,7 +123,7 @@ export default function RecorderPanel() {
   const startingRef = useRef(false);
 
   const recRef = useRef<Recorder | null>(null);
-  const browserSpeechRef = useRef<{ stop: () => void; text: () => string } | null>(null);
+  const browserSpeechRef = useRef<{ stop: () => void; abort: () => void; text: () => string } | null>(null);
   const barsRef = useRef<(HTMLSpanElement | null)[]>([]);
   const lastInputRef = { get current() { return lastInput; }, set current(v: LastInput) { lastInput = v; } };
   /** ما طبّقه المتصفّحُ على المايك في آخر تسجيل (للتشخيص في النتيجة) */
@@ -208,7 +222,8 @@ export default function RecorderPanel() {
    * والسياق الصوتي) ولا يُحلَّل شيء، كما كان سلوكُ المغادرة من قبل.
    */
   function abandonRecording(r: Recorder) {
-    browserSpeechRef.current?.stop();
+    // abort لا stop: يُطفأ مايكُ التعرّف فورًا ولا يُنتظر نصٌّ لن يُستعمل
+    browserSpeechRef.current?.abort();
     browserSpeechRef.current = null;
     followRef.current = null;
     stopFollow();
@@ -217,8 +232,8 @@ export default function RecorderPanel() {
     if (recRef.current === r) recRef.current = null;
     r.stopWaveLoop();
     r.stopLevelLoop();
-    // يُغلق المايكَ وMediaRecorder والسياقَ الصوتي؛ والتسجيلُ المتروك لا يُحلَّل
-    void r.stop().catch(() => {});
+    // يُغلق المايكَ وMediaRecorder والسياقَ الصوتي في الحال؛ والتسجيلُ المتروك لا يُحلَّل
+    r.discard();
     if (useTahqiq.getState().recording) useTahqiq.getState().setRecording(false, null);
   }
 
@@ -231,7 +246,7 @@ export default function RecorderPanel() {
     if (recRef.current === r) recRef.current = null;
     r.stopWaveLoop();
     r.stopLevelLoop();
-    void r.stop().catch(() => {});
+    r.discard();
   }
 
   // تغيير المقاطع أثناء التسجيل → تُبنى جلسة المرافقة الحية للمقاطع الجديدة
@@ -866,6 +881,7 @@ export default function RecorderPanel() {
             }
             refining={refining}
             modelReady={modelStatus === 'ready'}
+            ayahMarks={!liveTarget.key.includes(':w')}
             className=""
           />
         ) : liveTarget && liveTarget.words.length ? (
@@ -874,7 +890,7 @@ export default function RecorderPanel() {
               className="m-0 max-h-[46vh] overflow-y-auto text-center font-quran text-[#F1F7F4]"
               style={{ fontSize: `${Math.round((drilling ? 52 : 30) * fontScale)}px`, lineHeight: 2.25 }}
             >
-              {liveTarget.words.map((w) => w.word).join(' ')}
+              {withAyahMarkers(liveTarget.words, !liveTarget.key.includes(':w'), fontScale)}
             </p>
             {drilling ? (
               <p className="m-0 text-center text-[13px] leading-relaxed text-[#A7C7BC]">

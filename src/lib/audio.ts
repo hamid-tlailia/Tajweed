@@ -361,6 +361,26 @@ export class Recorder {
     });
   }
 
+  /**
+   * إغلاقٌ فوريّ بلا انتظار ختم التسجيل — لمغادرة الشاشة: يُطفأ المايكُ في
+   * اللحظة نفسها (لا بعد أن يُسلِّم MediaRecorder آخرَ قطعه)، ويُترك الصوتُ
+   * لأنّ التسجيل المتروك لا يُحلَّل.
+   */
+  discard(): void {
+    const r = this.rec;
+    if (r) {
+      r.ondataavailable = null;
+      r.onstop = null;
+      try {
+        if (r.state !== 'inactive') r.stop();
+      } catch {
+        /* أُوقف من قبل */
+      }
+    }
+    this.chunks = [];
+    this.cleanup();
+  }
+
   private cleanup(): void {
     this.stopLevelLoop();
     this.stream?.getTracks().forEach((t) => t.stop());

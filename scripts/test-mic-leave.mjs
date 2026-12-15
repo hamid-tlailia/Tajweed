@@ -6,7 +6,10 @@
  * يبني التطبيق (`next build`)، ويشغّله على 127.0.0.1، ويفتح Chrome بلا واجهة
  * بمايكٍ وهمي يُشغّل نغمةً تُولَّد هنا (لا صوتَ بشريًّا)، ثم يمرّ بالحالات
  * الثماني ويتحقّق بعد المغادرة من أنّ كلَّ مسارات المايك ended، وكلَّ
- * MediaRecorder في حالة inactive، وكلَّ AudioContext في حالة closed.
+ * MediaRecorder في حالة inactive، وكلَّ AudioContext في حالة closed. وزرُّ
+ * الخروج والرجوعُ يُطفئان المايك في ١٥٠ م.ث على الأكثر، ويُلغيان تعرّفَ المتصفّح
+ * إلغاءً (abort) لا انتظارًا لنتيجته. ثم يتحقّق (٩ و١٠) من رقم الآية في شاشة
+ * القراءة: آيةً آية، والسورةَ كاملةً، قبل التسجيل وأثناءه.
  *
  * لا حزمَ جديدة: يُقاد المتصفّحُ ببروتوكول DevTools عبر WebSocket المضمَّن في
  * Node ‏(22 فأحدث). ويُحدَّد المتصفّحُ بـ CHROME_PATH، وإلّا جُرّبت المسارات المعتادة.
@@ -165,6 +168,8 @@ const INIT = `(${() => {
         P.speech.push(e);
         const st = this.start.bind(this);
         this.start = () => { e.starts++; return st(); };
+        const ab = this.abort.bind(this);
+        this.abort = () => { e.aborts = (e.aborts ?? 0) + 1; return ab(); };
       }
     };
     window.SpeechRecognition = W;
@@ -174,6 +179,7 @@ const INIT = `(${() => {
     const tracks = P.streams.flatMap((x) => x.s.getTracks().map((t) => ({
       state: t.readyState,
       closedAfterArrivalMs: t.__stoppedAt == null ? null : Math.round(t.__stoppedAt - x.arrivedAt),
+      closedAt: t.__stoppedAt ?? null,
     })));
     return {
       gumCalls: P.gumCalls,
@@ -182,6 +188,11 @@ const INIT = `(${() => {
       activeRecorders: P.recs.filter((r) => r.state !== 'inactive').length,
       openContexts: P.ctxs.filter((c) => c.state !== 'closed').length,
       maxSpeechStarts: Math.max(0, ...P.speech.map((e) => e.starts)),
+      speechAborted: P.speech.length > 0 && P.speech.every((e) => (e.aborts ?? 0) > 0),
+      // من لحظة الخروج إلى إطفاء آخر مسارٍ للمايك (م.ث)
+      closedAfterLeaveMs: P.leftAt == null || !tracks.length || tracks.some((t) => t.closedAt == null)
+        ? null
+        : Math.round(Math.max(...tracks.map((t) => t.closedAt)) - P.leftAt),
       button: document.querySelector('[aria-label="إيقاف التسجيل"],[aria-label="بدء التسجيل"],[aria-label="تسجيل من جديد"]')?.getAttribute('aria-label') ?? null,
     };
   };
@@ -214,8 +225,10 @@ async function main() {
 
   const { cdp, close } = await launchChrome(chrome, wav);
   let fail = 0;
+  let total = 0;
 
   async function scenario(name, body) {
+    total++;
     const { browserContextId } = await cdp.send('Target.createBrowserContext', { disposeOnDetach: true });
     const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank', browserContextId });
     const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
@@ -246,8 +259,9 @@ async function main() {
     const t = {
       start: () => click(START),
       stop: () => click(STOP),
-      close: () => click('[aria-label="إغلاق"]'),
-      leave: () => ev(`location.hash = '#home'`),
+      close: async () => { await ev('window.__P.leftAt = performance.now()'); await click('[aria-label="إغلاق"]'); },
+      leave: () => ev(`window.__P.leftAt = performance.now(); location.hash = '#home'`),
+      ev, waitFor,
       back: async () => { await ev(`location.hash = '#recite'`); await waitFor(START, 15000); },
       delay: (ms) => ev(`window.__P.gumDelay = ${ms}`),
       probe: () => ev('window.__probe()'),
@@ -269,6 +283,8 @@ async function main() {
     await cdp.send('Target.disposeBrowserContext', { browserContextId }).catch(() => {});
   }
 
+  /** زرُّ الخروج يُطفئ المايك في الحال: لا ينتظر ختمَ التسجيل */
+  const CLOSE_MAX_MS = 150;
   /** بعد المغادرة: لا مسارَ حيّ، ولا مسجّلَ نشط، ولا سياقَ مفتوح */
   const allClosed = (p) => p.live === 0 && p.activeRecorders === 0 && p.openContexts === 0;
   const fmt = (p) => `مسارات حيّة ${p.live} · مسجّلات نشطة ${p.activeRecorders} · سياقات مفتوحة ${p.openContexts}`;
@@ -278,14 +294,22 @@ async function main() {
     const during = await t.probe();
     await t.leave(); await sleep(1500);
     const p = await t.probe();
-    return { ok: during.live === 1 && allClosed(p), info: `أثناءه ${during.live} مسار حيّ · بعدها ${fmt(p)}` };
+    const fast = p.closedAfterLeaveMs != null && p.closedAfterLeaveMs <= CLOSE_MAX_MS;
+    return {
+      ok: during.live === 1 && allClosed(p) && fast && p.speechAborted,
+      info: `أثناءه ${during.live} مسار حيّ · بعدها ${fmt(p)} · أُطفئ المايك بعد الخروج بـ ${p.closedAfterLeaveMs} م.ث · التعرّف أُلغي فورًا: ${p.speechAborted ? 'نعم' : 'لا'}`,
+    };
   });
 
   await scenario('٢) المغادرة أثناء التسجيل بزرّ الإغلاق', async (t) => {
     await t.start(); await sleep(3000);
     await t.close(); await sleep(1500);
     const p = await t.probe();
-    return { ok: allClosed(p), info: fmt(p) };
+    const fast = p.closedAfterLeaveMs != null && p.closedAfterLeaveMs <= CLOSE_MAX_MS;
+    return {
+      ok: allClosed(p) && fast && p.speechAborted,
+      info: `${fmt(p)} · أُطفئ المايك بعد الضغط بـ ${p.closedAfterLeaveMs} م.ث · التعرّف أُلغي فورًا: ${p.speechAborted ? 'نعم' : 'لا'}`,
+    };
   });
 
   await scenario('٣) المغادرة قبل اكتمال getUserMedia: يُغلق المايك فور وصوله', async (t) => {
@@ -353,10 +377,39 @@ async function main() {
     return { ok, info: `أثناءه حيّ ${during.live} والزرّ «${during.button}» · بعدها ${fmt(p)}` };
   });
 
+  const MARKS = `[...document.querySelectorAll('.font-quran [aria-label^="الآية "]')].map((e) => e.getAttribute('aria-label'))`;
+  const asSurah = async (t) => {
+    await t.ev(`localStorage.setItem('tahqiq-position-v1', JSON.stringify({ surahId: 1, ayah: 1, scope: 'surah' })); location.reload()`);
+    await sleep(800);
+    await t.waitFor(START);
+    await sleep(500);
+  };
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const FATIHA = [1, 2, 3, 4, 5, 6, 7].map((k) => `الآية ${k}`);
+
+  await scenario('٩) رقم الآية في شاشة القراءة: آيةً آية، قبل التسجيل وأثناءه', async (t) => {
+    const before = await t.ev(MARKS);
+    await t.start(); await sleep(2500);
+    const during = await t.ev(MARKS);
+    await t.leave(); await sleep(500);
+    const ok = same(before, ['الآية 1']) && same(during, ['الآية 1']);
+    return { ok, info: `قبل: ${before.join('، ') || 'لا شيء'} · أثناء: ${during.join('، ') || 'لا شيء'}` };
+  });
+
+  await scenario('١٠) أرقام الآيات في شاشة القراءة: السورة كاملة، قبل التسجيل وأثناءه', async (t) => {
+    await asSurah(t);
+    const before = await t.ev(MARKS);
+    await t.start(); await sleep(2500);
+    const during = await t.ev(MARKS);
+    await t.leave(); await sleep(500);
+    const ok = same(before, FATIHA) && same(during, FATIHA);
+    return { ok, info: `قبل: ${before.length} أرقام · أثناء: ${during.length} أرقام` };
+  });
+
   await close();
   server?.kill();
   fs.rmSync(tmp, { recursive: true, force: true });
-  console.log(fail ? `\n✘ فشل ${fail} من 8` : '\n✔ كلّها نجحت');
+  console.log(fail ? `\n✘ فشل ${fail} من ${total}` : `\n✔ نجحت كلّها (${total})`);
   process.exit(fail ? 1 : 0);
 }
 
