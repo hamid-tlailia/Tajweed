@@ -1,0 +1,10 @@
+--- scripts/build-rule-fixture.ts	2026-12-15 11:51:21.106952931 +0000
++++ scripts/build-rule-fixture.ts	2026-12-15 12:09:35.829869042 +0000
+@@ -152,6 +152,7 @@
+     ...(x.atPause ? { atPause: true } : {}),
+     ...(x.wordAtPause ? { wordAtPause: true } : {}),
+     ...(x.aaridh ? { aaridh: true } : {}),
++    ...((x as { munfasil?: boolean }).munfasil ? { munfasil: true } : {}),
+     _m: x,
+   }));
+ }
