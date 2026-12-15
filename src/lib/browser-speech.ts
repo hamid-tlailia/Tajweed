@@ -27,7 +27,7 @@ export function browserSpeechAvailable(): boolean {
 }
 
 /** يشغّل Web Speech API بالتوازي مع التسجيل ويعيد النص النهائي والمؤقت مجتمعين. */
-export function startBrowserSpeech(onUpdate: (u: BrowserSpeechUpdate) => void): { stop: () => void; text: () => string } | null {
+export function startBrowserSpeech(onUpdate: (u: BrowserSpeechUpdate) => void): { stop: () => void; abort: () => void; text: () => string } | null {
   if (!browserSpeechAvailable()) return null;
   const w = window as any;
   const Ctor = w.SpeechRecognition || w.webkitSpeechRecognition;
@@ -62,6 +62,11 @@ export function startBrowserSpeech(onUpdate: (u: BrowserSpeechUpdate) => void): 
     stop: () => {
       stopped = true;
       try { rec.stop(); } catch { /* noop */ }
+    },
+    /** إغلاقٌ فوريّ للمايك (مغادرة الشاشة): stop() ينتظر النتيجةَ الأخيرة فيبقى المايك مفتوحًا لحظات، وabort() لا ينتظر */
+    abort: () => {
+      stopped = true;
+      try { rec.abort(); } catch { /* noop */ }
     },
     text: () => latest.trim(),
   };

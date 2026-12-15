@@ -7,6 +7,7 @@ import { fmtSec } from '@/lib/util';
 import ProgressiveWord from './ProgressiveWord';
 import { useTahqiq } from '@/store';
 import { liveMark } from '@/lib/live-check';
+import { AyahMarker } from './ornaments';
 
 /** أقصى كلمات معروضة دفعةً واحدة (نافذة متحرّكة للمقاطع الطويلة) */
 const MAX_CHIPS = 90;
@@ -133,6 +134,11 @@ function TextVerdict({
   );
 }
 
+/** آخرُ كلمةٍ من آيتها في الهدف (التاليةُ من آيةٍ أخرى أو لا تالية) */
+export function isAyahEnd(words: { ayah: number }[], i: number): boolean {
+  return i === words.length - 1 || words[i + 1].ayah !== words[i].ayah;
+}
+
 export default function LiveCoach({
   snapshot,
   words,
@@ -146,6 +152,7 @@ export default function LiveCoach({
   finalOther = null,
   refining = false,
   modelReady = false,
+  ayahMarks = false,
   className = 'mt-4',
 }: {
   snapshot: LiveSnapshot | null;
@@ -162,6 +169,8 @@ export default function LiveCoach({
   finalOther?: string | null;
   refining?: boolean;
   modelReady?: boolean;
+  /** رقمُ الآية بعد آخر كلمةٍ منها (لا في تسميع كلمةٍ من الآية) — للعرض وحده، لا يمسّ فهارس الكلمات */
+  ayahMarks?: boolean;
   /** هوامش اللوحة — تختلف حين تعلو زرَّ الميكروفون */
   className?: string;
 }) {
@@ -261,6 +270,9 @@ export default function LiveCoach({
               </span>,
               ' ',
             );
+            if (ayahMarks && isAyahEnd(words, i)) {
+              out.push(<AyahMarker key={`a${i}`} n={words[i].ayah} size={Math.round(34 * fontScale)} />, ' ');
+            }
           }
           return out;
         })()}
