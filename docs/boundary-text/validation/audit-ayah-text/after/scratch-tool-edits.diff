@@ -1,0 +1,30 @@
+diff --git a/docs/boundary-text/validation/tools/crosstab.py b/docs/boundary-text/validation/tools/crosstab.py
+index 8bcdc41..dc8e154 100644
+--- a/docs/boundary-text/validation/tools/crosstab.py
++++ b/docs/boundary-text/validation/tools/crosstab.py
+@@ -15,6 +15,7 @@ RAA={'خَیۡرࣱ':('A','raa sakin at waqf after sakin yaa: light (his rule);
+  'لِّتُنذِرَ':('A','raa at waqf after kasra: light; light was heard'),
+  'وَتُنذِرَ':('A','raa at waqf after kasra: light; light was heard'),
+  'تَرَ':('B','raa at waqf after fatha: heavy in both states'),
++ 'مُنذِرࣱۖ':('A','raa after kasra: light at waqf, heavy in wasl (damm tanween); light was heard [audit addition]'),
+  'ٱللَّهِ':('B','lam al-jalala after damm in wasl, after fatha at a fresh start: heavy in both')}
+ def slots(w,cls):
+     i=len(w)-1; out={}
+diff --git a/docs/boundary-text/validation/tools/cuedist.py b/docs/boundary-text/validation/tools/cuedist.py
+index 1f0f03c..7cce145 100644
+--- a/docs/boundary-text/validation/tools/cuedist.py
++++ b/docs/boundary-text/validation/tools/cuedist.py
+@@ -6,11 +6,11 @@ CU=json.load(open(W+'/cues.json'))
+ R={r['name']:r for r in json.load(open(V+'/inputs/recording-end-3603.json'))}
+ E=[j for j in J if j['judgment']=='error' and j['dep']!='independent' and j['boundaryState']!='recordingEnd']
+ I=json.load(open(W+'/xtab-items.json'))
+-assert len(E)==len(I)==941
++print("E",len(E),"I",len(I)); assert len(E)==len(I)
+ items=[]
+ for e,x in zip(E,I): items.append(dict(x,boundary=e['boundary'],base=None,new=False))
+ N=[j for j in J if j['boundaryState']=='recordingEnd' and j['judgment']=='error' and j['dep']!='independent' and R.get(j['rec'],{}).get('cut')]
+-assert len(N)==36
++print("N",len(N))
+ for j in N:
+     v=CU[j['boundary']]
+     kas = v['vowel']=='ِ' or v['tanween']=='kasr'

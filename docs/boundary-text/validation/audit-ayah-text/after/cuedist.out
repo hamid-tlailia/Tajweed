@@ -1,0 +1,10 @@
+E 726 I 726
+N 36
+total 762 Counter({'A': 383, 'B': 194, 'D': 104, 'C': 81})
+new36 Counter({'B': 23, 'A': 13})
+by path {'worker': {'B': 155, 'C': 79, 'A': 144, 'D': 13}, 'char': {'D': 91, 'A': 239, 'B': 39, 'C': 2}}
+unit1 findings (base rec+word+finding): 469 Counter({'A': 248, 'B': 113, 'D': 62, 'C': 46})
+unit2 boundary decisions (base rec+boundary): 433 Counter({'A': 242, 'B': 98, 'D': 55, 'C': 38})
+941: unit1 436 Counter({'A': 235, 'B': 93, 'D': 62, 'C': 46})  unit2 400 Counter({'A': 229, 'B': 78, 'D': 55, 'C': 38})
+word mismatch 175 Counter({'nunIdghamGhunna': 130, 'meemIdgham': 29, 'hamzatWaslStart': 13, 'lamJalala': 2, 'nunIzhar': 1}) [('یُرۡسِلَ', 'أَن', 'یُرۡسِلَ', 'nunIdghamGhunna'), ('وَلِیࣲّ', 'مِن', 'وَلِیࣲّ', 'nunIdghamGhunna'), ('وَلَا', 'فِدۡیَةࣱ', 'وَلَا', 'nunIdghamGhunna'), ('ٱلۡحَمۡدُ', 'ٱلرَّحِیمِ', 'ٱلۡحَمۡدُ', 'hamzatWaslStart'), ('ٱهۡدِنَا', 'نَسۡتَعِینُ', 'ٱهۡدِنَا', 'hamzatWaslStart')]
+missing boundary 0

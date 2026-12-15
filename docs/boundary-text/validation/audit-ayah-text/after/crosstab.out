@@ -1,0 +1,64 @@
+726 Counter({'A': 370, 'B': 171, 'D': 104, 'C': 81})
+('A', 'endTanween', 'del', 'tanweenNun') 1 شَیۡءٍ:ن>
+('A', 'endTanween', 'drop', 'finalVowel') 19 رَّاسِیَـٰتٍۚ:ِ> | شَهۡرࣱ:ُ> | شَیۡءٍ:ِ> | ظَالِمَةࣱ:ُ> | عَلِیمُۢ:ُ> | عِلۡمࣱ:ُ>
+('A', 'endTanween', 'lengthen', 'finalVowel') 20 أَزۡوَٰجࣰا:َ>َا | أَندَادࣰا:َ>َا | إِنَـٰثࣰا:َ>َا | إِیمَـٰنࣰا:َ>َا | تَبَعࣰا:َ>َا | ضِعۡفࣰا:َ>َا
+('A', 'endVowel', 'drop', 'finalVowel') 30 أَمِ:ِ> | عَلَیۡهِ:ِ> | لِذَنۢبِكَ:َ> | ٱلصِّرَٰطَ:َ> | ٱللَّهُ:ُ> | ٱللَّهِ:ِ>
+('A', 'hamzatWaslStart', 'vowel', 'startHamza') 4 ٱلۡحَمۡدُ:َ>ِ | ٱهۡدِنَا:ِ>ُ
+('A', 'meemIdgham', 'shadda-ghunna', 'site') 29 مَّانِعَتُهُمۡ:None>missing | مَّرَضࣱ:None>missing | مَّغۡفِرَةࣱ:None>missing | مُّؤۡمِنࣱۚ:None>short | مُّسۡتَخۡلَفِینَ:None>missing | مُّغۡنُونَ:None>short
+('A', 'meemIkhfa', 'ikhfa-shafawi', 'site') 3 أَنتُم:None>short | تَرۡمِیهِم:None>missing
+('A', 'nunIdghamGhunna', 'idgham-ghunna', 'site') 120 وَأَجۡرࣱ:None>missing | وَأَنَا۠:None>missing | وَأَنَا۠:None>short | وَأُمِرۡتُ:None>missing | وَأُمِرۡتُ:None>short | وَسُعُرٍ:None>short
+('A', 'nunIdghamGhunna', 'shadda-ghunna', 'site') 11 مَّعَكُمۡ:None>short | مَّعِیَ:None>short | مَّنِ:None>short | مِّن:None>short | مِّنَّا:None>short | مِّنۡ:None>missing
+('A', 'nunIkhfa', 'ikhfa', 'site') 68 أَجۡرࣱ:None>short | أَن:None>missing | أَن:None>short | بَعۡضࣲۖ:None>missing | بَـٰلِغَةࣱۖ:None>missing | بَـٰلِغَةࣱۖ:None>short
+('A', 'nunIqlab', 'ikhfa-shafawi', 'site') 2 عَلِیمُۢ:None>missing | مِنۢ:None>missing
+('A', 'qalqalaFinal', 'qalqala', 'finalCons') 6 خَلَقَ:ڇ> | وَقَبَ:ڇ> | ٱلۡفَلَقِ:ڇ>
+('A', 'qalqalaFinal', 'qalqala', 'site') 4 خَلَقَ:None>missing | وَقَبَ:None>missing | ٱلۡعُقَدِ:None>missing | ٱلۡفَلَقِ:None>missing
+('A', 'raaFinal', 'tafkheem', 'finalCons') 8 خَیۡرࣱ:F>r | شَرِّ:r>F | مُنذِرࣱۖ:F>r | ٱلۡبَرِّ:r>F | یُجِیرُ:F>r
+('A', 'raaFinal', None, 'site') 2 لِّتُنذِرَ:None>long | وَتُنذِرَ:None>long
+('A', 'taaMarbuta', 'letterFar', 'finalCons') 41 بَـٰلِغَةࣱۖ:ت>ه | ظَالِمَةࣱ:ت>ه | ٱلصَّلَوٰةَۚ:ت>ه | ٱلۡـَٔاخِرَةَۚ:ت>ه | ٱلۡـَٔاخِرَةِ:ت>ه | ٱلۡـَٔاخِرَةِۚ:ت>ه
+('A', 'waqfAlif', 'lengthen', 'finalVowel') 2 أَنَا۠:َ>َا
+('B', 'aridMadd', 'madd', 'interior') 15 تُعۡلِنُونَۚ:ُ>ُ | سَمِیعُۢ:ِ>ِ | ٱلۡعَلِیمُ:ِ>ِ | یَدۡعُونَ:ُ>ُ
+('B', 'aridMadd', 'madd', 'site') 3 نَسۡتَعِینُ:None>short | وَٱلظَّـٰلِمُونَ:None>short
+('B', 'endTanween', 'del', 'finalCons') 3 شَهۡرࣱ:ر> | كَافِرࣱ:ر> | وَاقِعُۢ:ع>
+('B', 'endTanween', 'drop', 'interior') 1 بَرَاۤءَةࣱ:َ>
+('B', 'endTanween', 'lengthen', 'interior') 3 بَرَاۤءَةࣱ:َ>َا | تَبَعࣰا:َ>َا | عَمَلࣰاۚ:َ>َا
+('B', 'endTanween', 'letter', 'finalCons') 2 عَزِیزࣲ:ز>ذ | كَلَمۡحِۭ:ح>ع
+('B', 'endTanween', 'letterFar', 'finalCons') 19 أَندَادࣰا:د>و | خَیۡرࣱ:ر>ي | شَیۡءࣱۖ:ء>ي | شَیۡءࣱۚ:ء>م | شَیۡءࣱۚ:ء>ي | لُوطِۭ:ط>ق
+('B', 'endVowel', 'drop', 'interior') 3 أَمِ:َ> | تَرَ:َ> | وَٱلۡیَسَعَ:َ>
+('B', 'endVowel', 'vowel', 'interior') 8 ءَامَنتُ:َ>ِ | لَتُبۡعَثُنَّ:ُ>ِ | نَسِیَ:ِ>َ | وَأَعۡرَضَ:َ>ُ | وَبَیۡنَكُمُۖ:ُ>َ | یَىِٕسَ:ِ>َ
+('B', 'hamzatWaslStart', 'del', 'startInterior') 1 ٱلۡغَفُورُ:ل>
+('B', 'hamzatWaslStart', 'letter', 'startInterior') 5 ٱلصُّدُورِ:ص>س | ٱلصِّرَٰطَ:ص>ز | ٱلظَّـٰلِمِینَ:ظ>ض
+('B', 'hamzatWaslStart', 'vowel', 'startInterior') 2 ٱلرُّعۡبَۚ:ُ>َ | ٱلضَّاۤلِّینَ:َ>ُ
+('B', 'hamzatWaslStart', 'vowelIns', 'startInterior') 1 ٱلۡوَٰحِدِ:>َ
+('B', 'lamJalala', 'tafkheem', 'startInterior') 2 ٱللَّهِ:F>r
+('B', 'maddFinalDrop', 'del', 'finalCons') 2 ٱهۡدِنَا:ن>
+('B', 'maddFinalDrop', 'drop', 'finalVowel') 2 ٱهۡدِنَا:َ>
+('B', 'maddFinalDrop', 'drop', 'interior') 2 ٱهۡدِنَا:ِ>
+('B', 'mithlain', 'del', 'finalCons') 12 بَل:ب>
+('B', 'munfasil', 'madd', 'finalVowel') 3 كَفَرُوۤا۟:ُ>ُ | نُجَـٰزِیۤ:ِ>ِ | وَٱنصُرُوۤا۟:ُ>ُ
+('B', 'mushaddadFinal', 'shadda-ghunna', 'site') 35 أُمَّ:None>missing | ثُمَّ:None>missing | ثُمَّ:None>short | ظَنُّ:None>short | فَوۡقِهِنَّۚ:None>missing | لَأَسۡتَغۡفِرَنَّ:None>short
+('B', 'nunIdghamGhunna', 'letterFar', 'finalCons') 8 مَّن:م>ي
+('B', 'nunIzhar', 'letter', 'startInterior') 1 عَذَابِ:ع>ح
+('B', 'raaFinal', 'tafkheem', 'finalCons') 3 وَٱنۡحَرۡ:F>r | ٱشۡكُرۡ:F>r
+('B', 'raaFinal', None, 'site') 1 تَرَ:None>long
+('B', 'silaKubra', 'del', 'finalCons') 1 نَّتَّبِعُهُۥۤ:ه>
+('B', 'silaKubra', 'drop', 'interior') 1 نَّتَّبِعُهُۥۤ:ُ>
+('B', 'silaSughra', 'drop', 'interior') 12 رِزۡقَهُۥۚ:َ>
+('B', 'silaSughra', 'letter', 'finalCons') 1 أُمُّهُۥ:ه>ح
+('B', 'silaSughra', 'letterFar', 'finalCons') 2 سَبِیلِهِۦۚ:ه>ب | یُضِلُّهُۥ:ه>ي
+('B', 'silaSughra', 'vowel', 'interior') 14 أُمُّهُۥ:ُ>َ | بَعۡضَهُۥ:َ>ُ | سَبِیلِهِۦۚ:ِ>َ | یُضِلُّهُۥ:ُ>َ
+('B', 'taaMarbuta', 'vowel', 'interior') 1 ٱللَّعۡنَةُ:َ>ِ
+('B', 'waqfAlif', 'lengthen', 'interior') 2 أَنَا۠:َ>َا
+('C', 'aridMadd', 'lengthen', 'finalVowel') 4 بِمَصَـٰبِیحَ:َ>َا | فَقَالَ:َ>َا | ٱلنَّارِ:ِ>ِۦ
+('C', 'endTanween', 'vowel', 'finalVowel') 15 فَرِیقࣱ:ُ>َ | فِدۡیَةࣱ:ُ>َ | وَفَرِیقࣱ:ُ>َ
+('C', 'endVowel', 'vowel', 'finalVowel') 20 أَسَرَّ:َ>ُ | بِذَاتِ:ِ>َ | تَعۡمَلُونَ:َ>ِ | رَبِّ:ِ>ُ | عَلَیۡهِ:ِ>َ | عَنۡهُ:ُ>َ
+('C', 'silaKubra', 'madd', 'finalVowel') 6 رَبَّهُۥۤ:ُ>ُ | مَعَهُۥۤ:ُ>ُ | نَّتَّبِعُهُۥۤ:ُ>ُ | وَحۡدَهُۥۤ:ُ>ُ
+('C', 'silaSughra', 'madd', 'finalVowel') 9 إِنَّهُۥ:ُ>ُ | لَهُۥ:ُ>ُ | لَّهُۥ:ُ>ُ
+('C', 'silaSughra', 'madd', 'site') 2 إِنَّهُۥ:None>short | بِهِۦ:None>short
+('C', 'silaSughra', 'vowel', 'finalVowel') 6 أُمُّهُۥ:ُ>َ | بَعۡضَهُۥ:ُ>َ
+('C', 'taaMarbuta', 'del', 'finalCons') 4 ظَالِمَةࣱ:ت>
+('C', 'taaMarbuta', 'letter', 'finalCons') 1 ٱلنَّجَوٰةِ:ت>د
+('C', 'taaMarbuta', 'letterFar', 'finalCons') 14 ٱلۡقِیَـٰمَةِۚ:ت>ء | ٱلۡقِیَـٰمَةِۚ:ت>ش
+('D', 'endTanween', 'letterFar', 'tanweenNun') 11 بِشَیۡءٍۗ:ن>ء | خَیۡرٌ:ن>ي | رَّاسِیَـٰتٍۚ:ن>ء
+('D', 'meemIzhar', 'izhar', 'site') 25 أَعۡیُنَهُمۡ:None>long | أَلَمۡ:None>long | أَیُّكُمۡ:None>long | بِأَنَّهُمۡ:None>long | بِأَیۡدِیهِمۡ:None>long | دِیَـٰرِهِمۡ:None>long
+('D', 'nunIzhar', 'izhar', 'site') 66 إِلَـٰهٍ:None>long | إِنۡ:None>long | بِشَیۡءٍۗ:None>long | حَاسِدٍ:None>long | حُسۡنًاۚ:None>long | خَیۡرٌ:None>long
+('D', 'taaMarbuta', 'letterFar', 'tanweenNun') 2 مُخۡضَرَّةًۚ:ن>ه

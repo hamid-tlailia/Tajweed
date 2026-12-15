@@ -1,0 +1,40 @@
+
+== A boundary decisions (base recording + boundary): 242 sites (items 383)
+ first usable cue (his order): {'shape': 121, 'sila': 0, 'hamza': 7, 'nasal': 18, 'qalqala': 1, 'none': 95}
+ available (non-exclusive): {'shape': 121, 'nasal': 22, 'qalqala': 23, 'hamza': 8}
+  judged G 158 {'none': 70, 'shape': 88}
+  judged F 48 {'none': 22, 'nasal': 18, 'hamza': 7, 'qalqala': 1}
+  judged R 22 {'shape': 22}
+  judged Q 7 {'shape': 7}
+  judged H 4 {'shape': 4}
+  judged F+G 3 {'none': 3}
+ best one cue: shape 121/242 (50%); best two: ('shape', 'nasal') 139/242 (57%); all five: 147/242 (61%)
+ shape caveats: {'none': 77, 'انفراجُ القلقلة لا يُعدّ حركة': 21, 'الرومُ جائزٌ هنا: حركةٌ خافتة قصيرة لا تحسم (W8، Q6)؛ انفراجُ القلقلة لا يُعدّ حركة': 3, 'الرومُ جائزٌ هنا: حركةٌ خافتة قصيرة لا تحسم (W8، Q6)': 20}
+ position: {'inAyah': 218, 'betweenAyahs': 24}  none by pos {'inAyah': 95}
+ none detail: [((('nunIdghamGhunna',), 'sakin', 'idghamGhunna'), 32), ((('nunIkhfa',), 'sakin', 'ikhfa'), 23), ((('meemIdgham',), 'sakin', 'idghamShafawi'), 11), ((('taaMarbuta',), 'taaMarbuta', None), 10), ((('endVowel',), 'irab', None), 9), ((('meemIkhfa',), 'sakin', 'ikhfaShafawi'), 3), ((('endTanween', 'nunIdghamGhunna'), 'tanweenDammKasr', 'idghamGhunna'), 3), ((('waqfAlif',), 'waqfAlif', None), 1)]
+
+== A findings (base recording + word + finding): 248 sites (items 383)
+ first usable cue (his order): {'shape': 125, 'sila': 0, 'hamza': 7, 'nasal': 22, 'qalqala': 1, 'none': 93}
+ available (non-exclusive): {'shape': 125, 'nasal': 26, 'qalqala': 23, 'hamza': 8}
+  judged G 159 {'none': 70, 'shape': 89}
+  judged F 53 {'none': 23, 'nasal': 22, 'hamza': 7, 'qalqala': 1}
+  judged R 22 {'shape': 22}
+  judged Q 10 {'shape': 10}
+  judged H 4 {'shape': 4}
+ best one cue: shape 125/248 (50%); best two: ('shape', 'nasal') 147/248 (59%); all five: 155/248 (62%)
+ shape caveats: {'none': 78, 'انفراجُ القلقلة لا يُعدّ حركة': 23, 'الرومُ جائزٌ هنا: حركةٌ خافتة قصيرة لا تحسم (W8، Q6)؛ انفراجُ القلقلة لا يُعدّ حركة': 4, 'الرومُ جائزٌ هنا: حركةٌ خافتة قصيرة لا تحسم (W8، Q6)': 20}
+ position: {'inAyah': 221, 'betweenAyahs': 27}  none by pos {'inAyah': 93}
+ none detail: [((('nunIdghamGhunna',), 'sakin', 'idghamGhunna'), 31), ((('nunIkhfa',), 'sakin', 'ikhfa'), 24), ((('meemIdgham',), 'sakin', 'idghamShafawi'), 11), ((('taaMarbuta',), 'taaMarbuta', None), 10), ((('endVowel',), 'irab', None), 9), ((('meemIkhfa',), 'sakin', 'ikhfaShafawi'), 3), ((('endTanween',), 'tanweenDammKasr', 'izhar'), 2), ((('waqfAlif',), 'waqfAlif', None), 1)]
+
+== A items (all 524): 383 sites (items 383)
+ first usable cue (his order): {'shape': 160, 'sila': 0, 'hamza': 13, 'nasal': 49, 'qalqala': 1, 'none': 160}
+ available (non-exclusive): {'shape': 160, 'nasal': 53, 'qalqala': 26, 'hamza': 14}
+  judged G 233 {'none': 110, 'shape': 123}
+  judged F 113 {'none': 50, 'nasal': 49, 'hamza': 13, 'qalqala': 1}
+  judged R 23 {'shape': 23}
+  judged Q 10 {'shape': 10}
+  judged H 4 {'shape': 4}
+ best one cue: shape 160/383 (42%); best two: ('shape', 'nasal') 209/383 (55%); all five: 223/383 (58%)
+ shape caveats: {'none': 109, 'انفراجُ القلقلة لا يُعدّ حركة': 26, 'الرومُ جائزٌ هنا: حركةٌ خافتة قصيرة لا تحسم (W8، Q6)؛ انفراجُ القلقلة لا يُعدّ حركة': 4, 'الرومُ جائزٌ هنا: حركةٌ خافتة قصيرة لا تحسم (W8، Q6)': 21}
+ position: {'inAyah': 356, 'betweenAyahs': 27}  none by pos {'inAyah': 160}
+ none detail: [((('nunIdghamGhunna',), 'sakin', 'idghamGhunna'), 45), ((('nunIkhfa',), 'sakin', 'ikhfa'), 32), ((('meemIdgham',), 'sakin', 'idghamShafawi'), 29), ((('endVowel',), 'irab', None), 25), ((('taaMarbuta',), 'taaMarbuta', None), 20), ((('meemIkhfa',), 'sakin', 'ikhfaShafawi'), 3), ((('waqfAlif',), 'waqfAlif', None), 2), ((('endTanween',), 'tanweenDammKasr', 'izhar'), 2)]
