@@ -10,8 +10,9 @@
 > (الحصري 71:12 غنّة الإدغام، والحصري 85:10 القلقلة)، على معايرةٍ أُعيد بناؤها ومعها بيانُ
 > مصدرٍ لكلّ مقطع. التفصيل: [`docs/validation/calibration-2026-12-15/README.md`](docs/validation/calibration-2026-12-15/README.md).
 >
-> وما زالت الدعوى مكتوبةً في نصّ التطبيق (`src/components/AlignmentConsole.tsx`) وفي
-> `src/lib/findings.ts` (لم يُعدَّلا: هما شيفرة)، وفي جدول `docs/CALIBRATION.md` وعليه لافتةُ السحب.
+> وصُحِّح نصُّ التطبيق (`src/components/AlignmentConsole.tsx`) وتلميحُ `src/lib/findings.ts` على فرعٍ
+> مستقلٍّ (`claude/withdraw-claim-ui`) ينتظر الدمج؛ وحتى يُدمج يبقى النصُّ القديم ظاهرًا في التطبيق المنشور.
+> وفي جدول `docs/CALIBRATION.md` لافتةُ السحب.
 > وكلُّ ذلك محكومٌ بهذا السحب.
 
 

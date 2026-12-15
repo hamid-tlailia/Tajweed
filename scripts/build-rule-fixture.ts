@@ -75,6 +75,7 @@ const bare = (x: string) =>
  */
 const EXCLUDED: Record<string, string> = {
   'kawthar-no-madd': 'أصلُها في Drive محذوف، والنسخةُ المحلّيّة اسمُها kawthar-no-muttasil، ومطابقتُها مفترضة',
+  'falaq-no-qalqala-ikhfa': 'نسخةٌ محلّيّةٌ أُعيدت تسميتُها (أصلُ اسمِها falaq-no-qalqala-no-ikhfa)، ومطابقتُها مفترضة',
 };
 
 const ERRORS: Record<string, [string, string, number][]> = {

@@ -51,11 +51,18 @@ const check = (name: string, ok: boolean, info = '') => {
 };
 
 const fx = JSON.parse(fs.readFileSync('scripts/fixtures/rule-sites.json', 'utf8')) as { sites: Site[] };
-const sites = fx.sites.map((s) => {
+const withVerdict = (s: Site) => {
   const v = judgeSite(s).verdict;
   return { ...s, verdict: v, state: ruleState(v) as RuleState };
-});
+};
+const sites = fx.sites.map(withVerdict);
 const accused = (s: { state: RuleState }) => s.state === 'error';
+/** الضوابطُ الموجبةُ المستقلّة (انظر `positive-controls.json` و§٨ و§٩) */
+const controls = JSON.parse(fs.readFileSync('scripts/fixtures/positive-controls.json', 'utf8')) as {
+  controls: { id: string; site: Site }[];
+};
+const calibSrcs = new Set(fx.sites.map((s) => s.src));
+const controlSites = controls.controls.map((c) => c.site).filter((s) => !calibSrcs.has(s.src)).map(withVerdict);
 const OWN = /^(falaq|kawthar|fatiha|zalzala|fil|humaza|quraysh)-/;
 const ownSites = sites.filter((s) => OWN.test(s.src));
 const names = [...new Set(sites.map((s) => s.name))].sort() as RuleName[];
@@ -259,7 +266,7 @@ const BASELINE: Record<string, { fp: number; tp: number; pos: number }> = {
 };
 console.log('\n════════ ٨) خطُّ الأساس: لا انحدار ════════');
 for (const [n, b] of Object.entries(BASELINE)) {
-  const known = sites.filter((s) => s.name === n && s.truth !== 'reviewed-same');
+  const known = [...sites, ...controlSites].filter((s) => s.name === n && s.truth !== 'reviewed-same');
   /** المنفصلُ المقصورُ ليس خطأً (وجهٌ في حفص)، فلا يُعدّ موجبًا */
   const pos = known.filter((s) => s.truth !== 'correct' && !(s as { munfasil?: boolean }).munfasil);
   const tp = pos.filter(accused).length;
@@ -293,7 +300,18 @@ const maddExpected = (s: Site) => (s.aaridh ? Math.min(1, s.symbols / 2) : s.sym
 const maddRel = (s: Site) => s.ratio / Math.max(0.5, maddExpected(s));
 const maddCorrect = sites.filter((s) => s.name === 'madd' && s.truth === 'correct' && s.prob >= RULE_TH.MIN_PROB);
 const minCorrect = Math.min(...maddCorrect.map(maddRel));
-const innaa = sites.find((s) => s.name === 'madd' && s.truth === 'dropped' && s.src === 'kawthar-no-madd');
+/**
+ * ﴿إِنَّاۤ﴾ ضابطٌ موجبٌ مستقلٌّ عن المعايرة: أُخرجت تلاوتُه منها حتى تُتحقَّق
+ * هويّتُها، فحُفظ موضعُه المقيسُ في `positive-controls.json` لئلّا يبقى الضمانُ
+ * بلا نفاذ (أمرُ صاحب التطبيق، 15 ديسمبر 2026). فإن عادت التلاوةُ إلى المعايرة
+ * وجب أن يطابق موضعُها فيها هذا الضابط.
+ */
+const innaaRaw = controls.controls.find((c) => c.id === 'innaa-kawthar-qasr')?.site;
+if (!innaaRaw) throw new Error('positive-controls.json: innaa-kawthar-qasr مفقود');
+const innaa = withVerdict(innaaRaw);
+const innaaInCalib = sites.find((s) => s.name === 'madd' && s.truth === 'dropped' && s.src === 'kawthar-no-madd');
+if (innaaInCalib && (innaaInCalib.ratio !== innaa.ratio || innaaInCalib.startMs !== innaa.startMs))
+  throw new Error('﴿إِنَّاۤ﴾ في المعايرة يخالف الضابطَ المستقلّ');
 const innaaRel = innaa ? maddRel(innaa) : NaN;
 /** لقطةُ المعايرة يومَ أُقِرَّت — وتحرّكُها يعني أنّ تعريفَ القياس تغيّر */
 const SNAPSHOT = { minCorrect: 0.688, innaa: 0.625, n: 4372, tol: 0.02 };
