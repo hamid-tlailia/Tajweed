@@ -205,6 +205,77 @@ export function ruleSiteIn(word: string, rule: string, label: string): { letter?
   return {};
 }
 
+/**
+ * **ما أُعلن الامتناعُ عنه يُمتنع عنه في العرض أيضًا.**
+ *
+ * في `docs/CALIBRATION.md` («ما لا يُحكم به») بابان أُعلن أن المقياسَ لا يفصل فيهما
+ * بين الصواب والخطأ: **القلقلةُ الصغرى** (الإطباقُ معكوسٌ فيها) و**الراءُ الساكنة**
+ * (المفخَّمةُ والمرقَّقةُ عند الوقف توزيعان متطابقان). وكان مسارُ القياس يمتنع
+ * عنهما، ونموذجُ التلاوة يُخرج فيهما «لحنًا» فيُعرض خطأً محتملًا — فاتُّهم صاحبُ
+ * المستودع في قراءتين صحيحتين: ﴿وَٱلۡفَجۡرِ﴾ (قلقلةُ الجيم صغرى) و﴿وَٱنۡحَرۡ﴾ (راءٌ
+ * ساكنةٌ عند الوقف). فلا يُعرض في البابين خطأٌ من أيّ مسارٍ جاء، بل يُقال إنّه
+ * ممتنعٌ عن الحكم فيه.
+ *
+ * وأثرُه معلومٌ سلفًا ومكتوب: تسقط معه كشوفٌ كانت تقع في البابين (﴿أَدۡرَىٰكَ﴾
+ * و﴿أَطۡعَمَهُم﴾ و﴿ٱلۡأَبۡتَرُ﴾ قلقلةً صغرى، وراءُ ﴿ٱلۡفَجۡرِ﴾ عند الوقف). وليس ذلك
+ * نقصًا بل تنفيذٌ لما أُعلن. ولا يمسّ هذا حكمَ المحرّك ولا درجتَه ولا عتبة.
+ *
+ * والقلقلةُ الكبرى (آخرُ الكلمة عند الوقف) والراءُ المتحرّكة باقيتان على حكمهما.
+ */
+export const DECLARED_ABSTENTION = {
+  qalqalaSughra: {
+    label: 'قلقلةٌ صغرى',
+    what: 'القلقلةُ الصغرى ممتنعٌ عن الحكم فيها: لا يفصل مقياسُنا بين أدائها وتركها، فلا يُنسب إليك فيها خطأ.',
+  },
+  raaSakin: {
+    label: 'راءٌ ساكنة',
+    what: 'الراءُ الساكنة ممتنعٌ عن الحكم فيها: لا يفصل مقياسُنا بين تفخيمها وترقيقها، فلا يُنسب إليك فيها خطأ.',
+  },
+} as const;
+
+/** حروفُ الكلمة بعلاماتها، مرتّبةً كما يرتّبها نموذجُ التلاوة (`harakat.ts`: `NOT_LETTER`) */
+const LAHN_NOT_LETTER = /[\u064B-\u0670\u065F\u06D6-\u06ED]/;
+function lettersOf(word: string, lahnCount: boolean): { ch: string; marks: string }[] {
+  const ls: { ch: string; marks: string }[] = [];
+  for (const c of word) {
+    const mark = lahnCount ? LAHN_NOT_LETTER.test(c) || /[\u08F0-\u08F3]/.test(c) : MARKS.test(c);
+    if (mark) {
+      if (ls.length) ls[ls.length - 1].marks += c;
+    } else ls.push({ ch: c, marks: '' });
+  }
+  return ls;
+}
+
+/**
+ * أيقع الحكمُ في بابٍ معلنٍ الامتناعُ عنه؟ يُستخرج الحرفُ من رسم الكلمة برتبته
+ * (`at`)، فإن لم يتبيّن الحرفُ لم يُمتنع بالظنّ وبقي الحكمُ كما هو.
+ */
+export function declaredAbstentionOf(
+  f: { rule: string; letter?: string; at?: number | null },
+  word: string,
+  atWaqf: boolean,
+  lahnCount: boolean,
+): keyof typeof DECLARED_ABSTENTION | null {
+  if (f.rule !== 'qalqala' && f.rule !== 'emphasis') return null;
+  const ls = lettersOf(word, lahnCount);
+  let k = f.at != null && f.at >= 1 ? f.at - 1 : -1;
+  if (k < 0 || k >= ls.length || (f.letter && ls[k].ch !== f.letter)) {
+    // رتبةٌ لا تطابق: يُقبل الحرفُ إن لم يكن في الكلمة إلّا واحدٌ منه
+    const want = f.letter ?? (f.rule === 'emphasis' ? 'ر' : '');
+    const hits = ls.map((l, i) => (l.ch === want ? i : -1)).filter((i) => i >= 0);
+    if (hits.length !== 1) return null;
+    k = hits[0];
+  }
+  const l = ls[k];
+  // آخرُ حروف الكلمة: ما بعده ألفُ تنوين الفتح أو علامةٌ لا يُعدّ حرفًا يُنطق قبله
+  const last = k === ls.length - 1;
+  const stopped = last && atWaqf;
+  const vowel = /[\u064B-\u0650\u08F0-\u08F2]/.test(l.marks);
+  if (f.rule === 'qalqala') return 'قطبجد'.includes(l.ch) && !stopped ? 'qalqalaSughra' : null;
+  if (l.ch !== 'ر') return null;
+  return !vowel || stopped ? 'raaSakin' : null;
+}
+
 /** يحذف ذكرَ الكلمة من الشرح، فهي معروضةٌ فوقه بالخطّ الكبير */
 function dropWord(note: string, word: string): string {
   return note.replace(new RegExp(`\\s*(?:في|من)?\\s*«${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}»`, 'g'), '').replace(/\s{2,}/g, ' ').trim();
@@ -268,10 +339,17 @@ export function wordFindings(result: AlignmentResult, only?: 'error'): WordFindi
     const items = s.items;
     return {
       items: {
-        push: (f: Omit<Finding, 'confidence'>) => items.push({ ...f, confidence: confidenceOf(f) }),
+        push: (f: Omit<Finding, 'confidence'>) => {
+          const full: Finding = { ...f, confidence: confidenceOf(f) };
+          items.push(full);
+          return full;
+        },
       },
     };
   };
+
+  /** ما جاء من نموذج التلاوة: رتبةُ حرفه (`at`) بعدِّ `harakat.ts` لا بعدِّ `ruleSiteIn` */
+  const lahnSourced = new WeakSet<Finding>();
 
   const gaps = wordGaps(result);
   const missing = new Set(gaps.missing);
@@ -314,7 +392,7 @@ export function wordFindings(result: AlignmentResult, only?: 'error'): WordFindi
        */
       if (l.rule === 'emphasis' || l.rule === 'leen' || l.rule === 'qalqala') {
         const { what, fix } = splitNote(l.note);
-        slot(w.index, w.word, w.startMs, w.endMs).items.push({
+        const pushed = slot(w.index, w.word, w.startMs, w.endMs).items.push({
           rule: l.rule,
           kind: l.rule === 'leen' ? 'madd' : 'rule',
           label: l.kind,
@@ -328,6 +406,7 @@ export function wordFindings(result: AlignmentResult, only?: 'error'): WordFindi
           sure: l.sure,
           weight: 45,
         });
+        lahnSourced.add(pushed);
         continue;
       }
       const k = l.kind || '';
@@ -455,6 +534,40 @@ export function wordFindings(result: AlignmentResult, only?: 'error'): WordFindi
         f.confidence = confidenceOf(f);
       }
     }
+  }
+
+  /*
+   * ٤) ما أُعلن الامتناعُ عنه (`DECLARED_ABSTENTION`): يُعرض «ممتنعٌ عن الحكم فيه»
+   * لا خطأً. وإن كان في الكلمة حكمٌ آخرُ من البابِ نفسِه لم يُكرَّر معه.
+   */
+  for (const [index, s] of byWord) {
+    const w = result.words.find((x) => x.index === index);
+    const atWaqf = !!w?.tajweed?.atWaqf;
+    const keep: Finding[] = [];
+    const turned: Finding[] = [];
+    for (const f of s.items) {
+      const abst = f.state === 'error' ? declaredAbstentionOf(f, s.word, atWaqf, lahnSourced.has(f)) : null;
+      if (!abst) {
+        keep.push(f);
+        continue;
+      }
+      const d = DECLARED_ABSTENTION[abst];
+      turned.push({
+        ...f,
+        label: d.label,
+        state: 'insufficient',
+        what: d.what,
+        fix: undefined,
+        detail: undefined,
+        want: undefined,
+        said: undefined,
+        sure: undefined,
+        confidence: 'insufficient',
+        weight: 4,
+      });
+    }
+    for (const t of turned) if (!keep.some((f) => f.rule === t.rule)) keep.push(t);
+    s.items = keep;
   }
 
   const out: WordFinding[] = [];
