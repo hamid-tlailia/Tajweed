@@ -24,6 +24,7 @@
  * المنتظَر، ومن أبطأ طالت — ولا يُحكم عليه بسرعة غيره.
  */
 
+import { siteBoundaryFlags, siteBoundaryIndex, stateAfter, type BoundaryState } from './boundary';
 import type { CharAlignment } from './char-align';
 import { siteFit } from './insertion';
 import { spectralFrames } from './dsp';
@@ -412,15 +413,43 @@ export interface SiteMeasure extends RuleSite {
   ratio: number;
   /** متوسّطُ ثقة المحاذاة في رموزه */
   prob: number;
+  /** الموضعُ ينتهي بآخر رموز كلمته */
+  atWordEnd?: boolean;
+  /** الموضعُ يبدأ بأوّل رموز كلمته */
+  atWordStart?: boolean;
+  /**
+   * حالةُ الحدّ الذي يتوقّف عليه حكمُ الموضع، من الحالة المشتركة (`boundary.ts`).
+   * لا شيء إن كان الموضعُ داخلَ كلمته أو لم تُمرَّر الحالة.
+   */
+  boundary?: BoundaryState;
+  /** الحدُّ غيرُ محسوم (علامةُ وقفٍ بلا سكوتٍ مسموع): يُمتنع عن الحكم */
+  undecided?: boolean;
 }
 
 export function measureSites(
   align: CharAlignment,
   sites: RuleSite[],
-  opts: { samples?: Float32Array; words?: [number, number][]; sampleRate?: number; script?: string } = {},
-): { measures: SiteMeasure[]; madd2Ms: number } | null {
+  opts: {
+    samples?: Float32Array;
+    words?: [number, number][];
+    sampleRate?: number;
+    script?: string;
+    /**
+     * الحالةُ المشتركة للحدود بفهارس كلمات الآية (`boundaryStates`). إن مُرّرت
+     * قرأتها الأحكامُ كلُّها ولم يقرّر قياسٌ هنا الحدَّ بفجوته؛ وإلّا فالفجوةُ كما كانت.
+     */
+    boundary?: readonly BoundaryState[];
+  } = {},
+): { measures: SiteMeasure[]; madd2Ms: number; rulerAMs?: number } | null {
   const pace = paceUnit(align, sites);
   if (!pace || pace.madd2Ms <= 0) return null;
+  /**
+   * المسطرةُ «أ» للحارس الاحتياطيّ في الغنّة (REPORT §6): ضعفُ متوسّط الحركات
+   * القصيرة في التسجيل نفسه، ولا تُبنى من أقلّ من ثلاث.
+   */
+  const shortsMs = align.spans.filter((x) => SYM.shortVowels.has(x.ch) && x.prob >= 0.2).map((x) => x.endMs - x.startMs);
+  const rulerAMs = shortsMs.length >= 3 ? (2 * shortsMs.reduce((a, b) => a + b, 0)) / shortsMs.length : undefined;
+  const wordsOf = (opts.words ?? []) as [number, number][];
   const scriptSyms = opts.script ? [...opts.script] : null;
   const spanAt = (pos: number) => align.spans.find((x) => x.pos === pos);
   const sr = opts.sampleRate ?? 16000;
@@ -527,6 +556,33 @@ export function measureSites(
       const wEnd = spanAt((opts.words as [number, number][])[wi2][1] - 1);
       const wNext = spanAt((opts.words as [number, number][])[wi2][1]);
       m.wordAtPause = !wEnd || !wNext || wNext.startMs - wEnd.endMs >= KUBRA_PAUSE_MS;
+      m.atWordEnd = s.to === wordsOf[wi2][1] - 1;
+    }
+    const wiFrom = wordsOf.findIndex(([a, b]) => s.from >= a && s.from < b);
+    if (wiFrom >= 0) m.atWordStart = s.from === wordsOf[wiFrom][0];
+    /**
+     * **الحالةُ المشتركة تقرّر الحدّ، لا الفجوةُ هنا.** كانت هذه الطبقةُ تعدّ
+     * فجوةً ٥٠٠ م.ث بين رموز كلمتين وقفًا، ومحرّكُ الحروف يعدّ وقفًا ما سُمع
+     * سكوتُه في الطاقة، وعلامةُ الوقف عنده موضعُ امتناع — فتناقضتا في الموضع
+     * الواحد. فإن مُرّرت الحالةُ قرأها كلُّ حكم: الوقفُ وقف، والوصلُ وصل،
+     * وغيرُ المحسوم يُمتنع عنه. والمدُّ آخرَ الكلمة (لا يليه إلّا حرفٌ واحد)
+     * يتوقّف على الحدّ كذلك: فهو عارضٌ عند الوقف، والصلةُ تسقط عنده.
+     */
+    let bIdx = siteBoundaryIndex(m);
+    if (bIdx == null && s.kind === 'madd' && wi2 >= 0) {
+      const tail = (
+        scriptSyms ? scriptSyms.slice(s.to + 1, wordsOf[wi2][1]) : align.spans.filter((x) => x.pos > s.to && x.pos < wordsOf[wi2][1]).map((x) => x.ch)
+      ).filter((c) => c !== SYM.qalqala);
+      if (tail.length <= 1) bIdx = s.wordIndex;
+    }
+    if (opts.boundary && bIdx != null) {
+      m.boundary = stateAfter(opts.boundary, bIdx);
+      const f = siteBoundaryFlags(m.boundary, true);
+      m.wordAtPause = f.wordAtPause;
+      if (f.undecided) m.undecided = true;
+    } else if (opts.boundary && wi2 >= 0) {
+      // موضعٌ داخلَ كلمته: لا حدَّ بعده يُوقف عليه إلّا آخرُ المقروء
+      m.wordAtPause = !spanAt(wordsOf[wi2][1]);
     }
     /**
      * **المدُّ يمتدُّ إلى حيث ينقطع الصائت، لا إلى آخر نبرةٍ يُخرجها النموذج.**
@@ -571,6 +627,8 @@ export function measureSites(
         : s.kind === 'izhar'
           ? gapMs >= IZHAR_STOP_MS
           : gapMs >= KUBRA_PAUSE_MS && !held);
+    // الحالةُ المشتركة تغلب الفجوة (انظر أعلاه): الوقفُ عند الحدّ وقفٌ في كلّ حكم، والغنّةُ منها
+    if (opts.boundary) m.atPause = siteBoundaryFlags(m.boundary, Boolean(nextSp)).atPause;
     if (s.kind === 'qalqala' && opts.samples) {
       /**
        * الكبرى: الحرفُ آخرُ كلمته ويُوقَف عليه. فيُشترط أن يكون آخرَ رموز
@@ -593,5 +651,5 @@ export function measureSites(
     measures.push(m);
   }
   applyQalqalaRef(measures);
-  return { measures, madd2Ms: pace.madd2Ms };
+  return { measures, madd2Ms: pace.madd2Ms, rulerAMs };
 }

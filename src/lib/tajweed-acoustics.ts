@@ -579,8 +579,15 @@ export function judgeSite(s: {
   atPause?: boolean;
   /** مدٌّ جائزٌ منفصل (انظر `RuleSite.munfasil`) */
   munfasil?: boolean;
+  /** الحدُّ الذي يتوقّف عليه الحكمُ غيرُ محسوم (`boundary.ts`) */
+  undecided?: boolean;
 }): { verdict: RuleVerdict; expectedRatio: number } {
   const minProb = UNPROVEN.has(s.name ?? '') ? RULE_TH.MIN_PROB_UNPROVEN : RULE_TH.MIN_PROB;
+  /**
+   * **حدٌّ غيرُ محسوم** (علامةُ وقفٍ ولم يُسمع سكوت): القارئُ قد وقف وقد وصل،
+   * وحكمُ الموضع يختلف بينهما — فيُمتنع عنه في كلّ باب، ويُقال للقارئ.
+   */
+  if (s.undecided) return { verdict: 'unknown', expectedRatio: s.kind === 'madd' ? Math.min(1, s.symbols / 2) : 0 };
   /**
    * أحكامُ الوصل لا تقع عند الوقف: التنوينُ يسقط فلا إخفاءَ ولا إدغام،
    * والنصُّ الصوتيُّ المرجعيُّ مكتوبٌ على الوصل. فإن وقف القارئُ على

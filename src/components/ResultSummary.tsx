@@ -200,6 +200,13 @@ export default function ResultSummary(p: ResultSummaryProps) {
     : (result.ruleChecks ?? []).filter(
         (r) => r.rule === 'ghunna' && r.state === 'insufficient' && (r.verdict === 'short' || r.verdict === 'missing'),
       );
+  /**
+   * مواضعُ وقفٍ محتملة (الحالةُ المشتركة للحدود، `boundary.ts`): بعدها علامةُ وقفٍ ولم
+   * يُسمع سكوت، فلم يُحكم على ما يتوقّف عليها. تُقال عند الكلمة، لا صمتًا.
+   */
+  const boundaryAbstained = result.abstained
+    ? []
+    : (result.ruleChecks ?? []).filter((r) => r.boundary === 'undecided' && r.state === 'insufficient');
 
   const hasPossible = shown.some((f) => f.confidence === 'possible');
   const hasConfirmed = shown.some((f) => f.confidence === 'confirmed');
@@ -411,13 +418,30 @@ export default function ResultSummary(p: ResultSummaryProps) {
             {ghunnaAlerts.length === 1 ? 'غنّةٌ' : 'غنّاتٌ'} أقصرُ من حدّها · تنبيهٌ لا يُحتسب
           </p>
           <p className="mt-0.5 text-[12px] leading-relaxed text-slate-500">
-            حدُّ الغنّة موقوفٌ حتّى يُعاد اشتقاقُه من قرّاءٍ أكثر وبمسطرةٍ أدقّ، فلا يُعدّ هذا خطأً ولا يُنقص درجتك. استمع لغنّتك فيها.
+            غنّةُ الإقلاب والمشدَّد والشفويّ لم يُقَس عليها المرجعُ الذاتيّ بعد، فحدُّها موقوفٌ: لا يُعدّ هذا خطأً ولا يُنقص درجتك. استمع لغنّتك فيها.
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
             {ghunnaAlerts.map((r) => (
               <span key={`${r.index}-${r.label}`} className="chip tone-gray gap-1.5">
                 <span className="font-quran text-[17px]">{r.word}</span>
                 <span className="text-[12px]">{r.verdict === 'missing' ? 'لم تظهر' : 'أقصر'}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {boundaryAbstained.length && (filter === 'all' || filter === 'tajweed') ? (
+        <div className="mt-3 rounded-[18px] border border-line px-3.5 py-3">
+          <p className="text-[14px] font-bold text-slate-200">لم يُحكم عليها · موضعُ وقفٍ محتمل</p>
+          <p className="mt-0.5 text-[12px] leading-relaxed text-slate-500">
+            بعد هذه الكلمات علامةُ وقفٍ ولم يُسمع سكوت، فقد تكون وقفتَ وقد تكون وصلت، وحكمُها يختلف بينهما.
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {boundaryAbstained.map((r) => (
+              <span key={`b-${r.index}-${r.label}`} className="chip tone-gray gap-1.5">
+                <span className="font-quran text-[17px]">{r.word}</span>
+                <span className="text-[12px]">{(r.note.split(':')[0] ?? '').trim()}</span>
               </span>
             ))}
           </div>
