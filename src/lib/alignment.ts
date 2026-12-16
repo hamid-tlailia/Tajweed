@@ -941,6 +941,7 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
       pace: suggestedTempo ? { suggested: suggestedTempo, ofTartil: paceOfTartil } : undefined,
       sections: {
         judged: sections.pron != null || sections.tajweed != null,
+        confirmed: sections.confirmed,
         unmeasured: unmeasuredLine(sections.unmeasured),
       },
       lahn: harakatSummary

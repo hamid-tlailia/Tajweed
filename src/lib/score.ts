@@ -11,6 +11,12 @@ import { wordFindings, wordGaps, type WordFinding } from './findings';
  * والقاعدةُ الآن: الدرجةُ متوسِّطُ ما قِيس من الأبواب الثلاثة كما تُعرض في
  * بطاقاتها. والبابُ الذي لم يُقَس لا يدخلها، ويُسمّى للقارئ باسمه. ولا يُجاز
  * بالحفظ وحده: لا اجتيازَ ما لم يُقَس النطقُ أو التجويد.
+ *
+ * والخطأُ المؤكَّد (الأحمر) وحده يُنقص الباب. وأمّا «خطأٌ محتمل — يحتاج مراجعة»
+ * فيُعرض ولا يدخل الحساب صوابًا ولا خطأً: موضعٌ لم يُفصل فيه. كان يُنقصها فسقط
+ * القارئُ الصحيح بكهرمانيّةٍ كاذبة (﴿وَٱلۡفَجۡرِ﴾ ٢٦ و﴿وَٱنۡحَرۡ﴾ ٤٥: التجويد ٠٪).
+ * ولا يُجاز وفي النطق أو التجويد خطأٌ مؤكَّد مهما بلغت الدرجة (`confirmed`): كانت
+ * أخطاؤه المقصودة تجتاز بالمتوسّط (٢٩ و٣١ و٣٧ و٤١ و٤٧ من تسجيلات ١٦ ديسمبر).
  */
 
 export type Section = 'hifz' | 'pron' | 'tajweed';
@@ -42,6 +48,8 @@ export interface Sections {
   unmeasured: Exclude<Section, 'hifz'>[];
   /** متوسِّطُ المقيس، أو null إن لم يُقَس بابٌ قطّ */
   overall: number | null;
+  /** أخطاءُ النطق والتجويد المؤكَّدة: لا اجتيازَ معها */
+  confirmed: number;
 }
 
 type ScoreInput = Pick<
@@ -65,7 +73,7 @@ export function sectionsOf(result: ScoreInput, errorFindings?: WordFinding[]): S
   const errs = errorFindings ?? wordFindings(r, 'error');
   const n = r.words.length;
   const textCheck = r.textCheck ?? (r.matchSource === 'demo' ? 'demo' : r.matchSource === 'coverage' ? 'unverified' : 'ok');
-  if (r.abstained) return { hifz: null, pron: null, tajweed: null, unmeasured: ['pron', 'tajweed'], overall: null };
+  if (r.abstained) return { hifz: null, pron: null, tajweed: null, unmeasured: ['pron', 'tajweed'], overall: null, confirmed: 0 };
 
   /**
    * «لم تُسمع»: كلمةٌ لم يتبيّن لفظُها — فقدُها بابُ الحفظ، وليست شاهدًا على
@@ -84,11 +92,15 @@ export function sectionsOf(result: ScoreInput, errorFindings?: WordFinding[]): S
         ? pct(n ? (n - missing.size - gaps.extra.length) / n : 0)
         : Math.round((r.transcriptMatch ?? 0) * 100);
 
-  const pronErr = judgedErrs.filter((f) => {
+  const isPron = (f: WordFinding) => {
     const c = catOf(f);
     return c === 'letters' || c === 'tashkeel';
-  }).length;
-  const judgedPron = r.harakat?.skipped ? 0 : (r.harakat?.judged ?? 0);
+  };
+  const sure = (f: WordFinding) => f.confidence === 'confirmed';
+  const pronErr = judgedErrs.filter((f) => isPron(f) && sure(f)).length;
+  // موضعُ «يحتاج مراجعة» يُطرح من المقام: لم يُفصل فيه
+  const pronOpen = judgedErrs.filter((f) => isPron(f) && !sure(f)).length;
+  const judgedPron = Math.max(0, (r.harakat?.skipped ? 0 : (r.harakat?.judged ?? 0)) - pronOpen);
   const pron: number | null = judgedPron ? pct((judgedPron - pronErr) / judgedPron) : null;
 
   /**
@@ -102,8 +114,9 @@ export function sectionsOf(result: ScoreInput, errorFindings?: WordFinding[]): S
     if (c.state === 'insufficient') continue;
     if (r.ruleChecksCharLevel || c.rule === 'emphasis') tajSites.add(c.index);
   }
-  const tajErrIdx = judgedErrs.filter((f) => catOf(f) === 'tajweed').map((f) => f.index);
+  const tajErrIdx = judgedErrs.filter((f) => catOf(f) === 'tajweed' && sure(f)).map((f) => f.index);
   for (const i of tajErrIdx) tajSites.add(i);
+  for (const f of judgedErrs) if (catOf(f) === 'tajweed' && !sure(f)) tajSites.delete(f.index);
   const tajweed: number | null = tajSites.size ? pct((tajSites.size - tajErrIdx.length) / tajSites.size) : null;
 
   const unmeasured: Sections['unmeasured'] = [];
@@ -111,7 +124,8 @@ export function sectionsOf(result: ScoreInput, errorFindings?: WordFinding[]): S
   if (tajweed == null) unmeasured.push('tajweed');
   const vals = [hifz, pron, tajweed].filter((v): v is number => v != null);
   const overall = vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null;
-  return { hifz, pron, tajweed, unmeasured, overall };
+  const confirmed = pronErr + tajErrIdx.length;
+  return { hifz, pron, tajweed, unmeasured, overall, confirmed };
 }
 
 /** «لم يُقَس التجويد» / «لم يُقَس النطقُ ولا التجويد» — جملةٌ صريحة لا رمز */

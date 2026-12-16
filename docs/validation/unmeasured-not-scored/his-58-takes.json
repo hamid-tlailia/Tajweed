@@ -1,0 +1,782 @@
+{
+ "01-e11-fatiha-2-alamin-correct": {
+  "legacyPassed": true,
+  "passed": true,
+  "legacyScore": 88,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "02-e11-fatiha-2-alamin-error": {
+  "legacyPassed": true,
+  "passed": true,
+  "legacyScore": 77,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "03-e08-fatiha-7-alayhim-correct": {
+  "legacyPassed": true,
+  "passed": true,
+  "legacyScore": 87,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "04-e08-fatiha-7-alayhim-error": {
+  "legacyPassed": false,
+  "passed": false,
+  "legacyScore": 55,
+  "score": 55,
+  "sections": {
+   "hifz": 100,
+   "pron": 96,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "05-b5-mulk-1-mulk-wasl": {
+  "legacyPassed": true,
+  "passed": true,
+  "legacyScore": 85,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "06-b5-mulk-1-mulk-waqf": {
+  "legacyPassed": true,
+  "passed": true,
+  "legacyScore": 86,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "07-b5-mulk-1-mulk-waqf-rawm": {
+  "legacyPassed": true,
+  "passed": true,
+  "legacyScore": 84,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "08-b5-mulk-1-mulk-wasl-hadr": {
+  "legacyPassed": false,
+  "passed": true,
+  "legacyScore": 76,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "09-b5-mulk-1-mulk-waqf-hadr": {
+  "legacyPassed": false,
+  "passed": true,
+  "legacyScore": 74,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "10-b6-mulk-2-amala-wasl": {
+  "legacyPassed": false,
+  "passed": false,
+  "legacyScore": 60,
+  "score": 60,
+  "sections": {
+   "hifz": 71,
+   "pron": null,
+   "tajweed": null,
+   "unmeasured": [
+    "pron",
+    "tajweed"
+   ]
+  },
+  "textCheck": "weak"
+ },
+ "11-b6-mulk-2-amala-waqf": {
+  "legacyPassed": false,
+  "passed": false,
+  "legacyScore": 60,
+  "score": 60,
+  "sections": {
+   "hifz": 71,
+   "pron": null,
+   "tajweed": null,
+   "unmeasured": [
+    "pron",
+    "tajweed"
+   ]
+  },
+  "textCheck": "weak"
+ },
+ "12-b1-mulk-19-rahman-wasl": {
+  "legacyPassed": false,
+  "passed": false,
+  "legacyScore": 60,
+  "score": 60,
+  "sections": {
+   "hifz": 70,
+   "pron": null,
+   "tajweed": null,
+   "unmeasured": [
+    "pron",
+    "tajweed"
+   ]
+  },
+  "textCheck": "weak"
+ },
+ "13-b1-mulk-19-rahman-waqf": {
+  "legacyPassed": false,
+  "passed": false,
+  "legacyScore": 60,
+  "score": 60,
+  "sections": {
+   "hifz": 70,
+   "pron": null,
+   "tajweed": null,
+   "unmeasured": [
+    "pron",
+    "tajweed"
+   ]
+  },
+  "textCheck": "weak"
+ },
+ "14-b1-mulk-19-rahman-wasl-hadr": {
+  "legacyPassed": false,
+  "passed": false,
+  "legacyScore": 49,
+  "score": 60,
+  "sections": {
+   "hifz": 70,
+   "pron": null,
+   "tajweed": null,
+   "unmeasured": [
+    "pron",
+    "tajweed"
+   ]
+  },
+  "textCheck": "weak"
+ },
+ "15-b1-mulk-19-rahman-waqf-hadr": {
+  "legacyPassed": false,
+  "passed": false,
+  "legacyScore": 41,
+  "score": 60,
+  "sections": {
+   "hifz": 70,
+   "pron": null,
+   "tajweed": null,
+   "unmeasured": [
+    "pron",
+    "tajweed"
+   ]
+  },
+  "textCheck": "weak"
+ },
+ "16-b2-mulk-19-saffat-wasl": {
+  "legacyPassed": true,
+  "passed": true,
+  "legacyScore": 75,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "17-b2-mulk-19-saffat-waqf": {
+  "legacyPassed": true,
+  "passed": true,
+  "legacyScore": 86,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "18-b3-muddathir-6-tamnun-wasl": {
+  "legacyPassed": true,
+  "passed": true,
+  "legacyScore": 82,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "19-b3-muddathir-6-tamnun-waqf": {
+  "legacyPassed": true,
+  "passed": true,
+  "legacyScore": 73,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "20-e15-naziat-34-tamma-correct": {
+  "legacyPassed": true,
+  "passed": true,
+  "legacyScore": 87,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "21-e15-naziat-34-tamma-error": {
+  "legacyPassed": false,
+  "passed": false,
+  "legacyScore": 55,
+  "score": 55,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 75,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "22-e17-abasa-16-kiram-correct": {
+  "legacyPassed": true,
+  "passed": true,
+  "legacyScore": 96,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "23-e17-abasa-16-kiram-error": {
+  "legacyPassed": true,
+  "passed": true,
+  "legacyScore": 96,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "24-e14-abasa-33-sakhkha-correct": {
+  "legacyPassed": true,
+  "passed": true,
+  "legacyScore": 84,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "25-e14-abasa-33-sakhkha-error": {
+  "legacyPassed": true,
+  "passed": true,
+  "legacyScore": 90,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "26-e03-fajr-1-fajr-correct": {
+  "legacyPassed": true,
+  "passed": true,
+  "legacyScore": 94,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": null,
+   "unmeasured": [
+    "tajweed"
+   ]
+  },
+  "textCheck": "ok"
+ },
+ "27-e03-fajr-1-fajr-error": {
+  "legacyPassed": true,
+  "passed": true,
+  "legacyScore": 98,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": null,
+   "unmeasured": [
+    "tajweed"
+   ]
+  },
+  "textCheck": "ok"
+ },
+ "28-e16-zalzala-4-yawmaidhin-correct": {
+  "legacyPassed": true,
+  "passed": true,
+  "legacyScore": 88,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "29-e16-zalzala-4-yawmaidhin-error": {
+  "legacyPassed": false,
+  "passed": false,
+  "legacyScore": 84,
+  "score": 83,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 50,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "30-e09-zalzala-6-amalahum-correct": {
+  "legacyPassed": true,
+  "passed": true,
+  "legacyScore": 78,
+  "score": 97,
+  "sections": {
+   "hifz": 92,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "31-e09-zalzala-6-amalahum-error": {
+  "legacyPassed": false,
+  "passed": false,
+  "legacyScore": 81,
+  "score": 93,
+  "sections": {
+   "hifz": 92,
+   "pron": 100,
+   "tajweed": 88,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "32-b4-zalzala-8-dharra-wasl": {
+  "legacyPassed": true,
+  "passed": true,
+  "legacyScore": 93,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "33-b4-zalzala-8-dharra-waqf": {
+  "legacyPassed": true,
+  "passed": true,
+  "legacyScore": 93,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "34-e02-adiyat-11-khabir-correct": {
+  "legacyPassed": true,
+  "passed": true,
+  "legacyScore": 96,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "35-e02-adiyat-11-khabir-error": {
+  "legacyPassed": true,
+  "passed": true,
+  "legacyScore": 96,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "36-e05-humaza-5-adraka-correct": {
+  "legacyPassed": false,
+  "passed": true,
+  "legacyScore": 62,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "37-e05-humaza-5-adraka-error": {
+  "legacyPassed": false,
+  "passed": true,
+  "legacyScore": 64,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "38-e10-quraysh-2-ilafihim-correct": {
+  "legacyPassed": false,
+  "passed": false,
+  "legacyScore": 55,
+  "score": 55,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 50,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "39-e10-quraysh-2-ilafihim-error": {
+  "legacyPassed": false,
+  "passed": false,
+  "legacyScore": 55,
+  "score": 55,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 50,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "40-e06-quraysh-4-atamahum-correct": {
+  "legacyPassed": false,
+  "passed": true,
+  "legacyScore": 67,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "41-e06-quraysh-4-atamahum-error": {
+  "legacyPassed": false,
+  "passed": true,
+  "legacyScore": 66,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "42-e04-kawthar-1-kawthar-correct": {
+  "legacyPassed": true,
+  "passed": true,
+  "legacyScore": 86,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "43-e04-kawthar-1-kawthar-error": {
+  "legacyPassed": false,
+  "passed": true,
+  "legacyScore": 85,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "44-e18-kawthar-2-lirabbika-correct": {
+  "legacyPassed": true,
+  "passed": true,
+  "legacyScore": 95,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": null,
+   "unmeasured": [
+    "tajweed"
+   ]
+  },
+  "textCheck": "ok"
+ },
+ "45-e18-kawthar-2-lirabbika-error": {
+  "legacyPassed": true,
+  "passed": false,
+  "legacyScore": 94,
+  "score": 94,
+  "sections": {
+   "hifz": 100,
+   "pron": 88,
+   "tajweed": null,
+   "unmeasured": [
+    "tajweed"
+   ]
+  },
+  "textCheck": "ok"
+ },
+ "46-e07-kawthar-3-abtar-correct": {
+  "legacyPassed": false,
+  "passed": true,
+  "legacyScore": 78,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "47-e07-kawthar-3-abtar-error": {
+  "legacyPassed": false,
+  "passed": true,
+  "legacyScore": 75,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "48-e12-ikhlas-2-samad-correct": {
+  "legacyPassed": true,
+  "passed": true,
+  "legacyScore": 96,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "49-e12-ikhlas-2-samad-error": {
+  "legacyPassed": true,
+  "passed": true,
+  "legacyScore": 91,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "50-e13-falaq-2-khalaq-correct": {
+  "legacyPassed": true,
+  "passed": true,
+  "legacyScore": 83,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "51-e13-falaq-2-khalaq-error": {
+  "legacyPassed": true,
+  "passed": true,
+  "legacyScore": 83,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "52-e01-nas-4-shar-correct": {
+  "legacyPassed": true,
+  "passed": true,
+  "legacyScore": 95,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "53-e01-nas-4-shar-error": {
+  "legacyPassed": true,
+  "passed": true,
+  "legacyScore": 97,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "54-m1-kawthar-1-atayna-correct-hadr": {
+  "legacyPassed": true,
+  "passed": true,
+  "legacyScore": 88,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "55-m2-quraysh-2-ilafihim-correct-hadr": {
+  "legacyPassed": false,
+  "passed": false,
+  "legacyScore": 55,
+  "score": 55,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 50,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "56-q1-fajr-14-mirsad-correct": {
+  "legacyPassed": true,
+  "passed": true,
+  "legacyScore": 95,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "57-q1-fajr-14-mirsad-error": {
+  "legacyPassed": true,
+  "passed": true,
+  "legacyScore": 94,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ },
+ "58-m2-quraysh-2-ilafihim-correct-hadr-v2": {
+  "legacyPassed": true,
+  "passed": true,
+  "legacyScore": 89,
+  "score": 100,
+  "sections": {
+   "hifz": 100,
+   "pron": 100,
+   "tajweed": 100,
+   "unmeasured": []
+  },
+  "textCheck": "ok"
+ }
+}

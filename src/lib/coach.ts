@@ -139,7 +139,7 @@ export interface TextGateInfo {
    * كلِّها، ولا يُسقط الاجتيازَ، فهو الطبقةُ الخشنة. و`judged` أن يكون النطقُ
    * أو التجويد قد قِيس — فلا اجتيازَ بالحفظ وحده. و`unmeasured` جملةُ ما لم يُقَس.
    */
-  sections?: { judged: boolean; unmeasured: string };
+  sections?: { judged: boolean; unmeasured: string; confirmed?: number };
 }
 
 /** «الفلق» (سُمع بدلها «الناس») */
@@ -261,7 +261,10 @@ export function buildCoach(
   const allowedFault = Math.max(1, Math.round(n / 3));
   const withinFault = fault <= allowedFault;
   const bySections = !!text.sections;
-  const timingPassed = bySections ? score >= PASS_SCORE && !!text.sections?.judged : score >= PASS_SCORE && withinFault;
+  const sureErrs = text.sections?.confirmed ?? 0;
+  const timingPassed = bySections
+    ? score >= PASS_SCORE && !!text.sections?.judged && sureErrs === 0
+    : score >= PASS_SCORE && withinFault;
   /**
    * والبابُ الأول قبل ذلك كلِّه: أن يكون المقروءُ هو الآية. فلا تُجاز تلاوةٌ
    * لم يُسمع نصُّها أو سُمع فخالف — مهما حسُنت أزمنتُها. وحتى إذا أخفق
@@ -365,7 +368,12 @@ export function buildCoach(
      * الكلمة كلِّها لا يدخلها. والسببُ أحدُ اثنين: لم يُقَس إلا الحفظ، أو
      * المقيسُ دون الحدّ.
      */
-    if (score >= PASS_SCORE && !text.sections?.judged) {
+    if (score >= PASS_SCORE && text.sections?.judged && sureErrs) {
+      parts.push(
+        `الدرجة ${score}%، ولا تُجاز وفيها ${sureErrs === 1 ? 'خطأٌ مؤكَّد' : `${sureErrs} أخطاءٍ مؤكَّدة`} في النطق أو التجويد. ابدأ بالكلمات الحمراء.`,
+      );
+      if (text.sections?.unmeasured) parts.push(text.sections.unmeasured);
+    } else if (score >= PASS_SCORE && !text.sections?.judged) {
       parts.push('قِيس حفظُك وحده: لم يُقَس النطقُ ولا التجويد في هذه التلاوة، ولا يُجاز بالحفظ وحده.');
       parts.push('أعد الآيةَ في مكانٍ أهدأ وأقرب من الميكروفون ليُقاس نطقُك وتجويدك.');
     } else {
