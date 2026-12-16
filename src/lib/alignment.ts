@@ -13,6 +13,7 @@ import { analyzeAudioQuality, shouldAbstain } from './audio-quality';
 import { RULE_TH, ghunnaLabelOf, judgeSite, measureRules, ruleState } from './tajweed-acoustics';
 import { RULE_LABEL } from './rule-measure';
 import { buildCoach } from './coach';
+import { sectionsOf, unmeasuredLine } from './score';
 import { ayahLabel, classifyUtterance, loadCorpus, utteranceTokens } from './corpus';
 import { editClose, normalizeForMatch, scoreTranscriptMatch, textCheckOf } from './match';
 import type { TranscriptScore } from './match';
@@ -869,35 +870,55 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
     }
   }
 
-  const asrOk = matchSource === 'transcript' && textOk;
-  let overallScore = Math.round(100 * (asrOk ? 0.4 * meanConf + 0.6 * meanTj : 0.2 * meanConf + 0.8 * meanTj));
-  if (textCheck === 'weak' || textCheck === 'mismatch') {
-    // الأزمنة لا تُحتسب لنصٍّ غير الآية: الدرجة تُقيَّد بمقدار ما تبيّن من النصّ
-    overallScore = Math.min(overallScore, Math.round(100 * (0.25 + 0.5 * transcriptMatch)));
-  }
-  if (noSpeechGate) {
-    // ولا تُحتسب أزمنةٌ قِيست من ضجيج: فما وُزِّع على الكلمات إنما هو أوزانُها
-    overallScore = Math.min(overallScore, 20);
-  }
   /**
-   * أثرُ أحكام الأداء المقيسة في الدرجة.
+   * الدرجةُ من الأبواب المقيسة وحدها (انظر score.ts).
    *
-   * لا تُحتسب إلا حين تُقاس على رموزها بالمحاذاة على مستوى الحرف (المعايرةُ
-   * في tajweed-acoustics.ts: RULE_TH). والمتروكُ ينقص خمسًا والمقصورُ ثلاثًا،
-   * ولا يتجاوز المجموعُ عشرين — فلا تُردّ تلاوةٌ بهذه الطبقة وحدَها.
-   * وزيادةُ الغُنّة في موضع الإظهار (`long`) لا تُنقص درجةً: كاشفُها لم
-   * يُقَس استدعاؤه على تلاوةٍ متعمَّدةٍ بعد، فيُنبَّه عليها ولا يُحكم بها.
-   * وأمّا الطبقةُ الطيفيّة القديمة (حين لا تحضر المحاذاة) فتُؤكّد ولا تتّهم،
-   * فلا نقصَ معها.
+   * كانت تُبنى من ثقة السماع وزمن الكلمة كلِّها: ‎0.4·ثقة + 0.6·أزمنة‎، ثم
+   * يُنقص منها ما تُرك أو قُصر من أحكام الحروف. وزمنُ الكلمة كلِّها هو الطبقةُ
+   * الخشنة التي يُقال للقارئ عنها «لا يُحتسب في الدرجة»؛ فكانت الدرجةُ تقول
+   * غيرَ ما تقوله الصفحة، وتمنح ٩٦٪ لآيةٍ لم يُقَس تجويدُها.
+   * والدرجةُ القديمة تُحفظ في `legacyScore` للمقارنة وحدها، ولا تُعرض.
    */
-  const rulePenalty = charSites.length
+  const asrOk = matchSource === 'transcript' && textOk;
+  let legacyScore = Math.round(100 * (asrOk ? 0.4 * meanConf + 0.6 * meanTj : 0.2 * meanConf + 0.8 * meanTj));
+  if (textCheck === 'weak' || textCheck === 'mismatch') {
+    legacyScore = Math.min(legacyScore, Math.round(100 * (0.25 + 0.5 * transcriptMatch)));
+  }
+  if (noSpeechGate) legacyScore = Math.min(legacyScore, 20);
+  const legacyPenalty = charSites.length
     ? Math.min(
         20,
         ruleChecks.filter((r) => r.verdict === 'missing').length * 5 +
           ruleChecks.filter((r) => r.verdict === 'short').length * 3,
       )
     : 0;
-  if (rulePenalty) overallScore = Math.max(0, overallScore - rulePenalty);
+  if (legacyPenalty) legacyScore = Math.max(0, legacyScore - legacyPenalty);
+  if (lahnJaliySure.length) legacyScore = Math.min(legacyScore, 55);
+  if (abstained) legacyScore = 0;
+
+  const sections = sectionsOf({
+    words: alignWords,
+    textCheck,
+    matchSource,
+    transcriptMatch,
+    harakat: harakatSummary,
+    ruleChecks,
+    ruleChecksCharLevel: charSites.length > 0,
+    ruleChecksFell,
+    ruleChecksNone:
+      !input.demo && textOk && !charSites.length && !!input.harakat && 'flags' in input.harakat && input.harakat.noRuleSites === true
+        ? true
+        : undefined,
+    asrDiffs,
+    asrExtras,
+    abstained,
+  });
+  let overallScore = sections.overall ?? 0;
+  if (textCheck === 'weak' || textCheck === 'mismatch') {
+    // الدرجة تُقيَّد بمقدار ما تبيّن من النصّ
+    overallScore = Math.min(overallScore, Math.round(100 * (0.25 + 0.5 * transcriptMatch)));
+  }
+  if (noSpeechGate) overallScore = Math.min(overallScore, 20);
   // واللحنُ الجليّ يُقيّد الدرجة: لا تبلغ حدَّ الاجتياز بحرفٍ أُحيل إلى غيره
   if (lahnJaliySure.length) overallScore = Math.min(overallScore, 55);
   // الامتناع: لا درجةَ تُعرض ولا اجتياز — التسجيلُ نفسُه لا يصلح للحكم
@@ -918,6 +939,10 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
       textUnavailable,
       extraVoiceMs: textCheck === 'unverified' ? extraVoiceMs : 0,
       pace: suggestedTempo ? { suggested: suggestedTempo, ofTartil: paceOfTartil } : undefined,
+      sections: {
+        judged: sections.pron != null || sections.tajweed != null,
+        unmeasured: unmeasuredLine(sections.unmeasured),
+      },
       lahn: harakatSummary
         ? {
             jaliySure: lahnJaliySure.length,
@@ -976,6 +1001,8 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
     textKind,
     heardOf,
     overallScore,
+    legacyScore,
+    sections: { hifz: sections.hifz, pron: sections.pron, tajweed: sections.tajweed, unmeasured: sections.unmeasured },
     verdict: abstained ? 'تعذّر الحكم — التسجيل لا يصلح' : verdictFor(overallScore, lahnJaliySure.length),
     durationMs,
     words: alignWords,

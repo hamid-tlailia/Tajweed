@@ -134,6 +134,12 @@ export interface TextGateInfo {
    * كلمةٍ منه «أقصر»، وليس ذلك خطأً في تجويده بل في المسطرة.
    */
   pace?: { suggested: Tempo; ofTartil: number };
+  /**
+   * الدرجةُ من الأبواب المقيسة (انظر score.ts): لا يُحتسب فيها زمنُ الكلمة
+   * كلِّها، ولا يُسقط الاجتيازَ، فهو الطبقةُ الخشنة. و`judged` أن يكون النطقُ
+   * أو التجويد قد قِيس — فلا اجتيازَ بالحفظ وحده. و`unmeasured` جملةُ ما لم يُقَس.
+   */
+  sections?: { judged: boolean; unmeasured: string };
 }
 
 /** «الفلق» (سُمع بدلها «الناس») */
@@ -254,7 +260,8 @@ export function buildCoach(
   const fault = short + long + Math.round(2.5 * silent);
   const allowedFault = Math.max(1, Math.round(n / 3));
   const withinFault = fault <= allowedFault;
-  const timingPassed = score >= PASS_SCORE && withinFault;
+  const bySections = !!text.sections;
+  const timingPassed = bySections ? score >= PASS_SCORE && !!text.sections?.judged : score >= PASS_SCORE && withinFault;
   /**
    * والبابُ الأول قبل ذلك كلِّه: أن يكون المقروءُ هو الآية. فلا تُجاز تلاوةٌ
    * لم يُسمع نصُّها أو سُمع فخالف — مهما حسُنت أزمنتُها. وحتى إذا أخفق
@@ -291,9 +298,11 @@ export function buildCoach(
     if (text.textCheck === 'unverified') {
       if (text.textUnavailable) {
         parts.push(
-          timingPassed
-            ? `وأزمنتك حسنة (${score}%، ${good} من ${n} كلمة في المقدار) — لكنها غير معتمدة للاجتياز حتى يتبيّن أن المقروء هو الآية.`
-            : `وأزمنتك ${score}%: ${good} من ${n} كلمة في المقدار — وهي للتمرين فقط حتى يتبيّن اللفظ.`,
+          bySections
+            ? `ودرجتُك فيما قِيس ${score}% — للتمرين فقط حتى يتبيّن أن المقروء هو الآية.`
+            : timingPassed
+              ? `وأزمنتك حسنة (${score}%، ${good} من ${n} كلمة في المقدار) — لكنها غير معتمدة للاجتياز حتى يتبيّن أن المقروء هو الآية.`
+              : `وأزمنتك ${score}%: ${good} من ${n} كلمة في المقدار — وهي للتمرين فقط حتى يتبيّن اللفظ.`,
         );
         if (tips[0]) parts.push(`ابدأ بإصلاح: ${tips[0].action}`);
         return { tips, summary: parts.join(' '), passed };
@@ -305,9 +314,11 @@ export function buildCoach(
         );
       }
       parts.push(
-        timingPassed
-          ? `أزمنتك لحظيًّا حسنة (${score}%، ${good} من ${n} كلمة في المقدار) — ولا تُعتمد إلا بعد التحقّق من النصّ.`
-          : `وأزمنتك لحظيًّا ${score}%: ${good} من ${n} كلمة في المقدار.`,
+        bySections
+          ? `ودرجتُك لحظيًّا فيما قِيس ${score}% — ولا تُعتمد إلا بعد التحقّق من النصّ.`
+          : timingPassed
+            ? `أزمنتك لحظيًّا حسنة (${score}%، ${good} من ${n} كلمة في المقدار) — ولا تُعتمد إلا بعد التحقّق من النصّ.`
+            : `وأزمنتك لحظيًّا ${score}%: ${good} من ${n} كلمة في المقدار.`,
       );
       if (tips[0]) parts.push(`ابدأ بإصلاح: ${tips[0].action}`);
     } else if (text.textCheck === 'weak' && tips[0]) {
@@ -322,8 +333,13 @@ export function buildCoach(
     parts.push('واللحنُ الجليّ يُحيل الحرفَ أو بنيةَ الكلمة، فلا يُتجاوز عنه — أصلحه ثم أعد الآية.');
     if (tips[0]) parts.push(`ومن جهة الأزمنة: ${tips[0].action}`);
   } else if (passed) {
-    parts.push(`أحسنت — ${score}% درجة جيدة. ${good} من ${n} كلمة في المقدار.`);
-    if (text.lahnSkipped) {
+    parts.push(bySections ? `أحسنت — ${score}% درجة جيدة.` : `أحسنت — ${score}% درجة جيدة. ${good} من ${n} كلمة في المقدار.`);
+    if (text.sections?.unmeasured) parts.push(text.sections.unmeasured);
+    if (text.lahnSkipped && bySections) {
+      parts.push(
+        `ولم تُفحص حروفك وحركاتك في هذه التلاوة (${text.lahnSkipped}) — فلا تعني الدرجةُ أنّ حروفك سليمة.`,
+      );
+    } else if (text.lahnSkipped) {
       parts.push(
         `غير أنّ حروفك وحركاتك **لم تُفحص** في هذه التلاوة (${text.lahnSkipped}) — فالدرجةُ على الأزمنة وحدها، ` +
           'ولا تعني أنّ حروفك سليمة.',
@@ -340,8 +356,23 @@ export function buildCoach(
       );
     }
     if (paceMsg) parts.push(paceMsg);
-    if (tips.length) parts.push(`بقيَت ${tips.length} ملاحظة خفيفة راجعها قبل الآية التالية.`);
+    if (bySections) parts.push('انتقل للآية التالية متى شئت.');
+    else if (tips.length) parts.push(`بقيَت ${tips.length} ملاحظة خفيفة راجعها قبل الآية التالية.`);
     else parts.push('لا ملاحظات على الأزمنة. انتقل للآية التالية متى شئت.');
+  } else if (bySections) {
+    /*
+     * الدرجةُ هنا من الأبواب المقيسة، فلا يُقال إنّ المسطرةَ أسقطته: زمنُ
+     * الكلمة كلِّها لا يدخلها. والسببُ أحدُ اثنين: لم يُقَس إلا الحفظ، أو
+     * المقيسُ دون الحدّ.
+     */
+    if (score >= PASS_SCORE && !text.sections?.judged) {
+      parts.push('قِيس حفظُك وحده: لم يُقَس النطقُ ولا التجويد في هذه التلاوة، ولا يُجاز بالحفظ وحده.');
+      parts.push('أعد الآيةَ في مكانٍ أهدأ وأقرب من الميكروفون ليُقاس نطقُك وتجويدك.');
+    } else {
+      parts.push(`الدرجة ${score}% — لم تبلغ حدّ الاجتياز (${PASS_SCORE}%). ابدأ بالكلمات الملوّنة.`);
+      if (text.sections?.unmeasured) parts.push(text.sections.unmeasured);
+    }
+    if (paceMsg) parts.push(paceMsg);
   } else if (paceMsg) {
     // الأزمنةُ وحدها هي التي أسقطته، والسببُ المسطرةُ لا التجويد
     parts.push(`الدرجة ${score}% بمسطرة المرتبة المختارة. ${paceMsg}`);

@@ -6,6 +6,7 @@ import { CONFIDENCE_AR, type WordFinding } from '@/lib/findings';
 import { PASS_SCORE } from '@/lib/types';
 import type { AlignmentResult } from '@/lib/types';
 import { drillWordOf } from '@/lib/quran';
+import { catOf, sectionsOf, unmeasuredLine, type ResultCat } from '@/lib/score';
 
 /**
  * رأسُ نتيجة التلاوة — على هيئة صفحة «أخطائي» في «تدبّر»:
@@ -16,7 +17,7 @@ import { drillWordOf } from '@/lib/quran';
  * عرضٌ محض: لا يُنشئ حكمًا ولا يُلغيه، إنّما يرتّب ما حكم به المحرّك.
  */
 
-export type ResultCat = 'hifz' | 'letters' | 'tashkeel' | 'tajweed';
+export type { ResultCat };
 
 export const CAT: Record<ResultCat, { label: string; color: string; group: 'hifz' | 'pron' | 'tajweed' }> = {
   hifz: { label: 'الحفظ', color: '#6B4FA0', group: 'hifz' },
@@ -25,14 +26,7 @@ export const CAT: Record<ResultCat, { label: string; color: string; group: 'hifz
   tajweed: { label: 'التجويد', color: '#2B6F8F', group: 'tajweed' },
 };
 
-/** بابُ الكلمة في الصفحة: من خطئها الأصليّ */
-export function catOf(f: WordFinding): ResultCat {
-  const p = f.primary;
-  if (p.label === 'كلمة ناقصة' || p.label === 'كلمة زائدة') return 'hifz';
-  if (p.kind === 'letter') return 'letters';
-  if (p.kind === 'harakah') return 'tashkeel';
-  return 'tajweed';
-}
+export { catOf };
 
 /** عنوانُ بطاقة السبب: «حركة في «نَعْبُدُ»» */
 function cardTitle(f: WordFinding, cat: ResultCat): { lead: string; sep: string } {
@@ -57,8 +51,9 @@ function alsoOf(f: WordFinding): string[] {
 
 const pct = (x: number) => Math.max(0, Math.min(100, Math.round(x * 100)));
 
-function noteCount(n: number): string {
-  if (n === 0) return 'ولا ملاحظة في النطق والتجويد.';
+function noteCount(n: number, partial = false): string {
+  // إن لم يُقَس بابٌ فلا يُقال «ولا ملاحظة في النطق والتجويد» — بل فيما قِيس منهما
+  if (n === 0) return partial ? 'ولا ملاحظة فيما قِيس.' : 'ولا ملاحظة في النطق والتجويد.';
   if (n === 1) return 'وملاحظة واحدة في النطق والتجويد.';
   if (n === 2) return 'وملاحظتان في النطق والتجويد.';
   return n <= 10 ? `و${n} ملاحظات في النطق والتجويد.` : `و${n} ملاحظةً في النطق والتجويد.`;
@@ -120,26 +115,13 @@ export default function ResultSummary(p: ResultSummaryProps) {
   const shownSet = new Set(shown.map((f) => f.index));
   const byIndex = new Map(errorFindings.map((f) => [f.index, f]));
 
-  /* ---- الأبوابُ الثلاثة ---- */
-  const pronErr = errorFindings.filter((f) => CAT[catOf(f)].group === 'pron').length;
-  const tajErr = errorFindings.filter((f) => catOf(f) === 'tajweed').length;
-  const hifzPct: number | null = result.abstained
-    ? null
-    : p.textCheck === 'unverified'
-      ? null
-      : p.textCheck === 'ok'
-        ? pct(n ? (n - p.missingCount - p.extraCount) / n : 0)
-        : p.matchPct;
-  const judgedPron = result.harakat?.judged ?? 0;
-  const pronPct: number | null = result.abstained || !judgedPron ? null : pct((judgedPron - pronErr) / judgedPron);
-  const tajJudged = useMemo(() => {
-    const s = new Set<number>((result.ruleChecks ?? []).map((r) => r.index));
-    for (const w of result.words) {
-      if (w.textHeard !== false && w.status !== 'silent' && (w.tajweed?.isMadd || w.tajweed?.isGhunna)) s.add(w.index);
-    }
-    return s.size;
-  }, [result]);
-  const tajPct: number | null = result.abstained || !tajJudged ? null : pct((tajJudged - tajErr) / tajJudged);
+  /* ---- الأبوابُ الثلاثة: من الدالّة نفسِها التي تُبنى منها الدرجة (score.ts) ---- */
+  const sec = useMemo(() => sectionsOf(result, errorFindings), [result, errorFindings]);
+  const hifzPct = sec.hifz;
+  const pronPct = sec.pron;
+  const tajPct = sec.tajweed;
+  /** ما لم يُقَس يُقال بلفظه، ولا يُترك شرطةً وحدها بجوار «ولا ملاحظة» */
+  const notMeasured = result.abstained ? '' : unmeasuredLine(sec.unmeasured);
 
   /* ---- العنوانُ وسطرُه ---- */
   const title = result.abstained
@@ -156,7 +138,7 @@ export default function ResultSummary(p: ResultSummaryProps) {
   const sub = result.abstained
     ? 'التسجيلُ لا يصلح للحكم، فأعده في مكانٍ أهدأ.'
     : textAccepted
-      ? `${noteCount(others)}${result.passed ? '' : ` والدرجة دون حدّ الاجتياز (${PASS_SCORE}%).`}`
+      ? `${noteCount(others, !!notMeasured)}${notMeasured ? ` ${notMeasured}` : ''}${result.passed ? '' : ` والدرجة دون حدّ الاجتياز (${PASS_SCORE}%).`}`
       : p.textSub;
   const tapHint = errorFindings.length ? 'اضغط أي كلمة ملوّنة لتعرف السبب.' : '';
 
@@ -228,7 +210,7 @@ export default function ResultSummary(p: ResultSummaryProps) {
 
       {/* بطاقةُ الدرجة */}
       <div className="card mt-3 flex items-center gap-3.5 !rounded-[24px] p-3.5">
-        <BigRing value={result.abstained ? null : result.overallScore} passed={result.passed} />
+        <BigRing value={result.abstained || sec.overall == null ? null : result.overallScore} passed={result.passed} />
         <div className="flex min-w-0 flex-col gap-1.5">
           <span className="text-[17px] font-bold leading-snug text-slate-100">{title}</span>
           <span className="text-[13px] leading-relaxed text-slate-500">

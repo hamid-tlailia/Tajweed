@@ -2,7 +2,7 @@
 
 import type { ComponentType } from 'react';
 import type { AppSection } from '@/lib/types';
-import { PASS_SCORE, SECTION_OF } from '@/lib/types';
+import { SECTION_OF } from '@/lib/types';
 import type { I18nKey } from '@/lib/i18n';
 import { useT } from '@/lib/use-t';
 import { useTahqiq } from '@/store';
@@ -42,7 +42,7 @@ export default function TabBar() {
   const passed = Object.values(recs).filter((r) => r.passed).length;
   const total = data?.meta.numberOfAyahs ?? 0;
 
-  const reciteHint = processing ? '…' : result ? (result.overallScore >= PASS_SCORE ? '✓' : '!') : null;
+  const reciteHint = processing ? '…' : result ? (result.passed ? '✓' : '!') : null;
 
   return (
     <nav

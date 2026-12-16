@@ -534,7 +534,11 @@ export interface AlignmentResult {
   textKind?: 'target' | 'quran' | 'speech' | 'unknown';
   /** أقرب آيةٍ أخرى إلى المسموع إن كان «آيةً أخرى» */
   heardOf?: { surahId: number; surahName: string; ayah: number; match: number };
-  overallScore: number; // 0..100
+  overallScore: number; // 0..100 — من الأبواب المقيسة وحدها (score.ts)
+  /** الدرجةُ بالصيغة القديمة (ثقة السماع وزمن الكلمة كلِّها) — للمقارنة، لا تُعرض */
+  legacyScore?: number;
+  /** الأبوابُ الثلاثة كما قِيست؛ null للباب الذي لم يُقَس */
+  sections?: { hifz: number | null; pron: number | null; tajweed: number | null; unmeasured: ('pron' | 'tajweed')[] };
   verdict: string;
   durationMs: number;
   words: WordAlignment[];

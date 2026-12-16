@@ -610,7 +610,10 @@ export default function AlignmentConsole() {
             <p className={`font-brand text-[17px] font-bold ${result.passed ? 'text-mint-300' : 'text-warn-300'}`}>
               {passTitle}
               <span className="ms-2 font-brand text-base">
-                {result.overallScore}%
+                {/* لا درجةَ لما لم يُقَس: إن لم يُقَس بابٌ واحدٌ فلا رقم */}
+                {result.sections && result.sections.hifz == null && result.sections.pron == null && result.sections.tajweed == null
+                  ? '—'
+                  : `${result.overallScore}%`}
               </span>
             </p>
             <p className="mt-1.5 text-[12px] leading-relaxed text-slate-300">{result.summary}</p>
@@ -618,8 +621,8 @@ export default function AlignmentConsole() {
               <p className="mt-2 flex items-center gap-2 rounded-lg border border-brand-500/40 bg-brand-500/10 px-2.5 py-1.5 text-[11px] leading-relaxed text-brand-200">
                 <span aria-hidden>⚡</span>
                 <span>
-                  هذه <b>نتيجةٌ لحظية</b> قِيست من أزمنة صوتك وحده (بلا سماع ذكي) — ولا يُعتمد بها الاجتياز حتى يتحقّق
-                  السماع الذكي من أنّ المقروء هو الآية. جهّز السماع من «الإعدادات» ثم اضغط «إعادة تقييم آخر تسجيل»
+                  هذه <b>نتيجةٌ لحظية</b> من أزمنة صوتك وحده (بلا سماع ذكي) — لم يُقَس فيها حفظُك ولا نطقُك ولا تجويدك،
+                  فلا تدخل الأزمنةُ وحدها الدرجة، ولا يُعتمد بها الاجتياز حتى يتحقّق السماع الذكي من أنّ المقروء هو الآية. جهّز السماع من «الإعدادات» ثم اضغط «إعادة تقييم آخر تسجيل»
                   لتحصل على النتيجة المعتمدة (نتيجةٌ واحدة، لا تتبدّل بعدها).
                 </span>
               </p>
