@@ -1,0 +1,8 @@
+tartil sites 961 hadr sites 208 {'Salah_Al_Budair': 208} Abdullaah left-channel sites 190
+Hamid correct takes: 57 sites, min 3.12; deliberate drop take 29 at 2.00
+machine only                       sd 0.053  2 sd floor 2.87 | tartil under 74/961 | hadr under 80/208 | Abdullaah L under 21/190 | Hamid correct under 0 | take 29 caught: True
+machine only                       sd 0.053  3 sd floor 2.72 | tartil under 55/961 | hadr under 66/208 | Abdullaah L under 12/190 | Hamid correct under 0 | take 29 caught: True
+machine + Hamid self               sd 0.085  2 sd floor 2.69 | tartil under 52/961 | hadr under 57/208 | Abdullaah L under 11/190 | Hamid correct under 0 | take 29 caught: True
+machine + Hamid self               sd 0.085  3 sd floor 2.47 | tartil under 31/961 | hadr under 39/208 | Abdullaah L under 4/190 | Hamid correct under 0 | take 29 caught: True
+machine + 14-reciter upper bound   sd 0.278  2 sd floor 1.83 | tartil under 1/961 | hadr under 5/208 | Abdullaah L under 0/190 | Hamid correct under 0 | take 29 caught: False
+machine + 14-reciter upper bound   sd 0.278  3 sd floor 1.39 | tartil under 0/961 | hadr under 1/208 | Abdullaah L under 0/190 | Hamid correct under 0 | take 29 caught: False

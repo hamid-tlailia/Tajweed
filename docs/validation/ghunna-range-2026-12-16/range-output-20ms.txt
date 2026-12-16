@@ -1,0 +1,53 @@
+tartil ikhfa+idgham sites 961 reciters 14
+
+===== current ruler (cap 160)
+machine (quantization) sd of ln ratio: median 0.053 (x1.05 per sd); at ruler 160 and ghunna 384 ms: 0.055
+reader                       n   median  p05   min  <2.4  sd(ln r)  reader-own sd
+abdurrahmaan_as-sudais       68   3.19  2.15  1.89    9   0.329     0.324
+saood_ash-shuraym            68   3.50  2.46  2.29    2   0.207     0.195
+muhsin_al_qasim              52   3.56  2.25  1.75    9   0.323     0.318
+abu_bakr_ash-shaatree        95   3.88  3.12  2.88    0   0.290     0.285
+fares_abbad                  96   4.00  2.88  2.50    0   0.253     0.247
+ahmed_ibn_ali_al_ajamy       46   4.13  2.38  2.12    4   0.358     0.354
+hani_rifai                   64   4.44  2.75  2.38    1   0.296     0.291
+parhizgar                    68   4.62  3.43  3.00    0   0.276     0.271
+minshawi                     64   4.69  3.62  3.25    0   0.321     0.316
+akram_alalaqimy              61   4.75  3.75  3.00    0   0.280     0.275
+nasser_alqatami              99   4.80  2.75  2.25    1   0.451     0.448
+abdullah_basfar              54   5.88  4.50  4.25    0   0.261     0.256
+abdul_basit                  50   6.00  4.38  4.00    0   0.263     0.258
+abdulsamad                   76   6.12  3.83  3.33    0   0.456     0.453
+pooled: n 961 median 4.38 p01 2.25 p05 2.62 min 1.75
+reader self-variance sd (median of 14): 0.288; machine+reader sd: 0.293  -> 2 sd band x0.56 .. x1.80
+lowest reciter median 3.19; that median minus 2 sd (machine+reader): 1.77; minus 3 sd: 1.32
+   sites under 1.6: 0 of 961  (0.0%), reciters touched 0
+   sites under 1.8: 1 of 961  (0.1%), reciters touched 1
+   sites under 2.0: 2 of 961  (0.2%), reciters touched 2
+   sites under 2.2: 8 of 961  (0.8%), reciters touched 3
+   sites under 2.4: 26 of 961  (2.7%), reciters touched 6
+
+===== ruler without the 4-frame cap
+machine (quantization) sd of ln ratio: median 0.050 (x1.05 per sd); at ruler 160 and ghunna 384 ms: 0.055
+reader                       n   median  p05   min  <2.4  sd(ln r)  reader-own sd
+abdulsamad                   76   2.40  1.80  1.65   38   0.606     0.605
+abdurrahmaan_as-sudais       68   2.97  2.14  1.89   11   0.326     0.322
+muhsin_al_qasim              52   3.15  2.00  1.75   13   0.343     0.339
+saood_ash-shuraym            68   3.50  2.46  2.29    2   0.207     0.195
+hani_rifai                   64   3.60  2.33  1.90    4   0.362     0.359
+abu_bakr_ash-shaatree        95   3.67  2.89  2.08    1   0.312     0.307
+fares_abbad                  96   3.75  2.44  2.22    4   0.290     0.285
+akram_alalaqimy              61   3.78  2.83  2.44    0   0.360     0.358
+ahmed_ibn_ali_al_ajamy       46   3.88  2.24  1.89    5   0.362     0.358
+parhizgar                    68   4.11  3.22  2.09    1   0.310     0.306
+abdul_basit                  50   4.14  3.00  2.29    1   0.371     0.369
+nasser_alqatami              99   4.14  2.62  2.00    3   0.452     0.449
+minshawi                     64   4.23  3.07  2.90    0   0.361     0.358
+abdullah_basfar              54   4.73  3.78  3.36    0   0.310     0.306
+pooled: n 961 median 3.78 p01 1.88 p05 2.22 min 1.65
+reader self-variance sd (median of 14): 0.348; machine+reader sd: 0.352  -> 2 sd band x0.49 .. x2.02
+lowest reciter median 2.40; that median minus 2 sd (machine+reader): 1.19; minus 3 sd: 0.83
+   sites under 1.6: 0 of 961  (0.0%), reciters touched 0
+   sites under 1.8: 6 of 961  (0.6%), reciters touched 2
+   sites under 2.0: 26 of 961  (2.7%), reciters touched 5
+   sites under 2.2: 47 of 961  (4.9%), reciters touched 8
+   sites under 2.4: 83 of 961  (8.6%), reciters touched 11
