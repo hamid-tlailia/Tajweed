@@ -1,0 +1,17 @@
+--- /home/claude/wt-abst/src/lib/rule-measure.ts	2026-12-16 15:34:37.923695466 +0000
++++ src/lib/rule-measure.ts	2026-12-16 16:03:05.891614261 +0000
+@@ -239,6 +239,7 @@
+   const haraka = shorts.length >= 3 ? med(shorts) : 0;
+   const natural = sites.filter((s) => s.kind === 'madd' && s.symbols === 2).map(durOf).filter((x) => x > 0);
+ 
++  if (process.env.GDBG) console.log('PACE ' + JSON.stringify({ h: Math.round(haraka), ns: shorts.length, shorts: shorts.map(Math.round), nat: natural.map(Math.round), natw: sites.filter((s) => s.kind === 'madd' && s.symbols === 2 && durOf(s) > 0).map((s) => s.wordIndex), lastw: Math.max(-1, ...sites.map((s) => s.wordIndex)) }));
+   if (natural.length >= 2) {
+     let u = med(natural);
+     if (haraka > 0) u = Math.min(Math.max(u, 1.6 * haraka), 4 * haraka);
+@@ -593,5 +594,6 @@
+     measures.push(m);
+   }
+   applyQalqalaRef(measures);
++  if (process.env.GDBG) for (const m of measures) if (m.kind === 'ghunna') console.log('GSITE ' + JSON.stringify({ n: m.name, w: m.wordIndex, ms: Math.round(m.ms), r: Math.round(m.ratio * 1000) / 1000, p: Math.round(m.prob * 100) / 100, pz: !!m.atPause, pace: Math.round(pace.madd2Ms) }));
+   return { measures, madd2Ms: pace.madd2Ms };
+ }

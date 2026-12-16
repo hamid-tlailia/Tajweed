@@ -1,0 +1,40 @@
+sites 2720 unmatched 0
+tartil: sites 1999, ruler=160 1376, =96 (fallback) 284, natural-median above cap 1096; natural median of medians 180
+   main(cap4)             ikhfa+idgham n 961 under2.4 26 (2.7%) p05 2.62 med 4.38 | all-kinds under own threshold 40/1999 | ruler median 160
+   cap5                   ikhfa+idgham n 961 under2.4 39 (4.1%) p05 2.50 med 4.00 | all-kinds under own threshold 60/1999 | ruler median 170
+   cap6                   ikhfa+idgham n 961 under2.4 45 (4.7%) p05 2.42 med 3.88 | all-kinds under own threshold 66/1999 | ruler median 170
+   cap8                   ikhfa+idgham n 961 under2.4 67 (7.0%) p05 2.26 med 3.79 | all-kinds under own threshold 97/1999 | ruler median 170
+   nocap                  ikhfa+idgham n 961 under2.4 83 (8.6%) p05 2.22 med 3.78 | all-kinds under own threshold 129/1999 | ruler median 170
+   refreeze(gmed,cap4)    ikhfa+idgham n 961 under2.4 20 (2.1%) p05 2.65 med 4.40 | all-kinds under own threshold 35/1999 | ruler median 160
+hadr:Maher_AlMuaiqly: sites 301, ruler=160 15, =96 (fallback) 36, natural-median above cap 6; natural median of medians 120
+   main(cap4)             ikhfa+idgham n 139 under2.4 4 (2.9%) p05 2.50 med 4.50 | all-kinds under own threshold 10/301 | ruler median 120
+   cap5                   ikhfa+idgham n 139 under2.4 4 (2.9%) p05 2.50 med 4.50 | all-kinds under own threshold 10/301 | ruler median 120
+   cap6                   ikhfa+idgham n 139 under2.4 4 (2.9%) p05 2.50 med 4.43 | all-kinds under own threshold 10/301 | ruler median 120
+   cap8                   ikhfa+idgham n 139 under2.4 4 (2.9%) p05 2.50 med 4.43 | all-kinds under own threshold 10/301 | ruler median 120
+   nocap                  ikhfa+idgham n 139 under2.4 4 (2.9%) p05 2.50 med 4.43 | all-kinds under own threshold 10/301 | ruler median 120
+   refreeze(gmed,cap4)    ikhfa+idgham n 139 under2.4 4 (2.9%) p05 2.50 med 4.53 | all-kinds under own threshold 9/301 | ruler median 120
+hadr:Salah_Al_Budair: sites 420, ruler=160 224, =96 (fallback) 40, natural-median above cap 87; natural median of medians 160
+   main(cap4)             ikhfa+idgham n 208 under2.4 37 (17.8%) p05 2.00 med 3.22 | all-kinds under own threshold 49/420 | ruler median 160
+   cap5                   ikhfa+idgham n 208 under2.4 40 (19.2%) p05 2.00 med 3.14 | all-kinds under own threshold 54/420 | ruler median 160
+   cap6                   ikhfa+idgham n 208 under2.4 40 (19.2%) p05 2.00 med 3.13 | all-kinds under own threshold 55/420 | ruler median 160
+   cap8                   ikhfa+idgham n 208 under2.4 41 (19.7%) p05 2.00 med 3.12 | all-kinds under own threshold 57/420 | ruler median 160
+   nocap                  ikhfa+idgham n 208 under2.4 41 (19.7%) p05 2.00 med 3.12 | all-kinds under own threshold 57/420 | ruler median 160
+   refreeze(gmed,cap4)    ikhfa+idgham n 208 under2.4 29 (13.9%) p05 2.00 med 3.25 | all-kinds under own threshold 41/420 | ruler median 150
+
+== why is the ruler 160? (per ghunna site, sites whose ruler is exactly 160)
+  tartil: {'own natural madd median = 160': 352, 'capped (natural median above 4x40)': 1024}  haraka values {40: 1914, 60: 58, 50: 13, 30: 11}
+  hadr:Maher_AlMuaiqly: {'own natural madd median = 160': 14, 'capped (natural median above 4x40)': 1}  haraka values {40: 288, 20: 10, 30: 3}
+  hadr:Salah_Al_Budair: {'capped (natural median above 4x40)': 86, 'own natural madd median = 160': 138}  haraka values {40: 416, 20: 2, 30: 2}
+
+== ikhfa + idgham-ghunna only: ruler = 160 split
+  tartil: sites 961, at 160 656: {'own160': 176, 'capped': 480}
+  hadr:Maher_AlMuaiqly: sites 139, at 160 6: {'own160': 5, 'capped': 1}
+  hadr:Salah_Al_Budair: sites 208, at 160 111: {'own160': 72, 'capped': 39}
+
+== the 26 tartil sites under 2.4 (main), under each variant
+  main(cap4)             of the 26 still under 2.4: 26
+  cap5                   of the 26 still under 2.4: 26
+  cap6                   of the 26 still under 2.4: 26
+  cap8                   of the 26 still under 2.4: 26
+  nocap                  of the 26 still under 2.4: 26
+  refreeze(gmed,cap4)    of the 26 still under 2.4: 20

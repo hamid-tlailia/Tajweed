@@ -1,0 +1,62 @@
+== 1. minima in the frozen calibration files (truth=correct)
+  main      ikhfa          n 426 min 2.833 p05 3.58 median 5.13  ruler=160 258  ruler=96 47  ruler max 240
+  main      idgham-ghunna  n 264 min 2.838 p05 3.34 median 5.01  ruler=160 164  ruler=96 41  ruler max 240
+   main reciters (correct): {'abdulbasit': 2487, 'husary': 2441, 'minshawi': 2442, 'falaq': 20, 'fil': 21, 'humaza': 21, 'kawthar': 7, 'quraysh': 21, 'zalzala': 30}
+  refreeze  ikhfa          n 426 min 3.067 p05 3.75 median 4.69  ruler=160 20  ruler=96 4  ruler max 235
+  refreeze  idgham-ghunna  n 264 min 3.063 p05 3.45 median 4.56  ruler=160 23  ruler=96 2  ruler max 229
+   refreeze reciters (correct): {'abdulbasit': 2487, 'husary': 2441, 'minshawi': 2442, 'falaq': 20, 'fil': 21, 'humaza': 21, 'kawthar': 7, 'quraysh': 21, 'zalzala': 30}
+
+== 2. same audio, today vs frozen file (main fixture)
+  recordings 19, sites 34
+  P:e0|abdul_basit-103-2               ikhfa          ms  902/ 902  ruler 160/160  ratio 5.62/5.64
+  P:e0|abdul_basit-103-2               shadda-ghunna  ms 1002/1003  ruler 160/160  ratio 6.25/6.27
+  P:e1|minshawi-54-33                  shadda-ghunna  ms  822/ 820  ruler  96/ 96  ratio 8.54/8.54
+  P:e1|minshawi-54-33                  ikhfa-shafawi  ms  762/ 741  ruler  96/ 96  ratio 7.92/7.72
+  P:e2|abdul_basit-67-11               ikhfa-shafawi  ms 1081/1080  ruler 160/160  ratio 6.75/6.75
+  P:e1|abdul_basit-67-15               ikhfa          ms  960/ 981  ruler 160/160  ratio 6.00/6.13
+  P:e1|abdul_basit-67-15               shadda-ghunna  ms 1220/1221  ruler 160/160  ratio 7.62/7.63
+  P:e2|minshawi-54-4                   shadda-ghunna  ms  780/ 761  ruler 160/160  ratio 4.88/4.76
+  P:e2|minshawi-54-4                   ikhfa-shafawi  ms  720/ 721  ruler 160/160  ratio 4.50/4.51
+  P:e0|abdul_basit-100-11              shadda-ghunna  ms 1082/1063  ruler  96/ 96  ratio 11.25/11.07
+  P:e0|abdul_basit-100-11              ikhfa-shafawi  ms  941/ 922  ruler  96/ 96  ratio 9.79/9.60
+  P:e0|minshawi-67-13                  shadda-ghunna  ms  880/ 901  ruler 160/160  ratio 5.50/5.63
+  P:e0|minshawi-67-13                  ikhfa-shafawi  ms  680/ 721  ruler 160/160  ratio 4.25/4.51
+  P:e2|abdul_basit-108-3               shadda-ghunna  ms  680/ 681  ruler  96/ 96  ratio 7.08/7.09
+  P:e1|abdul_basit-88-22               ikhfa-shafawi  ms  961/ 962  ruler  96/ 96  ratio 10.00/10.02
+  P:e2|minshawi-67-15                  ikhfa          ms  761/ 760  ruler 160/160  ratio 4.75/4.75
+  P:e2|minshawi-67-15                  shadda-ghunna  ms  881/ 860  ruler 160/160  ratio 5.50/5.38
+  P:e0|abdul_basit-67-21               idgham-ghunna  ms  920/ 961  ruler 160/160  ratio 5.75/6.01
+  P:e0|abdul_basit-67-21               shadda-ghunna  ms  920/ 920  ruler 160/160  ratio 5.75/5.75
+  P:e2|abdul_basit-64-10               shadda-ghunna  ms  940/ 921  ruler 160/160  ratio 5.88/5.76
+  P:e0|minshawi-54-43                  ikhfa          ms  721/ 701  ruler  96/ 96  ratio 7.50/7.30
+  P:e0|minshawi-54-43                  shadda-ghunna  ms  661/ 660  ruler  96/ 96  ratio 6.88/6.88
+  P:e0|minshawi-54-43                  ikhfa-shafawi  ms  701/ 680  ruler  96/ 96  ratio 7.29/7.08
+  P:e0|minshawi-67-21                  idgham-ghunna  ms  901/ 900  ruler 160/160  ratio 5.62/5.62
+  P:e0|minshawi-67-21                  shadda-ghunna  ms  880/ 900  ruler 160/160  ratio 5.50/5.62
+  P:e2|abdul_basit-67-6                shadda-ghunna  ms  881/ 900  ruler 160/160  ratio 5.50/5.62
+  P:e0|abdul_basit-75-13               ikhfa          ms  920/ 921  ruler 160/160  ratio 5.75/5.76
+  P:e0|abdul_basit-75-13               ikhfa-shafawi  ms  720/ 740  ruler 160/160  ratio 4.50/4.62
+  P:e1|minshawi-67-6                   shadda-ghunna  ms  960/ 962  ruler 160/160  ratio 6.00/6.01
+  P:e0|minshawi-54-5                   ikhfa          ms 1042/1041  ruler 160/160  ratio 6.50/6.51
+  P:e0|minshawi-54-5                   shadda-ghunna  ms  962/ 941  ruler 160/160  ratio 6.00/5.88
+  P:e0|minshawi-54-5                   ikhfa-shafawi  ms  761/ 780  ruler 160/160  ratio 4.75/4.88
+  P:e1|minshawi-75-13                  ikhfa          ms  802/ 801  ruler 160/160  ratio 5.00/5.01
+  P:e1|minshawi-75-13                  ikhfa-shafawi  ms  782/ 761  ruler 160/160  ratio 4.88/4.76
+  max |ms diff| 41  max |ruler diff| 0  max |ratio diff| 0.26
+
+== 3. tartil sites under 2.4 today (ikhfa, idgham-ghunna), by reciter, and reciters in calibration
+  abdurrahmaan_as-sudais   sites  68  under 2.4  9  min 1.89  
+  muhsin_al_qasim          sites  52  under 2.4  9  min 1.75  
+  ahmed_ibn_ali_al_ajamy   sites  46  under 2.4  4  min 2.12  
+  saood_ash-shuraym        sites  68  under 2.4  2  min 2.29  
+  nasser_alqatami          sites  99  under 2.4  1  min 2.25  
+  hani_rifai               sites  64  under 2.4  1  min 2.38  
+  akram_alalaqimy          sites  61  under 2.4  0  min 3.00  
+  abdulsamad               sites  76  under 2.4  0  min 3.33  
+  abdullah_basfar          sites  54  under 2.4  0  min 4.25  
+  fares_abbad              sites  96  under 2.4  0  min 2.50  
+  abdul_basit              sites  50  under 2.4  0  min 4.00  IN CALIBRATION
+  abu_bakr_ash-shaatree    sites  95  under 2.4  0  min 2.88  
+  minshawi                 sites  64  under 2.4  0  min 3.25  IN CALIBRATION
+  parhizgar                sites  68  under 2.4  0  min 3.00  
+  total under 2.4: 26 of 961
