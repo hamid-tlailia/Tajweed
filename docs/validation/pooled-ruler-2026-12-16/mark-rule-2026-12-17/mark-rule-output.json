@@ -1,0 +1,101 @@
+{
+ "control": {
+  "judged": 489,
+  "at_mark": 29,
+  "flags_at_mark": [
+   [
+    "W:fast|Alafasy-34-12",
+    6,
+    0.479
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-66-3",
+    17,
+    0.458
+   ]
+  ],
+  "unflagged_at_mark": 27,
+  "silence_inside_25": 2,
+  "silence_inside_35": 1
+ },
+ "neutral": {
+  "judged": 891,
+  "at_mark": 65,
+  "flags_at_mark": [
+   [
+    "W:fast|Salah_Al_Budair-35-7",
+    5,
+    0.44
+   ]
+  ],
+  "unflagged_at_mark": 64,
+  "silence_inside_25": 4,
+  "silence_inside_35": 2
+ },
+ "positive": {
+  "judged": 30,
+  "at_mark": 0,
+  "flags_at_mark": [],
+  "unflagged_at_mark": 0,
+  "silence_inside_25": 0,
+  "silence_inside_35": 0
+ },
+ "no_mark_unflagged": {
+  "n": 1303,
+  "silence_inside_25": 11,
+  "silence_inside_35": 2
+ },
+ "mark_unflagged_with_inside_silence_25": [
+  [
+   "H:husary|husary-3-34",
+   4,
+   1221,
+   1.387,
+   1.04,
+   0.44
+  ],
+  [
+   "H:husary|husary-54-5",
+   1,
+   961,
+   1.092,
+   0.12,
+   0.0
+  ],
+  [
+   "P:e2|akram_alalaqimy-67-17",
+   8,
+   1682,
+   2.213,
+   0.6,
+   0.14
+  ],
+  [
+   "P:e1|muhsin_al_qasim-66-3",
+   17,
+   740,
+   1.423,
+   0.14,
+   0.0
+  ],
+  [
+   "P:e0|minshawi-67-17",
+   8,
+   1640,
+   2.156,
+   1.02,
+   0.7000000000000001
+  ],
+  [
+   "P:e0|fares_abbad-66-3",
+   17,
+   600,
+   0.998,
+   0.2,
+   0.0
+  ]
+ ],
+ "known_by_ear": {
+  "W:fast|Alafasy-67-2 w8": "waqf heard blind (clip 5); in25=0.04"
+ }
+}
