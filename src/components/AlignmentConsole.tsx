@@ -1283,7 +1283,9 @@ function IconCheck16() {
 function RuleFindings({ result }: { result: AlignmentResult }) {
   const [all, setAll] = useState(false);
   const findings = useMemo(() => wordFindings(result), [result]);
-  if (!findings.length) return null;
+  /** سقط مسارُ الحروف: يُقال صراحةً، ولا يُسكَت عنه ولا يُقال «لم تقع مخالفة» */
+  const fell = result.ruleChecksFell;
+  if (!findings.length && !fell) return null;
   const tally = findingTally(findings);
   const shown = all ? findings : findings.filter((f) => f.state === 'error');
 
@@ -1299,13 +1301,26 @@ function RuleFindings({ result }: { result: AlignmentResult }) {
         </span>
       </div>
 
+      {fell ? (
+        <div className="mt-2.5 rounded-xl border border-warn-500/45 bg-warn-500/[0.09] p-3">
+          <p className="text-[11.5px] font-semibold text-warn-300">
+            لم تُقَس أحكامُ الغُنّة والمدّ والقلقلة على حروفها في هذه التلاوة
+          </p>
+          <p className="mt-1.5 text-[11.5px] leading-relaxed text-slate-200">{fell}</p>
+          <p className="mt-1.5 text-[10.5px] leading-relaxed text-slate-400">
+            فلم يُحكم عليك فيها. وما يظهر من زمن الكلمات قياسٌ تقريبيٌّ على الكلمة كلِّها، يُعرض «دليلُه غيرُ كافٍ»
+            ولا يُعدّ خطأً.
+          </p>
+        </div>
+      ) : null}
+
       {shown.length ? (
         <div className="mt-2.5 space-y-2">
           {shown.map((f) => (
             <WordFindingCard key={f.index} f={f} compact />
           ))}
         </div>
-      ) : (
+      ) : fell ? null : (
         <p className="mt-2 text-[11.5px] text-mint-300">لم تقع مخالفةٌ في حكمٍ مقيس.</p>
       )}
 

@@ -359,12 +359,17 @@ export function wordFindings(result: AlignmentResult, only?: 'error'): WordFindi
      * ٢) حالةُ الكلمة الزمنيّة.
      *
      * وهي قياسٌ **تقريبيٌّ على الكلمة كلِّها**: زمنُها في مقابل نافذة
-     * أوجهها الجائزة. ومتى قامت الطبقةُ المعايَرةُ (أحكامٌ مقيسةٌ على
-     * رموزها بعد محاذاة الحروف) لم يُتَّهم بهذه، بل تُعرض مؤشِّرًا
-     * ويُمتنع عن الحكم بها — لأنّها تقيس الكلمةَ لا الحرف، وقد رُصد
-     * أنّها تَسِم ثماني كلماتٍ من ﴿الفلق﴾ المقروءةِ صحيحةً ولم تقع فيها
-     * مخالفةٌ واحدةٌ في الطبقة المعايَرة. ولا يتغيّر بهذا حكمُ المحرّك
-     * ولا درجتُه، إنّما يتغيّر ما يُعرض اتّهامًا.
+     * أوجهها الجائزة. وهي غيرُ معايَرة، فلا تُخرج أحمرَ أبدًا: تُعرض
+     * مؤشِّرًا «دليلُه غيرُ كافٍ» ويُمتنع عن الحكم بها — لأنّها تقيس
+     * الكلمةَ لا الحرف، وقد رُصد أنّها تَسِم ثماني كلماتٍ من ﴿الفلق﴾
+     * المقروءةِ صحيحةً ولم تقع فيها مخالفةٌ واحدةٌ في الطبقة المعايَرة.
+     *
+     * وكانت تُخفَّض حين تقوم الطبقةُ المعايَرة وتُرفع إلى أحمر حين تسقط —
+     * وهذا مقلوب: فالحالُ التي تتكلّم فيها وحدَها هي التي لا يُوثق بها فيها.
+     * ومنها جاءت ٢٢ حكمًا أحمر على ستّ تلاواتٍ صحيحةٍ لصاحب التطبيق
+     * (﴿تَبَـٰرَكَ﴾ و﴿إِنَّاۤ﴾ «زمنُ الكلمة خارجُ مقدارها»). وسقوطُ مسار
+     * الحروف يُقال للقارئ صراحةً (`ruleChecksFell`). ولا يتغيّر بهذا حكمُ
+     * المحرّك ولا درجتُه، إنّما يتغيّر ما يُعرض اتّهامًا.
      */
     if (!(w.lahn ?? []).length && (w.status === 'short' || w.status === 'long' || w.status === 'silent')) {
       const rule = w.tajweed?.rules?.[0]?.label;
@@ -377,7 +382,7 @@ export function wordFindings(result: AlignmentResult, only?: 'error'): WordFindi
        */
       const unheard = w.status === 'silent' || w.textHeard === false;
       const wholeUnheard = result.textCheck === 'nospeech' || result.textCheck === 'mismatch';
-      const coarse = !unheard && result.ruleChecksCharLevel === true;
+      const coarse = !unheard;
       slot(w.index, w.word, w.startMs, w.endMs).items.push({
         rule: w.tajweed?.isMadd ? 'madd' : 'rule',
         kind: w.tajweed?.isMadd ? 'madd' : 'rule',
@@ -391,9 +396,9 @@ export function wordFindings(result: AlignmentResult, only?: 'error'): WordFindi
               : `${rule ? `${rule}: ` : ''}زمنُ الكلمة خارجُ مقدارها الجائز.`,
         fix: unheard
           ? 'اقرأ الكلمةَ في موضعها بصوتٍ بيّن.'
-          : coarse
+          : result.ruleChecksCharLevel === true
             ? 'قياسٌ تقريبيٌّ على الكلمة كلِّها، والحكمُ المعتمدُ ما قِيس على الحرف نفسِه.'
-            : `المقدارُ الجائز ${(w.tajweed.minMs / 1000).toFixed(2)}–${(w.tajweed.maxMs / 1000).toFixed(2)} ثانيةً بمرتبتك.`,
+            : 'قياسٌ تقريبيٌّ على الكلمة كلِّها، غيرُ معايَر، فلا يُحكم به. ولم تُقَس أحكامُ هذه التلاوة على حروفها.',
         detail: unheard
           ? undefined
           : `قِيس ${((w.endMs - w.startMs) / 1000).toFixed(2)} ث · الجائز ${(w.tajweed.minMs / 1000).toFixed(2)}–${(w.tajweed.maxMs / 1000).toFixed(2)} ث`,
