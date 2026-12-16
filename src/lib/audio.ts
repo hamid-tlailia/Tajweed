@@ -49,6 +49,11 @@ export class Recorder {
   private resamplePos = 0; // موضع القراءة الكسري في مدخل المعدّل الأصلي
   private resampleLast = 0; // آخر عيّنة من الدفعة السابقة (للاستيفاء الخطّي عبر الحدود)
 
+  /** المسار نفسه (للتسجيل الأصلي: مستهلكٌ ثالث لا يغيّر المسارين القائمين) */
+  get mediaStream(): MediaStream | null {
+    return this.stream;
+  }
+
   /** طول الصوت المجموع (بالعيّنات عند ١٦ كيلوهرتز) */
   get pcmSamples(): number {
     return this.pcmLen;

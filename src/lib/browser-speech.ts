@@ -15,6 +15,8 @@ type Recognition = {
   onresult: ((event: any) => void) | null;
   onerror: ((event: any) => void) | null;
   onend: (() => void) | null;
+  onstart?: (() => void) | null;
+  onaudiostart?: (() => void) | null;
   start(): void;
   stop(): void;
   abort(): void;
@@ -27,7 +29,16 @@ export function browserSpeechAvailable(): boolean {
 }
 
 /** يشغّل Web Speech API بالتوازي مع التسجيل ويعيد النص النهائي والمؤقت مجتمعين. */
-export function startBrowserSpeech(onUpdate: (u: BrowserSpeechUpdate) => void): { stop: () => void; abort: () => void; text: () => string } | null {
+/**
+ * أحداث جلسة التعرّف (بدءٌ، وبدءُ سماع الصوت، وانتهاءٌ، وخطأ، وإعادة تشغيل) — تُعلَّم بموضعها
+ * في تقرير التسجيل الأصلي، لأنّ بدء التعرّف قد يغيّر مستوى المايك (قيس على الهاتف).
+ */
+export type BrowserSpeechEvent = 'start' | 'audiostart' | 'end' | 'error' | 'restart';
+
+export function startBrowserSpeech(
+  onUpdate: (u: BrowserSpeechUpdate) => void,
+  onEvent?: (kind: BrowserSpeechEvent, detail?: string) => void,
+): { stop: () => void; abort: () => void; text: () => string } | null {
   if (!browserSpeechAvailable()) return null;
   const w = window as any;
   const Ctor = w.SpeechRecognition || w.webkitSpeechRecognition;
@@ -50,11 +61,17 @@ export function startBrowserSpeech(onUpdate: (u: BrowserSpeechUpdate) => void): 
     latest = `${settled} ${interim}`.trim();
     onUpdate({ text: latest, final: !interim });
   };
-  rec.onerror = () => {};
+  const note = (k: BrowserSpeechEvent, d?: string) => {
+    try { onEvent?.(k, d); } catch { /* لا يعطّل التعرّف */ }
+  };
+  rec.onstart = () => note('start');
+  rec.onaudiostart = () => note('audiostart');
+  rec.onerror = (e: any) => note('error', typeof e?.error === 'string' ? e.error : undefined);
   rec.onend = () => {
+    note('end');
     // Chrome قد ينهي جلسة الاستماع تلقائيًا بعد صمت؛ أعدها ما دام التسجيل مستمرًا.
     if (!stopped) {
-      try { rec.start(); } catch { /* جلسة ما زالت تُغلق */ }
+      try { rec.start(); note('restart'); } catch { /* جلسة ما زالت تُغلق */ }
     }
   };
   try { rec.start(); } catch { return null; }
