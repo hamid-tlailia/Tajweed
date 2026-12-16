@@ -116,13 +116,26 @@ console.log('\n════════ ٤) لا شرحَ مكرَّرٌ في ا
 }
 
 /* ────────────────────────────────────────────────────────── */
-console.log('\n════════ ٥) زمنُ الكلمة مؤشِّرٌ لا اتّهام متى قامت الطبقةُ المعايَرة ════════');
+console.log('\n════════ ٥) زمنُ الكلمة مؤشِّرٌ لا اتّهام، قامت الطبقةُ المعايَرة أو سقطت ════════');
 {
   const w = word(0, 'وَيۡلࣱ', { status: 'short', tajweed: { rules: [{ label: 'إدغام بغير غُنّة' }], isMadd: false, minMs: 620, maxMs: 620 } });
   const withChar = { ...make([w], []), ruleChecksCharLevel: true } as AlignmentResult;
   const noChar = { ...make([w], []), ruleChecksCharLevel: false } as AlignmentResult;
   check('مع الطبقة المعايَرة: يُمتنع عن الحكم', wordFindings(withChar, 'error').length === 0 && wordFindings(withChar)[0].state === 'insufficient');
-  check('وبدونها: يبقى اتّهامًا كما كان', wordFindings(noChar, 'error').length === 1);
+  /*
+   * كان هذا الفحصُ يطلب أن تبقى اتّهامًا بدون الطبقة المعايَرة («يبقى اتّهامًا كما كان»)،
+   * وذلك مقلوب: الطبقةُ الخشنةُ غيرُ معايَرة، والحالُ التي تتكلّم فيها وحدَها هي التي
+   * لا يُوثق بها فيها. ومنها جاءت ٢٢ حكمًا أحمر على ستّ تلاواتٍ صحيحةٍ لصاحب التطبيق.
+   */
+  check('وبدونها: لا يُتَّهم بها كذلك', wordFindings(noChar, 'error').length === 0 && wordFindings(noChar)[0].state === 'insufficient');
+  check('ويُقال إنّ الأحكام لم تُقَس على حروفها', /لم تُقَس أحكامُ هذه التلاوة على حروفها/.test(wordFindings(noChar)[0].primary.fix ?? ''));
+  {
+    const fellR = { ...noChar, ruleChecksFell: 'لم تنطبق حروفُ الآية على صوتك انطباقًا يوثق به.' } as AlignmentResult;
+    const noneR = { ...noChar, ruleChecksNone: true } as AlignmentResult;
+    const fx = (r: AlignmentResult) => wordFindings(r)[0].primary.fix ?? '';
+    check('سقوطُ المسار يُقال بسببه', /لم تنطبق حروفُ الآية على صوتك/.test(fx(fellR)) && wordFindings(fellR, 'error').length === 0);
+    check('وآيةٌ لا موضعَ فيها تُقال كذلك، لا بلفظ العجز', /ليس في هذه الآية موضعُ غنّةٍ ولا مدٍّ ولا قلقلة/.test(fx(noneR)) && !/لم تُقَس|لم تنطبق/.test(fx(noneR)) && wordFindings(noneR, 'error').length === 0);
+  }
   check('ولا يُقدَّم على حكمٍ مقيسٍ في الكلمة نفسِها', (() => {
     const r = { ...make([w], [{ index: 0, word: 'وَيۡلࣱ', rule: 'ghunna', label: 'غُنّة', verdict: 'missing', state: 'error', measured: 1, expected: 2, confidence: 1, note: 'ن' }]), ruleChecksCharLevel: true } as AlignmentResult;
     const f = wordFindings(r, 'error')[0];

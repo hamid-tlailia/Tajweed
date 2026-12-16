@@ -155,7 +155,9 @@ async function main() {
     const f2 = wordFindings(oneMissed, 'error');
     const byW = new Map(f2.map((f) => [f.word, f]));
     check('في تلاوةٍ مسموعة: ما فات السماعَ «لم تُسمع» ويحتاج مراجعة', byW.get('قُلُوبِهِم')?.primary.label === 'لم تُسمع' && byW.get('قُلُوبِهِم')?.confidence === 'possible');
-    check('وما سُمع لفظُه يبقى «أقصرُ من المقدار»', byW.get('مَّرَضࣱ')?.primary.label === 'أقصرُ من المقدار');
+    // زمنُ الكلمة غيرُ معايَر فلا يُخرج أحمر، فيُطلب في الأحكام كلِّها لا في المخالفات
+    const fAll = new Map(wordFindings(oneMissed).map((f) => [f.word, f]));
+    check('وما سُمع لفظُه يبقى «أقصرُ من المقدار»، مؤشِّرًا لا اتّهامًا', fAll.get('مَّرَضࣱ')?.primary.label === 'أقصرُ من المقدار' && fAll.get('مَّرَضࣱ')?.state === 'insufficient' && !byW.has('مَّرَضࣱ'));
   }
 
   console.log(fails ? `\n✘ ${fails} فشل` : '\n✔ كلّها نجحت');

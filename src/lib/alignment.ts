@@ -734,6 +734,36 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
    */
   const charSites =
     input.harakat && !input.demo && 'flags' in input.harakat ? (input.harakat.sites ?? []) : [];
+  /**
+   * سقوطُ مسار الحروف يُقال للقارئ صراحةً: لم تُقَس أحكامُ الغُنّة والمدّ
+   * والقلقلة على حروفها، فلم يُحكم عليه فيها. وكان يسقط صامتًا فتتكلّم
+   * طبقةُ زمن الكلمة وحدَها، وهي غيرُ معايَرة — ومنها جاءت اتّهاماتٌ كاذبةٌ
+   * على تلاواتٍ صحيحة. ولا يُعدّ سقوطًا ما أطفأه القارئ أو ما كان لروايةٍ
+   * غير حفص (فلذلك بيانُه في لوحة الحروف)، ولا آيةٌ لا موضعَ فيها يُقاس.
+   */
+  const ruleChecksFell: string | undefined = (() => {
+    if (input.demo || !textOk || charSites.length) return undefined;
+    const h = input.harakat;
+    if (h && 'flags' in h) {
+      switch (h.charFell) {
+        case 'skipped':
+          return h.skipped === 'long'
+            ? 'التسجيلُ أطولُ ممّا يسعه قياسُ الحروف.'
+            : 'لم يتبيّن لمحرّك الحروف أنّ المسموعَ نصُّ هذه الآية حرفًا حرفًا.';
+        case 'fit':
+          return 'لم تنطبق حروفُ الآية على صوتك انطباقًا يوثق به.';
+        case 'pace':
+          return 'لم تُبنَ من تلاوتك مسطرةٌ يُقاس عليها المدُّ والغُنّة.';
+        case 'error':
+          return 'تعذّر على محرّك الحروف قياسُ هذا التسجيل.';
+        default:
+          return undefined;
+      }
+    }
+    const sk = harakatSummary?.skipped;
+    if (!sk || sk === 'off' || sk === 'riwayah') return undefined;
+    return harakatSummary?.reason ?? 'لم يُشغَّل محرّكُ الحروف في هذا التحليل.';
+  })();
   const ruleChecks: NonNullable<AlignmentResult['ruleChecks']> =
     input.demo || !textOk
       ? []
@@ -923,6 +953,11 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
     noSpeech: noSpeechGate,
     ruleChecks,
     ruleChecksCharLevel: charSites.length > 0,
+    ruleChecksFell,
+    ruleChecksNone:
+      !input.demo && textOk && !charSites.length && !!input.harakat && 'flags' in input.harakat && input.harakat.noRuleSites === true
+        ? true
+        : undefined,
     audio: audioQ
       ? {
           verdict: audioQ.verdict,
