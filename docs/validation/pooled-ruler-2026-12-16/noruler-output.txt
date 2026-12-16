@@ -1,0 +1,13 @@
+(a) recording scope: |r_i/median(r_j) - ms_i/median(ms_j)| over every judged site with >=2 other ghunnas
+   tartil       sites  597  largest relative difference 0.0022  rulers seen 7 (e.g. [96, 120, 130, 140, 150, 160])
+   Budair       sites  157  largest relative difference 0.0020  rulers seen 7 (e.g. [80, 96, 120, 130, 140, 150])
+   Abdullaah L  sites  138  largest relative difference 0.0022  rulers seen 6 (e.g. [96, 120, 130, 140, 150, 160])
+   Hamid        sites   18  largest relative difference 0.0015  rulers seen 2 (e.g. [96, 160])
+(b) session scope, raw ms, Hamid 58 only
+   (0.44, 320, '29-e16-zalzala-4-yawmaidhin-error')
+   (0.55, 400, '09-b5-mulk-1-mulk-waqf-hadr')
+   (0.61, 441, '08-b5-mulk-1-mulk-wasl-hadr')
+   (0.78, 560, '41-e06-quraysh-4-atamahum-error')
+   (0.83, 600, '31-e09-zalzala-6-amalahum-error')
+   (0.86, 620, '41-e06-quraysh-4-atamahum-error')
+   judged 31  others median ms 720.5
