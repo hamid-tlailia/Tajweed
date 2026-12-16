@@ -1,0 +1,26 @@
+recordings {'tartil': 1221, ('tartil', 'abu_bakr_ash-shaatree'): 100, ('tartil', 'parhizgar'): 91, ('tartil', 'akram_alalaqimy'): 89, ('tartil', 'saood_ash-shuraym'): 87, ('tartil', 'ahmed_ibn_ali_al_ajamy'): 86, ('tartil', 'abdulsamad'): 85, ('tartil', 'abdul_basit'): 84, ('tartil', 'abdurrahmaan_as-sudais'): 83, ('tartil', 'hani_rifai'): 85, ('tartil', 'nasser_alqatami'): 90, ('tartil', 'minshawi'): 89, ('tartil', 'muhsin_al_qasim'): 86, ('tartil', 'abdullah_basfar'): 83, ('tartil', 'fares_abbad'): 83, 'hadr': 648, ('hadr', 'Abdullaah'): 216, ('hadr', 'Maher_AlMuaiqly'): 216, ('hadr', 'Salah_Al_Budair'): 216}
+ikhfa          tartil n=  685 p05=2.75 p10=3.12 med=4.50 <2.4=14 (2.0%) missing=14 short=12
+ikhfa          hadr   n=  228 p05=2.50 p10=2.62 med=4.00 <2.4=10 (4.4%) missing=10 short=15
+idgham-ghunna  tartil n=  276 p05=2.50 p10=2.75 med=4.12 <2.4=12 (4.3%) missing=12 short=13
+idgham-ghunna  hadr   n=  119 p05=1.86 p10=2.00 med=3.00 <2.4=30 (25.2%) missing=30 short=10
+shadda-ghunna  tartil n=  853 p05=2.70 p10=3.00 med=4.75 <2.4=20 (2.3%) missing=14 short=20
+shadda-ghunna  hadr   n=  315 p05=2.32 p10=2.50 med=3.67 <2.4=22 (7.0%) missing=16 short=25
+ikhfa-shafawi  tartil n=  185 p05=2.81 p10=3.03 med=4.42 <2.4=2 (1.1%) missing=0 short=0
+ikhfa-shafawi  hadr   n=   59 p05=2.33 p10=2.60 med=3.83 <2.4=4 (6.8%) missing=2 short=1
+
+hadr Maher_AlMuaiqly          139 p05=2.56 med=4.50 <2.4=4
+hadr Salah_Al_Budair          208 p05=2.00 med=3.22 <2.4=36
+tartil abdul_basit              50 p05=4.43 med=6.00 <2.4=0
+tartil abdullah_basfar          54 p05=4.46 med=5.88 <2.4=0
+tartil abdulsamad               76 p05=3.81 med=6.12 <2.4=0
+tartil abdurrahmaan_as-sudais   68 p05=2.15 med=3.19 <2.4=9
+tartil abu_bakr_ash-shaatree    95 p05=3.12 med=3.88 <2.4=0
+tartil ahmed_ibn_ali_al_ajamy   46 p05=2.38 med=4.13 <2.4=4
+tartil akram_alalaqimy          61 p05=3.75 med=4.75 <2.4=0
+tartil fares_abbad              96 p05=2.88 med=4.00 <2.4=0
+tartil hani_rifai               64 p05=2.77 med=4.44 <2.4=1
+tartil minshawi                 64 p05=3.62 med=4.69 <2.4=0
+tartil muhsin_al_qasim          52 p05=2.25 med=3.56 <2.4=9
+tartil nasser_alqatami          99 p05=2.75 med=4.80 <2.4=1
+tartil parhizgar                68 p05=3.45 med=4.62 <2.4=0
+tartil saood_ash-shuraym        68 p05=2.50 med=3.50 <2.4=2
