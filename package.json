@@ -45,6 +45,7 @@
     "test:hidden-stop": "tsx scripts/test-hidden-stop.ts",
     "test:mic-leave": "node scripts/test-mic-leave.mjs",
     "test:wav": "tsx scripts/test-wav.ts",
+    "test:stereo": "tsx scripts/test-stereo.ts",
     "test:master-writer": "tsx scripts/test-master-writer.ts",
     "test:original-recording": "node scripts/test-original-recording.mjs"
   },

@@ -1,6 +1,7 @@
 // TAHQĪQ — audio I/O: microphone recorder, 16k mono decode, energy envelope, demo synthesis
 
 import type { WordTajweed } from './types';
+import { monoSource } from './stereo';
 import { mulberry32 } from './util';
 
 /** إطار مستوى لحظي: جذر متوسط المربعات وطابعٌ زمني بالملي ثانية */
@@ -406,10 +407,20 @@ export async function decodeBlobTo16k(blob: Blob): Promise<Float32Array> {
   const ac = new AC();
   const buf = await ac.decodeAudioData(ab);
   await ac.close().catch(() => {});
-  if (buf.sampleRate === 16000 && buf.numberOfChannels === 1) return (buf.getChannelData(0) as Float32Array).slice();
-  const off = new OfflineAudioContext(1, Math.max(1600, Math.ceil(buf.duration * 16000)), 16000);
+  // قناتان معكوستا الطور يُلغي جمعُهما الصوتَ: تُؤخذ القناةُ الأعلى وحدها (انظر stereo.ts)
+  let input: AudioBuffer = buf;
+  if (buf.numberOfChannels >= 2) {
+    const pick = monoSource([buf.getChannelData(0), buf.getChannelData(1)]);
+    if (pick.use !== 'downmix') {
+      const one = new AudioBuffer({ length: buf.length, numberOfChannels: 1, sampleRate: buf.sampleRate });
+      one.copyToChannel(buf.getChannelData(pick.use).slice(), 0);
+      input = one;
+    }
+  }
+  if (input.sampleRate === 16000 && input.numberOfChannels === 1) return (input.getChannelData(0) as Float32Array).slice();
+  const off = new OfflineAudioContext(1, Math.max(1600, Math.ceil(input.duration * 16000)), 16000);
   const src = off.createBufferSource();
-  src.buffer = buf;
+  src.buffer = input;
   src.connect(off.destination);
   src.start(0);
   const rendered = await off.startRendering();
