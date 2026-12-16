@@ -250,9 +250,31 @@ async function judgeLetters(
         hooks.stage('قياسُ الغُنّة والمدّ على حروفها…');
         const lp = await harakatLogprobs(samples);
         if (lp) {
-          const align = ctcForcedAlign(lp.lp, lp.T, lp.V, req.script, { stepMs: lp.stepMs, startMs: -HARAKAT_LEAD_MS });
+          /**
+           * البسملةُ في أوّل الآية الأولى جائزةُ الترك (`req.optional`): فحصُ
+           * الحروف في العامل يحترم ذلك، وكانت هذه المحاذاةُ تُجبَر عليها دائمًا،
+           * فإذا لم يقرأها القارئ تجاوزت جودتُها الحدَّ وسقط قياسُ الغنّة والمدّ
+           * والراء كلُّه بصمت (١٣١ من ١٥٤ تسجيلًا للآية الأولى في المدوّنة).
+           * فتُحاذى الآيةُ بها وبدونها، ويُؤخذ الأحسنُ مطابقةً للصوت.
+           */
+          const opts0 = { stepMs: lp.stepMs, startMs: -HARAKAT_LEAD_MS };
+          let align = ctcForcedAlign(lp.lp, lp.T, lp.V, req.script, opts0);
+          let script = req.script;
+          let words = req.words;
+          let optional = req.optional;
+          if (req.optional > 0 && req.words[req.optional]) {
+            const off = req.words[req.optional][0];
+            const bare = req.script.slice(off);
+            const alt = ctcForcedAlign(lp.lp, lp.T, lp.V, bare, opts0);
+            if (alt && (!align || alt.fit < align.fit)) {
+              align = alt;
+              script = bare;
+              words = req.words.slice(req.optional).map(([a, b]) => [a - off, b - off] as [number, number]);
+              optional = 0;
+            }
+          }
           if (align && align.fit <= 0.35) {
-            const m = measureSites(align, findRuleSites(req.script, req.words, req.optional), { samples, words: req.words, script: req.script });
+            const m = measureSites(align, findRuleSites(script, words, optional), { samples, words, script });
             if (m) {
               sites = m.measures;
               madd2Ms = m.madd2Ms;
@@ -264,8 +286,8 @@ async function judgeLetters(
              */
             emphasis = measureEmphasis(
               align,
-              findRaaSites(req.script, req.words, req.optional, (wi) => raaExpectOf(opts.target.words[wi]?.word ?? '')),
-              req.script,
+              findRaaSites(script, words, optional, (wi) => raaExpectOf(opts.target.words[wi]?.word ?? '')),
+              script,
               samples,
             );
           }
