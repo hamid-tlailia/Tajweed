@@ -398,7 +398,11 @@ export function wordFindings(result: AlignmentResult, only?: 'error'): WordFindi
           ? 'اقرأ الكلمةَ في موضعها بصوتٍ بيّن.'
           : result.ruleChecksCharLevel === true
             ? 'قياسٌ تقريبيٌّ على الكلمة كلِّها، والحكمُ المعتمدُ ما قِيس على الحرف نفسِه.'
-            : 'قياسٌ تقريبيٌّ على الكلمة كلِّها، غيرُ معايَر، فلا يُحكم به. ولم تُقَس أحكامُ هذه التلاوة على حروفها.',
+            : result.ruleChecksNone === true
+              ? 'قياسٌ تقريبيٌّ على الكلمة كلِّها، غيرُ معايَر، فلا يُحكم به. وليس في هذه الآية موضعُ غنّةٍ ولا مدٍّ ولا قلقلة.'
+              : result.ruleChecksFell
+                ? `قياسٌ تقريبيٌّ على الكلمة كلِّها، غيرُ معايَر، فلا يُحكم به. ${result.ruleChecksFell}`
+                : 'قياسٌ تقريبيٌّ على الكلمة كلِّها، غيرُ معايَر، فلا يُحكم به. ولم تُقَس أحكامُ هذه التلاوة على حروفها.',
         detail: unheard
           ? undefined
           : `قِيس ${((w.endMs - w.startMs) / 1000).toFixed(2)} ث · الجائز ${(w.tajweed.minMs / 1000).toFixed(2)}–${(w.tajweed.maxMs / 1000).toFixed(2)} ث`,

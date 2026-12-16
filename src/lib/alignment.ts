@@ -954,6 +954,10 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
     ruleChecks,
     ruleChecksCharLevel: charSites.length > 0,
     ruleChecksFell,
+    ruleChecksNone:
+      !input.demo && textOk && !charSites.length && !!input.harakat && 'flags' in input.harakat && input.harakat.noRuleSites === true
+        ? true
+        : undefined,
     audio: audioQ
       ? {
           verdict: audioQ.verdict,

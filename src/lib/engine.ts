@@ -252,6 +252,7 @@ async function judgeLetters(
      * وهي غيرُ معايَرة. ولا يُعدّ سقوطًا ألّا يكون في الآية موضعٌ يُقاس.
      */
     let charFell: HarakatResult['charFell'];
+    let noRuleSites = false;
     if (r.skipped) charFell = 'skipped';
     if (!r.skipped) {
       try {
@@ -259,11 +260,35 @@ async function judgeLetters(
         const lp = await harakatLogprobs(samples);
         if (!lp) charFell = 'error';
         if (lp) {
-          const align = ctcForcedAlign(lp.lp, lp.T, lp.V, req.script, { stepMs: lp.stepMs, startMs: -HARAKAT_LEAD_MS });
+          /**
+           * البسملةُ في أوّل الآية الأولى جائزةُ الترك (`req.optional`): فحصُ
+           * الحروف في العامل يحترم ذلك، وكانت هذه المحاذاةُ تُجبَر عليها دائمًا،
+           * فإذا لم يقرأها القارئ تجاوزت جودتُها الحدَّ وسقط قياسُ الغنّة والمدّ
+           * والراء كلُّه بصمت (١٣١ من ١٥٤ تسجيلًا للآية الأولى في المدوّنة).
+           * فتُحاذى الآيةُ بها وبدونها، ويُؤخذ الأحسنُ مطابقةً للصوت.
+           */
+          const opts0 = { stepMs: lp.stepMs, startMs: -HARAKAT_LEAD_MS };
+          let align = ctcForcedAlign(lp.lp, lp.T, lp.V, req.script, opts0);
+          let script = req.script;
+          let words = req.words;
+          let optional = req.optional;
+          if (req.optional > 0 && req.words[req.optional]) {
+            const off = req.words[req.optional][0];
+            const bare = req.script.slice(off);
+            const alt = ctcForcedAlign(lp.lp, lp.T, lp.V, bare, opts0);
+            if (alt && (!align || alt.fit < align.fit)) {
+              align = alt;
+              script = bare;
+              words = req.words.slice(req.optional).map(([a, b]) => [a - off, b - off] as [number, number]);
+              optional = 0;
+            }
+          }
           if (!align || align.fit > 0.35) charFell = 'fit';
           if (align && align.fit <= 0.35) {
-            const ruleSites = findRuleSites(req.script, req.words, req.optional);
-            const m = measureSites(align, ruleSites, { samples, words: req.words, script: req.script });
+            const ruleSites = findRuleSites(script, words, optional);
+            /** آيةٌ لا موضعَ فيها لغنّةٍ ولا مدٍّ ولا قلقلة: ليس سقوطًا، ولا عيبَ في أحد. */
+            if (!ruleSites.length) noRuleSites = true;
+            const m = measureSites(align, ruleSites, { samples, words, script });
             if (m) {
               sites = m.measures;
               madd2Ms = m.madd2Ms;
@@ -275,8 +300,8 @@ async function judgeLetters(
              */
             emphasis = measureEmphasis(
               align,
-              findRaaSites(req.script, req.words, req.optional, (wi) => raaExpectOf(opts.target.words[wi]?.word ?? '')),
-              req.script,
+              findRaaSites(script, words, optional, (wi) => raaExpectOf(opts.target.words[wi]?.word ?? '')),
+              script,
               samples,
             );
           }
@@ -286,7 +311,7 @@ async function judgeLetters(
         charFell = 'error';
       }
     }
-    return { ...r, sites, madd2Ms, emphasis, charFell, offset: req.optional };
+    return { ...r, sites, madd2Ms, emphasis, charFell, noRuleSites: noRuleSites || undefined, offset: req.optional };
   } catch (e: any) {
     console.warn('[TAHQIQQ] harakat check unavailable:', e);
     return { skipped: 'failed', reason: `تعذّر فحصُ الحروف: ${e?.message ?? e}` };
