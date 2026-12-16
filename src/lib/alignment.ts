@@ -840,6 +840,25 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
           });
 
   /**
+   * **حكمُ الغنّة موقوف** (أمرُ صاحب المستودع، ١٦ ديسمبر ٢٠٢٦): يُخفَّض إلى تنبيهٍ
+   * لا يدخل الدرجة، كالقلقلة الصغرى والراء الساكنة، حتّى تُشتقّ العتبةُ من جديد.
+   *
+   * علّتُه: حدُّ ٢٫٤ حركة حجّتُه في `docs/CALIBRATION.md` «دون أدنى المتقنين ٢٫٨٣»،
+   * وهذا الأدنى قِيس على ثلاثة قرّاء؛ وستّةٌ آخرون من المتقنين يُتَّهمون به (٢٥ أحمر).
+   * ثمّ إنّ الحركة تُقاس بإطارات ٤٠ م.ث وسقفُها ١٦٠، فلا تأخذ المسطرةُ إلّا ٤٠ و٨٠
+   * و١٢٠ و١٦٠، وإطارٌ واحد يُزيح النسبةَ ثلثًا، والفارقُ بين ٢٫٤ و٢٫٨٣ (١٨٪) أقلُّ من
+   * إطار. فلا رقمَ يصلح قبل إصلاح المسطرة.
+   *
+   * لا تُمسّ عتبةٌ ولا قياس: يبقى الحكمُ والرقمُ كما قِيسا ويُعرضان، وإنّما تُنزع عنه
+   * صفةُ الاتّهام (`state`) ولا يُنقص به من الدرجة.
+   */
+  for (const r of ruleChecks) {
+    if (r.rule !== 'ghunna' || r.state !== 'error') continue;
+    r.state = 'insufficient';
+    r.note = `${r.note} تنبيهٌ لا يدخل الدرجة: حدُّ الغنّة موقوفٌ حتّى يُعاد اشتقاقُه.`;
+  }
+
+  /**
    * تأكيدُ تفخيم الراء من الصيغة الثانية (emphasis.ts) — يُضاف إلى الأحكام
    * المقيسة، ولا يُتَّهم به ولا يُنقص درجةً. ولا يُعرض منه ما لم يتبيّن،
    * فمواضعُ الراء كثيرةٌ ولا فائدةَ في «لم يتبيّن» مكرَّرًا.
@@ -893,8 +912,9 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
   const rulePenalty = charSites.length
     ? Math.min(
         20,
-        ruleChecks.filter((r) => r.verdict === 'missing').length * 5 +
-          ruleChecks.filter((r) => r.verdict === 'short').length * 3,
+        // الغنّةُ موقوفةٌ لا تُنقص درجة (انظر «حكمُ الغنّة موقوف» أعلاه)
+        ruleChecks.filter((r) => r.rule !== 'ghunna' && r.verdict === 'missing').length * 5 +
+          ruleChecks.filter((r) => r.rule !== 'ghunna' && r.verdict === 'short').length * 3,
       )
     : 0;
   if (rulePenalty) overallScore = Math.max(0, overallScore - rulePenalty);
