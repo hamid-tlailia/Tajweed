@@ -17,7 +17,7 @@
 //                   اتُّهم فهو اتّهامٌ مشبوه
 
 import fs from 'node:fs';
-import { RULE_LABEL } from '../src/lib/rule-measure';
+import { RULE_LABEL, qalqalaAfterMadd } from '../src/lib/rule-measure';
 import type { RuleName } from '../src/lib/rule-measure';
 import { RULE_TH, ghunnaLabelOf, judgeSite, ruleState } from '../src/lib/tajweed-acoustics';
 import { analyzeWords } from '../src/lib/tajweed';
@@ -40,6 +40,7 @@ interface Site {
   dipRel?: number;
   fitPeak?: number;
   kubra?: boolean;
+  afterMadd?: boolean;
   atPause?: boolean;
   aaridh?: boolean;
 }
@@ -51,7 +52,34 @@ const check = (name: string, ok: boolean, info = '') => {
 };
 
 const fx = JSON.parse(fs.readFileSync('scripts/fixtures/rule-sites.json', 'utf8')) as { sites: Site[] };
-const withVerdict = (s: Site) => {
+/**
+ * **القلقلةُ الكبرى بعد حرف مدّ** (`RuleSite.afterMadd`): يُحدَّد من الرسم الصوتيّ
+ * وحده، والملفُّ المعتمد (sha 9a12513c) أقدمُ من هذا الحقل فلا يحمله. فيُؤخذ هنا
+ * من النصّ الصوتيّ نفسِه بالدالّة نفسِها التي يستعملها المحرّك، ولا يُمسّ الملفّ.
+ * وكلُّ موضعِ كبرى فيه آخرُ آيته؛ فإن جاء غيرُ ذلك سقط الاختبارُ صراحةً لا صمتًا.
+ */
+const OWN_SURAH: Record<string, number> = { falaq: 113, kawthar: 108, fatiha: 1, zalzala: 99, fil: 105, humaza: 104, quraysh: 106 };
+const phoneticCache = new Map<number, Record<string, [string, number[]]>>();
+const ayahScript = (src: string, ayah: number): string => {
+  const [a, b] = src.split('-');
+  const sid = OWN_SURAH[a] ?? Number(b);
+  if (!Number.isInteger(sid)) throw new Error(`لا تُعرف سورةُ ${src}`);
+  if (!phoneticCache.has(sid)) {
+    const f = `public/data/phonetic/${String(sid).padStart(3, '0')}.json`;
+    phoneticCache.set(sid, JSON.parse(fs.readFileSync(f, 'utf8')).a);
+  }
+  const row = phoneticCache.get(sid)?.[String(ayah)];
+  if (!row) throw new Error(`لا نصَّ صوتيًّا لـ${src}@${ayah}`);
+  return row[0];
+};
+const afterMaddOf = (s: Site): boolean => {
+  if (s.kind !== 'qalqala' || !s.kubra) return false;
+  const syms = [...ayahScript(s.src, s.ayah)];
+  if (syms[syms.length - 1] !== 'ڇ') throw new Error(`كبرى ليست آخرَ آيتها: ${s.src} ${s.word}@${s.ayah}`);
+  return qalqalaAfterMadd(syms, syms.length - 1);
+};
+const withVerdict = (s0: Site) => {
+  const s = { ...s0, afterMadd: afterMaddOf(s0) };
   const v = judgeSite(s).verdict;
   return { ...s, verdict: v, state: ruleState(v) as RuleState };
 };
@@ -315,6 +343,21 @@ console.log(
   `   ممتنعٌ عن الحكم فيه (المنفصل وصلة الهاء الكبرى): ${maddAbstained.length} موضعًا صحيحًا · أدناها ${minAbstained.toFixed(3)} · يُعرض ولا يُحسب في الأدنى`,
 );
 check('والممتنعُ عن الحكم فيه لا يُتَّهم منه موضع', maddAbstained.every((s) => !accused(s as never)), `${maddAbstained.filter((s) => accused(s as never)).length} من ${maddAbstained.length}`);
+/**
+ * **٩ب) القلقلةُ الكبرى بعد حرف مدّ: ممتنعٌ عن الحكم فيه** (أمرُ صاحب التطبيق،
+ * 16 ديسمبر 2026، تنفيذًا لعاقبةٍ خُتمت قبل القياس: `docs/validation/qalqala-85-10/`).
+ * تُعرض ولا يُحكم فيها، ويُفحص أنّ أحدًا منها لا يُتَّهم ولا يُؤكَّد. واتّهامُ ﴿ٱلۡحَرِیقِ﴾
+ * 85:10 للحصريّ زال بهذا **بالامتناع لا بالإصلاح**.
+ */
+const qAbstained = [...sites, ...controlSites].filter((s) => s.kind === 'qalqala' && s.kubra && s.afterMadd);
+const qAbstExpert = qAbstained.filter((s) => s.truth === 'correct' && !OWN.test(s.src));
+const qKubraExpert = sites.filter((s) => s.kind === 'qalqala' && s.kubra && s.truth === 'correct' && !OWN.test(s.src));
+console.log(
+  `   ممتنعٌ عن الحكم فيه (القلقلة الكبرى بعد حرف مدّ): ${qAbstExpert.length} من ${qKubraExpert.length} موضعًا صحيحًا عند المتقنين · وفي المتروك عمدًا ${qAbstained.filter((s) => s.truth === 'dropped').length}`,
+);
+check('والقلقلةُ الممتنعُ فيها لا يُحكم فيها: لا اتّهامَ ولا تأكيد', qAbstained.every((s) => s.state === 'insufficient'), `${qAbstained.filter((s) => s.state !== 'insufficient').length} من ${qAbstained.length}`);
+const hariq = sites.find((s) => s.src === 'husary-85-10' && s.kind === 'qalqala');
+check('﴿ٱلۡحَرِیقِ﴾ 85:10 للحصريّ: زال اتّهامُه بالامتناع لا بالإصلاح', Boolean(hariq?.afterMadd) && hariq?.state === 'insufficient', `${hariq?.state ?? 'مفقود'}`);
 /**
  * ﴿إِنَّاۤ﴾ ضابطٌ موجبٌ مستقلٌّ عن المعايرة: أُخرجت تلاوتُه منها حتى تُتحقَّق
  * هويّتُها، فحُفظ موضعُه المقيسُ في `positive-controls.json` لئلّا يبقى الضمانُ

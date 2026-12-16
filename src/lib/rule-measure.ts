@@ -96,6 +96,20 @@ export interface RuleSite {
    * (أربعٌ أو خمس، من طريق الشاطبيّة) — فلا يُتّهم القارئُ بقصره.
    */
   munfasil?: boolean;
+  /**
+   * القلقلةُ وحدها: قبل حرف القلقلة حرفُ مدّ (ياءٌ بعد كسر، أو واوٌ بعد ضمّ،
+   * أو ألف، ومنها الخنجريّة: ﴿ٱلۡبِلَـٰدِ﴾ ← «بِلَااادڇ»). يُحدَّد من الرسم
+   * الصوتيّ وحده لا من الصوت، وعليه يُمتنع عن الحكم في الكبرى (انظر `judgeSite`).
+   */
+  afterMadd?: boolean;
+}
+
+/**
+ * أقبلَ حرفِ القلقلة حرفُ مدّ؟ `p` موضعُ رمز القلقلة «ڇ»، والحرفُ قبله
+ * حرفُ القلقلة، وما قبله هو المنظور فيه.
+ */
+export function qalqalaAfterMadd(syms: readonly string[], p: number): boolean {
+  return p >= 2 && SYM.madd.has(syms[p - 2]);
 }
 
 /**
@@ -155,7 +169,9 @@ export function findRuleSites(script: string, words: [number, number][], optiona
         continue;
       }
       if (c === SYM.qalqala) {
-        out.push({ kind: 'qalqala', name: 'qalqala', wordIndex, from: p, to: p, symbols: 1, ch: c });
+        const site: RuleSite = { kind: 'qalqala', name: 'qalqala', wordIndex, from: p, to: p, symbols: 1, ch: c };
+        if (qalqalaAfterMadd(syms, p)) site.afterMadd = true;
+        out.push(site);
         p++;
         continue;
       }

@@ -785,6 +785,8 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
                       ? `قلقلةٌ ظاهرةٌ في «${word}» (إطباقٌ ${s.dipDb} ديسيبل).`
                       : s.kubra === false
                         ? `قلقلةٌ صغرى في «${word}» — لا يُحكم عليها بعد.`
+                        : s.afterMadd
+                          ? `ممتنعٌ عن الحكم فيه: قلقلةٌ كبرى بعد حرف مدّ في «${word}». يكشف المحرّكُ تركَ القلقلة الكبرى إذا خلّف صمتًا، ولم يُمتحَن بعد حرف مدّ.`
                         : `لم يتبيّن قياسُ القلقلة في «${word}».`;
             return {
               index: s.wordIndex,

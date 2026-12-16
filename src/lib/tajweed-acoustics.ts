@@ -596,6 +596,8 @@ export function judgeSite(s: {
   atPause?: boolean;
   /** مدٌّ جائزٌ منفصل (انظر `RuleSite.munfasil`) */
   munfasil?: boolean;
+  /** القلقلة: قبل حرفها حرفُ مدّ (انظر `RuleSite.afterMadd`) */
+  afterMadd?: boolean;
 }): { verdict: RuleVerdict; expectedRatio: number } {
   const minProb = UNPROVEN.has(s.name ?? '') ? RULE_TH.MIN_PROB_UNPROVEN : RULE_TH.MIN_PROB;
   /**
@@ -695,6 +697,15 @@ export function judgeSite(s: {
    * القلقلة: يُحكم بها عند الوقف وحده (الكبرى)، فعمقُ إطباقها هناك مفصولٌ
    * عن تركِها. وأمّا الصغرى (وسطَ الكلمة) فتوزيعُها متداخل، فيُمتنع عنها.
    */
+  /**
+   * **الكبرى بعد حرف مدّ: امتناعٌ لا حكم** (2026-12-16، بأمر صاحب التطبيق).
+   * المقياسُ يكشف تركَ القلقلة الكبرى إذا خلّف صمتًا، ولم يُمتحَن قطّ على تركٍ
+   * بعد حرف مدّ، واتّهم فيه ﴿ٱلۡحَرِیقِ﴾ 85:10 للحصريّ وهو صحيح. وخُتم معيارٌ
+   * قبل القياس الطيفيّ (`docs/validation/qalqala-85-10/CRITERION.md`) نصّ على
+   * هذه العاقبة إن لم يفصل، فلم يفصل. فيُعرض الموضعُ «ممتنعٌ عن الحكم فيه».
+   * وزال اتّهامُ 85:10 **بالامتناع لا بالإصلاح**. لا عتبةَ مُسَّت هنا.
+   */
+  if (s.kubra && s.afterMadd) return { verdict: 'unknown', expectedRatio: 0 };
   if (s.kubra && typeof s.dipDb === 'number') {
     if (s.dipDb < RULE_TH.QALQALA_MISSING_DB) return { verdict: 'missing', expectedRatio: 0 };
     if (typeof s.dipRel === 'number' && s.dipRel < RULE_TH.QALQALA_REL_MISSING) {
