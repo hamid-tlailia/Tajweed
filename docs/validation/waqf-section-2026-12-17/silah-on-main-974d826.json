@@ -1,0 +1,705 @@
+{
+ "Abdullaah-29-19": {
+  "textCheck": "mismatch",
+  "silahWord": []
+ },
+ "Alafasy-29-19": {
+  "textCheck": "ok",
+  "silahWord": [
+   [
+    7,
+    "madd",
+    "correct",
+    "مدٌّ بمقدار 2 رموز"
+   ],
+   [
+    7,
+    "madd",
+    "insufficient",
+    "مدٌّ بمقدار 4 رموز"
+   ],
+   [
+    7,
+    "madd",
+    "insufficient",
+    "أقصرُ من المقدار"
+   ]
+  ]
+ },
+ "Maher_AlMuaiqly-29-19": {
+  "textCheck": "ok",
+  "silahWord": [
+   [
+    7,
+    "madd",
+    "correct",
+    "مدٌّ بمقدار 2 رموز"
+   ],
+   [
+    7,
+    "madd",
+    "insufficient",
+    "مدٌّ بمقدار 4 رموز"
+   ],
+   [
+    7,
+    "madd",
+    "insufficient",
+    "أقصرُ من المقدار"
+   ]
+  ]
+ },
+ "Salah_Al_Budair-29-19": {
+  "textCheck": "ok",
+  "silahWord": [
+   [
+    7,
+    "madd",
+    "correct",
+    "مدٌّ بمقدار 2 رموز"
+   ],
+   [
+    7,
+    "madd",
+    "correct",
+    "مدٌّ بمقدار 4 رموز"
+   ],
+   [
+    7,
+    "madd",
+    "insufficient",
+    "أقصرُ من المقدار"
+   ]
+  ]
+ },
+ "abdul_basit-29-19": {
+  "textCheck": "ok",
+  "silahWord": [
+   [
+    7,
+    "madd",
+    "correct",
+    "مدٌّ بمقدار 2 رموز"
+   ],
+   [
+    7,
+    "madd",
+    "insufficient",
+    "مدٌّ بمقدار 4 رموز"
+   ],
+   [
+    7,
+    "madd",
+    "insufficient",
+    "أقصرُ من المقدار"
+   ]
+  ]
+ },
+ "abdurrahmaan_as-sudais-29-19": {
+  "textCheck": "ok",
+  "silahWord": [
+   [
+    7,
+    "madd",
+    "correct",
+    "مدٌّ بمقدار 2 رموز"
+   ],
+   [
+    7,
+    "madd",
+    "correct",
+    "مدٌّ بمقدار 4 رموز"
+   ],
+   [
+    7,
+    "madd",
+    "insufficient",
+    "أقصرُ من المقدار"
+   ]
+  ]
+ },
+ "akram_alalaqimy-29-19": {
+  "textCheck": "ok",
+  "silahWord": [
+   [
+    7,
+    "madd",
+    "correct",
+    "مدٌّ بمقدار 2 رموز"
+   ],
+   [
+    7,
+    "madd",
+    "insufficient",
+    "مدٌّ بمقدار 4 رموز"
+   ],
+   [
+    7,
+    "madd",
+    "insufficient",
+    "أقصرُ من المقدار"
+   ]
+  ]
+ },
+ "minshawi-29-19": {
+  "textCheck": "ok",
+  "silahWord": [
+   [
+    7,
+    "madd",
+    "correct",
+    "مدٌّ بمقدار 2 رموز"
+   ],
+   [
+    7,
+    "madd",
+    "insufficient",
+    "مدٌّ بمقدار 4 رموز"
+   ],
+   [
+    7,
+    "madd",
+    "insufficient",
+    "أقصرُ من المقدار"
+   ]
+  ]
+ },
+ "parhizgar-29-19": {
+  "textCheck": "ok",
+  "silahWord": [
+   [
+    7,
+    "madd",
+    "correct",
+    "مدٌّ بمقدار 2 رموز"
+   ],
+   [
+    7,
+    "madd",
+    "correct",
+    "مدٌّ بمقدار 4 رموز"
+   ],
+   [
+    7,
+    "madd",
+    "insufficient",
+    "أقصرُ من المقدار"
+   ]
+  ]
+ },
+ "saood_ash-shuraym-29-19": {
+  "textCheck": "ok",
+  "silahWord": [
+   [
+    7,
+    "madd",
+    "correct",
+    "مدٌّ بمقدار 2 رموز"
+   ],
+   [
+    7,
+    "madd",
+    "correct",
+    "مدٌّ بمقدار 4 رموز"
+   ],
+   [
+    7,
+    "madd",
+    "insufficient",
+    "أقصرُ من المقدار"
+   ]
+  ]
+ },
+ "Abdullaah-42-24": {
+  "textCheck": "mismatch",
+  "silahWord": [
+   [
+    17,
+    "madd",
+    "error",
+    "لم تُسمع"
+   ]
+  ]
+ },
+ "Alafasy-42-24": {
+  "textCheck": "ok",
+  "silahWord": [
+   [
+    17,
+    "madd",
+    "correct",
+    "مدٌّ بمقدار 2 رموز"
+   ],
+   [
+    17,
+    "madd",
+    "insufficient",
+    "مدٌّ بمقدار 4 رموز"
+   ],
+   [
+    17,
+    "madd",
+    "insufficient",
+    "أقصرُ من المقدار"
+   ]
+  ]
+ },
+ "Maher_AlMuaiqly-42-24": {
+  "textCheck": "ok",
+  "silahWord": [
+   [
+    17,
+    "madd",
+    "correct",
+    "مدٌّ بمقدار 2 رموز"
+   ],
+   [
+    17,
+    "madd",
+    "correct",
+    "مدٌّ بمقدار 4 رموز"
+   ],
+   [
+    17,
+    "madd",
+    "insufficient",
+    "أقصرُ من المقدار"
+   ]
+  ]
+ },
+ "Salah_Al_Budair-42-24": {
+  "textCheck": "ok",
+  "silahWord": [
+   [
+    17,
+    "madd",
+    "correct",
+    "مدٌّ بمقدار 2 رموز"
+   ],
+   [
+    17,
+    "madd",
+    "insufficient",
+    "مدٌّ بمقدار 4 رموز"
+   ],
+   [
+    17,
+    "madd",
+    "insufficient",
+    "أقصرُ من المقدار"
+   ]
+  ]
+ },
+ "abu_bakr_ash-shaatree-42-24": {
+  "textCheck": "ok",
+  "silahWord": [
+   [
+    17,
+    "madd",
+    "correct",
+    "مدٌّ بمقدار 2 رموز"
+   ],
+   [
+    17,
+    "madd",
+    "insufficient",
+    "مدٌّ بمقدار 4 رموز"
+   ],
+   [
+    17,
+    "madd",
+    "insufficient",
+    "أقصرُ من المقدار"
+   ]
+  ]
+ },
+ "fares_abbad-42-24": {
+  "textCheck": "ok",
+  "silahWord": [
+   [
+    17,
+    "madd",
+    "correct",
+    "مدٌّ بمقدار 2 رموز"
+   ],
+   [
+    17,
+    "madd",
+    "insufficient",
+    "مدٌّ بمقدار 4 رموز"
+   ],
+   [
+    17,
+    "madd",
+    "insufficient",
+    "أقصرُ من المقدار"
+   ]
+  ]
+ },
+ "nasser_alqatami-42-24": {
+  "textCheck": "ok",
+  "silahWord": [
+   [
+    17,
+    "madd",
+    "correct",
+    "مدٌّ بمقدار 2 رموز"
+   ],
+   [
+    17,
+    "madd",
+    "insufficient",
+    "مدٌّ بمقدار 4 رموز"
+   ]
+  ]
+ },
+ "Abdullaah-42-33": {
+  "textCheck": "mismatch",
+  "silahWord": []
+ },
+ "Alafasy-42-33": {
+  "textCheck": "ok",
+  "silahWord": [
+   [
+    7,
+    "madd",
+    "insufficient",
+    "مدٌّ بمقدار 4 رموز"
+   ],
+   [
+    7,
+    "madd",
+    "insufficient",
+    "أقصرُ من المقدار"
+   ]
+  ]
+ },
+ "Maher_AlMuaiqly-42-33": {
+  "textCheck": "ok",
+  "silahWord": [
+   [
+    7,
+    "madd",
+    "insufficient",
+    "مدٌّ بمقدار 4 رموز"
+   ],
+   [
+    7,
+    "madd",
+    "insufficient",
+    "أقصرُ من المقدار"
+   ]
+  ]
+ },
+ "Salah_Al_Budair-42-33": {
+  "textCheck": "ok",
+  "silahWord": [
+   [
+    7,
+    "madd",
+    "insufficient",
+    "مدٌّ بمقدار 4 رموز"
+   ],
+   [
+    7,
+    "madd",
+    "insufficient",
+    "أقصرُ من المقدار"
+   ]
+  ]
+ },
+ "abdulsamad-42-33": {
+  "textCheck": "ok",
+  "silahWord": [
+   [
+    7,
+    "madd",
+    "insufficient",
+    "مدٌّ بمقدار 4 رموز"
+   ],
+   [
+    7,
+    "madd",
+    "insufficient",
+    "أقصرُ من المقدار"
+   ]
+  ]
+ },
+ "abu_bakr_ash-shaatree-42-33": {
+  "textCheck": "ok",
+  "silahWord": [
+   [
+    7,
+    "madd",
+    "insufficient",
+    "مدٌّ بمقدار 4 رموز"
+   ],
+   [
+    7,
+    "madd",
+    "insufficient",
+    "أقصرُ من المقدار"
+   ]
+  ]
+ },
+ "fares_abbad-42-33": {
+  "textCheck": "ok",
+  "silahWord": [
+   [
+    7,
+    "madd",
+    "insufficient",
+    "مدٌّ بمقدار 4 رموز"
+   ],
+   [
+    7,
+    "madd",
+    "insufficient",
+    "أقصرُ من المقدار"
+   ]
+  ]
+ },
+ "nasser_alqatami-42-33": {
+  "textCheck": "ok",
+  "silahWord": [
+   [
+    7,
+    "madd",
+    "insufficient",
+    "مدٌّ بمقدار 4 رموز"
+   ],
+   [
+    7,
+    "madd",
+    "insufficient",
+    "أقصرُ من المقدار"
+   ]
+  ]
+ },
+ "Abdullaah-67-13": {
+  "textCheck": "mismatch",
+  "silahWord": [
+   [
+    4,
+    "madd",
+    "error",
+    "لم تُسمع"
+   ]
+  ]
+ },
+ "Alafasy-67-13": {
+  "textCheck": "ok",
+  "silahWord": [
+   [
+    4,
+    "madd",
+    "correct",
+    "مدٌّ بمقدار 4 رموز"
+   ],
+   [
+    4,
+    "madd",
+    "insufficient",
+    "أقصرُ من المقدار"
+   ]
+  ]
+ },
+ "Maher_AlMuaiqly-67-13": {
+  "textCheck": "ok",
+  "silahWord": [
+   [
+    4,
+    "madd",
+    "insufficient",
+    "مدٌّ بمقدار 4 رموز"
+   ],
+   [
+    4,
+    "madd",
+    "insufficient",
+    "أقصرُ من المقدار"
+   ]
+  ]
+ },
+ "Salah_Al_Budair-67-13": {
+  "textCheck": "ok",
+  "silahWord": [
+   [
+    4,
+    "madd",
+    "insufficient",
+    "مدٌّ بمقدار 4 رموز"
+   ],
+   [
+    4,
+    "madd",
+    "insufficient",
+    "أقصرُ من المقدار"
+   ]
+  ]
+ },
+ "abdullah_basfar-67-13": {
+  "textCheck": "ok",
+  "silahWord": [
+   [
+    4,
+    "madd",
+    "insufficient",
+    "مدٌّ بمقدار 4 رموز"
+   ],
+   [
+    4,
+    "madd",
+    "insufficient",
+    "أقصرُ من المقدار"
+   ]
+  ]
+ },
+ "abdulsamad-67-13": {
+  "textCheck": "ok",
+  "silahWord": [
+   [
+    4,
+    "madd",
+    "insufficient",
+    "مدٌّ بمقدار 4 رموز"
+   ],
+   [
+    4,
+    "madd",
+    "insufficient",
+    "أقصرُ من المقدار"
+   ]
+  ]
+ },
+ "abdurrahmaan_as-sudais-67-13": {
+  "textCheck": "ok",
+  "silahWord": [
+   [
+    4,
+    "madd",
+    "insufficient",
+    "مدٌّ بمقدار 4 رموز"
+   ],
+   [
+    4,
+    "madd",
+    "insufficient",
+    "أقصرُ من المقدار"
+   ]
+  ]
+ },
+ "abu_bakr_ash-shaatree-67-13": {
+  "textCheck": "ok",
+  "silahWord": [
+   [
+    4,
+    "madd",
+    "insufficient",
+    "مدٌّ بمقدار 4 رموز"
+   ],
+   [
+    4,
+    "madd",
+    "insufficient",
+    "أقصرُ من المقدار"
+   ]
+  ]
+ },
+ "ahmed_ibn_ali_al_ajamy-67-13": {
+  "textCheck": "ok",
+  "silahWord": [
+   [
+    4,
+    "madd",
+    "insufficient",
+    "مدٌّ بمقدار 4 رموز"
+   ],
+   [
+    4,
+    "madd",
+    "insufficient",
+    "أقصرُ من المقدار"
+   ]
+  ]
+ },
+ "fares_abbad-67-13": {
+  "textCheck": "ok",
+  "silahWord": [
+   [
+    4,
+    "madd",
+    "insufficient",
+    "مدٌّ بمقدار 4 رموز"
+   ],
+   [
+    4,
+    "madd",
+    "insufficient",
+    "أقصرُ من المقدار"
+   ]
+  ]
+ },
+ "hani_rifai-67-13": {
+  "textCheck": "ok",
+  "silahWord": [
+   [
+    4,
+    "madd",
+    "insufficient",
+    "أقصرُ من المقدار"
+   ]
+  ]
+ },
+ "minshawi-67-13": {
+  "textCheck": "ok",
+  "silahWord": [
+   [
+    4,
+    "madd",
+    "insufficient",
+    "مدٌّ بمقدار 4 رموز"
+   ],
+   [
+    4,
+    "madd",
+    "insufficient",
+    "أقصرُ من المقدار"
+   ]
+  ]
+ },
+ "muhsin_al_qasim-67-13": {
+  "textCheck": "ok",
+  "silahWord": [
+   [
+    4,
+    "madd",
+    "insufficient",
+    "مدٌّ بمقدار 4 رموز"
+   ],
+   [
+    4,
+    "madd",
+    "insufficient",
+    "أقصرُ من المقدار"
+   ]
+  ]
+ },
+ "saood_ash-shuraym-67-13": {
+  "textCheck": "ok",
+  "silahWord": [
+   [
+    4,
+    "madd",
+    "insufficient",
+    "مدٌّ بمقدار 4 رموز"
+   ],
+   [
+    4,
+    "madd",
+    "insufficient",
+    "أقصرُ من المقدار"
+   ]
+  ]
+ }
+}
