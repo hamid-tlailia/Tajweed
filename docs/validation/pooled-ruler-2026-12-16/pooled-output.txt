@@ -1,0 +1,51 @@
+== 1. is a natural madd two short vowels in this aligner? (per recording: mean natural madd / mean short)
+tartil 14    recordings  589 with madds  572  natural madd = x[3.34, 4.47, 9.18] shorts (p05,median,p95)
+Budair hadr  recordings  105 with madds  103  natural madd = x[3.3, 4.23, 6.47] shorts (p05,median,p95)
+Abdullaah L  recordings  103 with madds  101  natural madd = x[3.27, 3.85, 5.03] shorts (p05,median,p95)
+Hamid 58     recordings   21 with madds   21  natural madd = x[3.64, 5.26, 8.09] shorts (p05,median,p95)
+
+== 2. ruler values (ms): how many distinct, how many at the old cap 160, how many above 160 with no cap
+tartil 14    old sites  961 distinct   13  ==160  656  >160   37  q [96, 160, 160]
+tartil 14    A   sites  961 distinct   54  ==160    0  >160    0  q [70.0, 82.0, 101.54]
+tartil 14    B   sites  961 distinct  112  ==160    1  >160   68  q [81.74, 106.0, 187.23]
+tartil 14    C   sites  808 distinct  152  ==160   54  >160  605  q [130.0, 180.0, 470.0]
+Budair hadr  old sites  208 distinct    9  ==160  111  >160    0  q [96, 160, 160]
+Budair hadr  A   sites  208 distinct   25  ==160    0  >160    0  q [69.47, 76.92, 86.15]
+Budair hadr  B   sites  208 distinct   46  ==160    0  >160    0  q [80.0, 97.6, 114.51]
+Budair hadr  C   sites  177 distinct   59  ==160   13  >160   76  q [130.0, 160.0, 212.0]
+Abdullaah L  old sites  190 distinct    7  ==160   50  >160    0  q [96, 140, 160]
+Abdullaah L  A   sites  190 distinct   21  ==160    0  >160    0  q [70.0, 76.43, 81.67]
+Abdullaah L  B   sites  190 distinct   39  ==160    0  >160    0  q [77.04, 93.33, 112.31]
+Abdullaah L  C   sites  157 distinct   52  ==160    8  >160   40  q [126.67, 148.57, 198.0]
+Hamid 58     old sites   31 distinct    3  ==160   17  >160    0  q [96, 160, 160]
+Hamid 58     A   sites   31 distinct   15  ==160    0  >160    0  q [70.91, 83.08, 95.0]
+Hamid 58     B   sites   31 distinct   18  ==160    0  >160    0  q [82.86, 110.24, 135.0]
+Hamid 58     C   sites   17 distinct   10  ==160    0  >160   15  q [126.67, 215.0, 385.0]
+
+== 3. ghunna ratio = ghunna ms / ruler, per set (p05, median, p95) and per tartil reader median
+old tartil 14    n  961  [2.62, 4.39, 8.88]
+old Budair hadr  n  208  [2.0, 3.23, 6.46]
+old Abdullaah L  n  190  [2.67, 4.0, 7.08]
+old Hamid 58     n   31  [3.33, 4.76, 8.78]
+    tartil reader medians low..high: (3.19, 'abdurrahmaan_as-sudais') .. (6.12, 'abdulsamad'); Budair median / tartil median = 0.733
+A   tartil 14    n  961  [4.88, 8.23, 13.73]
+A   Budair hadr  n  208  [3.76, 6.23, 10.53]
+A   Abdullaah L  n  190  [4.9, 7.19, 11.35]
+A   Hamid 58     n   31  [5.64, 8.49, 10.03]
+    tartil reader medians low..high: (5.89, 'abdurrahmaan_as-sudais') .. (10.77, 'abdullah_basfar'); Budair median / tartil median = 0.753
+B   tartil 14    n  961  [3.89, 6.13, 10.52]
+B   Budair hadr  n  208  [2.93, 5.06, 8.91]
+B   Abdullaah L  n  190  [3.95, 5.86, 9.78]
+B   Hamid 58     n   31  [4.83, 6.48, 8.02]
+    tartil reader medians low..high: (4.67, 'muhsin_al_qasim') .. (8.18, 'abdullah_basfar'); Budair median / tartil median = 0.823
+C   tartil 14    n  808  [2.02, 3.48, 5.88]
+C   Budair hadr  n  177  [1.76, 2.89, 4.88]
+C   Abdullaah L  n  157  [2.48, 3.57, 6.15]
+C   Hamid 58     n   17  [1.03, 3.19, 4.08]
+    tartil reader medians low..high: (2.26, 'abdulsamad') .. (4.53, 'abdullah_basfar'); Budair median / tartil median = 0.831
+
+== 4. Hamid take 29 (deliberate dropped ikhfa) against Budair, per ruler
+old take 29 ratio 2.0: Budair at or under it 14/208, tartil 2/961, Hamid correct min 3.33 (n 23)
+A   take 29 ratio 4.17: Budair at or under it 20/208, tartil 12/961, Hamid correct min 5.64 (n 23)
+B   take 29 ratio 2.37: Budair at or under it 2/208, tartil 0/961, Hamid correct min 4.83 (n 23)
+C   take 29 ratio 1.03: Budair at or under it 1/177, tartil 1/808, Hamid correct min 2.08 (n 12)

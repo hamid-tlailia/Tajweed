@@ -1,0 +1,5 @@
+B' Budair hadr  n 208 lowest [(1.54, 'Salah_Al_Budair-35-32'), (2.08, 'Salah_Al_Budair-35-7'), (2.4, 'Salah_Al_Budair-42-33'), (2.71, 'Salah_Al_Budair-74-31')]
+B' Abdullaah L  n 190 lowest [(3.53, 'Abdullaah-38-61'), (3.56, 'Abdullaah-35-18'), (3.61, 'Abdullaah-38-61'), (3.64, 'Abdullaah-42-7')]
+B' Hamid 58     n 31 lowest [(4.17, '29-e16-zalzala-4-yawmaidhin-error'), (4.83, '09-b5-mulk-1-mulk-waqf-hadr'), (5.34, '50-e13-falaq-2-khalaq-correct'), (5.42, '08-b5-mulk-1-mulk-wasl-hadr')]
+take 29 under B': 4.17; Budair at or under it 63/208; Hamid correct min 4.83
+take 29 PACE: {'h': 40, 'ns': 12, 'shorts': [60, 40, 20, 20, 40, 40, 20, 20, 40, 60, 60, 40], 'nat': [260, 360], 'natw': [2, 2], 'lastw': 2}
