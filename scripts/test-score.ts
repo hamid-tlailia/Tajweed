@@ -25,6 +25,20 @@ function check(name: string, cond: boolean, extra = '') {
   if (!cond) fails++;
 }
 
+/**
+ * ١٦ ديسمبر ٢٠٢٦: تثبيتُ قاعدة الدرجة على الصوت المركَّب. لا يُقاس فيه إلا الحفظ،
+ * فالدرجةُ هي الحفظُ وحده، والنطقُ والتجويد خارجها ويُسمَّيان صراحةً، ولا اجتياز.
+ */
+function onlyHifz(res: { passed: boolean; overallScore: number; summary: string; sections?: { hifz: number | null; pron: number | null; tajweed: number | null } }): boolean {
+  const s = res.sections;
+  return (
+    !!s && s.hifz != null && s.pron == null && s.tajweed == null &&
+    res.overallScore === s.hifz && !res.passed && /لم يُقَس النطقُ ولا التجويد/.test(res.summary)
+  );
+}
+const why = (res: { overallScore: number; passed: boolean; sections?: unknown }) =>
+  `${res.overallScore}% · اجتياز ${res.passed} · ${JSON.stringify(res.sections)}`;
+
 const quran = JSON.parse(readFileSync(new URL('../public/quran.json', import.meta.url), 'utf8'));
 function surah(id: number): SurahData {
   const s = quran.surahs.find((x: any) => x.id === id);
@@ -140,7 +154,8 @@ async function main() {
     const rng = mulberry32(1234);
     const good = tjs.map((t) => Math.round(t.expectedMs * (0.88 + rng() * 0.24)));
     const { res } = await judge(data, ayah, good);
-    check(`${label}: تجتاز`, res.passed && res.overallScore >= 70, `${res.overallScore}% · عدلة السرعة ${res.tempoScale.toFixed(2)}`);
+    // ١٦ ديسمبر ٢٠٢٦، سببُ التعديل: الدرجةُ صارت من الأبواب المقيسة وحدها، وزمنُ الكلمة كلِّها (الطبقة الخشنة) خرج منها ومن الاجتياز، ولا يُجاز بالحفظ وحده. والصوتُ المركَّب لا يُقاس فيه نطقٌ ولا تجويد، فكان الاختبارُ يحرس درجةً من الأزمنة أُسقطت (تجربة الكوثر: ٩٦٪ وخانةُ التجويد شرطة). فصار يثبّت القاعدة نفسَها: البابُ غيرُ المقيس خارج الدرجة، ويُقال صراحةً إنّه لم يُقَس. وكان: «تجتاز» بدرجة ٧٠٪ فأكثر.
+    check(`${label}: الحفظُ وحده في الدرجة (${'≥'}٧٠٪)، والنطقُ والتجويد لم يُقاسا ويُقال ذلك، ولا اجتياز`, onlyHifz(res) && res.overallScore >= 70, why(res));
   }
 
   console.log('\n════════ 3) تلاوة مخرومة النسق تسقط ════════');
@@ -175,7 +190,8 @@ async function main() {
     );
     const fast = tjs.map((t) => Math.round(t.expectedMs * 0.62));
     const { res } = await judge(d1, 5, fast);
-    check('قراءة أسرع بنسقٍ صحيح تجتاز بعدلة السرعة', res.passed, `${res.overallScore}% · عدلة ${res.tempoScale.toFixed(2)}`);
+    // ١٦ ديسمبر ٢٠٢٦، سببُ التعديل: الدرجةُ صارت من الأبواب المقيسة وحدها، وزمنُ الكلمة كلِّها (الطبقة الخشنة) خرج منها ومن الاجتياز، ولا يُجاز بالحفظ وحده. والصوتُ المركَّب لا يُقاس فيه نطقٌ ولا تجويد، فكان الاختبارُ يحرس درجةً من الأزمنة أُسقطت (تجربة الكوثر: ٩٦٪ وخانةُ التجويد شرطة). فصار يثبّت القاعدة نفسَها: البابُ غيرُ المقيس خارج الدرجة، ويُقال صراحةً إنّه لم يُقَس. وكان: «تجتاز بعدلة السرعة». والسرعةُ لا تُنقص الدرجة لأنّ زمنَ الكلمة خارجها.
+    check('قراءة أسرع بنسقٍ صحيح: السرعةُ لا تُنقص الدرجة، ويُقال إنّ النطق والتجويد لم يُقاسا', onlyHifz(res) && res.overallScore === 100, why(res));
     check('تُذكر سرعة القارئ في الخلاصة', res.tempoScale < 0.82 && /أسرع|أبطأ/.test(res.summary), res.summary.slice(0, 90));
     check('الأزمنة المعروضة هي أزمنة مرتبته (لا النموذج المطلق)', res.words.every((w) => w.tajweed.expectedMs < tjs[w.index].expectedMs), '—');
   }
@@ -204,14 +220,16 @@ async function main() {
       const { res } = await judge(d2, 1, [920], 'hadr', ref);
       const w = res.words[0];
       check(`الٓمٓ في ٠٫٩٢ ث حدرًا (${label}): «أقصر» لا «متقن»`, w.status === 'short', `${w.status} · ${w.endMs - w.startMs}/${w.tajweed.expectedMs} م.ث`);
-      check(`الٓمٓ في ٠٫٩٢ ث حدرًا (${label}): لا تجتاز`, !res.passed && res.overallScore < 70, `${res.overallScore}%`);
+      // ١٦ ديسمبر ٢٠٢٦، سببُ التعديل: الدرجةُ صارت من الأبواب المقيسة وحدها، وزمنُ الكلمة كلِّها (الطبقة الخشنة) خرج منها ومن الاجتياز، ولا يُجاز بالحفظ وحده. والصوتُ المركَّب لا يُقاس فيه نطقٌ ولا تجويد، فكان الاختبارُ يحرس درجةً من الأزمنة أُسقطت (تجربة الكوثر: ٩٦٪ وخانةُ التجويد شرطة). فصار يثبّت القاعدة نفسَها: البابُ غيرُ المقيس خارج الدرجة، ويُقال صراحةً إنّه لم يُقَس. وكان: «لا تجتاز» بدرجةٍ دون ٧٠٪ من زمن الكلمة. والكلمةُ ما زالت «أقصر» (الاختبار الذي قبله) ولا تجتاز، لكنّ قِصَرها الخشن لا يدخل الدرجة.
+      check(`الٓمٓ في ٠٫٩٢ ث حدرًا (${label}): لا تجتاز، وقِصَرُها الخشن خارج الدرجة`, onlyHifz(res), why(res));
       check(`الٓمٓ في ٠٫٩٢ ث حدرًا (${label}): الزمن المنتظر ≥ ٢ ث`, w.tajweed.expectedMs >= 2000, `${w.tajweed.expectedMs} م.ث`);
       check(`الٓمٓ في ٠٫٩٢ ث حدرًا (${label}): الخلاصة تنبّه على إتمام المدود`, /أسرع|أقصر|المد/.test(res.summary), res.summary.slice(0, 110));
     }
     {
       const exp = analyzeWords([buildTarget(d2, 'ayah', 1).words[0].word], 'hafs', 'hadr')[0].expectedMs;
       const { res } = await judge(d2, 1, [Math.round(exp * 1.05)], 'hadr', refFor('hadr'));
-      check('الٓمٓ بمقاديرها (ستٌّ للّام وستٌّ للميم) تجتاز', res.passed && ['ok', 'excellent'].includes(res.words[0].status), `${res.words[0].status} · ${res.overallScore}%`);
+      // ١٦ ديسمبر ٢٠٢٦، سببُ التعديل: الدرجةُ صارت من الأبواب المقيسة وحدها، وزمنُ الكلمة كلِّها (الطبقة الخشنة) خرج منها ومن الاجتياز، ولا يُجاز بالحفظ وحده. والصوتُ المركَّب لا يُقاس فيه نطقٌ ولا تجويد، فكان الاختبارُ يحرس درجةً من الأزمنة أُسقطت (تجربة الكوثر: ٩٦٪ وخانةُ التجويد شرطة). فصار يثبّت القاعدة نفسَها: البابُ غيرُ المقيس خارج الدرجة، ويُقال صراحةً إنّه لم يُقَس. وكان: «تجتاز».
+      check('الٓمٓ بمقاديرها (ستٌّ للّام وستٌّ للميم): في المقدار، ولا اجتياز بالحفظ وحده', ['ok', 'excellent'].includes(res.words[0].status) && onlyHifz(res), `${res.words[0].status} · ${why(res)}`);
     }
     {
       // القرّاء المعتمدون يمطّون اللازم فوق الستّ: السديس نحو ٦٫٧ ث، والحصري نحو ٩٫٩ ث
@@ -238,14 +256,17 @@ async function main() {
     const good = tjs.map((t) => Math.round(t.expectedMs * 1.02));
     const { res } = await judge(d1, 5, good, 'tartil', refFor('tartil'));
     check('التحليل يحمل اسم القارئ المرجعي (مسطرة السرعة)', !!res.reference?.name && res.reference.id === 'husary', res.reference?.name ?? '—');
-    check('تلاوةٌ صحيحة النسق تجتاز بمرجع الترتيل', res.passed, `${res.overallScore}% · عدلة ${res.tempoScale.toFixed(2)}`);
+    // ١٦ ديسمبر ٢٠٢٦، سببُ التعديل: الدرجةُ صارت من الأبواب المقيسة وحدها، وزمنُ الكلمة كلِّها (الطبقة الخشنة) خرج منها ومن الاجتياز، ولا يُجاز بالحفظ وحده. والصوتُ المركَّب لا يُقاس فيه نطقٌ ولا تجويد، فكان الاختبارُ يحرس درجةً من الأزمنة أُسقطت (تجربة الكوثر: ٩٦٪ وخانةُ التجويد شرطة). فصار يثبّت القاعدة نفسَها: البابُ غيرُ المقيس خارج الدرجة، ويُقال صراحةً إنّه لم يُقَس. وكان: «تجتاز بمرجع الترتيل».
+    check('تلاوةٌ صحيحة النسق بمرجع الترتيل: الحفظُ وحده في الدرجة، ولا اجتياز', onlyHifz(res), why(res));
     const fast = tjs.map((t) => Math.round(t.expectedMs * 0.62));
     const r2 = await judge(d1, 5, fast, 'tartil', refFor('tartil'));
-    check('الأسرع من مرجعه بنسقٍ صحيح يجتاز، وتُذكر سرعته نسبةً إلى القارئ', r2.res.passed && /القارئ المرجعي/.test(r2.res.summary), `${r2.res.overallScore}% · ${r2.res.summary.slice(0, 80)}`);
+    // ١٦ ديسمبر ٢٠٢٦، سببُ التعديل: الدرجةُ صارت من الأبواب المقيسة وحدها، وزمنُ الكلمة كلِّها (الطبقة الخشنة) خرج منها ومن الاجتياز، ولا يُجاز بالحفظ وحده. والصوتُ المركَّب لا يُقاس فيه نطقٌ ولا تجويد، فكان الاختبارُ يحرس درجةً من الأزمنة أُسقطت (تجربة الكوثر: ٩٦٪ وخانةُ التجويد شرطة). فصار يثبّت القاعدة نفسَها: البابُ غيرُ المقيس خارج الدرجة، ويُقال صراحةً إنّه لم يُقَس. وكان: «يجتاز، وتُذكر سرعته نسبةً إلى القارئ».
+    check('الأسرع من مرجعه بنسقٍ صحيح: سرعتُه لا تُنقص الدرجة، ولا اجتياز بالحفظ وحده، وتُذكر سرعته نسبةً إلى القارئ', onlyHifz(r2.res) && r2.res.overallScore === res.overallScore && /القارئ المرجعي/.test(r2.res.summary), `${why(r2.res)} · ${r2.res.summary.slice(-90)}`);
     // آيةٌ طويلة: تحكمها سرعة قارئها لا المرجع (عدلةٌ قريبة من سرعته الفعلية)
     const t255 = analyzeWords(buildTarget(d2, 'ayah', 255).words.map((w) => w.word), 'hafs', 'tartil');
     const r3 = await judge(d2, 255, t255.map((t) => Math.round(t.expectedMs * 0.8)), 'tartil', refFor('tartil'));
-    check('آية الكرسي بسرعة ×٠٫٨: العدلة تتبع القارئ (لا المرجع)', Math.abs(r3.res.tempoScale - 0.8) < 0.1 && r3.res.passed, `عدلة ${r3.res.tempoScale.toFixed(2)} · ${r3.res.overallScore}%`);
+    // ١٦ ديسمبر ٢٠٢٦، سببُ التعديل: الدرجةُ صارت من الأبواب المقيسة وحدها، وزمنُ الكلمة كلِّها (الطبقة الخشنة) خرج منها ومن الاجتياز، ولا يُجاز بالحفظ وحده. والصوتُ المركَّب لا يُقاس فيه نطقٌ ولا تجويد، فكان الاختبارُ يحرس درجةً من الأزمنة أُسقطت (تجربة الكوثر: ٩٦٪ وخانةُ التجويد شرطة). فصار يثبّت القاعدة نفسَها: البابُ غيرُ المقيس خارج الدرجة، ويُقال صراحةً إنّه لم يُقَس. وكان شرطُه مع العدلة: «ويجتاز».
+    check('آية الكرسي بسرعة ×٠٫٨: العدلة تتبع القارئ (لا المرجع)، ولا اجتياز بالحفظ وحده', Math.abs(r3.res.tempoScale - 0.8) < 0.1 && onlyHifz(r3.res), `عدلة ${r3.res.tempoScale.toFixed(2)} · ${why(r3.res)}`);
   }
 
   console.log('\n════════ 6) الصمت قبل التلاوة لا يُحسب من الكلمة الأولى ════════');
@@ -276,9 +297,10 @@ async function main() {
       { tau: 0.8, modelSize: 'tiny', target: t4, riwayah: 'hafs', tempo: 'tartil' },
       { stage: () => {} },
     );
+    // ١٦ ديسمبر ٢٠٢٦، سببُ التعديل: الدرجةُ صارت من الأبواب المقيسة وحدها، وزمنُ الكلمة كلِّها (الطبقة الخشنة) خرج منها ومن الاجتياز، ولا يُجاز بالحفظ وحده. والصوتُ المركَّب لا يُقاس فيه نطقٌ ولا تجويد، فكان الاختبارُ يحرس درجةً من الأزمنة أُسقطت (تجربة الكوثر: ٩٦٪ وخانةُ التجويد شرطة). فصار يثبّت القاعدة نفسَها: البابُ غيرُ المقيس خارج الدرجة، ويُقال صراحةً إنّه لم يُقَس. وكان شرطُه مع المقدار: «وتجتاز».
     check(
-      'سكوتٌ قبل الآية: الأولى والأخيرة في المقدار',
-      r2.words[0].status !== 'long' && r2.words.at(-1)!.status !== 'short' && r2.passed,
+      'سكوتٌ قبل الآية: الأولى والأخيرة في المقدار، ولا اجتياز بالحفظ وحده',
+      r2.words[0].status !== 'long' && r2.words.at(-1)!.status !== 'short' && onlyHifz(r2),
       r2.words.map((x) => `${x.endMs - x.startMs}:${x.status}`).join(' '),
     );
   }
@@ -382,7 +404,9 @@ async function main() {
   check('وسرعتُه المقيسة قريبةٌ من الحدر (٠٫٥٥)', !!r.paceOfTartil && Math.abs(r.paceOfTartil - 0.55) < 0.18, `${r.paceOfTartil?.toFixed(2)}`);
   const r2 = await runAlignment({ samples, demo: false }, { tau: 0.8, modelSize: 'tiny', target, riwayah: 'hafs', tempo: 'hadr', fast: true }, { stage: () => {} });
   check('وبمرتبته لا يُقترح شيء', r2.suggestedTempo === undefined, `${r2.suggestedTempo}`);
-  check('ودرجتُه بمرتبته أعلى', r2.overallScore > r.overallScore, `${r.overallScore}% ← ${r2.overallScore}%`);
+  // ١٦ ديسمبر ٢٠٢٦، سببُ التعديل: زمنُ الكلمة كلِّها خرج من الدرجة، فاختيارُ المرتبة لا يرفعها ولا يخفضها، والمرتبةُ تُقترح في الخلاصة (الاختبارات التي قبله). وهذا التقييمُ لحظيٌّ لم يُتحقَّق من نصّه، فلم يُقَس فيه بابٌ قطّ: لا درجة. وكان: «ودرجتُه بمرتبته أعلى».
+  const none = (x: typeof r) => !!x.sections && x.sections.hifz == null && x.sections.pron == null && x.sections.tajweed == null;
+  check('واختيارُ مرتبته لا يغيّر الدرجة: لم يُقَس بابٌ، فلا درجة في الحالين', none(r) && none(r2) && r.overallScore === r2.overallScore, `${why(r)} ← ${why(r2)}`);
 }
 
 if (fails) {

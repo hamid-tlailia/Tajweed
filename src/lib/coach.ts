@@ -139,7 +139,7 @@ export interface TextGateInfo {
    * كلِّها، ولا يُسقط الاجتيازَ، فهو الطبقةُ الخشنة. و`judged` أن يكون النطقُ
    * أو التجويد قد قِيس — فلا اجتيازَ بالحفظ وحده. و`unmeasured` جملةُ ما لم يُقَس.
    */
-  sections?: { judged: boolean; unmeasured: string; confirmed?: number };
+  sections?: { judged: boolean; unmeasured: string; confirmed?: number; none?: boolean };
 }
 
 /** «الفلق» (سُمع بدلها «الناس») */
@@ -301,7 +301,9 @@ export function buildCoach(
     if (text.textCheck === 'unverified') {
       if (text.textUnavailable) {
         parts.push(
-          bySections
+          bySections && text.sections?.none
+            ? 'ولم يُقَس من تلاوتك شيءٌ بعد، فلا درجة.'
+            : bySections
             ? `ودرجتُك فيما قِيس ${score}% — للتمرين فقط حتى يتبيّن أن المقروء هو الآية.`
             : timingPassed
               ? `وأزمنتك حسنة (${score}%، ${good} من ${n} كلمة في المقدار) — لكنها غير معتمدة للاجتياز حتى يتبيّن أن المقروء هو الآية.`
@@ -317,7 +319,9 @@ export function buildCoach(
         );
       }
       parts.push(
-        bySections
+        bySections && text.sections?.none
+          ? 'ولم يُقَس من تلاوتك شيءٌ بعد، فلا درجة حتى يُتحقَّق من النصّ.'
+          : bySections
           ? `ودرجتُك لحظيًّا فيما قِيس ${score}% — ولا تُعتمد إلا بعد التحقّق من النصّ.`
           : timingPassed
             ? `أزمنتك لحظيًّا حسنة (${score}%، ${good} من ${n} كلمة في المقدار) — ولا تُعتمد إلا بعد التحقّق من النصّ.`

@@ -253,14 +253,31 @@ async function pipeline() {
   );
   check('اللحظي: النصّ غير متحقَّق', instant.textCheck === 'unverified', instant.textCheck);
   check('اللحظي: لا اجتياز مهما حسُنت الأزمنة', !instant.passed, `${instant.overallScore}% · ${instant.summary.slice(0, 70)}`);
-  check('اللحظي: الدرجة نفسها تُعرض (لا تُقيَّد)', instant.overallScore >= 70, `${instant.overallScore}%`);
+  // ١٦ ديسمبر ٢٠٢٦، سببُ التعديل: الدرجةُ صارت من الأبواب المقيسة وحدها، والتقييمُ اللحظيّ لم يتحقّق من النصّ فلم يُقَس فيه حفظٌ ولا نطقٌ ولا تجويد. كان يُثبت أنّ درجةَ الأزمنة (٧٠٪ فأكثر) تُعرض كما هي، وتلك الدرجةُ هي التي أُسقطت. فصار يثبت: لا درجةَ لما لم يُقَس، ويُقال ذلك صراحةً، ولا يُقال «درجتُك فيما قِيس 0%».
+  {
+    const sc = instant.sections;
+    check(
+      'اللحظي: لم يُقَس بابٌ، فلا درجة، ويُقال ذلك صراحةً',
+      !!sc && sc.hifz == null && sc.pron == null && sc.tajweed == null && /لم يُقَس/.test(instant.summary) && !/\d+%/.test(instant.summary),
+      `${JSON.stringify(sc)} · ${instant.summary.slice(-70)}`,
+    );
+  }
 
   const demo = await runAlignment(
     { samples, demo: true },
     { tau: 0.8, modelSize: 'tiny', target, riwayah: 'hafs', tempo: 'tartil' },
     { stage: () => {} },
   );
-  check('التجريبي: يجتاز', demo.passed && demo.textCheck === 'demo', `${demo.overallScore}%`);
+  // ١٦ ديسمبر ٢٠٢٦، سببُ التعديل: الدرجةُ صارت من الأبواب المقيسة وحدها، ولا يُجاز بالحفظ وحده. والعرضُ التجريبيّ صوتٌ مركَّب لا يُقاس فيه نطقٌ ولا تجويد، وكان: «يجتاز» بدرجة الأزمنة. فصار يثبت القاعدة: الحفظُ وحده في الدرجة، والبابان الآخران يُسمَّيان، ولا اجتياز.
+  {
+    const sc = demo.sections;
+    check(
+      'التجريبي: الحفظُ وحده في الدرجة، والنطقُ والتجويد لم يُقاسا ويُقال ذلك، ولا اجتياز',
+      demo.textCheck === 'demo' && !!sc && sc.hifz != null && sc.pron == null && sc.tajweed == null &&
+        demo.overallScore === sc.hifz && !demo.passed && /لم يُقَس النطقُ ولا التجويد/.test(demo.summary),
+      `${demo.overallScore}% · ${JSON.stringify(sc)}`,
+    );
+  }
   check(`حدّ البوّابة ${TEXT_GATE_OK}`, TEXT_GATE_OK === 0.5);
 
   // فواتح السور تُقرأ بأسماء حروفها، فيكتبها السماع «الف لام ميم» لا «الم»

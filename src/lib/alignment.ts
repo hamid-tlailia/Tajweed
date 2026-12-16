@@ -943,6 +943,8 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
         judged: sections.pron != null || sections.tajweed != null,
         confirmed: sections.confirmed,
         unmeasured: unmeasuredLine(sections.unmeasured),
+        // لم يُقَس بابٌ قطّ: لا يُقال «درجتُك فيما قِيس 0%»
+        none: sections.overall == null,
       },
       lahn: harakatSummary
         ? {
