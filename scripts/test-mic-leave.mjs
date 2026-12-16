@@ -159,6 +159,10 @@ const INIT = `(${() => {
   window.MediaRecorder.isTypeSupported = MR.isTypeSupported.bind(MR);
   const AC = window.AudioContext;
   window.AudioContext = class extends AC { constructor(...a) { super(...a); P.ctxs.push(this); } };
+  // سياقٌ يُعدّ «سياق مايك» إذا وُصل به مسارُ الميكروفون. سياقُ نغمة النتيجة (haptics.ts) يبقى
+  // مفتوحًا عمدًا ولا صلة له بالمايك، فلا يُحسب، ويُذكر عدده للعلم.
+  const cms = AC.prototype.createMediaStreamSource;
+  AC.prototype.createMediaStreamSource = function (...a) { this.__mic = true; return cms.apply(this, a); };
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (SR) {
     const W = class extends SR {
@@ -186,7 +190,8 @@ const INIT = `(${() => {
       tracks,
       live: tracks.filter((t) => t.state === 'live').length,
       activeRecorders: P.recs.filter((r) => r.state !== 'inactive').length,
-      openContexts: P.ctxs.filter((c) => c.state !== 'closed').length,
+      openContexts: P.ctxs.filter((c) => c.__mic && c.state !== 'closed').length,
+      otherOpenContexts: P.ctxs.filter((c) => !c.__mic && c.state !== 'closed').length,
       maxSpeechStarts: Math.max(0, ...P.speech.map((e) => e.starts)),
       speechAborted: P.speech.length > 0 && P.speech.every((e) => (e.aborts ?? 0) > 0),
       // من لحظة الخروج إلى إطفاء آخر مسارٍ للمايك (م.ث)
@@ -285,9 +290,9 @@ async function main() {
 
   /** زرُّ الخروج يُطفئ المايك في الحال: لا ينتظر ختمَ التسجيل */
   const CLOSE_MAX_MS = 150;
-  /** بعد المغادرة: لا مسارَ حيّ، ولا مسجّلَ نشط، ولا سياقَ مفتوح */
+  /** بعد المغادرة: لا مسارَ حيّ، ولا مسجّلَ نشط، ولا سياقَ مايكٍ مفتوح (سياقان على الفرع: ١٦ ك.هرتز والتسجيل الأصلي) */
   const allClosed = (p) => p.live === 0 && p.activeRecorders === 0 && p.openContexts === 0;
-  const fmt = (p) => `مسارات حيّة ${p.live} · مسجّلات نشطة ${p.activeRecorders} · سياقات مفتوحة ${p.openContexts}`;
+  const fmt = (p) => `مسارات حيّة ${p.live} · مسجّلات نشطة ${p.activeRecorders} · سياقات مايك مفتوحة ${p.openContexts}${p.otherOpenContexts ? ` (وسياق نغمة النتيجة ${p.otherOpenContexts})` : ''}`;
 
   await scenario('١) المغادرة أثناء التسجيل بالرجوع', async (t) => {
     await t.start(); await sleep(3000);
