@@ -1,0 +1,59 @@
+rows parsed 2499  stop-unknown boundary sites 0
+control medians on ruler A: {'husary': 8.449, 'abdul_basit': 9.557, 'Alafasy': 11.078, 'Maher_AlMuaiqly': 7.287, 'saood_ash-shuraym': 5.943}
+missing control readers: []
+guard floor = 5.943 (saood_ash-shuraym) x e^-0.834 = 2.581
+
+== face 1: whole corpus, every reader ==
+موجب  Hamid                        files   21 sites   31 judged   30 stop   1 few   0 | selfref<= 0.497:  1 | guard:  0
+        selfref  29-e16-zalzala-4-yawmaidhin- w0 ikhfa           320 ms  sr 0.444  ruleA 4.17
+محايد Abdullaah                    files  103 sites  190 judged  185 stop   5 few   0 | selfref<= 0.497:  0 | guard:  0
+ضبط   Alafasy                      files  109 sites  209 judged  200 stop   9 few   0 | selfref<= 0.497:  1 | guard:  0
+        selfref  34:12 w6               idgham-ghunna   460 ms  sr 0.479  ruleA 5.75
+ضبط   Maher_AlMuaiqly              files   85 sites  139 judged  133 stop   6 few   0 | selfref<= 0.497:  3 | guard:  2
+        selfref  74:6 w1                ikhfa           161 ms  sr 0.335  ruleA 2.56
+        selfref  66:3 w17               ikhfa           220 ms  sr 0.458  ruleA 3.05
+        selfref  41:40 w17              idgham-ghunna   180 ms  sr 0.375  ruleA 2.35
+        guard    74:6 w1                ikhfa           161 ms  ruleA 2.56  sr 0.335
+        guard    41:40 w17              idgham-ghunna   180 ms  ruleA 2.35  sr 0.375
+محايد Salah_Al_Budair              files  105 sites  208 judged  205 stop   3 few   0 | selfref<= 0.497:  3 | guard:  1
+        selfref  35:32 w12              idgham-ghunna   160 ms  sr 0.320  ruleA 2.04
+        selfref  42:33 w1               idgham-ghunna   240 ms  sr 0.480  ruleA 3.21
+        selfref  35:7 w5                idgham-ghunna   220 ms  sr 0.440  ruleA 2.59
+        guard    35:32 w12              idgham-ghunna   160 ms  ruleA 2.04  sr 0.32
+ضبط   abdul_basit                  files   33 sites   50 judged   47 stop   3 few   0 | selfref<= 0.497:  0 | guard:  0
+محايد abdullah_basfar              files   35 sites   54 judged   47 stop   7 few   0 | selfref<= 0.497:  0 | guard:  0
+محايد abdulsamad                   files   42 sites   76 judged   73 stop   3 few   0 | selfref<= 0.497:  0 | guard:  0
+محايد abdurrahmaan_as-sudais       files   38 sites   68 judged   66 stop   2 few   0 | selfref<= 0.497:  0 | guard:  0
+محايد abu_bakr_ash-shaatree        files   55 sites   95 judged   86 stop   9 few   0 | selfref<= 0.497:  0 | guard:  0
+محايد ahmed_ibn_ali_al_ajamy       files   34 sites   46 judged   46 stop   0 few   0 | selfref<= 0.497:  0 | guard:  0
+محايد akram_alalaqimy              files   40 sites   61 judged   60 stop   1 few   0 | selfref<= 0.497:  0 | guard:  0
+محايد fares_abbad                  files   56 sites   96 judged   88 stop   8 few   0 | selfref<= 0.497:  0 | guard:  0
+محايد hani_rifai                   files   43 sites   64 judged   61 stop   3 few   0 | selfref<= 0.497:  1 | guard:  0
+        selfref  74:9 w2                idgham-ghunna   281 ms  sr 0.419  ruleA 3.83
+ضبط   husary                       files  158 sites  221 judged  215 stop   6 few   0 | selfref<= 0.497:  0 | guard:  0
+محايد minshawi                     files   40 sites   64 judged   61 stop   3 few   0 | selfref<= 0.497:  0 | guard:  0
+محايد muhsin_al_qasim              files   36 sites   52 judged   52 stop   0 few   0 | selfref<= 0.497:  0 | guard:  0
+محايد nasser_alqatami              files   54 sites   99 judged   91 stop   8 few   0 | selfref<= 0.497:  1 | guard:  0
+        selfref  42:24 w7               idgham-ghunna   360 ms  sr 0.462  ruleA 4.46
+محايد parhizgar                    files   45 sites   68 judged   66 stop   2 few   0 | selfref<= 0.497:  0 | guard:  0
+ضبط   saood_ash-shuraym            files   38 sites   68 judged   67 stop   1 few   0 | selfref<= 0.497:  0 | guard:  0
+reciters total (Hamid excluded): {'files': 1149, 'sites': 1928, 'judged': 1849, 'stop': 79, 'few': 0, 'flag': 9, 'guard': 3}
+
+== face 2: control five ==
+ترتيل husary               speed 1.00  files 158 judged 215 (stop 6, few 0)  selfref flags 0  guard flags 0
+ترتيل abdul_basit          speed 0.73  files 33 judged 47 (stop 3, few 0)  selfref flags 0  guard flags 0
+ترتيل Alafasy              speed 0.70  files 109 judged 200 (stop 9, few 0)  selfref flags 1  guard flags 0
+حدر Maher_AlMuaiqly      speed 0.47  files 85 judged 133 (stop 6, few 0)  selfref flags 3  guard flags 2
+حدر saood_ash-shuraym    speed 0.42  files 38 judged 67 (stop 1, few 0)  selfref flags 0  guard flags 0
+
+known waqf sites heard by him:
+   ahmed_ibn_ali_al_ajamy-66-3    ikhfa         w6 1040 ms where end atstop False sr 1.625 why None
+   ahmed_ibn_ali_al_ajamy-66-3    ikhfa         w17 340 ms where end atstop False sr 0.53 why None
+   Salah_Al_Budair-35-32          idgham-ghunna w12 160 ms where start atstop False sr 0.32 why None
+   Salah_Al_Budair-35-7           ikhfa         w3 481 ms where end atstop False sr 0.962 why None
+   Salah_Al_Budair-35-7           idgham-ghunna w5 220 ms where start atstop False sr 0.44 why None
+   Salah_Al_Budair-35-7           idgham-ghunna w11 300 ms where start atstop False sr 0.6 why None
+   Salah_Al_Budair-35-7           ikhfa         w11 360 ms where end atstop False sr 0.72 why None
+   nasser_alqatami-42-24          ikhfa         w5 740 ms where end atstop False sr 0.949 why None
+   nasser_alqatami-42-24          idgham-ghunna w7 360 ms where start atstop False sr 0.462 why None
+   hani_rifai-74-9                idgham-ghunna w2 281 ms where start atstop False sr 0.419 why None
