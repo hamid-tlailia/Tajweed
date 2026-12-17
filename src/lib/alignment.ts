@@ -18,8 +18,9 @@ import {
   SELFREF_REF,
   judgeGhunnaSelfRef,
   recordingId,
-  rememberSessionGhunna,
-  sessionRefs,
+  referenceFromSnapshot,
+  type GhunnaMemo,
+  type ReaderSnapshot,
 } from './ghunna-selfref';
 import { recordEngineHealth } from './engine-health';
 import { buildCoach } from './coach';
@@ -104,6 +105,12 @@ export interface AlignOpts {
   /** نص مساعد التقطته واجهة Speech-to-Text الأصلية في المتصفح بالتوازي.
    * نختار بينه وبين Whisper بحسب الأعلى مطابقةً، ولا نثق به لمجرد وجوده. */
   browserTranscript?: string;
+  /**
+   * لقطةُ مخزن غنّات القارئ النشط (`readerSnapshot` في الخيط الرئيس). تُرسَل مع
+   * تلاوة المستخدم وحدها: تحليلٌ بلا لقطة (تلاوةُ القارئ المعتمد، واللحظيّ) لا يقرأ
+   * من مخزن أحدٍ ولا يعود بما يُحفظ فيه.
+   */
+  ghunnaReader?: ReaderSnapshot | null;
 }
 
 export interface AlignHooks {
@@ -798,7 +805,12 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
   const atBoundary = (s: { boundary?: BoundaryState }) => s.boundary === 'waqf' || s.boundary === 'undecided';
   const waslRefSites = charSites.filter((s) => s.kind === 'ghunna' && SELFREF_REF.has(s.name) && !atBoundary(s) && s.ms > 0);
   const rid = charSites.length && !input.demo && textOk ? recordingId(samples) : '';
-  const sessionMs = rid ? sessionRefs(rid) : [];
+  /**
+   * مرجعُ الجلسة مربوطٌ بالقارئ لا بالتبويب، وفوقه حارسُ الوسيط ×١٫٥
+   * (`referenceFor`، أمرُ صاحب المستودع ١٧/١٢ ١٥:٠٠، تجربةٌ هندسيّة).
+   */
+  const readerRef = rid && opts.ghunnaReader ? referenceFromSnapshot(opts.ghunnaReader, rid, waslRefSites.map((o) => o.ms)) : null;
+  const sessionMs = readerRef?.refs ?? [];
   const rulerAMs =
     input.harakat && !input.demo && 'flags' in input.harakat ? input.harakat.rulerAMs : undefined;
   /** الأحكامُ التي حكم فيها المرجعُ الذاتيّ: لا يمسّها إيقافُ الغنّة أدناه */
@@ -964,7 +976,10 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
    * صفةُ الاتّهام (`state`) ولا يُنقص به من الدرجة.
    */
   /** غنّاتُ الوصل من هذا التسجيل تدخل مرجعَ الجلسة لما بعده (أزمنةٌ لا صوت) */
-  if (rid) rememberSessionGhunna(rid, waslRefSites.map((o) => o.ms));
+  const ghunnaMemo: GhunnaMemo | undefined =
+    rid && opts.ghunnaReader && readerRef?.add
+      ? { reader: opts.ghunnaReader.reader, rid, ms: waslRefSites.map((o) => Math.round(o.ms)) }
+      : undefined;
   /**
    * الطبقةُ الطيفيّة (حين لا تحضر المحاذاةُ على الحروف) تقرأ الحالةَ المشتركة كذلك:
    * ما بعده حدٌّ غيرُ محسوم يُمتنع عنه، والإدغامُ بغنّةٍ يتوقّف على الحدّ قبله.
@@ -1171,6 +1186,7 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
         : coach.summary,
     passed: abstained ? false : coach.passed,
     instant: !!opts.fast,
+    ghunnaMemo,
   };
 }
 

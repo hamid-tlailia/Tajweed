@@ -19,6 +19,8 @@ import { fmtTime, plainSurahName } from '@/lib/util';
 import { wordViolation } from '@/lib/haptics';
 import { useTahqiq } from '@/store';
 import LiveCoach, { isAyahEnd } from './LiveCoach';
+import ReaderIdentity from './ReaderIdentity';
+import { commitReaderGhunna, readerSnapshot } from '@/lib/ghunna-selfref';
 import { AyahMarker } from './ornaments';
 import { MasterMeter, MasterTakeCard } from './MasterTake';
 import { useAyahAudio } from './ReciterListen';
@@ -683,13 +685,19 @@ export default function RecorderPanel() {
                   .map((a) => a.text)
                   .join(' '),
           reference: { id: reciter.id, name: reciter.name, pace: reciter.pace },
+          /** مخزنُ غنّات القارئ النشط (لقطةٌ تُرسَل إلى العامل؛ ghunna-selfref.ts) */
+          ghunnaReader: input.demo ? null : readerSnapshot(),
         },
         {
           stage: (s) => setProcessing(true, s),
           model: modelHook,
         },
       );
-      if (sessionRef.current === session) setResult({ ...res, analysisMs: Math.round(performance.now() - t0), readTo });
+      if (sessionRef.current === session) {
+        // يُحفظ في مخزن القارئ الذي أُخذت لقطتُه، وما لم يُعرض على القارئ لا يُحفظ
+        commitReaderGhunna(res.ghunnaMemo);
+        setResult({ ...res, analysisMs: Math.round(performance.now() - t0), readTo });
+      }
     } catch (e: any) {
       console.error('[TAHQIQQ] analysis failed:', e);
       useTahqiq.setState({ modelMessage: e?.message ?? 'حدث خطأ غير متوقع أثناء التحليل' });
@@ -1209,6 +1217,9 @@ export default function RecorderPanel() {
           <input type="file" accept="audio/*" className="hidden" onChange={(e) => void onFile(e)} disabled={processing || recording} />
         </label>
       </div>
+
+      {/* هويّةُ القارئ: مرجعُ الغنّة لكلّ قارئ، لا للتبويب */}
+      {!recording && !stopping ? <ReaderIdentity disabled={processing} /> : null}
 
       {micError ? (
         <p className="m-0 text-center text-[13px] text-[#FCA5A5]" role="alert">

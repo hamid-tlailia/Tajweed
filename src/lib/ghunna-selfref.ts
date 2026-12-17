@@ -17,7 +17,39 @@
  * ولو امتنع المرجعُ الذاتيّ لقلّة المراجع. وهو للغياب شبهِ التامّ لا حَكَم.
  *
  * لا عتبةَ هنا جديدة: ٠٫٤٩٧ و٢٫٥٨١ كما كُتبا قبل الأرقام. والجلسةُ في هذا الملفّ:
- * ما بقي هذا التبويبُ مفتوحًا (`sessionStorage`)، ويُفترض أنّ القارئ واحد.
+ * ما بقي هذا التبويبُ مفتوحًا (`sessionStorage`).
+ *
+ * **المرجعُ مربوطٌ بالقارئ لا بالتبويب** (أمرُ صاحب المستودع ١٧/١٢ ١٥:٠٠، تجربةٌ
+ * هندسيّةٌ محدودة؛ الأرقام في docs/validation/ghunna-isolated-2026-12-17):
+ * كان مخزنُ الجلسة واحدًا للتبويب، فإن قرأ اثنان على جهازٍ واحد اختلطت غنّاتهما
+ * (٢٤٨ أحمرَ زائدًا و٨ ضائعة في ٤٥ سيناريو). فصار لكلّ قارئٍ مخزنُه في الجلسة:
+ *   - أوّلُ تسجيلٍ في الجلسة يفتح مخزنَ القارئ الأوّل.
+ *   - ثمّ يُسأل «هل أنت القارئ نفسه؟»: «نعم» يؤكّد الهويّة للجلسة، و«قارئٌ آخر»
+ *     يفتح مخزنًا جديدًا فارغًا (فيمتنع حتّى تجتمع ثلاثُ غنّات).
+ *   - ما لم تُؤكَّد الهويّة فالحارسُ وحده يحكم: ما أجازه قُرئ من مخزن القارئ
+ *     الحاليّ وأُضيف إليه، وما ردّه لم يُقرأ ولم يُضف (السياسةُ التي عُرضت أرقامها
+ *     ووُوفق عليها؛ ومنعُ الإضافة كلّها قِيس فكان أسوأ: docs/validation/
+ *     ghunna-reader-ref-2026-12-17).
+ *   - **حارسُ الوسيط ×١٫٥** احتياطٌ لا بديل، يعمل في الحالين: إن كان في التسجيل
+ *     ثلاثُ غنّاتٍ موصولةٍ فأكثر واختلف وسيطُها عن وسيط المخزن بأكثر من ١٫٥ ضعفًا
+ *     (أو أقلّ من ثلثيه)، لم يُقرأ من المخزن ولم يُضف إليه، وحُكم بغنّات التسجيل
+ *     وحدها. فيحمي إن أخطأ الجواب، ويُسقط مع الجواب الصحيح ٣ أحكامٍ من ٧١١.
+ *   - لا يبقى شيءٌ بعد الجلسة، ومخزنُ النسخة السابقة (تبويبٌ مختلط) يُمحى ولا يُقرأ.
+ *
+ * **اختيارُ القارئ والعودةُ إلى مخزنه** (أمرُ صاحب المستودع ١٧/١٢ ١٨:٣٤ بتوقيت
+ * قطر، تتمّةُ التجربة نفسها): «قارئٌ آخر» لا يفتح مخزنًا فارغًا في كلّ مرّة، بل
+ * يُعرض القرّاءُ المسجَّلون في الجلسة («القارئ الأوّل»، «القارئ الثاني»…) ويختار
+ * المستخدمُ صراحةً أحدَهم فيعود إلى مخزنه، أو «قارئٌ جديد» فيُفتح له مخزنٌ فارغ.
+ * لا يُختار قارئٌ سابقٌ تلقائيًّا أبدًا، ولا يتغيّر مخزنُ أحدٍ بالانتقال، ولا يُنقل
+ * شيءٌ من مخزنٍ إلى مخزن.
+ *
+ * **المخزنُ في الخيط الرئيس وحده**: التحليلُ يجري في عاملٍ منفصل (engine.worker)
+ * لا تخزينَ للجلسة فيه ولا يرى زرَّ الواجهة. فيُرسَل إليه **لقطةٌ** من مخزن القارئ
+ * النشط (`readerSnapshot`) مع خيارات التحليل، ويحسب المرجعَ منها حسابًا خالصًا
+ * (`referenceFromSnapshot`)، ويعود بما يُحفظ (`GhunnaMemo`)، فيكتبه الخيطُ الرئيس في
+ * مخزن **القارئ الذي أُخذت منه اللقطة** (`commitReaderGhunna`)، لا في مخزن من صار
+ * نشطًا بعده. وتحليلٌ بلا لقطة (تلاوةُ القارئ المعتمد المرجعيّة، والتحليلُ اللحظيّ)
+ * لا يقرأ من مخزنٍ ولا يكتب فيه.
  */
 
 import type { BoundaryState } from './boundary';
@@ -28,6 +60,12 @@ export const SELFREF_CUT = 0.497;
 export const SELFREF_MIN_REFS = 3;
 /** أرضُ الحارس على المسطرة «أ»: ٥٫٩٤٣ (وسيطُ الشريم) × e^(−٠٫٨٣٤) */
 export const GUARD_FLOOR_A = 2.581;
+
+/**
+ * حارسُ الوسيط: أقصى نسبةٍ بين وسيط غنّات التسجيل ووسيط مخزن القارئ يُخلطان عندها
+ * (في الاتّجاهين). أذن به صاحبُ المستودع ١٧/١٢ ١٥:٠٠ على أرقام التقرير، وليس عتبةَ حكم.
+ */
+export const MEDIAN_GUARD_RATIO = 1.5;
 
 /** الأحكامُ التي يُحكم عليها */
 export const SELFREF_JUDGED = new Set(['ikhfa', 'idgham-ghunna']);
@@ -74,7 +112,7 @@ export function judgeGhunnaSelfRef(site: {
   return { kind: 'ok', sr, median: med, refs: refs.length };
 }
 
-/* ───────────────────────── مخزنُ الجلسة ───────────────────────── */
+/* ───────────────────────── مخزنُ الجلسة، لكلّ قارئ ───────────────────────── */
 
 interface Entry {
   /** بصمةُ التسجيل: يُستبدل ما كان له إن أُعيد تحليلُه */
@@ -82,10 +120,26 @@ interface Entry {
   ms: number;
 }
 
-const KEY = 'tahqiq.ghunnaSession.v1';
-/** سقفُ المخزن: آخرُ ما قِيس يكفي، ولا يكبر بلا حدّ */
+interface Store {
+  /** مخازنُ القرّاء في هذه الجلسة: أزمنةٌ بالملّي ثانية لا غير */
+  readers: Record<string, Entry[]>;
+  /** القارئُ الحاليّ، أو لا أحد قبل أوّل تسجيل */
+  current: string | null;
+  /** هل أكّد القارئُ في هذه الجلسة أنّه القارئُ نفسه (أو أعلن أنّه قارئٌ آخر)؟ */
+  confirmed: boolean;
+  /** عدّادُ القرّاء لتسميتهم */
+  n: number;
+}
+
+const KEY = 'tahqiq.ghunnaReaders.v1';
+/** مخزنُ النسخة السابقة: تبويبٌ واحدٌ لكلّ من قرأ — لا يُقرأ، ويُمحى */
+const OLD_KEY = 'tahqiq.ghunnaSession.v1';
+/** سقفُ مخزن القارئ: آخرُ ما قِيس يكفي، ولا يكبر بلا حدّ */
 const CAP = 600;
-let mem: Entry[] | null = null;
+/** أقصى عدد القرّاء في جلسة: أبعدُ من الواقع بكثير، حمايةً للمخزن */
+const MAX_READERS = 20;
+let mem: Store | null = null;
+const listeners = new Set<() => void>();
 
 function storage(): Storage | null {
   try {
@@ -95,33 +149,74 @@ function storage(): Storage | null {
   }
 }
 
-function load(): Entry[] {
+const empty = (): Store => ({ readers: {}, current: null, confirmed: false, n: 0 });
+const READER_ID = /^r[0-9]{1,3}$/;
+
+function load(): Store {
   if (mem) return mem;
-  mem = [];
+  mem = empty();
   const st = storage();
   if (!st) return mem;
   try {
+    st.removeItem(OLD_KEY);
+  } catch {
+    /* لا شيء */
+  }
+  try {
     const raw = st.getItem(KEY);
     const v = raw ? JSON.parse(raw) : null;
-    if (Array.isArray(v)) {
-      for (const e of v.slice(-CAP)) {
-        if (e && typeof e.rid === 'string' && e.rid.length <= 64 && okMs(e.ms)) mem.push({ rid: e.rid, ms: e.ms });
+    if (v && typeof v === 'object' && v.readers && typeof v.readers === 'object') {
+      for (const [id, list] of Object.entries(v.readers).slice(0, MAX_READERS)) {
+        if (!READER_ID.test(id) || !Array.isArray(list)) continue;
+        const out: Entry[] = [];
+        for (const e of list.slice(-CAP)) {
+          if (e && typeof e.rid === 'string' && e.rid.length <= 64 && okMs(e.ms)) out.push({ rid: e.rid, ms: e.ms });
+        }
+        mem.readers[id] = out;
       }
+      if (typeof v.current === 'string' && v.current in mem.readers) mem.current = v.current;
+      mem.confirmed = mem.current != null && v.confirmed === true;
+      mem.n = Number.isInteger(v.n) && v.n >= 0 && v.n < 1000 ? v.n : Object.keys(mem.readers).length;
     }
   } catch {
     /* مخزنٌ تالف: يُبدأ من جديد */
+    mem = empty();
   }
   return mem;
 }
 
-function save(list: Entry[]): void {
+function save(): void {
   const st = storage();
-  if (!st) return;
-  try {
-    st.setItem(KEY, JSON.stringify(list.slice(-CAP)));
-  } catch {
-    /* لا مساحة: يبقى في الذاكرة */
+  const s = load();
+  for (const id of Object.keys(s.readers)) s.readers[id] = s.readers[id].slice(-CAP);
+  if (st) {
+    try {
+      st.setItem(KEY, JSON.stringify(s));
+    } catch {
+      /* لا مساحة: يبقى في الذاكرة */
+    }
   }
+  for (const f of listeners) f();
+}
+
+function newReader(s: Store): string {
+  s.n += 1;
+  const id = `r${s.n}`;
+  s.readers[id] = [];
+  const ids = Object.keys(s.readers);
+  // لا يكبر بلا حدّ: يُترك أقدمُ القرّاء (غيرُ الحاليّ)
+  while (ids.length > MAX_READERS) delete s.readers[ids.shift()!];
+  s.current = id;
+  return id;
+}
+
+const ORDINALS = ['الأوّل', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر'];
+
+/** تسميةُ القارئ للعرض: «القارئ الأوّل»… ثمّ «القارئ ١١» */
+export function readerLabel(id: string | null): string {
+  const n = id ? Number(id.slice(1)) : NaN;
+  if (!Number.isInteger(n) || n < 1) return 'القارئ';
+  return n <= ORDINALS.length ? `القارئ ${ORDINALS[n - 1]}` : `القارئ ${n.toLocaleString('ar-EG')}`;
 }
 
 /** بصمةٌ رخيصةٌ للتسجيل: طولُه ومجموعُ عيّناتٍ منه (لا يُحفظ من الصوت شيء) */
@@ -132,28 +227,211 @@ export function recordingId(samples: Float32Array): string {
   return `${samples.length}:${h >>> 0}`;
 }
 
-/** أزمنةُ غنّات الجلسة من غير هذا التسجيل */
+/* ── هويّةُ القارئ ── */
+
+export interface ReaderListItem {
+  id: string;
+  label: string;
+  /** عددُ التسجيلات المحفوظة غنّاتُها في مخزنه */
+  recordings: number;
+}
+
+export interface ReaderIdentity {
+  /** القارئُ الحاليّ في الجلسة */
+  current: string | null;
+  /** «القارئ الأوّل»… للعرض */
+  label: string;
+  /** قرّاءُ الجلسة كلُّهم، بترتيب فتحهم (ومنهم الحاليّ) */
+  readers: ReaderListItem[];
+  /** ترتيبُه (١، ٢، …) للعرض */
+  ordinal: number | null;
+  confirmed: boolean;
+  /** في مخزنه غنّاتٌ محفوظة */
+  hasData: boolean;
+  /** يُسأل «هل أنت القارئ نفسه؟»: في المخزن ما يُخلط به ولم تُؤكَّد الهويّة */
+  ask: boolean;
+}
+
+export function readerIdentity(): ReaderIdentity {
+  const s = load();
+  const hasData = !!(s.current && s.readers[s.current]?.length);
+  const readers = Object.keys(s.readers)
+    .sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)))
+    .map((id) => ({ id, label: readerLabel(id), recordings: new Set(s.readers[id].map((e) => e.rid)).size }));
+  return {
+    current: s.current,
+    label: readerLabel(s.current),
+    readers,
+    ordinal: s.current ? Number(s.current.slice(1)) : null,
+    confirmed: s.confirmed,
+    hasData,
+    ask: hasData && !s.confirmed,
+  };
+}
+
+/** «نعم، أنا القارئ نفسه»: يُقرأ من مخزنه ويُضاف إليه */
+export function confirmSameReader(): void {
+  const s = load();
+  if (!s.current) newReader(s);
+  s.confirmed = true;
+  save();
+}
+
+/** «قارئٌ آخر»: مخزنٌ جديدٌ فارغ، لا يُقرأ من مخزن غيره ولا يُكتب فيه */
+export function startNewReader(): void {
+  const s = load();
+  newReader(s);
+  s.confirmed = true;
+  save();
+}
+
+/**
+ * «عودةٌ إلى قارئٍ سابق»: يصير مخزنُه هو النشط. اختيارٌ صريحٌ من المستخدم وحده،
+ * لا يُقرأ فيه ولا يُكتب في مخزن أحد. يُرجع false إن لم يكن القارئ في الجلسة.
+ */
+export function selectReader(id: string): boolean {
+  const s = load();
+  if (!READER_ID.test(id) || !(id in s.readers)) return false;
+  s.current = id;
+  s.confirmed = true;
+  save();
+  return true;
+}
+
+export function subscribeReader(f: () => void): () => void {
+  listeners.add(f);
+  return () => listeners.delete(f);
+}
+
+/* ── المرجعُ لتسجيلٍ واحد ── */
+
+export type ReaderRefMode =
+  /** أوّلُ تسجيلٍ في الجلسة، أو مخزنٌ فارغ: غنّاتُ التسجيل وحدها */
+  | 'first'
+  /** هويّةٌ مؤكَّدة: مخزنُ القارئ */
+  | 'bound'
+  /**
+   * هويّةٌ غيرُ مؤكَّدة: مخزنُ القارئ الحاليّ بعد أن أجازه الحارس، ويُضاف إليه.
+   * (كانت قراءةً بلا إضافة، فقِيس: قارئٌ واحدٌ لا يجيب السؤال زاد عليه تنبيهٌ على
+   * ماهر ٦٤:٢ وفقد كشفَ ٧٤:٦ وثلثَ الأحكام، والإضافةُ بعد الحارس هي السياسةُ التي
+   * عُرضت أرقامُها ووُوفق عليها ١٧/١٢ ١٥:٠٠: صفرٌ وصفرٌ للقارئ الواحد.)
+   */
+  | 'unconfirmed'
+  /** الحارسُ ردّ المخزن: غنّاتُ التسجيل وحدها */
+  | 'guarded';
+
+export interface ReaderRef {
+  /** أزمنةُ المخزن (بلا هذا التسجيل) يُضاف إليها ما في التسجيل نفسه */
+  refs: number[];
+  mode: ReaderRefMode;
+  /** هل تُحفظ غنّاتُ هذا التسجيل في مخزن القارئ؟ */
+  add: boolean;
+  /** وسيطُ التسجيل ووسيطُ المخزن، لتوثيق الحارس */
+  ownMedian: number | null;
+  poolMedian: number | null;
+}
+
+/**
+ * لقطةُ مخزن القارئ النشط تُرسَل مع التحليل إلى العامل. أزمنةٌ وبصماتٌ لا غير.
+ * `reader` لا شيء قبل أوّل تسجيلٍ في الجلسة (يُفتح القارئ الأوّل عند الحفظ).
+ */
+export interface ReaderSnapshot {
+  reader: string | null;
+  confirmed: boolean;
+  entries: { rid: string; ms: number }[];
+}
+
+/** ما يُحفظ بعد التحليل: لمن أُخذت منه اللقطة، لا لمن صار نشطًا بعده */
+export interface GhunnaMemo {
+  reader: string | null;
+  rid: string;
+  ms: number[];
+}
+
+/** لقطةُ القارئ النشط الآن (في الخيط الرئيس، قبل إرسال التحليل) */
+export function readerSnapshot(): ReaderSnapshot {
+  const s = load();
+  const list = s.current ? s.readers[s.current] ?? [] : [];
+  return { reader: s.current, confirmed: s.confirmed, entries: list.map((e) => ({ rid: e.rid, ms: e.ms })) };
+}
+
+/**
+ * مرجعُ الغنّة لتسجيلٍ واحد، من لقطةٍ لا من المخزن: حسابٌ خالصٌ يصلح في العامل.
+ * `own` غنّاتُ الوصل في التسجيل نفسه (للحارس وحده؛ أمّا الحكمُ فيأخذها كما كان،
+ * بلا الموضع المحكوم عليه).
+ */
+export function referenceFromSnapshot(snap: ReaderSnapshot, rid: string, own: readonly number[]): ReaderRef {
+  const ownOk = own.filter(okMs);
+  const ownMedian = ownOk.length >= SELFREF_MIN_REFS ? median(ownOk) : null;
+  const pool = snap.entries.filter((e) => e.rid !== rid && okMs(e.ms)).map((e) => e.ms);
+  // مخزنٌ فارغ (أوّلُ تسجيل، أو قارئٌ جديد، أو إعادةُ تحليل التسجيل الوحيد فيه)
+  if (!pool.length) return { refs: [], mode: 'first', add: true, ownMedian, poolMedian: null };
+  const poolMedian = median(pool);
+  if (ownMedian != null) {
+    const r = ownMedian / poolMedian;
+    if (r > MEDIAN_GUARD_RATIO || r < 1 / MEDIAN_GUARD_RATIO) {
+      return { refs: [], mode: 'guarded', add: false, ownMedian, poolMedian };
+    }
+  }
+  return snap.confirmed
+    ? { refs: pool, mode: 'bound', add: true, ownMedian, poolMedian }
+    : { refs: pool, mode: 'unconfirmed', add: true, ownMedian, poolMedian };
+}
+
+/** المرجعُ من مخزن القارئ النشط الآن (في الخيط الرئيس؛ للاختبارات والمحاكاة) */
+export function referenceFor(rid: string, own: readonly number[]): ReaderRef {
+  return referenceFromSnapshot(readerSnapshot(), rid, own);
+}
+
+/** أزمنةُ مخزن القارئ الحاليّ من غير هذا التسجيل (للاختبارات والمدوّنة) */
 export function sessionRefs(rid: string): number[] {
-  return load()
-    .filter((e) => e.rid !== rid)
-    .map((e) => e.ms);
+  const s = load();
+  return s.current ? (s.readers[s.current] ?? []).filter((e) => e.rid !== rid).map((e) => e.ms) : [];
 }
 
-/** حفظُ غنّات الوصل من هذا التسجيل (تُستبدل إن كان قد حُلِّل من قبل) */
+/**
+ * حفظُ غنّات الوصل من هذا التسجيل في مخزن القارئ الحاليّ (تُستبدل إن كان قد حُلِّل
+ * من قبل). أوّلُ تسجيلٍ في الجلسة يفتح مخزنَ القارئ الأوّل.
+ */
 export function rememberSessionGhunna(rid: string, ms: readonly number[]): void {
-  const list = load().filter((e) => e.rid !== rid);
-  for (const x of ms) if (okMs(x)) list.push({ rid, ms: Math.round(x) });
-  mem = list.slice(-CAP);
-  save(mem);
+  commitReaderGhunna({ reader: load().current, rid, ms: [...ms] });
 }
 
-/** للاختبارات والمدوّنة: مخزنٌ فارغ */
+/**
+ * يكتب ما عاد به التحليلُ في مخزن القارئ الذي أُخذت منه لقطتُه. فإن لم يكن له قارئٌ
+ * بعدُ (أوّلُ تسجيلٍ في الجلسة) فُتح القارئ الأوّل. ولا يُكتب شيءٌ إن:
+ *   - كان قارئُ اللقطة قد خرج من الجلسة؛
+ *   - أو كان التسجيلُ نفسُه في مخزن قارئٍ آخر (لا يُنقل تسجيلٌ بين القرّاء).
+ * وإعادةُ تحليل التسجيل عند قارئه تستبدل غنّاته.
+ */
+export function commitReaderGhunna(memo: GhunnaMemo | null | undefined): boolean {
+  if (!memo || typeof memo.rid !== 'string' || !memo.rid || memo.rid.length > 64 || !Array.isArray(memo.ms)) return false;
+  const s = load();
+  let id = memo.reader;
+  if (id == null) {
+    if (s.current) return false; // لقطةٌ قبل أوّل قارئ وقد فُتح قارئٌ بعدها: لا يُخمَّن لمن هي
+    id = newReader(s);
+  }
+  if (!READER_ID.test(id) || !(id in s.readers)) return false;
+  for (const [other, list] of Object.entries(s.readers)) {
+    if (other !== id && list.some((e) => e.rid === memo.rid)) return false;
+  }
+  const list = s.readers[id].filter((e) => e.rid !== memo.rid);
+  for (const x of memo.ms) if (okMs(x)) list.push({ rid: memo.rid, ms: Math.round(x) });
+  s.readers[id] = list.slice(-CAP);
+  save();
+  return true;
+}
+
+/** للاختبارات والمدوّنة: جلسةٌ فارغة */
 export function resetSessionGhunna(): void {
-  mem = [];
+  mem = empty();
   const st = storage();
   try {
     st?.removeItem(KEY);
+    st?.removeItem(OLD_KEY);
   } catch {
     /* لا شيء */
   }
+  for (const f of listeners) f();
 }
