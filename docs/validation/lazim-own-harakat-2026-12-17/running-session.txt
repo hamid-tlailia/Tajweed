@@ -1,0 +1,28 @@
+F 5 minNat 4
+  Abdul_Ba 0/90 abst 1 []
+  Alafasy 0/93 abst 0 []
+  Husary 0/89 abst 1 []
+  Maher_Al 2/59 abst 0 [('Maher_AlMuaiqly-5-2', 2.8), ('Maher_AlMuaiqly-6-80', 3.7)]
+  Saood_as 0/90 abst 5 []
+  HIS 4/12 abst 0 [('21-e15-naziat-34-tamma-error', 2.4), ('25-e14-abasa-33-sakhkha-erro', 3.1), ('fatiha-extra-madd-short-lazi', 3.9), ('fatiha-falsa', 5.0)]
+F 5 minNat 8
+  Abdul_Ba 0/90 abst 1 []
+  Alafasy 0/93 abst 0 []
+  Husary 0/89 abst 1 []
+  Maher_Al 2/59 abst 0 [('Maher_AlMuaiqly-5-2', 2.8), ('Maher_AlMuaiqly-6-80', 3.7)]
+  Saood_as 0/90 abst 5 []
+  HIS 4/12 abst 1 [('21-e15-naziat-34-tamma-error', 2.4), ('25-e14-abasa-33-sakhkha-erro', 3.1), ('fatiha-extra-madd-short-lazi', 3.9), ('fatiha-falsa', 5.0)]
+F 6 minNat 4
+  Abdul_Ba 0/90 abst 1 []
+  Alafasy 0/93 abst 0 []
+  Husary 0/89 abst 1 []
+  Maher_Al 2/59 abst 0 [('Maher_AlMuaiqly-5-2', 2.8), ('Maher_AlMuaiqly-6-80', 3.7)]
+  Saood_as 0/90 abst 5 []
+  HIS 4/12 abst 0 [('21-e15-naziat-34-tamma-error', 2.4), ('25-e14-abasa-33-sakhkha-erro', 3.1), ('fatiha-extra-madd-short-lazi', 3.9), ('fatiha-falsa', 5.0)]
+F 6 minNat 8
+  Abdul_Ba 0/90 abst 1 []
+  Alafasy 0/93 abst 0 []
+  Husary 0/89 abst 1 []
+  Maher_Al 2/59 abst 0 [('Maher_AlMuaiqly-5-2', 2.8), ('Maher_AlMuaiqly-6-80', 3.7)]
+  Saood_as 0/90 abst 5 []
+  HIS 4/12 abst 1 [('21-e15-naziat-34-tamma-error', 2.4), ('25-e14-abasa-33-sakhkha-erro', 3.1), ('fatiha-extra-madd-short-lazi', 3.9), ('fatiha-falsa', 5.0)]

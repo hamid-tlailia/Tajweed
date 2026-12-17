@@ -1,0 +1,12 @@
+Abdul_Basit_Murattal: recs 93 natural 488 haraka 170 ms, lazim sites 90, verdicts {'ok': 90, 'unknown': 0, 'short': 0, 'long': 0}
+   lowest [('Abdul_Basit_Murattal-3-66', 'تُحَاۤجُّونَ', 10.24, 1740, 0.81), ('Abdul_Basit_Murattal-10-107', 'رَاۤدَّ', 10.24, 1740, 0.77), ('Abdul_Basit_Murattal-8-25', 'خَاۤصَّةࣰۖ', 10.36, 1762, 0.84), ('Abdul_Basit_Murattal-16-61', 'دَاۤبَّةࣲ', 10.71, 1820, 0.74), ('Abdul_Basit_Murattal-24-41', 'صَـٰۤفَّـٰتࣲۖ', 10.71, 1821, 0.77)]
+Alafasy: recs 93 natural 520 haraka 150 ms, lazim sites 93, verdicts {'ok': 93, 'unknown': 0, 'short': 0, 'long': 0}
+   lowest [('Alafasy-3-66', 'تُحَاۤجُّونَ', 14.27, 2141, 0.77), ('Alafasy-2-258', 'حَاۤجَّ', 15.07, 2260, 0.76), ('Alafasy-16-71', 'بِرَاۤدِّی', 15.33, 2300, 0.75), ('Alafasy-2-139', 'أَتُحَاۤجُّونَنَا', 15.47, 2321, 0.71), ('Alafasy-2-164', 'دَاۤبَّةࣲ', 15.47, 2320, 0.78)]
+Husary: recs 93 natural 486 haraka 280 ms, lazim sites 89, verdicts {'ok': 89, 'unknown': 0, 'short': 0, 'long': 0}
+   lowest [('Husary-29-60', 'دَاۤبَّةࣲ', 6.65, 1861, 0.81), ('Husary-68-26', 'لَضَاۤلُّونَ', 6.79, 1902, 0.76), ('Husary-34-28', 'كَاۤفَّةࣰ', 7.08, 1981, 0.74), ('Husary-3-65', 'تُحَاۤجُّونَ', 7.21, 2020, 0.73), ('Husary-34-14', 'دَاۤبَّةُ', 7.21, 2020, 0.79)]
+Maher_AlMuaiqly: recs 93 natural 236 haraka 100 ms, lazim sites 59, verdicts {'ok': 57, 'unknown': 2, 'short': 0, 'long': 0}
+   lowest [('Maher_AlMuaiqly-5-2', 'ءَاۤمِّینَ', 2.8, 280, 0.42), ('Maher_AlMuaiqly-6-80', 'أَتُحَـٰۤجُّوۤنِّی', 3.7, 370, 0.79), ('Maher_AlMuaiqly-4-12', 'مُضَاۤرࣲّۚ', 10.8, 1080, 0.66), ('Maher_AlMuaiqly-34-28', 'كَاۤفَّةࣰ', 11.61, 1161, 0.67), ('Maher_AlMuaiqly-80-33', 'ٱلصَّاۤخَّةُ', 12.51, 1251, 0.79)]
+Saood_ash-Shuraym: recs 93 natural 484 haraka 100 ms, lazim sites 90, verdicts {'ok': 90, 'unknown': 0, 'short': 0, 'long': 0}
+   lowest [('Saood_ash-Shuraym-2-76', 'لِیُحَاۤجُّوكُم', 8.8, 880, 0.88), ('Saood_ash-Shuraym-4-12', 'مُضَاۤرࣲّۚ', 9.4, 940, 0.66), ('Saood_ash-Shuraym-3-66', 'تُحَاۤجُّونَ', 9.81, 981, 0.89), ('Saood_ash-Shuraym-9-36', 'كَاۤفَّةࣰ', 10.6, 1060, 0.76), ('Saood_ash-Shuraym-24-41', 'صَـٰۤفَّـٰتࣲۖ', 10.71, 1071, 0.81)]
+HIS: recs 86 natural 219 haraka 145 ms, lazim sites 12, verdicts {'ok': 8, 'unknown': 4, 'short': 0, 'long': 0}
+   lowest [('21-e15-naziat-34-tamma-error', 'ٱلطَّاۤمَّةُ', 2.49, 361, 0.22), ('25-e14-abasa-33-sakhkha-error', 'ٱلصَّاۤخَّةُ', 3.18, 461, 0.35), ('fatiha-extra-madd-short-lazim-sirat-ta', 'ٱلضَّاۤلِّینَ', 4.0, 580, 0.66), ('fatiha-falsa', 'ٱلضَّاۤلِّینَ', 4.97, 720, 0.5), ('16-b2-mulk-19-saffat-wasl', 'صَـٰۤفَّـٰتࣲ', 10.69, 1550, 0.71)]

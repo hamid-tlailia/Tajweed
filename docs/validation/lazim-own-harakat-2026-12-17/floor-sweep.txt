@@ -1,0 +1,5 @@
+floor | per reader flags (session harakat) | per-recording harakat (>=2 natural)
+4 Abdul_Ba 0/90 rec 0 nod 21 | Alafasy 0/93 rec 0 nod 19 | Husary 0/89 rec 0 nod 20 | Maher_Al 2/59 rec 2 nod 20 | Saood_as 0/90 rec 0 nod 21 | HIS 2/12 rec 1 nod 4
+5 Abdul_Ba 0/90 rec 0 nod 21 | Alafasy 0/93 rec 1 nod 19 | Husary 0/89 rec 1 nod 20 | Maher_Al 2/59 rec 2 nod 20 | Saood_as 0/90 rec 0 nod 21 | HIS 4/12 rec 2 nod 4
+6 Abdul_Ba 0/90 rec 0 nod 21 | Alafasy 0/93 rec 1 nod 19 | Husary 0/89 rec 3 nod 20 | Maher_Al 2/59 rec 2 nod 20 | Saood_as 0/90 rec 0 nod 21 | HIS 4/12 rec 3 nod 4
+7 Abdul_Ba 0/90 rec 0 nod 21 | Alafasy 0/93 rec 1 nod 19 | Husary 2/89 rec 4 nod 20 | Maher_Al 2/59 rec 3 nod 20 | Saood_as 0/90 rec 0 nod 21 | HIS 4/12 rec 3 nod 4
