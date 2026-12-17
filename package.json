@@ -47,7 +47,8 @@
     "test:wav": "tsx scripts/test-wav.ts",
     "test:master-writer": "tsx scripts/test-master-writer.ts",
     "test:original-recording": "node scripts/test-original-recording.mjs",
-    "test:boundary-state": "tsx scripts/test-boundary-state.ts"
+    "test:boundary-state": "tsx scripts/test-boundary-state.ts",
+    "test:reader-ref": "tsx scripts/test-reader-ref.ts"
   },
   "dependencies": {
     "@huggingface/transformers": "^3.0.0",

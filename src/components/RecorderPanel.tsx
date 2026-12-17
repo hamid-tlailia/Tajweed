@@ -19,6 +19,7 @@ import { fmtTime, plainSurahName } from '@/lib/util';
 import { wordViolation } from '@/lib/haptics';
 import { useTahqiq } from '@/store';
 import LiveCoach, { isAyahEnd } from './LiveCoach';
+import ReaderIdentity from './ReaderIdentity';
 import { AyahMarker } from './ornaments';
 import { MasterMeter, MasterTakeCard } from './MasterTake';
 import { useAyahAudio } from './ReciterListen';
@@ -1209,6 +1210,9 @@ export default function RecorderPanel() {
           <input type="file" accept="audio/*" className="hidden" onChange={(e) => void onFile(e)} disabled={processing || recording} />
         </label>
       </div>
+
+      {/* هويّةُ القارئ: مرجعُ الغنّة لكلّ قارئ، لا للتبويب */}
+      {!recording && !stopping ? <ReaderIdentity disabled={processing} /> : null}
 
       {micError ? (
         <p className="m-0 text-center text-[13px] text-[#FCA5A5]" role="alert">

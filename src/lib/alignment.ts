@@ -18,8 +18,8 @@ import {
   SELFREF_REF,
   judgeGhunnaSelfRef,
   recordingId,
+  referenceFor,
   rememberSessionGhunna,
-  sessionRefs,
 } from './ghunna-selfref';
 import { recordEngineHealth } from './engine-health';
 import { buildCoach } from './coach';
@@ -798,7 +798,12 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
   const atBoundary = (s: { boundary?: BoundaryState }) => s.boundary === 'waqf' || s.boundary === 'undecided';
   const waslRefSites = charSites.filter((s) => s.kind === 'ghunna' && SELFREF_REF.has(s.name) && !atBoundary(s) && s.ms > 0);
   const rid = charSites.length && !input.demo && textOk ? recordingId(samples) : '';
-  const sessionMs = rid ? sessionRefs(rid) : [];
+  /**
+   * مرجعُ الجلسة مربوطٌ بالقارئ لا بالتبويب، وفوقه حارسُ الوسيط ×١٫٥
+   * (`referenceFor`، أمرُ صاحب المستودع ١٧/١٢ ١٥:٠٠، تجربةٌ هندسيّة).
+   */
+  const readerRef = rid ? referenceFor(rid, waslRefSites.map((o) => o.ms)) : null;
+  const sessionMs = readerRef?.refs ?? [];
   const rulerAMs =
     input.harakat && !input.demo && 'flags' in input.harakat ? input.harakat.rulerAMs : undefined;
   /** الأحكامُ التي حكم فيها المرجعُ الذاتيّ: لا يمسّها إيقافُ الغنّة أدناه */
@@ -964,7 +969,7 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
    * صفةُ الاتّهام (`state`) ولا يُنقص به من الدرجة.
    */
   /** غنّاتُ الوصل من هذا التسجيل تدخل مرجعَ الجلسة لما بعده (أزمنةٌ لا صوت) */
-  if (rid) rememberSessionGhunna(rid, waslRefSites.map((o) => o.ms));
+  if (rid && readerRef?.add) rememberSessionGhunna(rid, waslRefSites.map((o) => o.ms));
   /**
    * الطبقةُ الطيفيّة (حين لا تحضر المحاذاةُ على الحروف) تقرأ الحالةَ المشتركة كذلك:
    * ما بعده حدٌّ غيرُ محسوم يُمتنع عنه، والإدغامُ بغنّةٍ يتوقّف على الحدّ قبله.
