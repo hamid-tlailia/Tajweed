@@ -1,0 +1,1115 @@
+{
+ "P1U": {
+  "recordings": 12,
+  "app_alerts": [
+   [
+    "29-e16-zalzala-4-yawmaidhin-error",
+    0
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    4
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    8
+   ],
+   [
+    "O|zalzala-no-idgham",
+    25
+   ],
+   [
+    "O|zalzala-no-idgham",
+    29
+   ],
+   [
+    "O|zalzala-no-idgham",
+    31
+   ],
+   [
+    "O|zalzala-no-idgham",
+    33
+   ],
+   [
+    "O|zalzala-no-idgham",
+    35
+   ]
+  ],
+  "sim_alerts": [
+   [
+    "29-e16-zalzala-4-yawmaidhin-error",
+    0
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    4
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    8
+   ],
+   [
+    "O|zalzala-no-idgham",
+    25
+   ],
+   [
+    "O|zalzala-no-idgham",
+    29
+   ],
+   [
+    "O|zalzala-no-idgham",
+    31
+   ],
+   [
+    "O|zalzala-no-idgham",
+    33
+   ],
+   [
+    "O|zalzala-no-idgham",
+    35
+   ]
+  ],
+  "same": true,
+  "extra": [],
+  "lost": [],
+  "judged": 46,
+  "judged_alone": 46,
+  "unmeasured": 0,
+  "unmeasured_alone": 0
+ },
+ "P1M": {
+  "recordings": 12,
+  "app_alerts": [
+   [
+    "W:fast|Maher_AlMuaiqly-34-12",
+    13
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-41-40",
+    17
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-74-6",
+    1
+   ]
+  ],
+  "sim_alerts": [
+   [
+    "W:fast|Maher_AlMuaiqly-34-12",
+    13
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-41-40",
+    17
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-74-6",
+    1
+   ]
+  ],
+  "same": true,
+  "extra": [],
+  "lost": [],
+  "judged": 21,
+  "judged_alone": 21,
+  "unmeasured": 3,
+  "unmeasured_alone": 3
+ },
+ "P1Q": {
+  "recordings": 12,
+  "app_alerts": [],
+  "sim_alerts": [],
+  "same": true,
+  "extra": [],
+  "lost": [],
+  "judged": 26,
+  "judged_alone": 26,
+  "unmeasured": 0,
+  "unmeasured_alone": 0
+ },
+ "P4": {
+  "recordings": 24,
+  "app_alerts": [
+   [
+    "29-e16-zalzala-4-yawmaidhin-error",
+    0
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    4
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    8
+   ],
+   [
+    "O|zalzala-no-idgham",
+    25
+   ],
+   [
+    "O|zalzala-no-idgham",
+    29
+   ],
+   [
+    "O|zalzala-no-idgham",
+    31
+   ],
+   [
+    "O|zalzala-no-idgham",
+    33
+   ],
+   [
+    "O|zalzala-no-idgham",
+    35
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-34-12",
+    13
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-41-40",
+    17
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-74-6",
+    1
+   ]
+  ],
+  "sim_alerts": [
+   [
+    "29-e16-zalzala-4-yawmaidhin-error",
+    0
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    4
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    8
+   ],
+   [
+    "O|zalzala-no-idgham",
+    25
+   ],
+   [
+    "O|zalzala-no-idgham",
+    29
+   ],
+   [
+    "O|zalzala-no-idgham",
+    31
+   ],
+   [
+    "O|zalzala-no-idgham",
+    33
+   ],
+   [
+    "O|zalzala-no-idgham",
+    35
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-34-12",
+    13
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-41-40",
+    17
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-74-6",
+    1
+   ]
+  ],
+  "same": true,
+  "extra": [],
+  "lost": [],
+  "judged": 67,
+  "judged_alone": 67,
+  "unmeasured": 3,
+  "unmeasured_alone": 3
+ },
+ "g4": {
+  "recordings": 24,
+  "app_alerts": [
+   [
+    "O|falaq-no-ikhfa",
+    4
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    8
+   ],
+   [
+    "O|zalzala-no-idgham",
+    25
+   ],
+   [
+    "O|zalzala-no-idgham",
+    29
+   ],
+   [
+    "O|zalzala-no-idgham",
+    31
+   ],
+   [
+    "O|zalzala-no-idgham",
+    33
+   ],
+   [
+    "O|zalzala-no-idgham",
+    35
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-34-12",
+    13
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-41-40",
+    17
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-74-6",
+    1
+   ]
+  ],
+  "sim_alerts": [
+   [
+    "O|falaq-no-ikhfa",
+    4
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    8
+   ],
+   [
+    "O|zalzala-no-idgham",
+    25
+   ],
+   [
+    "O|zalzala-no-idgham",
+    29
+   ],
+   [
+    "O|zalzala-no-idgham",
+    31
+   ],
+   [
+    "O|zalzala-no-idgham",
+    33
+   ],
+   [
+    "O|zalzala-no-idgham",
+    35
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-34-12",
+    13
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-41-40",
+    17
+   ]
+  ],
+  "same": false,
+  "extra": [],
+  "lost": [
+   [
+    "29-e16-zalzala-4-yawmaidhin-error",
+    0
+   ]
+  ],
+  "judged": 53,
+  "judged_alone": 67,
+  "unmeasured": 17,
+  "unmeasured_alone": 3
+ },
+ "P4b": {
+  "recordings": 24,
+  "app_alerts": [
+   [
+    "29-e16-zalzala-4-yawmaidhin-error",
+    0
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    4
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    8
+   ],
+   [
+    "O|zalzala-no-idgham",
+    25
+   ],
+   [
+    "O|zalzala-no-idgham",
+    29
+   ],
+   [
+    "O|zalzala-no-idgham",
+    31
+   ],
+   [
+    "O|zalzala-no-idgham",
+    33
+   ],
+   [
+    "O|zalzala-no-idgham",
+    35
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-34-12",
+    13
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-41-40",
+    17
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-74-6",
+    1
+   ]
+  ],
+  "sim_alerts": [
+   [
+    "29-e16-zalzala-4-yawmaidhin-error",
+    0
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    4
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    8
+   ],
+   [
+    "O|zalzala-no-idgham",
+    25
+   ],
+   [
+    "O|zalzala-no-idgham",
+    29
+   ],
+   [
+    "O|zalzala-no-idgham",
+    31
+   ],
+   [
+    "O|zalzala-no-idgham",
+    33
+   ],
+   [
+    "O|zalzala-no-idgham",
+    35
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-34-12",
+    13
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-41-40",
+    17
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-74-6",
+    1
+   ]
+  ],
+  "same": true,
+  "extra": [],
+  "lost": [],
+  "judged": 67,
+  "judged_alone": 67,
+  "unmeasured": 3,
+  "unmeasured_alone": 3
+ },
+ "P4c": {
+  "recordings": 36,
+  "app_alerts": [
+   [
+    "29-e16-zalzala-4-yawmaidhin-error",
+    0
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    4
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    8
+   ],
+   [
+    "O|zalzala-no-idgham",
+    25
+   ],
+   [
+    "O|zalzala-no-idgham",
+    29
+   ],
+   [
+    "O|zalzala-no-idgham",
+    31
+   ],
+   [
+    "O|zalzala-no-idgham",
+    33
+   ],
+   [
+    "O|zalzala-no-idgham",
+    35
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-34-12",
+    13
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-41-40",
+    17
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-74-6",
+    1
+   ]
+  ],
+  "sim_alerts": [
+   [
+    "29-e16-zalzala-4-yawmaidhin-error",
+    0
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    4
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    8
+   ],
+   [
+    "O|zalzala-no-idgham",
+    25
+   ],
+   [
+    "O|zalzala-no-idgham",
+    29
+   ],
+   [
+    "O|zalzala-no-idgham",
+    31
+   ],
+   [
+    "O|zalzala-no-idgham",
+    33
+   ],
+   [
+    "O|zalzala-no-idgham",
+    35
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-34-12",
+    13
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-41-40",
+    17
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-74-6",
+    1
+   ]
+  ],
+  "same": true,
+  "extra": [],
+  "lost": [],
+  "judged": 93,
+  "judged_alone": 93,
+  "unmeasured": 3,
+  "unmeasured_alone": 3
+ },
+ "P2b": {
+  "recordings": 24,
+  "app_alerts": [
+   [
+    "29-e16-zalzala-4-yawmaidhin-error",
+    0
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    4
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    8
+   ],
+   [
+    "O|zalzala-no-idgham",
+    25
+   ],
+   [
+    "O|zalzala-no-idgham",
+    29
+   ],
+   [
+    "O|zalzala-no-idgham",
+    31
+   ],
+   [
+    "O|zalzala-no-idgham",
+    33
+   ],
+   [
+    "O|zalzala-no-idgham",
+    35
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-34-12",
+    13
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-41-40",
+    17
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-74-6",
+    1
+   ]
+  ],
+  "sim_alerts": [
+   [
+    "29-e16-zalzala-4-yawmaidhin-error",
+    0
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    4
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    8
+   ],
+   [
+    "O|zalzala-no-idgham",
+    25
+   ],
+   [
+    "O|zalzala-no-idgham",
+    29
+   ],
+   [
+    "O|zalzala-no-idgham",
+    31
+   ],
+   [
+    "O|zalzala-no-idgham",
+    33
+   ],
+   [
+    "O|zalzala-no-idgham",
+    35
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-34-12",
+    13
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-41-40",
+    17
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-74-6",
+    1
+   ]
+  ],
+  "same": true,
+  "extra": [],
+  "lost": [],
+  "judged": 67,
+  "judged_alone": 67,
+  "unmeasured": 3,
+  "unmeasured_alone": 3
+ },
+ "P2a": {
+  "recordings": 24,
+  "app_alerts": [
+   [
+    "29-e16-zalzala-4-yawmaidhin-error",
+    0
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    4
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    8
+   ],
+   [
+    "O|zalzala-no-idgham",
+    25
+   ],
+   [
+    "O|zalzala-no-idgham",
+    29
+   ],
+   [
+    "O|zalzala-no-idgham",
+    31
+   ],
+   [
+    "O|zalzala-no-idgham",
+    33
+   ],
+   [
+    "O|zalzala-no-idgham",
+    35
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-34-12",
+    13
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-41-40",
+    17
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-74-6",
+    1
+   ]
+  ],
+  "sim_alerts": [
+   [
+    "29-e16-zalzala-4-yawmaidhin-error",
+    0
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    4
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    8
+   ],
+   [
+    "O|zalzala-no-idgham",
+    25
+   ],
+   [
+    "O|zalzala-no-idgham",
+    29
+   ],
+   [
+    "O|zalzala-no-idgham",
+    31
+   ],
+   [
+    "O|zalzala-no-idgham",
+    33
+   ],
+   [
+    "O|zalzala-no-idgham",
+    35
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-34-12",
+    13
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-41-40",
+    17
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-74-6",
+    1
+   ]
+  ],
+  "same": true,
+  "extra": [],
+  "lost": [],
+  "judged": 67,
+  "judged_alone": 67,
+  "unmeasured": 3,
+  "unmeasured_alone": 3
+ },
+ "P3": {
+  "recordings": 24,
+  "app_alerts": [
+   [
+    "29-e16-zalzala-4-yawmaidhin-error",
+    0
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    4
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    8
+   ],
+   [
+    "O|zalzala-no-idgham",
+    25
+   ],
+   [
+    "O|zalzala-no-idgham",
+    29
+   ],
+   [
+    "O|zalzala-no-idgham",
+    31
+   ],
+   [
+    "O|zalzala-no-idgham",
+    33
+   ],
+   [
+    "O|zalzala-no-idgham",
+    35
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-34-12",
+    13
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-41-40",
+    17
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-74-6",
+    1
+   ]
+  ],
+  "sim_alerts": [
+   [
+    "29-e16-zalzala-4-yawmaidhin-error",
+    0
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    4
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    8
+   ],
+   [
+    "O|zalzala-no-idgham",
+    25
+   ],
+   [
+    "O|zalzala-no-idgham",
+    29
+   ],
+   [
+    "O|zalzala-no-idgham",
+    31
+   ],
+   [
+    "O|zalzala-no-idgham",
+    33
+   ],
+   [
+    "O|zalzala-no-idgham",
+    35
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-34-12",
+    13
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-41-40",
+    17
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-74-6",
+    1
+   ]
+  ],
+  "same": true,
+  "extra": [],
+  "lost": [],
+  "judged": 67,
+  "judged_alone": 67,
+  "unmeasured": 3,
+  "unmeasured_alone": 3
+ },
+ "mainP4": {
+  "recordings": 24,
+  "app_alerts": [
+   [
+    "29-e16-zalzala-4-yawmaidhin-error",
+    0
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    4
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    8
+   ],
+   [
+    "O|zalzala-no-idgham",
+    25
+   ],
+   [
+    "O|zalzala-no-idgham",
+    29
+   ],
+   [
+    "O|zalzala-no-idgham",
+    31
+   ],
+   [
+    "O|zalzala-no-idgham",
+    33
+   ],
+   [
+    "O|zalzala-no-idgham",
+    35
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-34-12",
+    13
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-41-40",
+    17
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-74-37",
+    4
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-74-6",
+    1
+   ]
+  ],
+  "sim_alerts": [
+   [
+    "29-e16-zalzala-4-yawmaidhin-error",
+    0
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    4
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    8
+   ],
+   [
+    "O|zalzala-no-idgham",
+    25
+   ],
+   [
+    "O|zalzala-no-idgham",
+    29
+   ],
+   [
+    "O|zalzala-no-idgham",
+    31
+   ],
+   [
+    "O|zalzala-no-idgham",
+    33
+   ],
+   [
+    "O|zalzala-no-idgham",
+    35
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-34-12",
+    13
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-41-40",
+    17
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-74-37",
+    4
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-74-6",
+    1
+   ]
+  ],
+  "same": true,
+  "extra": [
+   [
+    "W:fast|Maher_AlMuaiqly-74-37",
+    4
+   ]
+  ],
+  "lost": [],
+  "judged": 70,
+  "judged_alone": 67,
+  "unmeasured": 0,
+  "unmeasured_alone": 3
+ },
+ "mainP4c": {
+  "recordings": 36,
+  "app_alerts": [
+   [
+    "29-e16-zalzala-4-yawmaidhin-error",
+    0
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    4
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    8
+   ],
+   [
+    "O|zalzala-no-idgham",
+    25
+   ],
+   [
+    "O|zalzala-no-idgham",
+    29
+   ],
+   [
+    "O|zalzala-no-idgham",
+    31
+   ],
+   [
+    "O|zalzala-no-idgham",
+    33
+   ],
+   [
+    "O|zalzala-no-idgham",
+    35
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-34-12",
+    13
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-41-40",
+    9
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-41-40",
+    17
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-42-49",
+    9
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-64-2",
+    5
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-74-24",
+    5
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-74-37",
+    4
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-74-6",
+    1
+   ]
+  ],
+  "sim_alerts": [
+   [
+    "29-e16-zalzala-4-yawmaidhin-error",
+    0
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    4
+   ],
+   [
+    "O|falaq-no-ikhfa",
+    8
+   ],
+   [
+    "O|zalzala-no-idgham",
+    25
+   ],
+   [
+    "O|zalzala-no-idgham",
+    29
+   ],
+   [
+    "O|zalzala-no-idgham",
+    31
+   ],
+   [
+    "O|zalzala-no-idgham",
+    33
+   ],
+   [
+    "O|zalzala-no-idgham",
+    35
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-34-12",
+    13
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-41-40",
+    9
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-41-40",
+    17
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-42-49",
+    9
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-64-2",
+    5
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-74-24",
+    5
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-74-37",
+    4
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-74-6",
+    1
+   ]
+  ],
+  "same": true,
+  "extra": [
+   [
+    "W:fast|Maher_AlMuaiqly-41-40",
+    9
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-42-49",
+    9
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-64-2",
+    5
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-74-24",
+    5
+   ],
+   [
+    "W:fast|Maher_AlMuaiqly-74-37",
+    4
+   ]
+  ],
+  "lost": [],
+  "judged": 96,
+  "judged_alone": 93,
+  "unmeasured": 0,
+  "unmeasured_alone": 3
+ }
+}

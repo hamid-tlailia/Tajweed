@@ -1,0 +1,28 @@
+guard probe, 17/12: each recording alone (reset before it), branch code fa81f0b + one log line; ra = ms / rulerA, guard = ra < 2.581 (GUARD_FLOOR_A)
+O|falaq-no-ikhfa
+  ms 260  rulerA 87.0  ra 2.988  guard False
+  ms 280  rulerA 87.0  ra 3.218  guard False
+  ms 680  rulerA 87.0  ra 7.815  guard False
+  ms 600  rulerA 87.0  ra 6.895  guard False
+O|falaq-no-qalqala-no-ikhfa
+  ms 260  rulerA 87.7  ra 2.964  guard False
+  ms 700  rulerA 87.7  ra 7.980  guard False
+  ms 580  rulerA 87.7  ra 6.612  guard False
+  ms 600  rulerA 87.7  ra 6.840  guard False
+O|zalzala-no-idgham
+  ms 760  rulerA 78.2  ra 9.721  guard False
+  ms 700  rulerA 78.2  ra 8.953  guard False
+  ms 720  rulerA 78.2  ra 9.209  guard False
+  ms 260  rulerA 78.2  ra 3.326  guard False
+  ms 240  rulerA 78.2  ra 3.070  guard False
+  ms 240  rulerA 78.2  ra 3.070  guard False
+  ms 240  rulerA 78.2  ra 3.070  guard False
+  ms 260  rulerA 78.2  ra 3.326  guard False
+29-e16-zalzala-4-yawmaidhin-error
+  ms 320  rulerA 76.7  ra 4.174  guard False
+W:fast|Maher_AlMuaiqly-34-12
+  ms 881  rulerA 66.9  ra 13.161  guard False
+  ms 300  rulerA 66.9  ra 4.487  guard False
+  ms 541  rulerA 66.9  ra 8.076  guard False
+W:fast|Maher_AlMuaiqly-74-6
+  ms 161  rulerA 63.3  ra 2.545  guard True

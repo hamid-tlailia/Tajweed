@@ -1,0 +1,32 @@
+recordings whose ghunna durations differ from the reader-alone run: 0
+
+sequence | recordings | app alerts | sim alerts | app = sim | extra vs alone (on whom) | lost vs alone | judged (alone) | «لم يُقَس» (alone)
+P1U      |  12 |   8 |   8 | True | 0 {} | 0 | 46 (46) | 0 (0)
+P1M      |  12 |   3 |   3 | True | 0 {} | 0 | 21 (21) | 3 (3)
+P1Q      |  12 |   0 |   0 | True | 0 {} | 0 | 26 (26) | 0 (0)
+P4       |  24 |  11 |  11 | True | 0 {} | 0 | 67 (67) | 3 (3)
+g4       |  24 |  10 |   9 | False | 0 {} | 1 | 53 (67) | 17 (3)
+     LOST  U 29-e16-zalzala-4-yawmaidhin-error 0 (heard true catch)
+     only app [('W:fast|Maher_AlMuaiqly-74-6', 1)] only sim []
+P4b      |  24 |  11 |  11 | True | 0 {} | 0 | 67 (67) | 3 (3)
+P4c      |  36 |  11 |  11 | True | 0 {} | 0 | 93 (93) | 3 (3)
+P2b      |  24 |  11 |  11 | True | 0 {} | 0 | 67 (67) | 3 (3)
+P2a      |  24 |  11 |  11 | True | 0 {} | 0 | 67 (67) | 3 (3)
+P3       |  24 |  11 |  11 | True | 0 {} | 0 | 67 (67) | 3 (3)
+mainP4   |  24 |  12 |  12 | True | 1 {'M': 1} | 0 | 70 (67) | 0 (3)
+     EXTRA M W:fast|Maher_AlMuaiqly-74-37 4 یَتَقَدَّمَ
+mainP4c  |  36 |  16 |  16 | True | 5 {'M': 5} | 0 | 96 (93) | 0 (3)
+     EXTRA M W:fast|Maher_AlMuaiqly-41-40 9 یُلۡقَىٰ
+     EXTRA M W:fast|Maher_AlMuaiqly-42-49 9 یَشَاۤءُ
+     EXTRA M W:fast|Maher_AlMuaiqly-64-2 5 وَمِنكُم
+     EXTRA M W:fast|Maher_AlMuaiqly-74-24 5 یُؤۡثَرُ
+     EXTRA M W:fast|Maher_AlMuaiqly-74-37 4 یَتَقَدَّمَ
+
+Where each memo went (reader of the snapshot that went in):
+  P4: store -> readers whose recordings went into it: {'first recording, no reader yet -> r1': ['U'], 'r2': ['M'], 'r1': ['U'], 'no memo (nothing added)': ['M']}
+  P4b: store -> readers whose recordings went into it: {'first recording, no reader yet -> r1': ['U'], 'r1': ['U'], 'no memo (nothing added)': ['M', 'master'], 'r2': ['M']}
+  P4c: store -> readers whose recordings went into it: {'first recording, no reader yet -> r1': ['U'], 'r2': ['M'], 'r3': ['Q'], 'r1': ['U'], 'no memo (nothing added)': ['M']}
+  P2b: store -> readers whose recordings went into it: {'first recording, no reader yet -> r1': ['U'], 'r2': ['M', 'U'], 'r1': ['M'], 'no memo (nothing added)': ['M']}
+
+Master analyses (no snapshot): [('#master::P4b::MASTER|H:husary|husary-30-20', 'store unchanged')]
+  their memos: [('P4b::MASTER|H:husary|husary-30-20', None, None)]
