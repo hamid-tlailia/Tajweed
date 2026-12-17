@@ -156,7 +156,13 @@ export default function ResultSummary(p: ResultSummaryProps) {
   const sub = result.abstained
     ? 'التسجيلُ لا يصلح للحكم، فأعده في مكانٍ أهدأ.'
     : textAccepted
-      ? `${noteCount(others)}${result.passed ? '' : ` والدرجة دون حدّ الاجتياز (${PASS_SCORE}%).`}`
+      ? `${noteCount(others)}${
+          result.passed
+            ? ''
+            : result.overallScore < PASS_SCORE
+              ? ` والدرجة دون حدّ الاجتياز (${PASS_SCORE}%).`
+              : ' ولم تُجَز التلاوة، والسببُ في الخلاصة.'
+        }`
       : p.textSub;
   const tapHint = errorFindings.length ? 'اضغط أي كلمة ملوّنة لتعرف السبب.' : '';
 
@@ -393,13 +399,13 @@ export default function ResultSummary(p: ResultSummaryProps) {
       {/*
         * زمنُ الكلمة كلِّها خارجَ مقداره، وقد قام القياسُ على الحرف فلم يُتَّهم به:
         * كان يُرى في «تفصيل التلاوة» وحده («أطول من المطلوب») ولا يُرى هنا.
-        * فيُعرض هنا كلُّه، موسومًا بأنّه تقريبيٌّ لا يُحتسب.
+        * فيُعرض هنا كلُّه، موسومًا بأنّه تقريبيّ: يدخل في الدرجة اليوم ولا يمنع الاجتياز وحده.
         */}
       {approx.length && filter === 'all' ? (
         <div className="mt-3 rounded-[18px] border border-line px-3.5 py-3">
           <p className="text-[14px] font-bold text-slate-200">زمنُ {approx.length === 1 ? 'كلمةٍ' : 'كلماتٍ'} خارجَ مقداره · قياسٌ تقريبيّ</p>
           <p className="mt-0.5 text-[12px] leading-relaxed text-slate-500">
-            يُقاس على الكلمة كلِّها لا على حروفها، فلا يُحتسب في الدرجة؛ وما قِيس على الحرف نفسِه في البطاقات أعلاه.
+            يُقاس على الكلمة كلِّها لا على حروفها، فهو تقريبيّ: يدخل في الدرجة ولا يمنع الاجتياز وحده، ولا تتقدّم نصيحتُه على خطأٍ قِيس على الحرف. وما قِيس على الحرف نفسِه في البطاقات أعلاه.
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
             {approx.map((w) => (

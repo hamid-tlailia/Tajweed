@@ -398,7 +398,9 @@ export default function AlignmentConsole() {
     nErr === 0
       ? result.passed
         ? 'ولا ملاحظةَ تستحقّ الإصلاح'
-        : `والدرجةُ دون حدّ الاجتياز (${arabicDigits(PASS_SCORE)}٪)`
+        : result.overallScore < PASS_SCORE
+          ? `والدرجةُ دون حدّ الاجتياز (${arabicDigits(PASS_SCORE)}٪)`
+          : 'ولم تُجَز التلاوة، والسببُ في الخلاصة'
       : nErr === 1
         ? 'وملاحظةٌ واحدة تستحقّ الإصلاح'
         : nErr === 2
@@ -676,7 +678,9 @@ export default function AlignmentConsole() {
                 : textCheck === 'unverified'
                   ? `شرط الاجتياز: أن يتبيّن نصّ الآية بالسماع الذكي، ثم درجة ${PASS_SCORE}٪ فأكثر.`
                   : `شرط الاجتياز أولًا: أن يكون المقروء هو الآية المختارة (تطابق النصّ ${Math.round(100 * TEXT_GATE_OK)}٪ فأكثر) — ثم الدرجة ${PASS_SCORE}٪.`
-              : `حدّ الاجتياز ${PASS_SCORE}٪. أعد التلاوة بعد إصلاح الملاحظات أعلاه.`}
+              : result.overallScore < PASS_SCORE
+                ? `حدّ الاجتياز ${PASS_SCORE}٪. أعد التلاوة بعد إصلاح الملاحظات أعلاه.`
+                : 'بلغت الدرجةُ حدَّ الاجتياز، ولم تُجَز لما في الخلاصة أعلاه. أصلحه ثم أعد التلاوة.'}
           </p>
         ) : null}
       </div>

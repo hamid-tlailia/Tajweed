@@ -134,6 +134,12 @@ export interface TextGateInfo {
    * كلمةٍ منه «أقصر»، وليس ذلك خطأً في تجويده بل في المسطرة.
    */
   pace?: { suggested: Tempo; ofTartil: number };
+  /**
+   * أوّلُ خطأٍ مقيسٍ على الحرف (انظر findings.ts): هو ما تبدأ به النصيحة.
+   * ونصيحةُ الطبقة الخشنة (زمنُ الكلمة كلِّها) لا تتقدّمه، ولا تُقال إلا إذا
+   * لم يقع خطأٌ مقيس، موسومةً بأنّها تقريبيّة.
+   */
+  measuredFirst?: { word: string; label: string; fix?: string };
 }
 
 /** «الفلق» (سُمع بدلها «الناس») */
@@ -245,16 +251,13 @@ export function buildCoach(
   const textOk = text.textCheck === 'ok' || text.textCheck === 'demo';
 
   /**
-   * بابٌ ثانٍ للاجتياز غير الدرجة: فالدرجةُ متوسِّطٌ، ومتوسِّطٌ قد يرتفع
-   * بكلماتٍ صحيحةٍ كثيرة وإن خرجت كلماتٌ أخرى خروجًا بيّنًا عن الأوجه الجائزة
-   * (كأن يقرأ الآية كلّها بإيقاعٍ واحد فلا يُميّز مدًّا من غيره). فلا تجتاز
-   * تلاوةٌ كان ثلثُ كلماتها أو أكثر خارج المقدار — والكلمة المتروكة تُعدّ
-   * بأكثر من خارجة، لأن إسقاط الكلمة أفحش من تطويلها أو تقصيرها.
+   * كان هنا بابٌ ثانٍ للاجتياز: ألّا يخرج ثلثُ الكلمات عن المقدار في الطبقة
+   * الخشنة (زمنُ الكلمة كلِّها). أُلغي في 17/12/2026 بأمر صاحب التطبيق: فتلك
+   * الطبقةُ تقريبيّةٌ غيرُ معايَرة، وكانت تُرسب تلاواتٍ صحَّ حفظُها ونطقُها
+   * وتجويدُها المقيس (568 من 959 تلاوةً للمتقنين تجتاز معه، و884 بدونه).
+   * وهي باقيةٌ في الدرجة نفسِها (انظر alignment.ts)، ولا تمنع الاجتياز وحدها.
    */
-  const fault = short + long + Math.round(2.5 * silent);
-  const allowedFault = Math.max(1, Math.round(n / 3));
-  const withinFault = fault <= allowedFault;
-  const timingPassed = score >= PASS_SCORE && withinFault;
+  const timingPassed = score >= PASS_SCORE;
   /**
    * والبابُ الأول قبل ذلك كلِّه: أن يكون المقروءُ هو الآية. فلا تُجاز تلاوةٌ
    * لم يُسمع نصُّها أو سُمع فخالف — مهما حسُنت أزمنتُها. وحتى إذا أخفق
@@ -271,6 +274,17 @@ export function buildCoach(
   const lahnVowels = text.lahn?.vowels ?? 0;
   const lahnOk = lahnJaliy === 0;
   const passed = timingPassed && textOk && lahnOk;
+
+  /**
+   * ما تبدأ به النصيحة: الخطأُ المقيسُ أوّلًا؛ فإن لم يقع فنصيحةُ الطبقة الخشنة
+   * موسومةً بأنّها تقريبيّة (قِيست على الكلمة كلِّها لا على حرفها).
+   */
+  const mf = text.measuredFirst;
+  const firstFix: string | null = mf
+    ? `${mf.label} في «${displayWord(mf.word)}»${mf.fix ? `: ${mf.fix}` : ''}`
+    : tips[0]
+      ? `${tips[0].action} (تقريبيّ: قِيس على الكلمة كلِّها)`
+      : null;
 
   const parts: string[] = [];
   /** «يبدو أنك تقرأ بالحدر» — تُقال أوّلًا، فهي سببُ ما بعدها لا ملاحظةٌ معه */
@@ -295,7 +309,7 @@ export function buildCoach(
             ? `وأزمنتك حسنة (${score}%، ${good} من ${n} كلمة في المقدار) — لكنها غير معتمدة للاجتياز حتى يتبيّن أن المقروء هو الآية.`
             : `وأزمنتك ${score}%: ${good} من ${n} كلمة في المقدار — وهي للتمرين فقط حتى يتبيّن اللفظ.`,
         );
-        if (tips[0]) parts.push(`ابدأ بإصلاح: ${tips[0].action}`);
+        if (firstFix) parts.push(`ابدأ بإصلاح: ${firstFix}`);
         return { tips, summary: parts.join(' '), passed };
       }
       if (text.extraVoiceMs) {
@@ -309,9 +323,9 @@ export function buildCoach(
           ? `أزمنتك لحظيًّا حسنة (${score}%، ${good} من ${n} كلمة في المقدار) — ولا تُعتمد إلا بعد التحقّق من النصّ.`
           : `وأزمنتك لحظيًّا ${score}%: ${good} من ${n} كلمة في المقدار.`,
       );
-      if (tips[0]) parts.push(`ابدأ بإصلاح: ${tips[0].action}`);
-    } else if (text.textCheck === 'weak' && tips[0]) {
-      parts.push(`ومن جهة الأزمنة ابدأ بإصلاح: ${tips[0].action}`);
+      if (firstFix) parts.push(`ابدأ بإصلاح: ${firstFix}`);
+    } else if (text.textCheck === 'weak' && firstFix) {
+      parts.push(`ومن جهة التجويد ابدأ بإصلاح: ${firstFix}`);
     }
   } else if (textOk && !lahnOk) {
     parts.push(
@@ -320,7 +334,7 @@ export function buildCoach(
         (text.lahn?.first ? `: ${text.lahn.first}.` : '.'),
     );
     parts.push('واللحنُ الجليّ يُحيل الحرفَ أو بنيةَ الكلمة، فلا يُتجاوز عنه — أصلحه ثم أعد الآية.');
-    if (tips[0]) parts.push(`ومن جهة الأزمنة: ${tips[0].action}`);
+    if (firstFix && !mf) parts.push(`ومن جهة الأزمنة: ${firstFix}`);
   } else if (passed) {
     parts.push(`أحسنت — ${score}% درجة جيدة. ${good} من ${n} كلمة في المقدار.`);
     if (text.lahnSkipped) {
@@ -345,22 +359,13 @@ export function buildCoach(
   } else if (paceMsg) {
     // الأزمنةُ وحدها هي التي أسقطته، والسببُ المسطرةُ لا التجويد
     parts.push(`الدرجة ${score}% بمسطرة المرتبة المختارة. ${paceMsg}`);
-    if (tips[0]) parts.push(`وإن بقيت بعد التبديل ملاحظة فابدأ بـ: ${tips[0].action}`);
-  } else if (score >= PASS_SCORE) {
-    parts.push(
-      `الدرجة ${score}% بلغت حدّ الاجتياز، غير أن ${fault > n ? n : short + long + silent} من ${n} كلمة ` +
-        `خرجت عن المقدار الجائز — والحدّ ثلثُ الكلمات (${allowedFault}).`,
-    );
-    if (silent) parts.push(`منها ${silent} كلمة لم تُسمع.`);
-    if (short) parts.push(`و${short} كلمة أقصر من أدنى الأوجه (غالبًا مدّ أو غنّة ناقصة).`);
-    if (long) parts.push(`و${long} كلمة أطول من أعلاها.`);
-    if (tips[0]) parts.push(`ابدأ بإصلاح: ${tips[0].action}`);
+    if (firstFix) parts.push(`وإن بقيت بعد التبديل ملاحظة فابدأ بـ: ${firstFix}`);
   } else {
     parts.push(`الدرجة ${score}% — لم تبلغ حدّ الاجتياز (${PASS_SCORE}%).`);
     if (silent) parts.push(`${silent} كلمة لم تُسمع.`);
     if (short) parts.push(`${short} كلمة أقصر من المطلوب (غالبًا مدّ أو غنّة ناقصة).`);
     if (long) parts.push(`${long} كلمة أطول من المطلوب.`);
-    if (tips[0]) parts.push(`ابدأ بإصلاح: ${tips[0].action}`);
+    if (firstFix) parts.push(`ابدأ بإصلاح: ${firstFix}`);
     else parts.push('أعد التلاوة أوضح وأقرب من الميكروفون، وراجع مرتبة القراءة (حدر/تدوير/ترتيل).');
   }
 

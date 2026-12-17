@@ -23,6 +23,7 @@ import {
 } from './ghunna-selfref';
 import { recordEngineHealth } from './engine-health';
 import { buildCoach } from './coach';
+import { wordFindings } from './findings';
 import { ayahLabel, classifyUtterance, loadCorpus, utteranceTokens } from './corpus';
 import { editClose, normalizeForMatch, scoreTranscriptMatch, textCheckOf } from './match';
 import type { TranscriptScore } from './match';
@@ -1070,37 +1071,7 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
   if (lahnJaliySure.length) overallScore = Math.min(overallScore, 55);
   // الامتناع: لا درجةَ تُعرض ولا اجتياز — التسجيلُ نفسُه لا يصلح للحكم
   if (abstained) overallScore = 0;
-  const coach = buildCoach(
-    alignWords,
-    overallScore,
-    transcriptMatch,
-    matchSource,
-    tempoScale,
-    {
-      textCheck,
-      recall: textRecall,
-      precision: textPrecision,
-      missing: textMissing,
-      kind: textKind,
-      heardOf,
-      textUnavailable,
-      extraVoiceMs: textCheck === 'unverified' ? extraVoiceMs : 0,
-      pace: suggestedTempo ? { suggested: suggestedTempo, ofTartil: paceOfTartil } : undefined,
-      lahn: harakatSummary
-        ? {
-            jaliySure: lahnJaliySure.length,
-            vowels: harakatSummary.vowels,
-            first: lahnJaliySure[0]?.note ?? [...lahnByWord.values()].flat()[0]?.note,
-          }
-        : undefined,
-      lahnSkipped: harakatSummary?.skipped && harakatSummary.skipped !== 'off' ? harakatSummary.reason : undefined,
-    },
-    Number.isFinite(tempoEst.raw)
-      ? { relative: tempoEst.relative, anchored: tempoEst.anchored, refName: opts.reference?.name }
-      : undefined,
-  );
-
-  return {
+  const res: AlignmentResult = {
     targetKey: opts.target.key,
     targetLabel: opts.target.label + (input.demo ? ' (عرض تجريبي)' : ''),
     engine,
@@ -1159,19 +1130,65 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
     suggestedTempo,
     paceOfTartil: Number.isFinite(paceOfTartil) ? paceOfTartil : undefined,
     reference: opts.reference ? { ...opts.reference } : undefined,
-    tips: coach.tips,
-    /**
-     * خلاصةُ الامتناع تُقال حيث يكون السببُ في التسجيل نفسِه (قصٌّ أو ضجيجٌ
-     * أو مستوًى هامد). وأمّا «لم يُسمع كلام» فله خلاصتُه المبنيّة في المدرّب،
-     * وهي أوضحُ للقارئ، فلا تُستبدل.
-     */
-    summary:
-      abstained && !noSpeechGate
-        ? `لم يُحكم على هذه التلاوة: ${audioQ?.reasons[0] ?? 'التسجيل لا يصلح للحكم'} ${audioQ?.advice ?? ''}`.trim()
-        : coach.summary,
-    passed: abstained ? false : coach.passed,
+    // تُملأ بعد بناء النتيجة: فالنصيحةُ تُقدّم أوّلَ خطأٍ مقيسٍ على الحرف (انظر findings.ts)
+    tips: [],
+    summary: '',
+    passed: false,
     instant: !!opts.fast,
   };
+
+  /**
+   * أوّلُ خطأٍ مقيس (لا الطبقةُ الخشنة، فهي في findings «غيرُ كافٍ»): المؤكَّدُ
+   * قبل المحتمل، وفي كلٍّ أوّلُه في الآية. فلا تتقدّم نصيحةٌ تقريبيّةٌ على
+   * خطأٍ قِيس على الحرف نفسِه.
+   */
+  const measuredErrs = wordFindings(res, 'error');
+  const firstMeasured = measuredErrs.find((f) => f.confidence === 'confirmed') ?? measuredErrs[0];
+  const coach = buildCoach(
+    alignWords,
+    overallScore,
+    transcriptMatch,
+    matchSource,
+    tempoScale,
+    {
+      textCheck,
+      recall: textRecall,
+      precision: textPrecision,
+      missing: textMissing,
+      kind: textKind,
+      heardOf,
+      textUnavailable,
+      extraVoiceMs: textCheck === 'unverified' ? extraVoiceMs : 0,
+      pace: suggestedTempo ? { suggested: suggestedTempo, ofTartil: paceOfTartil } : undefined,
+      lahn: harakatSummary
+        ? {
+            jaliySure: lahnJaliySure.length,
+            vowels: harakatSummary.vowels,
+            first: lahnJaliySure[0]?.note ?? [...lahnByWord.values()].flat()[0]?.note,
+          }
+        : undefined,
+      lahnSkipped: harakatSummary?.skipped && harakatSummary.skipped !== 'off' ? harakatSummary.reason : undefined,
+      measuredFirst: firstMeasured
+        ? { word: firstMeasured.word, label: firstMeasured.primary.label, fix: firstMeasured.primary.fix ?? firstMeasured.primary.what }
+        : undefined,
+    },
+    Number.isFinite(tempoEst.raw)
+      ? { relative: tempoEst.relative, anchored: tempoEst.anchored, refName: opts.reference?.name }
+      : undefined,
+  );
+
+  res.tips = coach.tips;
+  /**
+   * خلاصةُ الامتناع تُقال حيث يكون السببُ في التسجيل نفسِه (قصٌّ أو ضجيجٌ
+   * أو مستوًى هامد). وأمّا «لم يُسمع كلام» فله خلاصتُه المبنيّة في المدرّب،
+   * وهي أوضحُ للقارئ، فلا تُستبدل.
+   */
+  res.summary =
+    abstained && !noSpeechGate
+      ? `لم يُحكم على هذه التلاوة: ${audioQ?.reasons[0] ?? 'التسجيل لا يصلح للحكم'} ${audioQ?.advice ?? ''}`.trim()
+      : coach.summary;
+  res.passed = abstained ? false : coach.passed;
+  return res;
 }
 
 /**
