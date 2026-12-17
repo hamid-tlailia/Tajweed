@@ -141,3 +141,50 @@ export function abstainAtUndecided<
   }
   return n;
 }
+
+/**
+ * **طبقةُ التفخيم والترقيق في العامل تمتنع عند الحدّ غير المحسوم** (أمرُ صاحب المستودع،
+ * ١٧ ديسمبر ٢٠٢٦، ٠٣:٠٥: «امتناعٌ فقط لا عتبةٌ جديدة»).
+ *
+ * العاملُ (`public/tajweed-worker.js`، تحت ضمان) يحكم على آخر مجموعةٍ صوتيّةٍ في الكلمة
+ * بصورة الوصل ما لم يسمع سكتة، فيحكم عند علامة وقفٍ بلا سكوتٍ كأنّه وصل، والحالةُ
+ * المشتركة تقول عن الحدّ نفسه: غيرُ محسوم. مثالُه الشاطري ٣٨:٦٥ ﴿مُنذِرٌ﴾: حُكم عليه
+ * بالتفخيم، وقد وقف ورقّق، فالحكمُ كاذب بالسماع.
+ *
+ * والحالةُ تُبنى بعد رجوع العامل (من سكتاته المسموعة)، فلا يقرؤها العاملُ إلّا أن يقرّر
+ * الحدَّ بنفسه، وذاك ما مُنع. فتُقرأ هنا، حيث تُبنى، على أحكام العامل بعد رجوعها،
+ * ولا يُعدَّل العامل:
+ *   - حكمٌ على آخر مجموعةٍ صوتيّةٍ في كلمتها والحدُّ بعدها غيرُ محسوم ← يُمتنع عنه
+ *   - حكمٌ على لام اسم الجلالة والحدُّ قبل كلمتها غيرُ محسوم ← يُمتنع عنه
+ *     (تفخيمُها بالابتداء بعد الوقف، وترقيقُها بعد كسرٍ في الوصل)
+ * ولا يمسّ ما سوى ذلك: لا عتبة، ولا حكمَ جديد، ولا راءَ داخلَ الكلمة.
+ *
+ * `words` و`pos` بإحداثيّات طلب العامل (البسملةُ الجائزةُ في أوّله، `optional` كلمة)،
+ * والحالةُ بفهارس كلمات الآية.
+ */
+export function emphasisAbstainAtUndecided<F extends { kind: string; word: number; pos?: number; letter?: string }>(
+  flags: readonly F[],
+  o: { states: readonly BoundaryState[]; optional: number; words: readonly [number, number][]; taf?: string },
+): { kept: F[]; abstained: F[] } {
+  const kept: F[] = [];
+  const abstained: F[] = [];
+  const opt = Number.isInteger(o.optional) && o.optional > 0 ? o.optional : 0;
+  for (const f of flags) {
+    if (f.kind !== 'tafkheem' || !Number.isInteger(f.word) || !o.words[f.word]) {
+      kept.push(f);
+      continue;
+    }
+    const wi = f.word - opt;
+    const [, end] = o.words[f.word];
+    let lastGroup = true;
+    if (typeof f.pos === 'number' && Number.isInteger(f.pos) && o.taf) {
+      for (let q = f.pos + 1; q < end && q < o.taf.length; q++) if (o.taf[q] !== '.') lastGroup = false;
+    }
+    const allah = f.letter === 'ل';
+    const und = allah
+      ? stateAfter(o.states, wi - 1) === 'undecided'
+      : lastGroup && stateAfter(o.states, wi) === 'undecided';
+    (und ? abstained : kept).push(f);
+  }
+  return { kept, abstained };
+}
