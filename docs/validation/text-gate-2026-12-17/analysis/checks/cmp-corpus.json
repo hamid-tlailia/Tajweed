@@ -1,0 +1,416 @@
+{
+ "rows": 2527,
+ "engineMismatch": 0,
+ "gate": [
+  {
+   "c": "P:e1|minshawi-74-9",
+   "from": "weak",
+   "to": "ok",
+   "transcript": "فذلك يوميذ يوم عسير"
+  },
+  {
+   "c": "W:fast|Alafasy-74-9",
+   "from": "weak",
+   "to": "ok",
+   "transcript": "فذلك يوميذ يوم عسير"
+  },
+  {
+   "c": "W:fastL|Abdullaah-74-9",
+   "from": "weak",
+   "to": "ok",
+   "transcript": "فذلك يوميذ يوم عسير"
+  },
+  {
+   "c": "P:e2|muhsin_al_qasim-74-9",
+   "from": "weak",
+   "to": "ok",
+   "transcript": "فذلك يوميذ يوم عسير"
+  },
+  {
+   "c": "P:e2|parhizgar-74-9",
+   "from": "weak",
+   "to": "ok",
+   "transcript": "فذلك يوميذ يوم عسير"
+  },
+  {
+   "c": "W:fast|Salah_Al_Budair-74-9",
+   "from": "weak",
+   "to": "ok",
+   "transcript": "فذلك يوميذ يوم عسير"
+  },
+  {
+   "c": "P:e1|hani_rifai-74-9",
+   "from": "weak",
+   "to": "ok",
+   "transcript": "فذلك يوميذ يوم عسير"
+  },
+  {
+   "c": "P:e2|abdullah_basfar-74-9",
+   "from": "weak",
+   "to": "ok",
+   "transcript": "فذلك يوميذ يوم عسير"
+  },
+  {
+   "c": "P:e2|akram_alalaqimy-74-9",
+   "from": "weak",
+   "to": "ok",
+   "transcript": "فذلك يوميذ يوم عسير"
+  },
+  {
+   "c": "P:e0|abdul_basit-74-9",
+   "from": "weak",
+   "to": "ok",
+   "transcript": "فذلك يوميذ يوم عسير"
+  },
+  {
+   "c": "W:fast|Maher_AlMuaiqly-74-9",
+   "from": "weak",
+   "to": "ok",
+   "transcript": "فذلك يوميذ يوم عسير"
+  },
+  {
+   "c": "P:e2|abdulsamad-42-53",
+   "from": "weak",
+   "to": "ok",
+   "transcript": "صرط الله الذي له ما فيسن السموت وما في الارض الا الدي الي الله تصير الامور"
+  }
+ ],
+ "missing": [
+  {
+   "c": "P:e1|minshawi-74-9",
+   "omit": null,
+   "before": [
+    "يوم"
+   ],
+   "after": [],
+   "gate": [
+    "weak",
+    "ok"
+   ]
+  },
+  {
+   "c": "W:fast|Alafasy-74-9",
+   "omit": null,
+   "before": [
+    "يوم"
+   ],
+   "after": [],
+   "gate": [
+    "weak",
+    "ok"
+   ]
+  },
+  {
+   "c": "W:fastL|Abdullaah-74-9",
+   "omit": null,
+   "before": [
+    "يوم"
+   ],
+   "after": [],
+   "gate": [
+    "weak",
+    "ok"
+   ]
+  },
+  {
+   "c": "P:e2|muhsin_al_qasim-74-9",
+   "omit": null,
+   "before": [
+    "يوم"
+   ],
+   "after": [],
+   "gate": [
+    "weak",
+    "ok"
+   ]
+  },
+  {
+   "c": "W:fast|Maher_AlMuaiqly-42-53",
+   "omit": null,
+   "before": [
+    "الي"
+   ],
+   "after": [],
+   "gate": [
+    "ok",
+    "ok"
+   ]
+  },
+  {
+   "c": "P:e2|parhizgar-74-9",
+   "omit": null,
+   "before": [
+    "يوم"
+   ],
+   "after": [],
+   "gate": [
+    "weak",
+    "ok"
+   ]
+  },
+  {
+   "c": "W:fast|Salah_Al_Budair-74-9",
+   "omit": null,
+   "before": [
+    "يوم"
+   ],
+   "after": [],
+   "gate": [
+    "weak",
+    "ok"
+   ]
+  },
+  {
+   "c": "P:e1|hani_rifai-74-9",
+   "omit": null,
+   "before": [
+    "يوم"
+   ],
+   "after": [],
+   "gate": [
+    "weak",
+    "ok"
+   ]
+  },
+  {
+   "c": "P:e2|abdullah_basfar-74-9",
+   "omit": null,
+   "before": [
+    "يوم"
+   ],
+   "after": [],
+   "gate": [
+    "weak",
+    "ok"
+   ]
+  },
+  {
+   "c": "W:fast|Alafasy-42-53",
+   "omit": null,
+   "before": [
+    "الي"
+   ],
+   "after": [],
+   "gate": [
+    "ok",
+    "ok"
+   ]
+  },
+  {
+   "c": "W:fastL|Abdullaah-42-53",
+   "omit": null,
+   "before": [
+    "الي"
+   ],
+   "after": [],
+   "gate": [
+    "ok",
+    "ok"
+   ]
+  },
+  {
+   "c": "P:e2|akram_alalaqimy-74-9",
+   "omit": null,
+   "before": [
+    "يوم"
+   ],
+   "after": [],
+   "gate": [
+    "weak",
+    "ok"
+   ]
+  },
+  {
+   "c": "P:e0|abdul_basit-74-9",
+   "omit": null,
+   "before": [
+    "يوم"
+   ],
+   "after": [],
+   "gate": [
+    "weak",
+    "ok"
+   ]
+  },
+  {
+   "c": "W:fast|Maher_AlMuaiqly-74-9",
+   "omit": null,
+   "before": [
+    "يوم"
+   ],
+   "after": [],
+   "gate": [
+    "weak",
+    "ok"
+   ]
+  },
+  {
+   "c": "P:e1|fares_abbad-42-53",
+   "omit": null,
+   "before": [
+    "الي"
+   ],
+   "after": [],
+   "gate": [
+    "ok",
+    "ok"
+   ]
+  },
+  {
+   "c": "W:fast|Salah_Al_Budair-42-53",
+   "omit": null,
+   "before": [
+    "الي"
+   ],
+   "after": [],
+   "gate": [
+    "ok",
+    "ok"
+   ]
+  },
+  {
+   "c": "P:e2|abdulsamad-42-53",
+   "omit": null,
+   "before": [
+    "في",
+    "الي"
+   ],
+   "after": [
+    "في"
+   ],
+   "gate": [
+    "weak",
+    "ok"
+   ]
+  }
+ ],
+ "ident": [
+  {
+   "c": "H:husary|husary-72-25",
+   "before": "target 2:133",
+   "after": "target 6:80"
+  }
+ ],
+ "live": [
+  {
+   "c": "P:e1|minshawi-74-9",
+   "before": [
+    "يوم"
+   ],
+   "after": []
+  },
+  {
+   "c": "W:fast|Alafasy-74-9",
+   "before": [
+    "يوم"
+   ],
+   "after": []
+  },
+  {
+   "c": "W:fastL|Abdullaah-74-9",
+   "before": [
+    "يوم"
+   ],
+   "after": []
+  },
+  {
+   "c": "P:e2|muhsin_al_qasim-74-9",
+   "before": [
+    "يوم"
+   ],
+   "after": []
+  },
+  {
+   "c": "W:fast|Maher_AlMuaiqly-42-53",
+   "before": [
+    "الي"
+   ],
+   "after": []
+  },
+  {
+   "c": "P:e2|parhizgar-74-9",
+   "before": [
+    "يوم"
+   ],
+   "after": []
+  },
+  {
+   "c": "W:fast|Salah_Al_Budair-74-9",
+   "before": [
+    "يوم"
+   ],
+   "after": []
+  },
+  {
+   "c": "P:e1|hani_rifai-74-9",
+   "before": [
+    "يوم"
+   ],
+   "after": []
+  },
+  {
+   "c": "P:e2|abdullah_basfar-74-9",
+   "before": [
+    "يوم"
+   ],
+   "after": []
+  },
+  {
+   "c": "W:fast|Alafasy-42-53",
+   "before": [
+    "الي"
+   ],
+   "after": []
+  },
+  {
+   "c": "W:fastL|Abdullaah-42-53",
+   "before": [
+    "الي"
+   ],
+   "after": []
+  },
+  {
+   "c": "P:e0|akram_alalaqimy-28-24",
+   "before": [],
+   "after": []
+  },
+  {
+   "c": "P:e2|akram_alalaqimy-74-9",
+   "before": [
+    "يوم"
+   ],
+   "after": []
+  },
+  {
+   "c": "P:e0|abdul_basit-74-9",
+   "before": [
+    "يوم"
+   ],
+   "after": []
+  },
+  {
+   "c": "W:fast|Maher_AlMuaiqly-74-9",
+   "before": [
+    "يوم"
+   ],
+   "after": []
+  },
+  {
+   "c": "P:e1|fares_abbad-42-53",
+   "before": [
+    "الي"
+   ],
+   "after": []
+  },
+  {
+   "c": "W:fast|Salah_Al_Budair-42-53",
+   "before": [
+    "الارض",
+    "الي"
+   ],
+   "after": [
+    "الارض"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,314 @@
+{
+ "0.8/2": {
+  "his": [
+   "20-e15-naziat-34-tamma-correct|cutfirst[0]",
+   "28-e16-zalzala-4-yawmaidhin-correct|cutfirst[0]",
+   "36-e05-humaza-5-adraka-correct|cutfirst[0]",
+   "44-e18-kawthar-2-lirabbika-correct|cutfirst[0]",
+   "56-q1-fajr-14-mirsad-correct|cutfirst[0]",
+   "34-e02-adiyat-11-khabir-correct|cutfirst[0]",
+   "38-e10-quraysh-2-ilafihim-correct|cutfirst[0]",
+   "42-e04-kawthar-1-kawthar-correct|cutfirst[0]",
+   "46-e07-kawthar-3-abtar-correct|cutfirst[0]",
+   "50-e13-falaq-2-khalaq-correct|cutfirst[0]",
+   "58-m2-quraysh-2-ilafihim-correct-hadr-v2|cutfirst[0]",
+   "55-m2-quraysh-2-ilafihim-correct-hadr|cutfirst[0]"
+  ],
+  "control": [
+   "W:fast|Maher_AlMuaiqly-54-53|cutfirst[0]",
+   "W:fast|Maher_AlMuaiqly-55-14|cutfirst[0]",
+   "H:husary|husary-89-29|cutfirst[0]",
+   "P:e1|abdul_basit-108-1|cutfirst[0]",
+   "H:husary|husary-114-4|cutfirst[0]",
+   "H:husary|husary-104-2|cutfirst[0]",
+   "H:husary|husary-86-2|cutfirst[0]",
+   "H:husary|husary-82-3|cutfirst[0]",
+   "H:husary|husary-99-2|cutfirst[0]",
+   "W:fast|Alafasy-100-11|cutfirst[0]",
+   "H:husary|husary-88-21|cutfirst[0]",
+   "H:husary|husary-99-5|cutfirst[0]",
+   "H:husary|husary-1-1|cutfirst[0]",
+   "W:fast|Alafasy-75-9|cutfirst[0]",
+   "H:husary|husary-85-6|cutfirst[0]",
+   "H:husary|husary-32-30|cutfirst[0]",
+   "H:husary|husary-100-8|cutfirst[0]",
+   "P:e0|abdul_basit-100-11|cutfirst[0]",
+   "H:husary|husary-92-14|cutfirst[0]",
+   "H:husary|husary-102-3|cutfirst[0]",
+   "H:husary|husary-102-2|cutfirst[0]",
+   "W:fast|Maher_AlMuaiqly-74-34|cutfirst[0]"
+  ]
+ },
+ "0.8/3": {
+  "his": [
+   "20-e15-naziat-34-tamma-correct|cutfirst[0]",
+   "36-e05-humaza-5-adraka-correct|cutfirst[0]",
+   "34-e02-adiyat-11-khabir-correct|cutfirst[0]",
+   "38-e10-quraysh-2-ilafihim-correct|cutfirst[0]",
+   "46-e07-kawthar-3-abtar-correct|cutfirst[0]",
+   "50-e13-falaq-2-khalaq-correct|cutfirst[0]",
+   "58-m2-quraysh-2-ilafihim-correct-hadr-v2|cutfirst[0]",
+   "55-m2-quraysh-2-ilafihim-correct-hadr|cutfirst[0]"
+  ],
+  "control": [
+   "W:fast|Maher_AlMuaiqly-54-53|cutfirst[0]",
+   "W:fast|Maher_AlMuaiqly-55-14|cutfirst[0]",
+   "H:husary|husary-114-4|cutfirst[0]",
+   "H:husary|husary-104-2|cutfirst[0]",
+   "H:husary|husary-86-2|cutfirst[0]",
+   "W:fast|Alafasy-100-11|cutfirst[0]",
+   "H:husary|husary-88-21|cutfirst[0]",
+   "H:husary|husary-99-5|cutfirst[0]",
+   "H:husary|husary-1-1|cutfirst[0]",
+   "H:husary|husary-85-6|cutfirst[0]",
+   "H:husary|husary-32-30|cutfirst[0]",
+   "H:husary|husary-100-8|cutfirst[0]",
+   "P:e0|abdul_basit-100-11|cutfirst[0]"
+  ]
+ },
+ "0.85/2": {
+  "his": [
+   "20-e15-naziat-34-tamma-correct|cutfirst[0]",
+   "28-e16-zalzala-4-yawmaidhin-correct|cutfirst[0]",
+   "36-e05-humaza-5-adraka-correct|cutfirst[0]",
+   "44-e18-kawthar-2-lirabbika-correct|cutfirst[0]",
+   "56-q1-fajr-14-mirsad-correct|cutfirst[0]",
+   "34-e02-adiyat-11-khabir-correct|cutfirst[0]",
+   "38-e10-quraysh-2-ilafihim-correct|cutfirst[0]",
+   "42-e04-kawthar-1-kawthar-correct|cutfirst[0]",
+   "46-e07-kawthar-3-abtar-correct|cutfirst[0]",
+   "50-e13-falaq-2-khalaq-correct|cutfirst[0]",
+   "58-m2-quraysh-2-ilafihim-correct-hadr-v2|cutfirst[0]",
+   "55-m2-quraysh-2-ilafihim-correct-hadr|cutfirst[0]"
+  ],
+  "control": [
+   "W:fast|Maher_AlMuaiqly-54-53|cutfirst[0]",
+   "W:fast|Maher_AlMuaiqly-55-14|cutfirst[0]",
+   "H:husary|husary-89-29|cutfirst[0]",
+   "P:e1|abdul_basit-108-1|cutfirst[0]",
+   "H:husary|husary-114-4|cutfirst[0]",
+   "H:husary|husary-104-2|cutfirst[0]",
+   "H:husary|husary-86-2|cutfirst[0]",
+   "H:husary|husary-82-3|cutfirst[0]",
+   "H:husary|husary-99-2|cutfirst[0]",
+   "W:fast|Alafasy-100-11|cutfirst[0]",
+   "H:husary|husary-88-21|cutfirst[0]",
+   "H:husary|husary-99-5|cutfirst[0]",
+   "H:husary|husary-1-1|cutfirst[0]",
+   "W:fast|Alafasy-75-9|cutfirst[0]",
+   "H:husary|husary-85-6|cutfirst[0]",
+   "H:husary|husary-32-30|cutfirst[0]",
+   "H:husary|husary-100-8|cutfirst[0]",
+   "P:e0|abdul_basit-100-11|cutfirst[0]",
+   "H:husary|husary-92-14|cutfirst[0]",
+   "H:husary|husary-102-3|cutfirst[0]",
+   "H:husary|husary-102-2|cutfirst[0]",
+   "W:fast|Maher_AlMuaiqly-74-34|cutfirst[0]"
+  ]
+ },
+ "0.85/3": {
+  "his": [
+   "20-e15-naziat-34-tamma-correct|cutfirst[0]",
+   "36-e05-humaza-5-adraka-correct|cutfirst[0]",
+   "34-e02-adiyat-11-khabir-correct|cutfirst[0]",
+   "38-e10-quraysh-2-ilafihim-correct|cutfirst[0]",
+   "46-e07-kawthar-3-abtar-correct|cutfirst[0]",
+   "50-e13-falaq-2-khalaq-correct|cutfirst[0]",
+   "58-m2-quraysh-2-ilafihim-correct-hadr-v2|cutfirst[0]",
+   "55-m2-quraysh-2-ilafihim-correct-hadr|cutfirst[0]"
+  ],
+  "control": [
+   "W:fast|Maher_AlMuaiqly-54-53|cutfirst[0]",
+   "W:fast|Maher_AlMuaiqly-55-14|cutfirst[0]",
+   "H:husary|husary-114-4|cutfirst[0]",
+   "H:husary|husary-104-2|cutfirst[0]",
+   "H:husary|husary-86-2|cutfirst[0]",
+   "W:fast|Alafasy-100-11|cutfirst[0]",
+   "H:husary|husary-88-21|cutfirst[0]",
+   "H:husary|husary-99-5|cutfirst[0]",
+   "H:husary|husary-1-1|cutfirst[0]",
+   "H:husary|husary-85-6|cutfirst[0]",
+   "H:husary|husary-32-30|cutfirst[0]",
+   "H:husary|husary-100-8|cutfirst[0]",
+   "P:e0|abdul_basit-100-11|cutfirst[0]"
+  ]
+ },
+ "0.9/2": {
+  "his": [
+   "20-e15-naziat-34-tamma-correct|cutfirst[0]",
+   "28-e16-zalzala-4-yawmaidhin-correct|cutfirst[0]",
+   "36-e05-humaza-5-adraka-correct|cutfirst[0]",
+   "44-e18-kawthar-2-lirabbika-correct|cutfirst[0]",
+   "56-q1-fajr-14-mirsad-correct|cutfirst[0]",
+   "34-e02-adiyat-11-khabir-correct|cutfirst[0]",
+   "38-e10-quraysh-2-ilafihim-correct|cutfirst[0]",
+   "42-e04-kawthar-1-kawthar-correct|cutfirst[0]",
+   "46-e07-kawthar-3-abtar-correct|cutfirst[0]",
+   "50-e13-falaq-2-khalaq-correct|cutfirst[0]",
+   "58-m2-quraysh-2-ilafihim-correct-hadr-v2|cutfirst[0]",
+   "55-m2-quraysh-2-ilafihim-correct-hadr|cutfirst[0]"
+  ],
+  "control": [
+   "W:fast|Maher_AlMuaiqly-54-53|cutfirst[0]",
+   "W:fast|Maher_AlMuaiqly-55-14|cutfirst[0]",
+   "H:husary|husary-89-29|cutfirst[0]",
+   "P:e1|abdul_basit-108-1|cutfirst[0]",
+   "H:husary|husary-114-4|cutfirst[0]",
+   "H:husary|husary-104-2|cutfirst[0]",
+   "H:husary|husary-86-2|cutfirst[0]",
+   "H:husary|husary-82-3|cutfirst[0]",
+   "H:husary|husary-99-2|cutfirst[0]",
+   "W:fast|Alafasy-100-11|cutfirst[0]",
+   "H:husary|husary-88-21|cutfirst[0]",
+   "H:husary|husary-99-5|cutfirst[0]",
+   "H:husary|husary-1-1|cutfirst[0]",
+   "W:fast|Alafasy-75-9|cutfirst[0]",
+   "H:husary|husary-85-6|cutfirst[0]",
+   "H:husary|husary-32-30|cutfirst[0]",
+   "H:husary|husary-100-8|cutfirst[0]",
+   "P:e0|abdul_basit-100-11|cutfirst[0]",
+   "H:husary|husary-92-14|cutfirst[0]",
+   "H:husary|husary-102-3|cutfirst[0]",
+   "H:husary|husary-102-2|cutfirst[0]",
+   "W:fast|Maher_AlMuaiqly-74-34|cutfirst[0]"
+  ]
+ },
+ "0.9/3": {
+  "his": [
+   "20-e15-naziat-34-tamma-correct|cutfirst[0]",
+   "36-e05-humaza-5-adraka-correct|cutfirst[0]",
+   "34-e02-adiyat-11-khabir-correct|cutfirst[0]",
+   "38-e10-quraysh-2-ilafihim-correct|cutfirst[0]",
+   "46-e07-kawthar-3-abtar-correct|cutfirst[0]",
+   "50-e13-falaq-2-khalaq-correct|cutfirst[0]",
+   "58-m2-quraysh-2-ilafihim-correct-hadr-v2|cutfirst[0]",
+   "55-m2-quraysh-2-ilafihim-correct-hadr|cutfirst[0]"
+  ],
+  "control": [
+   "W:fast|Maher_AlMuaiqly-54-53|cutfirst[0]",
+   "W:fast|Maher_AlMuaiqly-55-14|cutfirst[0]",
+   "H:husary|husary-114-4|cutfirst[0]",
+   "H:husary|husary-104-2|cutfirst[0]",
+   "H:husary|husary-86-2|cutfirst[0]",
+   "W:fast|Alafasy-100-11|cutfirst[0]",
+   "H:husary|husary-88-21|cutfirst[0]",
+   "H:husary|husary-99-5|cutfirst[0]",
+   "H:husary|husary-1-1|cutfirst[0]",
+   "H:husary|husary-85-6|cutfirst[0]",
+   "H:husary|husary-32-30|cutfirst[0]",
+   "H:husary|husary-100-8|cutfirst[0]",
+   "P:e0|abdul_basit-100-11|cutfirst[0]"
+  ]
+ },
+ "0.95/2": {
+  "his": [
+   "20-e15-naziat-34-tamma-correct|cutfirst[0]",
+   "28-e16-zalzala-4-yawmaidhin-correct|cutfirst[0]",
+   "36-e05-humaza-5-adraka-correct|cutfirst[0]",
+   "44-e18-kawthar-2-lirabbika-correct|cutfirst[0]",
+   "56-q1-fajr-14-mirsad-correct|cutfirst[0]",
+   "34-e02-adiyat-11-khabir-correct|cutfirst[0]",
+   "38-e10-quraysh-2-ilafihim-correct|cutfirst[0]",
+   "42-e04-kawthar-1-kawthar-correct|cutfirst[0]",
+   "46-e07-kawthar-3-abtar-correct|cutfirst[0]",
+   "50-e13-falaq-2-khalaq-correct|cutfirst[0]",
+   "58-m2-quraysh-2-ilafihim-correct-hadr-v2|cutfirst[0]",
+   "55-m2-quraysh-2-ilafihim-correct-hadr|cutfirst[0]"
+  ],
+  "control": [
+   "W:fast|Maher_AlMuaiqly-54-53|cutfirst[0]",
+   "W:fast|Maher_AlMuaiqly-55-14|cutfirst[0]",
+   "H:husary|husary-89-29|cutfirst[0]",
+   "P:e1|abdul_basit-108-1|cutfirst[0]",
+   "H:husary|husary-114-4|cutfirst[0]",
+   "H:husary|husary-104-2|cutfirst[0]",
+   "H:husary|husary-86-2|cutfirst[0]",
+   "H:husary|husary-82-3|cutfirst[0]",
+   "H:husary|husary-99-2|cutfirst[0]",
+   "W:fast|Alafasy-100-11|cutfirst[0]",
+   "H:husary|husary-88-21|cutfirst[0]",
+   "H:husary|husary-99-5|cutfirst[0]",
+   "H:husary|husary-1-1|cutfirst[0]",
+   "W:fast|Alafasy-75-9|cutfirst[0]",
+   "H:husary|husary-85-6|cutfirst[0]",
+   "H:husary|husary-32-30|cutfirst[0]",
+   "H:husary|husary-100-8|cutfirst[0]",
+   "P:e0|abdul_basit-100-11|cutfirst[0]",
+   "H:husary|husary-92-14|cutfirst[0]",
+   "H:husary|husary-102-3|cutfirst[0]",
+   "H:husary|husary-102-2|cutfirst[0]",
+   "W:fast|Maher_AlMuaiqly-74-34|cutfirst[0]"
+  ]
+ },
+ "0.95/3": {
+  "his": [
+   "20-e15-naziat-34-tamma-correct|cutfirst[0]",
+   "36-e05-humaza-5-adraka-correct|cutfirst[0]",
+   "34-e02-adiyat-11-khabir-correct|cutfirst[0]",
+   "38-e10-quraysh-2-ilafihim-correct|cutfirst[0]",
+   "46-e07-kawthar-3-abtar-correct|cutfirst[0]",
+   "50-e13-falaq-2-khalaq-correct|cutfirst[0]",
+   "58-m2-quraysh-2-ilafihim-correct-hadr-v2|cutfirst[0]",
+   "55-m2-quraysh-2-ilafihim-correct-hadr|cutfirst[0]"
+  ],
+  "control": [
+   "W:fast|Maher_AlMuaiqly-54-53|cutfirst[0]",
+   "W:fast|Maher_AlMuaiqly-55-14|cutfirst[0]",
+   "H:husary|husary-114-4|cutfirst[0]",
+   "H:husary|husary-104-2|cutfirst[0]",
+   "H:husary|husary-86-2|cutfirst[0]",
+   "W:fast|Alafasy-100-11|cutfirst[0]",
+   "H:husary|husary-88-21|cutfirst[0]",
+   "H:husary|husary-99-5|cutfirst[0]",
+   "H:husary|husary-1-1|cutfirst[0]",
+   "H:husary|husary-85-6|cutfirst[0]",
+   "H:husary|husary-32-30|cutfirst[0]",
+   "H:husary|husary-100-8|cutfirst[0]",
+   "P:e0|abdul_basit-100-11|cutfirst[0]"
+  ]
+ },
+ "0.8/4": {
+  "his": [
+   "34-e02-adiyat-11-khabir-correct|cutfirst[0]"
+  ],
+  "control": [
+   "W:fast|Maher_AlMuaiqly-55-14|cutfirst[0]",
+   "W:fast|Alafasy-100-11|cutfirst[0]",
+   "H:husary|husary-32-30|cutfirst[0]",
+   "P:e0|abdul_basit-100-11|cutfirst[0]"
+  ]
+ },
+ "0.85/4": {
+  "his": [
+   "34-e02-adiyat-11-khabir-correct|cutfirst[0]"
+  ],
+  "control": [
+   "W:fast|Maher_AlMuaiqly-55-14|cutfirst[0]",
+   "W:fast|Alafasy-100-11|cutfirst[0]",
+   "H:husary|husary-32-30|cutfirst[0]",
+   "P:e0|abdul_basit-100-11|cutfirst[0]"
+  ]
+ },
+ "0.9/4": {
+  "his": [
+   "34-e02-adiyat-11-khabir-correct|cutfirst[0]"
+  ],
+  "control": [
+   "W:fast|Maher_AlMuaiqly-55-14|cutfirst[0]",
+   "W:fast|Alafasy-100-11|cutfirst[0]",
+   "H:husary|husary-32-30|cutfirst[0]",
+   "P:e0|abdul_basit-100-11|cutfirst[0]"
+  ]
+ },
+ "0.95/4": {
+  "his": [
+   "34-e02-adiyat-11-khabir-correct|cutfirst[0]"
+  ],
+  "control": [
+   "W:fast|Maher_AlMuaiqly-55-14|cutfirst[0]",
+   "W:fast|Alafasy-100-11|cutfirst[0]",
+   "H:husary|husary-32-30|cutfirst[0]",
+   "P:e0|abdul_basit-100-11|cutfirst[0]"
+  ]
+ }
+}
