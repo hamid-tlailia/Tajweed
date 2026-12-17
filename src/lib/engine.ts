@@ -23,6 +23,7 @@ import {
   type HarakatResult,
 } from './harakat';
 import { findRuleSites, measureSites, type SiteMeasure } from './rule-measure';
+import { boundaryStates } from './boundary';
 import { findRaaSites, measureEmphasis, type EmphasisMeasure } from './emphasis';
 import { raaExpectOf } from './tajweed';
 import { dropTrailingNoise, loadQuranAsr, quranAsrDecode, quranAsrDecodeLong, quranAsrStatus, type AsrResult } from './quran-asr';
@@ -245,6 +246,24 @@ async function judgeLetters(
      */
     let sites: SiteMeasure[] | undefined;
     let madd2Ms: number | undefined;
+    let rulerAMs: number | undefined;
+    /**
+     * **الحالةُ المشتركة للحدود** (`boundary.ts`): تُبنى مرّةً هنا من علامات الوقف
+     * في الطلب (`req.ends`) ومن سكتات محرّك الحروف المسموعة (`r.pauses`) ومن أواخر
+     * الآيات، وتقرؤها الأحكامُ كلُّها بعدها. ولا تقرّر طبقةٌ الحدَّ بنفسها.
+     */
+    const nAyahWords = Math.max(0, req.words.length - req.optional);
+    const tw = opts.target.words as { ayah?: number }[];
+    const ayahEnds: number[] = [];
+    for (let i = 0; i + 1 < nAyahWords; i++) {
+      if (tw[i]?.ayah != null && tw[i + 1]?.ayah != null && tw[i].ayah !== tw[i + 1].ayah) ayahEnds.push(i);
+    }
+    const boundary = boundaryStates({
+      nWords: nAyahWords,
+      marks: req.ends.map((e) => e - req.optional).filter((i) => !ayahEnds.includes(i)),
+      heard: (Array.isArray(r.pauses) ? r.pauses : []).map((p) => p - req.optional),
+      ayahEnds,
+    });
     let emphasis: EmphasisMeasure[] | undefined;
     /**
      * سقوطُ مسار الحروف: لم تُقَس أحكامُ الأداء على رموزها، ويُحفظ سببُه
@@ -288,10 +307,11 @@ async function judgeLetters(
             const ruleSites = findRuleSites(script, words, optional);
             /** آيةٌ لا موضعَ فيها لغنّةٍ ولا مدٍّ ولا قلقلة: ليس سقوطًا، ولا عيبَ في أحد. */
             if (!ruleSites.length) noRuleSites = true;
-            const m = measureSites(align, ruleSites, { samples, words, script });
+            const m = measureSites(align, ruleSites, { samples, words, script, boundary });
             if (m) {
               sites = m.measures;
               madd2Ms = m.madd2Ms;
+              rulerAMs = m.rulerAMs;
             } else if (ruleSites.length) charFell = 'pace';
             /**
              * التفخيمُ والترقيق: حكمُ الراء من رسم الكلمة (`raRule` في
@@ -311,7 +331,7 @@ async function judgeLetters(
         charFell = 'error';
       }
     }
-    return { ...r, sites, madd2Ms, emphasis, charFell, noRuleSites: noRuleSites || undefined, offset: req.optional };
+    return { ...r, sites, madd2Ms, rulerAMs, boundary, emphasis, charFell, noRuleSites: noRuleSites || undefined, offset: req.optional };
   } catch (e: any) {
     console.warn('[TAHQIQQ] harakat check unavailable:', e);
     return { skipped: 'failed', reason: `تعذّر فحصُ الحروف: ${e?.message ?? e}` };

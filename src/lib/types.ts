@@ -518,7 +518,17 @@ export interface AlignmentResult {
     expected: number;
     confidence: number;
     note: string;
+    /**
+     * حالةُ الحدّ الذي يتوقّف عليه الحكم، من الحالة المشتركة (`boundary.ts`):
+     * `undecided` موضعُ وقفٍ محتملٍ امتُنع عنه.
+     */
+    boundary?: 'waqf' | 'wasl' | 'undecided';
   }[];
+  /**
+   * صحّةُ المحرّك في هذا التحليل: كم حكمًا توقّف على حدّ، وكم منها امتُنع عنه
+   * لأنّ الحدّ غيرُ محسوم، وكم عند وقف. تُجمع مع معدّل «لم يُقَس» (`engine-health.ts`).
+   */
+  boundaryHealth?: import('./boundary').BoundaryHealth;
   /** زمن الكلام المقاس في التسجيل (م.ث) — ٠ إن كان صمتًا أو ضجيجًا */
   speechMs?: number;
   /** نسبة كلمات الآية التي سُمعت / نسبة المسموع الذي من الآية (عند السماع بالألفاظ) */

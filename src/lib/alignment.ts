@@ -12,6 +12,16 @@ import { energyEnvelope, speechPresence } from './audio';
 import { analyzeAudioQuality, shouldAbstain } from './audio-quality';
 import { RULE_TH, ghunnaLabelOf, judgeSite, measureRules, ruleState } from './tajweed-acoustics';
 import { RULE_LABEL } from './rule-measure';
+import { abstainAtUndecided, stopsFromBoundary, undecidedNote, type BoundaryHealth, type BoundaryState } from './boundary';
+import {
+  SELFREF_JUDGED,
+  SELFREF_REF,
+  judgeGhunnaSelfRef,
+  recordingId,
+  rememberSessionGhunna,
+  sessionRefs,
+} from './ghunna-selfref';
+import { recordEngineHealth } from './engine-health';
 import { buildCoach } from './coach';
 import { ayahLabel, classifyUtterance, loadCorpus, utteranceTokens } from './corpus';
 import { editClose, normalizeForMatch, scoreTranscriptMatch, textCheckOf } from './match';
@@ -727,6 +737,20 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
       : [],
   );
   stopWords.add(alignWords.length - 1);
+  /**
+   * **الحالةُ المشتركة للحدود** (`boundary.ts`، أمرُ صاحب المستودع ١٦ ديسمبر ٢٠٢٦
+   * ٢١:٥٤): حالةٌ واحدةٌ لكلّ حدٍّ تقرؤها الطبقاتُ كلُّها — وقفٌ إن سُمع سكوتٌ أو
+   * كان آخرَ آية، وغيرُ محسومٍ إن لم يكن إلّا علامةُ وقف، وإلّا فوصل. فإن حضرت
+   * فهي التي تقرّر مواضعَ الوقف في الطبقة الطيفيّة أيضًا، ولا تقرّرها طبقةٌ بنفسها.
+   */
+  const boundaryState: readonly BoundaryState[] | undefined =
+    input.harakat && !input.demo && 'flags' in input.harakat && Array.isArray(input.harakat.boundary)
+      ? input.harakat.boundary
+      : undefined;
+  if (boundaryState) {
+    stopWords.clear();
+    for (const i of stopsFromBoundary(boundaryState, alignWords.length)) stopWords.add(i);
+  }
 
   /**
    * قياسُ أحكام الأداء على رموزها (المحاذاة على مستوى الحرف) — إن حضرت.
@@ -764,6 +788,21 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
     if (!sk || sk === 'off' || sk === 'riwayah') return undefined;
     return harakatSummary?.reason ?? 'لم يُشغَّل محرّكُ الحروف في هذا التحليل.';
   })();
+  /**
+   * **عودةُ أحمر الغنّة بالمرجع الذاتيّ** (`ghunna-selfref.ts`، أمرُ صاحب المستودع
+   * ١٦ ديسمبر ٢٠٢٦ ٢٢:٠٠): غنّةُ الإخفاء والإدغام بغنّة يُحكم عليها بنسبة زمنها إلى
+   * وسيط غنّات القارئ نفسِه في الوصل (في هذه الجلسة وفي هذا التسجيل)، ولا يُحكم
+   * عليها عند وقفٍ ولا عند حدٍّ غيرِ محسوم. والمرجعُ غنّاتُ الوصل وحدَها.
+   */
+  const isJudgedGhunna = (s: { kind: string; name: string }) => s.kind === 'ghunna' && SELFREF_JUDGED.has(s.name);
+  const atBoundary = (s: { boundary?: BoundaryState }) => s.boundary === 'waqf' || s.boundary === 'undecided';
+  const waslRefSites = charSites.filter((s) => s.kind === 'ghunna' && SELFREF_REF.has(s.name) && !atBoundary(s) && s.ms > 0);
+  const rid = charSites.length && !input.demo && textOk ? recordingId(samples) : '';
+  const sessionMs = rid ? sessionRefs(rid) : [];
+  const rulerAMs =
+    input.harakat && !input.demo && 'flags' in input.harakat ? input.harakat.rulerAMs : undefined;
+  /** الأحكامُ التي حكم فيها المرجعُ الذاتيّ: لا يمسّها إيقافُ الغنّة أدناه */
+  const selfRefJudged = new WeakSet<object>();
   const ruleChecks: NonNullable<AlignmentResult['ruleChecks']> =
     input.demo || !textOk
       ? []
@@ -771,7 +810,7 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
         ? charSites
             // الإظهارُ مواضعُه كثيرةٌ جدًّا (نحوُ نصفِ مواضع الأحكام)، فلا
             // يُعرض منه إلا ما فيه زيادةُ غُنّةٍ — وإلّا غرق ما سواه.
-            .filter((s) => s.kind !== 'izhar' || judgeSite(s).verdict === 'long')
+            .filter((s) => s.kind !== 'izhar' || judgeSite(s).verdict === 'long' || s.undecided)
             .map((s) => {
             const w = ayahWords[s.wordIndex];
             const { verdict, expectedRatio } = judgeSite(s);
@@ -816,6 +855,77 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
                       : s.kubra === false
                         ? `قلقلةٌ صغرى في «${word}» — لا يُحكم عليها بعد.`
                         : `لم يتبيّن قياسُ القلقلة في «${word}».`;
+            /** حدٌّ غيرُ محسوم: امتناعٌ في كلّ باب، يُقال عند الكلمة */
+            if (s.undecided) {
+              return {
+                index: s.wordIndex,
+                word,
+                rule: s.kind,
+                label,
+                verdict: 'unknown' as const,
+                state: 'insufficient' as const,
+                measured: s.kind === 'qalqala' ? Math.round(s.dipDb ?? 0) : Math.round(s.ms),
+                expected: 0,
+                confidence: Math.round(s.prob * 100) / 100,
+                note: undecidedNote(s.kind, word),
+                boundary: 'undecided' as const,
+              };
+            }
+            if (isJudgedGhunna(s)) {
+              const sv = judgeGhunnaSelfRef({
+                ms: s.ms,
+                boundary: s.boundary,
+                refs: [...sessionMs, ...waslRefSites.filter((o) => o !== s).map((o) => o.ms)],
+                rulerAMs,
+              });
+              const ms = Math.round(s.ms);
+              const base = {
+                index: s.wordIndex,
+                word,
+                rule: s.kind,
+                label,
+                measured: ms,
+                confidence: Math.round(s.prob * 100) / 100,
+                boundary: s.boundary,
+              };
+              const out =
+                sv.kind === 'flag'
+                  ? {
+                      ...base,
+                      verdict: 'short' as const,
+                      state: 'error' as const,
+                      expected: Math.round(sv.median ?? 0),
+                      note:
+                        sv.by === 'selfref' && sv.median != null
+                          ? `${label} في «${word}» قصيرة: ${ms} م.ث، ووسيطُ غنّاتك الموصولة ${Math.round(sv.median)} م.ث — أي ${Math.round((sv.sr ?? 0) * 100)}٪ منه، والحدُّ ٤٩٫٧٪.`
+                          : `${label} في «${word}» تكاد تغيب: ${ms} م.ث، وهو دون الحدّ الأدنى بمقياس حركاتك القصيرة في هذا التسجيل.`,
+                    }
+                  : sv.kind === 'ok'
+                    ? {
+                        ...base,
+                        verdict: 'ok' as const,
+                        state: 'correct' as const,
+                        expected: Math.round(sv.median),
+                        note: `${label} موفّاةٌ في «${word}» (${ms} م.ث، ${Math.round(sv.sr * 100)}٪ من وسيط غنّاتك الموصولة).`,
+                      }
+                    : sv.kind === 'few'
+                      ? {
+                          ...base,
+                          verdict: 'unknown' as const,
+                          state: 'insufficient' as const,
+                          expected: 0,
+                          note: `لم يُحكم على ${label} في «${word}»: لم تجتمع بعدُ ثلاثُ غنّاتٍ موصولةٍ من تلاوتك يُقاس عليها (${sv.refs}).`,
+                        }
+                      : {
+                          ...base,
+                          verdict: 'unknown' as const,
+                          state: 'insufficient' as const,
+                          expected: 0,
+                          note: `وقفتَ عند هذا الموضع، فلا يُحكم على ${label} في «${word}»: حكمُها للوصل.`,
+                        };
+              selfRefJudged.add(out);
+              return out;
+            }
             return {
               index: s.wordIndex,
               word,
@@ -831,6 +941,7 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
                   : Math.round(expectedRatio * (s.ms / Math.max(0.01, s.ratio))),
               confidence: Math.round(s.prob * 100) / 100,
               note,
+              boundary: s.boundary,
             };
           })
         : measureRules(samples, alignWords, tjs, {
@@ -838,6 +949,38 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
             audioQuality: audioQ?.verdict ?? 'good',
             stops: stopWords,
           });
+
+  /**
+   * **حكمُ الغنّة موقوف** (أمرُ صاحب المستودع، ١٦ ديسمبر ٢٠٢٦): يُخفَّض إلى تنبيهٍ
+   * لا يدخل الدرجة، كالقلقلة الصغرى والراء الساكنة، حتّى تُشتقّ العتبةُ من جديد.
+   *
+   * علّتُه: حدُّ ٢٫٤ حركة حجّتُه في `docs/CALIBRATION.md` «دون أدنى المتقنين ٢٫٨٣»،
+   * وهذا الأدنى قِيس على ثلاثة قرّاء؛ وستّةٌ آخرون من المتقنين يُتَّهمون به (٢٥ أحمر).
+   * ثمّ إنّ الحركة تُقاس بإطارات ٤٠ م.ث وسقفُها ١٦٠، فلا تأخذ المسطرةُ إلّا ٤٠ و٨٠
+   * و١٢٠ و١٦٠، وإطارٌ واحد يُزيح النسبةَ ثلثًا، والفارقُ بين ٢٫٤ و٢٫٨٣ (١٨٪) أقلُّ من
+   * إطار. فلا رقمَ يصلح قبل إصلاح المسطرة.
+   *
+   * لا تُمسّ عتبةٌ ولا قياس: يبقى الحكمُ والرقمُ كما قِيسا ويُعرضان، وإنّما تُنزع عنه
+   * صفةُ الاتّهام (`state`) ولا يُنقص به من الدرجة.
+   */
+  /** غنّاتُ الوصل من هذا التسجيل تدخل مرجعَ الجلسة لما بعده (أزمنةٌ لا صوت) */
+  if (rid) rememberSessionGhunna(rid, waslRefSites.map((o) => o.ms));
+  /**
+   * الطبقةُ الطيفيّة (حين لا تحضر المحاذاةُ على الحروف) تقرأ الحالةَ المشتركة كذلك:
+   * ما بعده حدٌّ غيرُ محسوم يُمتنع عنه، والإدغامُ بغنّةٍ يتوقّف على الحدّ قبله.
+   */
+  if (!charSites.length && boundaryState) abstainAtUndecided(ruleChecks, boundaryState);
+  /**
+   * ويبقى الإيقافُ في غنّات غير الإخفاء والإدغام بغنّة (الإقلاب والمشدَّد والشفويّ)،
+   * فلم يُقَس عليها المرجعُ الذاتيّ بعد. وأمّا الإخفاءُ والإدغامُ بغنّة فحكمُهما
+   * من المرجع الذاتيّ أعلاه، فعاد أحمرُهما.
+   */
+  for (const r of ruleChecks) {
+    if (selfRefJudged.has(r)) continue;
+    if (r.rule !== 'ghunna' || r.state !== 'error') continue;
+    r.state = 'insufficient';
+    r.note = `${r.note} تنبيهٌ لا يدخل الدرجة: حدُّ الغنّة موقوفٌ حتّى يُعاد اشتقاقُه.`;
+  }
 
   /**
    * تأكيدُ تفخيم الراء من الصيغة الثانية (emphasis.ts) — يُضاف إلى الأحكام
@@ -869,6 +1012,30 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
     }
   }
 
+  /**
+   * **صحّةُ المحرّك** (الشرط الثاني في أمر ٢٢:٠٠): نسبةُ الامتناع عند الحدود
+   * تُتابَع بجانب معدّل «لم يُقَس»، فإن ارتفعت عُرف أنّ القاعدة تكلّف أكثر ممّا قِيس.
+   */
+  const boundaryHealth: BoundaryHealth | undefined =
+    !input.demo && textOk && (charSites.length || boundaryState)
+      ? (() => {
+          const dep = charSites.length
+            ? charSites.filter((s) => s.boundary != null)
+            : ruleChecks.filter((r) => r.boundary != null);
+          return {
+            sites: dep.length,
+            undecided: dep.filter((x) => x.boundary === 'undecided').length,
+            waqf: dep.filter((x) => x.boundary === 'waqf').length,
+          };
+        })()
+      : undefined;
+  if (!input.demo && textOk) {
+    recordEngineHealth({
+      unmeasured: Boolean(ruleChecksFell) || !charSites.length,
+      boundary: boundaryHealth,
+    });
+  }
+
   const asrOk = matchSource === 'transcript' && textOk;
   let overallScore = Math.round(100 * (asrOk ? 0.4 * meanConf + 0.6 * meanTj : 0.2 * meanConf + 0.8 * meanTj));
   if (textCheck === 'weak' || textCheck === 'mismatch') {
@@ -893,8 +1060,9 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
   const rulePenalty = charSites.length
     ? Math.min(
         20,
-        ruleChecks.filter((r) => r.verdict === 'missing').length * 5 +
-          ruleChecks.filter((r) => r.verdict === 'short').length * 3,
+        // الغنّةُ لا تُنقص درجةً إلّا بحكمٍ أحمر (المرجعُ الذاتيّ)؛ وما أُوقف منها تنبيهٌ لا ينقص
+        ruleChecks.filter((r) => (r.rule !== 'ghunna' || r.state === 'error') && r.verdict === 'missing').length * 5 +
+          ruleChecks.filter((r) => (r.rule !== 'ghunna' || r.state === 'error') && r.verdict === 'short').length * 3,
       )
     : 0;
   if (rulePenalty) overallScore = Math.max(0, overallScore - rulePenalty);
@@ -952,6 +1120,7 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
     textUnavailable,
     noSpeech: noSpeechGate,
     ruleChecks,
+    boundaryHealth,
     ruleChecksCharLevel: charSites.length > 0,
     ruleChecksFell,
     ruleChecksNone:
