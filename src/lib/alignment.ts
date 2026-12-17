@@ -16,6 +16,8 @@ import { abstainAtUndecided, stopsFromBoundary, undecidedNote, type BoundaryHeal
 import {
   SELFREF_JUDGED,
   SELFREF_REF,
+  MASTERS_MEDIAN_A,
+  judgeGhunnaMasters,
   judgeGhunnaSelfRef,
   recordingId,
   referenceFromSnapshot,
@@ -553,8 +555,8 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
         const list = lahnByWord.get(k) ?? [];
         list.push({
           kind: lahnKindOf(f),
-          note: harakatNote(f),
-          sure: !!f.sure,
+          note: f.undecided ? `إن وصلتَ هنا، فقد ${harakatNote(f).replace(/^\s+/, '')}` : harakatNote(f),
+          sure: f.undecided ? false : !!f.sure,
           jaliy: isJaliy,
           letter: f.letter,
           at: at ? at.nth : null,
@@ -683,6 +685,11 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
   if (likelihoodVerified && textCheck !== 'ok') textCheck = 'ok';
 
   const textOk = textCheck === 'ok' || textCheck === 'demo';
+  /**
+   * **النصُّ الضعيف لا يُسكت التجويدَ كلَّه** (أمرُ ١٧/١٢ ٢٠:١٦): يُحكم على تجويد
+   * الكلمات التي سُمعت بثقة، وتُترك ما لم يُسمع لفظُها. ولا يدخل مرجعَ الجلسة شيءٌ منه.
+   */
+  const tajOk = textOk || textCheck === 'weak';
 
   /**
    * أخفق السماعُ الذكي: استمع إلى **كلامٍ بيّن** فلم يُخرج لفظًا عربيًّا واحدًا.
@@ -801,10 +808,16 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
    * وسيط غنّات القارئ نفسِه في الوصل (في هذه الجلسة وفي هذا التسجيل)، ولا يُحكم
    * عليها عند وقفٍ ولا عند حدٍّ غيرِ محسوم. والمرجعُ غنّاتُ الوصل وحدَها.
    */
-  const isJudgedGhunna = (s: { kind: string; name: string }) => s.kind === 'ghunna' && SELFREF_JUDGED.has(s.name);
+  /**
+   * **غنّةُ المشدَّد والإقلاب والإخفاء الشفويّ والإدغام في الميم والنون** تُحكم بالمرجع
+   * الذاتيّ كالإخفاء والإدغام في الياء والواو (أمرُ ١٧/١٢ ٢٠:١٦). والمرجعُ نفسُه لا يتغيّر
+   * (`SELFREF_REF`)، والحدُّ نفسُه ٠٫٤٩٧.
+   */
+  const SELFREF_JUDGED_NOW = new Set([...SELFREF_JUDGED, 'shadda-ghunna', 'ikhfa-shafawi']);
+  const isJudgedGhunna = (s: { kind: string; name: string }) => s.kind === 'ghunna' && SELFREF_JUDGED_NOW.has(s.name);
   const atBoundary = (s: { boundary?: BoundaryState }) => s.boundary === 'waqf' || s.boundary === 'undecided';
   const waslRefSites = charSites.filter((s) => s.kind === 'ghunna' && SELFREF_REF.has(s.name) && !atBoundary(s) && s.ms > 0);
-  const rid = charSites.length && !input.demo && textOk ? recordingId(samples) : '';
+  const rid = charSites.length && !input.demo && tajOk ? recordingId(samples) : '';
   /**
    * مرجعُ الجلسة مربوطٌ بالقارئ لا بالتبويب، وفوقه حارسُ الوسيط ×١٫٥
    * (`referenceFor`، أمرُ صاحب المستودع ١٧/١٢ ١٥:٠٠، تجربةٌ هندسيّة).
@@ -816,13 +829,16 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
   /** الأحكامُ التي حكم فيها المرجعُ الذاتيّ: لا يمسّها إيقافُ الغنّة أدناه */
   const selfRefJudged = new WeakSet<object>();
   const ruleChecks: NonNullable<AlignmentResult['ruleChecks']> =
-    input.demo || !textOk
+    input.demo || !tajOk
       ? []
       : charSites.length
         ? charSites
             // الإظهارُ مواضعُه كثيرةٌ جدًّا (نحوُ نصفِ مواضع الأحكام)، فلا
             // يُعرض منه إلا ما فيه زيادةُ غُنّةٍ — وإلّا غرق ما سواه.
-            .filter((s) => s.kind !== 'izhar' || judgeSite(s).verdict === 'long' || s.undecided)
+            .filter((s) =>
+              s.kind !== 'izhar' ||
+              (s.undecided ? judgeSite({ ...s, undecided: false, atPause: false }).verdict !== 'ok' : judgeSite(s).verdict === 'long'),
+            )
             .map((s) => {
             const w = ayahWords[s.wordIndex];
             const { verdict, expectedRatio } = judgeSite(s);
@@ -867,21 +883,119 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
                       : s.kubra === false
                         ? `قلقلةٌ صغرى في «${word}» — لا يُحكم عليها بعد.`
                         : `لم يتبيّن قياسُ القلقلة في «${word}».`;
-            /** حدٌّ غيرُ محسوم: امتناعٌ في كلّ باب، يُقال عند الكلمة */
+            /**
+             * **حدٌّ غيرُ محسوم: يُحكم بصورة الوصل شرطًا** (أمرُ صاحب المستودع ١٧/١٢ ٢٠:١٦،
+             * «لا يبقى حكمٌ صامت»). كان يُمتنع عنه في كلّ باب فيرى القارئُ تلاوةً نظيفة؛
+             * والآن يُقاس كما لو وصل، ويُقال شرطًا: «إن وصلتَ هنا، فقد قصّرتَ …». وهو
+             * كهرمانيٌّ لا يُحتسب، لأنّ القارئ قد يكون وقف فلا حكمَ للوصل عليه.
+             */
             if (s.undecided) {
-              return {
+              const base = {
                 index: s.wordIndex,
                 word,
                 rule: s.kind,
                 label,
-                verdict: 'unknown' as const,
-                state: 'insufficient' as const,
                 measured: s.kind === 'qalqala' ? Math.round(s.dipDb ?? 0) : Math.round(s.ms),
-                expected: 0,
                 confidence: Math.round(s.prob * 100) / 100,
-                note: undecidedNote(s.kind, word),
                 boundary: 'undecided' as const,
               };
+              const ms = Math.round(s.ms);
+              if (isJudgedGhunna(s)) {
+                const sv = judgeGhunnaSelfRef({
+                  ms: s.ms,
+                  boundary: 'wasl',
+                  refs: [...sessionMs, ...waslRefSites.filter((o) => o !== s).map((o) => o.ms)],
+                  rulerAMs,
+                });
+                const mv = sv.kind === 'few' ? judgeGhunnaMasters({ ms: s.ms, rulerAMs }) : null;
+                if (sv.kind === 'flag' || mv?.kind === 'flag') {
+                  return {
+                    ...base,
+                    verdict: 'short' as const,
+                    state: 'error' as const,
+                    expected: Math.round(sv.kind === 'flag' ? (sv.median ?? 0) : 0),
+                    review: true,
+                    note: `إن وصلتَ هنا، فقد قصّرتَ ${label} في «${word}»: ${ms} م.ث${
+                      sv.kind === 'flag' && sv.by === 'selfref' && sv.median != null
+                        ? `، ووسيطُ غنّاتك الموصولة ${Math.round(sv.median)} م.ث`
+                        : mv?.kind === 'flag'
+                          ? `، وهو ${Math.round(mv.rm * 100)}٪ من غنّة المتقنين بسرعتك`
+                          : ''
+                    }. وإن وقفتَ فلا غنّة عليك هنا.`,
+                  };
+                }
+                if (sv.kind === 'ok' || mv?.kind === 'ok') {
+                  return {
+                    ...base,
+                    verdict: 'ok' as const,
+                    state: 'correct' as const,
+                    expected: Math.round(sv.kind === 'ok' ? sv.median : 0),
+                    review: true,
+                    note: `إن وصلتَ هنا، فقد وفّيتَ ${label} في «${word}» (${ms} م.ث).`,
+                  };
+                }
+              } else {
+                const asWasl = judgeSite({ ...s, undecided: false, atPause: false, kubra: s.kind === 'qalqala' ? true : s.kubra });
+                const st = ruleState(asWasl.verdict);
+                const expMs = Math.round(asWasl.expectedRatio * (s.ms / Math.max(0.01, s.ratio)));
+                if (st !== 'insufficient') {
+                  const err =
+                    s.kind === 'ghunna'
+                      ? `${asWasl.verdict === 'missing' ? 'تركتَ' : 'قصّرتَ'} ${label} في «${word}»: ${ms} م.ث، والمنتظَر نحو ${expMs} م.ث بسرعتك`
+                      : s.kind === 'madd'
+                        ? `قصّرتَ المدّ في «${word}»: ${ms} م.ث، والمنتظَر نحو ${expMs} م.ث بسرعتك`
+                        : s.kind === 'izhar'
+                          ? `زِدتَ غُنّةً في «${word}» حيث لا غُنّة (${label})`
+                          : `تركتَ القلقلة في «${word}» (إطباقٌ ${s.dipDb} ديسيبل)`;
+                  const ok =
+                    s.kind === 'madd'
+                      ? `وفّيتَ المدّ في «${word}» (${ms} م.ث)`
+                      : s.kind === 'qalqala'
+                        ? `قلقلتَ «${word}» (إطباقٌ ${s.dipDb} ديسيبل)`
+                        : `أدّيتَ ${label} في «${word}» (${ms} م.ث)`;
+                  return {
+                    ...base,
+                    verdict: asWasl.verdict,
+                    state: st,
+                    expected: s.kind === 'qalqala' ? RULE_TH.QALQALA_MISSING_DB : expMs,
+                    review: true,
+                    note: st === 'error' ? `إن وصلتَ هنا، فقد ${err}. وإن وقفتَ فحكمُ الوقف غيرُ هذا.` : `إن وصلتَ هنا، فقد ${ok}.`,
+                  };
+                }
+              }
+              return {
+                ...base,
+                verdict: 'unknown' as const,
+                state: 'insufficient' as const,
+                expected: 0,
+                note: undecidedNote(s.kind, word),
+              };
+            }
+            /**
+             * **القلقلةُ الصغرى ظاهرةٌ على كلمتها** (أمرُ ١٧/١٢ ٢٠:١٦): كانت «لا يُحكم عليها
+             * بعد». تُقاس الآن بمعيار الإطباق نفسِه، كهرمانيًّا لا يُحتسب، حتّى تُقاس على الضبط.
+             */
+            if (s.kind === 'qalqala' && s.kubra === false) {
+              const v = judgeSite({ ...s, kubra: true });
+              if (v.verdict !== 'unknown') {
+                return {
+                  index: s.wordIndex,
+                  word,
+                  rule: s.kind,
+                  label,
+                  verdict: v.verdict,
+                  state: ruleState(v.verdict),
+                  measured: Math.round(s.dipDb ?? 0),
+                  expected: RULE_TH.QALQALA_MISSING_DB,
+                  confidence: Math.round(s.prob * 100) / 100,
+                  review: true,
+                  note:
+                    v.verdict === 'missing'
+                      ? `لم تُقلقِل «${word}» قلقلةً صغرى: لم يظهر الإطباقُ في صوتك (${s.dipDb} ديسيبل). يحتاج مراجعة.`
+                      : `قلقلةٌ صغرى ظاهرةٌ في «${word}» (إطباقٌ ${s.dipDb} ديسيبل).`,
+                  boundary: s.boundary,
+                };
+              }
             }
             if (isJudgedGhunna(s)) {
               const sv = judgeGhunnaSelfRef({
@@ -900,6 +1014,12 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
                 confidence: Math.round(s.prob * 100) / 100,
                 boundary: s.boundary,
               };
+              /**
+               * **قلّةُ المراجع** (أمرُ ١٧/١٢ ٢٠:١٦): الحارسُ يحكم أوّلًا (في `judgeGhunnaSelfRef`)،
+               * ثمّ مرجعُ المتقنين بسرعة القارئ (`judgeGhunnaMasters`)، ولا يُترك «لم يُقَس»
+               * إلّا إن لم تُبنَ مسطرةٌ من التسجيل أصلًا.
+               */
+              const mv = sv.kind === 'few' ? judgeGhunnaMasters({ ms: s.ms, rulerAMs }) : null;
               const out =
                 sv.kind === 'flag'
                   ? {
@@ -920,21 +1040,37 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
                         expected: Math.round(sv.median),
                         note: `${label} موفّاةٌ في «${word}» (${ms} م.ث، ${Math.round(sv.sr * 100)}٪ من وسيط غنّاتك الموصولة).`,
                       }
-                    : sv.kind === 'few'
+                    : mv?.kind === 'flag'
                       ? {
                           ...base,
-                          verdict: 'unknown' as const,
-                          state: 'insufficient' as const,
-                          expected: 0,
-                          note: `لم يُحكم على ${label} في «${word}»: لم تجتمع بعدُ ثلاثُ غنّاتٍ موصولةٍ من تلاوتك يُقاس عليها (${sv.refs}).`,
+                          verdict: 'short' as const,
+                          state: 'error' as const,
+                          expected: Math.round((rulerAMs ?? 0) * MASTERS_MEDIAN_A),
+                          note: `قصّرتَ ${label} في «${word}»: ${ms} م.ث، وهو ${Math.round(mv.rm * 100)}٪ من غنّة المتقنين بسرعتك (${Math.round((rulerAMs ?? 0) * MASTERS_MEDIAN_A)} م.ث)، والحدُّ ٤٩٫٧٪. لم تجتمع بعدُ ثلاثُ غنّاتٍ موصولةٍ من تلاوتك فقيس على المتقنين.`,
                         }
-                      : {
-                          ...base,
-                          verdict: 'unknown' as const,
-                          state: 'insufficient' as const,
-                          expected: 0,
-                          note: `وقفتَ عند هذا الموضع، فلا يُحكم على ${label} في «${word}»: حكمُها للوصل.`,
-                        };
+                      : mv?.kind === 'ok'
+                        ? {
+                            ...base,
+                            verdict: 'ok' as const,
+                            state: 'correct' as const,
+                            expected: Math.round((rulerAMs ?? 0) * MASTERS_MEDIAN_A),
+                            note: `${label} موفّاةٌ في «${word}» (${ms} م.ث، ${Math.round(mv.rm * 100)}٪ من غنّة المتقنين بسرعتك).`,
+                          }
+                        : sv.kind === 'few'
+                          ? {
+                              ...base,
+                              verdict: 'unknown' as const,
+                              state: 'insufficient' as const,
+                              expected: 0,
+                              note: `لم يُحكم على ${label} في «${word}»: لم تجتمع بعدُ ثلاثُ غنّاتٍ موصولةٍ من تلاوتك (${sv.refs})، ولم تُبنَ من هذا التسجيل مسطرةٌ يُقاس بها على المتقنين.`,
+                            }
+                          : {
+                              ...base,
+                              verdict: 'unknown' as const,
+                              state: 'insufficient' as const,
+                              expected: 0,
+                              note: `وقفتَ عند هذا الموضع، فلا يُحكم على ${label} في «${word}»: حكمُها للوصل.`,
+                            };
               selfRefJudged.add(out);
               return out;
             }
@@ -977,7 +1113,7 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
    */
   /** غنّاتُ الوصل من هذا التسجيل تدخل مرجعَ الجلسة لما بعده (أزمنةٌ لا صوت) */
   const ghunnaMemo: GhunnaMemo | undefined =
-    rid && opts.ghunnaReader && readerRef?.add
+    rid && textOk && opts.ghunnaReader && readerRef?.add
       ? { reader: opts.ghunnaReader.reader, rid, ms: waslRefSites.map((o) => Math.round(o.ms)) }
       : undefined;
   /**
@@ -992,9 +1128,10 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
    */
   for (const r of ruleChecks) {
     if (selfRefJudged.has(r)) continue;
-    if (r.rule !== 'ghunna' || r.state !== 'error') continue;
-    r.state = 'insufficient';
-    r.note = `${r.note} تنبيهٌ لا يدخل الدرجة: حدُّ الغنّة موقوفٌ حتّى يُعاد اشتقاقُه.`;
+    if (r.rule !== 'ghunna' || r.state !== 'error' || r.review) continue;
+    // لا يبقى صامتًا (أمرُ ١٧/١٢ ٢٠:١٦): يُعرض خطأً كهرمانيًّا «يحتاج مراجعة» ولا يُحتسب
+    r.review = true;
+    r.note = `${r.note} يحتاج مراجعة، ولا يدخل الدرجة: حدُّ الغنّة بالمسطرة موقوفٌ حتّى يُعاد اشتقاقُه.`;
   }
 
   /**
@@ -1004,7 +1141,7 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
    */
   const emphasis =
     input.harakat && !input.demo && 'flags' in input.harakat ? (input.harakat.emphasis ?? []) : [];
-  if (!input.demo && textOk) {
+  if (!input.demo && tajOk) {
     for (const e of emphasis) {
       if (e.verdict === 'unknown') continue;
       const word = ayahWords[e.wordIndex]?.word ?? '';
@@ -1019,12 +1156,22 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
         measured: e.f2,
         expected: e.ruler,
         confidence: Math.round(e.ratio * 100) / 100,
+        /**
+         * **ترقيقُ الراء المفتوحة في الوصل يُتَّهم به** (أمرُ ١٧/١٢ ٢٠:١٦: «قياسُه صفرٌ كاذبٌ
+         * من ٩٦»): أحمرُ يُحتسب. ولا اتّهامَ إلّا في المتحرّكة المفتوحة في الوصل (`emphasis.ts`).
+         */
+        ...(e.verdict === 'long' ? { counted: true } : {}),
         note:
           e.verdict === 'long'
             ? `رقَّقتَ الراءَ في «${word}» وحكمُها التفخيم: التفخيمُ يُخفِض الصيغةَ الثانية، ولم تنخفض — ${e.f2} هرتز ومسطرةُ الفتحة في تلاوتك ${e.ruler} هرتز (${pct}٪)، والمنتظَر دون ٩٠٪.`
             : `تفخيمُ الراء ظاهرٌ في «${word}»: انخفضت الصيغةُ الثانية إلى ${e.f2} هرتز، ومسطرةُ هذه الحركة في تلاوتك ${e.ruler} هرتز (${pct}٪).`,
       });
     }
+  }
+
+  if (!textOk) {
+    // النصُّ الضعيف: لا حكمَ إلّا على كلمةٍ سُمع لفظُها
+    for (let k = ruleChecks.length - 1; k >= 0; k--) if (alignWords[ruleChecks[k].index]?.textHeard === false) ruleChecks.splice(k, 1);
   }
 
   /**
@@ -1076,8 +1223,10 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
     ? Math.min(
         20,
         // الغنّةُ لا تُنقص درجةً إلّا بحكمٍ أحمر (المرجعُ الذاتيّ)؛ وما أُوقف منها تنبيهٌ لا ينقص
-        ruleChecks.filter((r) => (r.rule !== 'ghunna' || r.state === 'error') && r.verdict === 'missing').length * 5 +
-          ruleChecks.filter((r) => (r.rule !== 'ghunna' || r.state === 'error') && r.verdict === 'short').length * 3,
+        // والكهرمانيُّ «يحتاج مراجعة» (`review`) يُعرض ولا يُحتسب؛ وترقيقُ الراء المفتوحة يُحتسب كالقصر
+        ruleChecks.filter((r) => !r.review && (r.rule !== 'ghunna' || r.state === 'error') && r.verdict === 'missing').length * 5 +
+          ruleChecks.filter((r) => !r.review && (r.rule !== 'ghunna' || r.state === 'error') && r.verdict === 'short').length * 3 +
+          ruleChecks.filter((r) => !r.review && r.counted && r.state === 'error' && r.verdict === 'long').length * 3,
       )
     : 0;
   if (rulePenalty) overallScore = Math.max(0, overallScore - rulePenalty);

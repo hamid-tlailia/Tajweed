@@ -435,7 +435,12 @@ export function wordFindings(result: AlignmentResult, only?: 'error'): WordFindi
       fix,
       detail,
       ...ruleSiteIn(r.word, r.rule, r.label),
-      support: supportOf(r.rule),
+      /**
+       * الألوان (أمرُ ١٧/١٢ ٢٠:١٦): ما يُحتسب أحمرُ مؤكَّد، وما عُلِّم `review` كهرمانيٌّ
+       * «يحتاج مراجعة» ظاهرٌ باسم حكمه — لا يُخفى ولا يُحتسب.
+       */
+      support: r.counted ? 'supported' : supportOf(r.rule),
+      ...(r.review ? { sure: false } : {}),
       weight: WEIGHT[r.verdict] ?? (r.state === 'error' ? 50 : 10),
     });
   }
