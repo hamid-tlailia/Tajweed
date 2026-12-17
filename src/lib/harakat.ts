@@ -102,6 +102,8 @@ export interface HarakatResult {
   charFell?: 'skipped' | 'error' | 'fit' | 'pace';
   /** قِيست الحروف ولم يكن في الآية موضعُ غنّةٍ ولا مدٍّ ولا قلقلة: لا سقوط. */
   noRuleSites?: boolean;
+  /** أحكامُ تفخيمٍ وترقيقٍ من العامل امتُنع عنها لأنّ الحدَّ غيرُ محسوم (`emphasisAbstainAtUndecided`) */
+  emphasisAbstained?: number;
   /** عددُ الحركات التي حُكم عليها فعلًا (لا حركةَ وقفٍ ولا موضعَ وصل) */
   judged: number;
   /** عددُ مواضع الحروف التي فُحصت */

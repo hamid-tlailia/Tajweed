@@ -16,6 +16,7 @@ import {
   stateAfter,
   stopsFromBoundary,
   type BoundaryState,
+  emphasisAbstainAtUndecided,
 } from '../src/lib/boundary';
 import {
   GUARD_FLOOR_A,
@@ -161,6 +162,35 @@ recordEngineHealth({ unmeasured: false, boundary: { sites: -3, undecided: Number
 const h = engineHealth();
 check('عددٌ تالفٌ لا يُدخل', h.boundaryUndecided === 1 && h.boundarySites === 12 && h.boundaryWaqf === 4);
 resetEngineHealth();
+
+
+console.log('\n— التفخيمُ والترقيق من العامل: امتناعٌ عند الحدّ غير المحسوم فقط —');
+{
+  // طلبٌ فيه بسملةٌ جائزة (كلمتان) ثمّ ثلاثُ كلمات: «منذرٌ» ۖ «وما» «الله»
+  // الرموز: [0,4) [4,8) بسملة · [8,14) منذر · [14,17) وما · [17,22) الله
+  const words: [number, number][] = [[0, 4], [4, 8], [8, 14], [14, 17], [17, 22]];
+  //            0123456789...
+  const taf = '....' + '....' + '..r..r' + '...' + '.F...';
+  const fl = (word: number, pos: number, letter: string, kind = 'tafkheem') => ({ kind, word, pos, letter });
+  const raaEnd = fl(2, 13, 'ر'); // آخرُ مجموعةٍ في «منذر»
+  const raaMid = fl(2, 10, 'ر'); // راءٌ بعدها مجموعةٌ في الكلمة نفسها
+  const allah = fl(4, 18, 'ل');
+  const vowel = fl(2, 13, 'ر', 'vowel');
+  const flags = [raaEnd, raaMid, allah, vowel];
+  const und = emphasisAbstainAtUndecided(flags, { states: ['undecided', 'wasl', 'waqf'], optional: 2, words, taf });
+  check('راءٌ آخرَ كلمتها والحدُّ بعدها غيرُ محسوم ← امتناع', und.abstained.includes(raaEnd));
+  check('راءٌ داخلَ الكلمة لا تمسّ', und.kept.includes(raaMid));
+  check('غيرُ التفخيم لا يمسّ', und.kept.includes(vowel));
+  check('لامُ الجلالة والحدُّ قبلها وصل ← تبقى', und.kept.includes(allah));
+  const allahU = emphasisAbstainAtUndecided([allah], { states: ['wasl', 'undecided', 'waqf'], optional: 2, words, taf });
+  check('لامُ الجلالة والحدُّ قبلها غيرُ محسوم ← امتناع', allahU.abstained.length === 1);
+  for (const st of ['waqf', 'wasl'] as const) {
+    const r = emphasisAbstainAtUndecided(flags, { states: [st, 'wasl', 'waqf'], optional: 2, words, taf });
+    check(`حدٌّ ${st === 'waqf' ? 'وقف' : 'وصل'} ← لا امتناع، والأحكامُ كما هي`, r.abstained.length === 0 && r.kept.length === flags.length);
+  }
+  const bad = emphasisAbstainAtUndecided([fl(99, 3, 'ر'), fl(-1, 3, 'ر')], { states: ['undecided'], optional: 0, words, taf });
+  check('كلمةٌ خارج الطلب تُترك كما هي', bad.kept.length === 2);
+}
 
 console.log(fails ? `\n✘ ${fails} فشل` : '\n✔ كلّها');
 process.exit(fails ? 1 : 0);

@@ -23,7 +23,7 @@ import {
   type HarakatResult,
 } from './harakat';
 import { findRuleSites, measureSites, type SiteMeasure } from './rule-measure';
-import { boundaryStates } from './boundary';
+import { boundaryStates, emphasisAbstainAtUndecided } from './boundary';
 import { findRaaSites, measureEmphasis, type EmphasisMeasure } from './emphasis';
 import { raaExpectOf } from './tajweed';
 import { dropTrailingNoise, loadQuranAsr, quranAsrDecode, quranAsrDecodeLong, quranAsrStatus, type AsrResult } from './quran-asr';
@@ -264,6 +264,18 @@ async function judgeLetters(
       heard: (Array.isArray(r.pauses) ? r.pauses : []).map((p) => p - req.optional),
       ayahEnds,
     });
+    /**
+     * طبقةُ التفخيم والترقيق في العامل تقرأ الحالةَ هنا وتمتنع عند الحدّ غير المحسوم
+     * (`emphasisAbstainAtUndecided`): العاملُ يحكم بصورة الوصل عند علامةٍ بلا سكوت.
+     */
+    const emph = emphasisAbstainAtUndecided(Array.isArray(r.flags) ? r.flags : [], {
+      states: boundary,
+      optional: req.optional,
+      words: req.words,
+      taf: req.rules?.taf,
+    });
+    const flags = emph.kept;
+    const emphasisAbstained = emph.abstained.length || undefined;
     let emphasis: EmphasisMeasure[] | undefined;
     /**
      * سقوطُ مسار الحروف: لم تُقَس أحكامُ الأداء على رموزها، ويُحفظ سببُه
@@ -331,7 +343,7 @@ async function judgeLetters(
         charFell = 'error';
       }
     }
-    return { ...r, sites, madd2Ms, rulerAMs, boundary, emphasis, charFell, noRuleSites: noRuleSites || undefined, offset: req.optional };
+    return { ...r, flags, emphasisAbstained, sites, madd2Ms, rulerAMs, boundary, emphasis, charFell, noRuleSites: noRuleSites || undefined, offset: req.optional };
   } catch (e: any) {
     console.warn('[TAHQIQQ] harakat check unavailable:', e);
     return { skipped: 'failed', reason: `تعذّر فحصُ الحروف: ${e?.message ?? e}` };
