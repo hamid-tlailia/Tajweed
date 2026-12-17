@@ -1,0 +1,17 @@
+One reader, never answers the question:
+  unconfirmed adds=never : extra 0, lost 0, judged 708/708 []
+  unconfirmed adds=guard : extra 0, lost 0, judged 708/708 []
+Two readers, nobody answers (45 scenarios):
+  unconfirmed adds=never : extra 110 (control 107), lost 8, judged 10311/10620
+  unconfirmed adds=guard : extra 110 (control 107), lost 8, judged 10311/10620
+Alternating two readers, honest answers (15 scenarios):
+  new store at each switch (implemented): extra 1 (control 1), lost 7, judged 2260/3540
+      ('LOST', 'HIS', 'husary', 'HIS', '29-e16-zalzala-4-yawmaidhin-error', 0, 'یَوۡمَىِٕذࣲ')
+      ('LOST', 'HIS', 'Alafasy', 'HIS', '29-e16-zalzala-4-yawmaidhin-error', 0, 'یَوۡمَىِٕذࣲ')
+      ('LOST', 'HIS', 'abdul_basit', 'HIS', '29-e16-zalzala-4-yawmaidhin-error', 0, 'یَوۡمَىِٕذࣲ')
+      ('LOST', 'HIS', 'Maher_AlMuaiqly', 'HIS', '29-e16-zalzala-4-yawmaidhin-error', 0, 'یَوۡمَىِٕذࣲ')
+      ('LOST', 'HIS', 'saood_ash-shuraym', 'HIS', '29-e16-zalzala-4-yawmaidhin-error', 0, 'یَوۡمَىِٕذࣲ')
+      ('LOST', 'husary', 'Maher_AlMuaiqly', 'Maher_AlMuaiqly', 'W:fast|Maher_AlMuaiqly-74-6', 1, 'تَمۡنُن')
+      ('LOST', 'Alafasy', 'Maher_AlMuaiqly', 'Maher_AlMuaiqly', 'W:fast|Maher_AlMuaiqly-74-6', 1, 'تَمۡنُن')
+      ('ADD', 'Maher_AlMuaiqly', 'saood_ash-shuraym', 'Maher_AlMuaiqly', 'W:fast|Maher_AlMuaiqly-74-24', 5, 'یُؤۡثَرُ')
+  return to own store (reader picker): extra 0 (control 0), lost 0, judged 3540/3540

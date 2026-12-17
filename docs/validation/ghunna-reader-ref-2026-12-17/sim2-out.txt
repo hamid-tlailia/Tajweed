@@ -1,0 +1,46 @@
+husary 356 flags 0
+Alafasy 216 flags 0
+abdul_basit 84 flags 0
+Maher_AlMuaiqly 216 flags 3
+    ('Maher_AlMuaiqly', 'W:fast|Maher_AlMuaiqly-34-12', 13, 'یَعۡمَلُ', 0.348, 'selfref')
+    ('Maher_AlMuaiqly', 'W:fast|Maher_AlMuaiqly-74-6', 1, 'تَمۡنُن', 0.322, 'selfref')
+    ('Maher_AlMuaiqly', 'W:fast|Maher_AlMuaiqly-41-40', 17, 'یَوۡمَ', 0.367, 'selfref')
+saood_ash-shuraym 87 flags 0
+HIS 86 flags 9
+    ('HIS', 'O|falaq-no-qalqala-no-ikhfa', 4, 'مِن', 0.371, 'selfref')
+    ('HIS', 'O|falaq-no-ikhfa', 4, 'مِن', 0.371, 'selfref')
+    ('HIS', 'O|falaq-no-ikhfa', 8, 'وَمِن', 0.4, 'selfref')
+    ('HIS', 'O|zalzala-no-idgham', 25, 'یَعۡمَلۡ', 0.371, 'selfref')
+    ('HIS', 'O|zalzala-no-idgham', 29, 'یَرَهُۥ', 0.343, 'selfref')
+    ('HIS', 'O|zalzala-no-idgham', 31, 'یَعۡمَلۡ', 0.343, 'selfref')
+    ('HIS', 'O|zalzala-no-idgham', 33, 'ذَرَّةࣲ', 0.343, 'selfref')
+    ('HIS', 'O|zalzala-no-idgham', 35, 'یَرَهُۥ', 0.371, 'selfref')
+    ('HIS', '29-e16-zalzala-4-yawmaidhin-error', 0, 'یَوۡمَىِٕذࣲ', 0.457, 'selfref')
+case/policy | scenarios | extra alerts (control / his takes / from recordings with <3 own ghunnas) | baseline alerts lost | judged vs baseline | recordings guarded
+correct/guard1.5        30 |    0 (0 / 0 / 0) |   0 | 7080/7110 | 10
+correct/noguard         30 |    0 (0 / 0 / 0) |   0 | 7110/7110 | 0
+wrong/guard1.5          45 |  110 (107 / 3 / 96) |   8 | 10311/10665 | 467
+wrong/noguard           45 |  248 (245 / 3 / 74) |   8 | 10683/10665 | 0
+none/guard1.5           45 |  110 (107 / 3 / 96) |   8 | 10311/10665 | 467
+none/noguard            45 |  248 (245 / 3 / 74) |   8 | 10683/10665 | 0
+switch/guard1.5         15 |    1 (1 / 0 / 1) |   7 | 2260/3555 | 1
+switch/noguard          15 |    1 (1 / 0 / 1) |   7 | 2260/3555 | 0
+
+Each reader alone, identity right, guard on vs off:
+  husary               judged 197 -> 197; alerts 0 -> 0; added []; lost []
+  Alafasy              judged 192 -> 192; alerts 0 -> 0; added []; lost []
+  abdul_basit          judged 45 -> 45; alerts 0 -> 0; added []; lost []
+  Maher_AlMuaiqly      judged 127 -> 124; alerts 3 -> 3; added []; lost []
+  saood_ash-shuraym    judged 61 -> 61; alerts 0 -> 0; added []; lost []
+  HIS                  judged 89 -> 89; alerts 9 -> 9; added []; lost []
+
+Judgments the guard drops with the right identity: 3
+   {'reader': 'Maher_AlMuaiqly', 'c': 'W:fast|Maher_AlMuaiqly-74-37', 'i': 0, 'w': 'لِمَن', 'nown': 3, 'own_median': 341, 'pool_median': 541.0, 'ratio': 0.63, 'sr_without_guard': 1.04, 'alert_without_guard': False}
+   {'reader': 'Maher_AlMuaiqly', 'c': 'W:fast|Maher_AlMuaiqly-74-37', 'i': 2, 'w': 'مِنكُمۡ', 'nown': 3, 'own_median': 341, 'pool_median': 541.0, 'ratio': 0.63, 'sr_without_guard': 0.655, 'alert_without_guard': False}
+   {'reader': 'Maher_AlMuaiqly', 'c': 'W:fast|Maher_AlMuaiqly-74-37', 'i': 4, 'w': 'یَتَقَدَّمَ', 'nown': 3, 'own_median': 341, 'pool_median': 541.0, 'ratio': 0.63, 'sr_without_guard': 0.616, 'alert_without_guard': False}
+
+falaq-no-ghunna, his session alone, identity right, guard on:
+   O|falaq-no-ghunna 4 مِن 0.857 False ok bound
+   O|falaq-no-ghunna 8 وَمِن 0.714 False ok bound
+   O|falaq-no-ghunna 13 وَمِن 0.971 False ok bound
+   O|falaq-no-ghunna 18 وَمِن 0.743 False ok bound

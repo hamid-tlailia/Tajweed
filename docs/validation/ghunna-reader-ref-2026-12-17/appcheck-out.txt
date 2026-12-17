@@ -1,0 +1,15 @@
+recordings whose ghunna durations differ from the isolated run: 0
+S1H: app alerts 8, sim alerts 8, identical True; only app []; only sim []
+     modes {'first': 1, 'bound': 11}
+S1M: app alerts 3, sim alerts 3, identical True; only app []; only sim []
+     modes {'guarded': 2, 'first': 1, 'bound': 9}
+S2: app alerts 11, sim alerts 11, identical True; only app []; only sim []
+     modes {'guarded': 3, 'first': 1, 'bound': 20}
+S3: app alerts 11, sim alerts 11, identical True; only app []; only sim []
+     modes {'guarded': 2, 'first': 2, 'bound': 20}
+S4: app alerts 11, sim alerts 11, identical True; only app []; only sim []
+     modes {'guarded': 2, 'unconfirmed': 21, 'first': 1}
+S2 vs isolated (app itself): extra []; lost []
+S3 vs isolated (app itself): extra []; lost []
+S4 vs isolated (app itself): extra []; lost []
+ALL IDENTICAL
