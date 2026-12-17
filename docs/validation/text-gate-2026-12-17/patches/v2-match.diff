@@ -1,0 +1,25 @@
+--- sbs-gate1/src/lib/match.ts	2026-12-17 03:52:15.576470370 +0000
++++ sbs-gate2/src/lib/match.ts	2026-12-17 03:56:56.682928895 +0000
+@@ -526,10 +526,20 @@
+  *     أو إبدال (كـ«الناس» موضع «الفلق»)، ولا يُغتفر منها شيء في الآيات القصار —
+  *     فمن قرأ آيةً تشبه الآية في أكثر كلماتها لم يقرأ الآية.
+  */
+-export function textCheckOf(score: number | Pick<TranscriptScore, 'match' | 'missing' | 'targetHit'>): 'ok' | 'weak' | 'mismatch' {
++export function textCheckOf(score: number | Pick<TranscriptScore, 'match' | 'missing' | 'targetHit' | 'precision'>): 'ok' | 'weak' | 'mismatch' {
+   const match = typeof score === 'number' ? score : score.match;
+   if (match < TEXT_GATE_WEAK) return 'mismatch';
+   if (match < TEXT_GATE_OK) return 'weak';
+-  if (typeof score !== 'number' && score.missing.length > allowedMissing(score.targetHit.length)) return 'weak';
++  if (typeof score !== 'number' && score.missing.length > allowedMissing(score.targetHit.length)) {
++    // [قياس فقط] قراءةُ جزءٍ متّصلٍ من الآية: ما قبل أوّل كلمةٍ قرأها وما بعد آخرها لا يُعدّ إسقاطًا
++    const hit = score.targetHit;
++    const first = hit.indexOf(true), last = hit.lastIndexOf(true);
++    const prec = (score as any).precision;
++    if (first < 0 || typeof prec !== 'number' || prec < 0.9) return 'weak';
++    const span = last - first + 1;
++    const inside = score.missing.filter((m) => m.index > first && m.index < last).length;
++    if (span >= 3 && inside <= allowedMissing(span)) return 'ok';
++    return 'weak';
++  }
+   return 'ok';
+ }

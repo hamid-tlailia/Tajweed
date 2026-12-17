@@ -1,0 +1,30 @@
+--- sbs-app/src/lib/rasm.ts	2026-12-16 22:18:35.000000000 +0000
++++ sbs-gate1/src/lib/rasm.ts	2026-12-17 03:52:09.853472060 +0000
+@@ -231,20 +231,22 @@
+   return out.join(" ");
+ }
+ 
+-export function mergeMaddSplits(text: string): string {
++export function mergeMaddSplits(text: string, textWords?: Set<string>): string {
+   const words = String(text || "").split(/\s+/).filter(Boolean);
+   const out: string[] = [];
+   const swallows = (shortW: string, longW: string) => {
+     const a = normalizeRasm(shortW), b = normalizeRasm(longW);
++    if (textWords && textWords.has(a)) return false;
+     return a.length >= 3 && b.length > a.length && b.length - a.length <= 3
+       && a.length / b.length >= 0.6 && b.startsWith(a);
+   };
+-  for (const w of words) {
++  const halfOfNext = (i: number) => !!(textWords && words[i + 1] && textWords.has(normalizeRasm(words[i] + words[i + 1])));
++  words.forEach((w, i) => {
+     const prev = out[out.length - 1];
+-    if (prev && swallows(prev, w)) { out[out.length - 1] = w; continue; }
+-    if (prev && swallows(w, prev)) continue;
++    if (prev && swallows(prev, w)) { out[out.length - 1] = w; return; }
++    if (prev && swallows(w, prev) && !halfOfNext(i)) return;
+     out.push(w);
+-  }
++  });
+   return out.join(" ");
+ }
+ 

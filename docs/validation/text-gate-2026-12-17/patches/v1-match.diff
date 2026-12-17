@@ -1,0 +1,19 @@
+--- sbs-app/src/lib/match.ts	2026-12-16 22:18:35.000000000 +0000
++++ sbs-gate1/src/lib/match.ts	2026-12-17 03:52:15.576470370 +0000
+@@ -24,6 +24,7 @@
+   collapseSpelledLetters,
+   mergeDetachedConjunctions,
+   mergeMaddSplits,
++  normalizeRasm,
+ } from './rasm';
+ import { normalizeArabic } from './tajweed';
+ 
+@@ -403,7 +404,7 @@
+    *   • المدُّ يجعل المحرّك يكتب الكلمة مرتين: «الباس الباساء»؛
+    *   • الواو والفاء تنفصلان عمّا بعدهما.
+    */
+-  const prepared = collapseSpelledLetters(mergeMaddSplits(mergeDetachedConjunctions(arabic)), tRaw);
++  const prepared = collapseSpelledLetters(mergeMaddSplits(mergeDetachedConjunctions(arabic), new Set(tRaw.map((w) => normalizeRasm(w)).filter(Boolean))), tRaw);
+   const pSplit = splitWords(prepared);
+   const pAll = pSplit.norm;
+   const pAllRaw = pSplit.raw;

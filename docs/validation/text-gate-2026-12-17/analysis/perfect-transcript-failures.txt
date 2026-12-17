@@ -1,0 +1,5 @@
+{"ayahs":6236,"merged":66,"fail":4}
+{"k":"3:18","tc":"weak","match":0.941,"missing":["الا","الا"],"mm":true,"words":18}
+{"k":"23:22","tc":"weak","match":0.857,"missing":["وعلي"],"mm":true,"words":4}
+{"k":"70:10","tc":"weak","match":0.857,"missing":["حميما"],"mm":true,"words":4}
+{"k":"74:9","tc":"weak","match":0.857,"missing":["يوم"],"mm":true,"words":4}
