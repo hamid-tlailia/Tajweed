@@ -1,0 +1,92 @@
+diff --git a/home/claude/wt-m1/src/lib/alignment.ts b/home/user/it1/app/src/lib/alignment.ts
+index 96cdd68..1476832 100644
+--- a/home/claude/wt-m1/src/lib/alignment.ts
++++ b/home/user/it1/app/src/lib/alignment.ts
+@@ -1100,6 +1100,87 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
+       : undefined,
+   );
+ 
++  // ---- MEASUREMENT ONLY (item 1): coarse word timing not counted ----
++  const __rhythm2 = mean(
++    measuredMs.slice(prefixCount).map((m, k) => {
++      const st = alignWords[k + prefixCount]?.status;
++      return st === 'short' || st === 'long' ? 1 : tajweedScore(m, refMs[k + prefixCount], opts.tau, refWin[k + prefixCount]);
++    }),
++  );
++  const __meanTj2 = 0.85 * __rhythm2 + 0.15 * tempoFit;
++  let __s2 = Math.round(100 * (asrOk ? 0.4 * meanConf + 0.6 * __meanTj2 : 0.2 * meanConf + 0.8 * __meanTj2));
++  if (textCheck === 'weak' || textCheck === 'mismatch') __s2 = Math.min(__s2, Math.round(100 * (0.25 + 0.5 * transcriptMatch)));
++  if (noSpeechGate) __s2 = Math.min(__s2, 20);
++  if (rulePenalty) __s2 = Math.max(0, __s2 - rulePenalty);
++  if (lahnJaliySure.length) __s2 = Math.min(__s2, 55);
++  if (abstained) __s2 = 0;
++  const __alt: any = { scoreNoCoarse: __s2, lahnSure: lahnJaliySure.length, rulePenalty, meanConf, rhythm, rhythm2: __rhythm2 };
++  {
++    const __words2 = alignWords.map((w: any) => (w.status === 'short' || w.status === 'long' ? { ...w, status: 'ok' } : w));
++    const __c1 = buildCoach(
++    __words2,
++    overallScore,
++    transcriptMatch,
++    matchSource,
++    tempoScale,
++    {
++      textCheck,
++      recall: textRecall,
++      precision: textPrecision,
++      missing: textMissing,
++      kind: textKind,
++      heardOf,
++      textUnavailable,
++      extraVoiceMs: textCheck === 'unverified' ? extraVoiceMs : 0,
++      pace: suggestedTempo ? { suggested: suggestedTempo, ofTartil: paceOfTartil } : undefined,
++      lahn: harakatSummary
++        ? {
++            jaliySure: lahnJaliySure.length,
++            vowels: harakatSummary.vowels,
++            first: lahnJaliySure[0]?.note ?? [...lahnByWord.values()].flat()[0]?.note,
++          }
++        : undefined,
++      lahnSkipped: harakatSummary?.skipped && harakatSummary.skipped !== 'off' ? harakatSummary.reason : undefined,
++    },
++    Number.isFinite(tempoEst.raw)
++      ? { relative: tempoEst.relative, anchored: tempoEst.anchored, refName: opts.reference?.name }
++      : undefined,
++  );
++    const __c2 = buildCoach(
++    __words2,
++    __s2,
++    transcriptMatch,
++    matchSource,
++    tempoScale,
++    {
++      textCheck,
++      recall: textRecall,
++      precision: textPrecision,
++      missing: textMissing,
++      kind: textKind,
++      heardOf,
++      textUnavailable,
++      extraVoiceMs: textCheck === 'unverified' ? extraVoiceMs : 0,
++      pace: suggestedTempo ? { suggested: suggestedTempo, ofTartil: paceOfTartil } : undefined,
++      lahn: harakatSummary
++        ? {
++            jaliySure: lahnJaliySure.length,
++            vowels: harakatSummary.vowels,
++            first: lahnJaliySure[0]?.note ?? [...lahnByWord.values()].flat()[0]?.note,
++          }
++        : undefined,
++      lahnSkipped: harakatSummary?.skipped && harakatSummary.skipped !== 'off' ? harakatSummary.reason : undefined,
++    },
++    Number.isFinite(tempoEst.raw)
++      ? { relative: tempoEst.relative, anchored: tempoEst.anchored, refName: opts.reference?.name }
++      : undefined,
++  );
++    __alt.passGateOnly = abstained ? false : __c1.passed;
++    __alt.passNoCoarse = abstained ? false : __c2.passed;
++    __alt.summary1 = __c1.summary;
++  }
++  (globalThis as any).__ALT = __alt;
++
+   return {
+     targetKey: opts.target.key,
+     targetLabel: opts.target.label + (input.demo ? ' (عرض تجريبي)' : ''),
