@@ -14,6 +14,10 @@ const out = {
   id: m.readerIdentity(),
   ref: m.referenceFor('probe', [300, 310, 320]),
   keys: [...mem.keys()],
+  /** بعد إعادة التحميل: العودةُ إلى القارئ الآخر (r1 أو r2) ومرجعُه */
+  after: process.argv[3] === 'swap'
+    ? (m.selectReader(m.readerIdentity().current === 'r2' ? 'r1' : 'r2'), m.sessionRefs('probe'))
+    : [],
 };
 console.log(JSON.stringify(out));
 });

@@ -18,8 +18,9 @@ import {
   SELFREF_REF,
   judgeGhunnaSelfRef,
   recordingId,
-  referenceFor,
-  rememberSessionGhunna,
+  referenceFromSnapshot,
+  type GhunnaMemo,
+  type ReaderSnapshot,
 } from './ghunna-selfref';
 import { recordEngineHealth } from './engine-health';
 import { buildCoach } from './coach';
@@ -104,6 +105,12 @@ export interface AlignOpts {
   /** نص مساعد التقطته واجهة Speech-to-Text الأصلية في المتصفح بالتوازي.
    * نختار بينه وبين Whisper بحسب الأعلى مطابقةً، ولا نثق به لمجرد وجوده. */
   browserTranscript?: string;
+  /**
+   * لقطةُ مخزن غنّات القارئ النشط (`readerSnapshot` في الخيط الرئيس). تُرسَل مع
+   * تلاوة المستخدم وحدها: تحليلٌ بلا لقطة (تلاوةُ القارئ المعتمد، واللحظيّ) لا يقرأ
+   * من مخزن أحدٍ ولا يعود بما يُحفظ فيه.
+   */
+  ghunnaReader?: ReaderSnapshot | null;
 }
 
 export interface AlignHooks {
@@ -802,7 +809,7 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
    * مرجعُ الجلسة مربوطٌ بالقارئ لا بالتبويب، وفوقه حارسُ الوسيط ×١٫٥
    * (`referenceFor`، أمرُ صاحب المستودع ١٧/١٢ ١٥:٠٠، تجربةٌ هندسيّة).
    */
-  const readerRef = rid ? referenceFor(rid, waslRefSites.map((o) => o.ms)) : null;
+  const readerRef = rid && opts.ghunnaReader ? referenceFromSnapshot(opts.ghunnaReader, rid, waslRefSites.map((o) => o.ms)) : null;
   const sessionMs = readerRef?.refs ?? [];
   const rulerAMs =
     input.harakat && !input.demo && 'flags' in input.harakat ? input.harakat.rulerAMs : undefined;
@@ -969,7 +976,10 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
    * صفةُ الاتّهام (`state`) ولا يُنقص به من الدرجة.
    */
   /** غنّاتُ الوصل من هذا التسجيل تدخل مرجعَ الجلسة لما بعده (أزمنةٌ لا صوت) */
-  if (rid && readerRef?.add) rememberSessionGhunna(rid, waslRefSites.map((o) => o.ms));
+  const ghunnaMemo: GhunnaMemo | undefined =
+    rid && opts.ghunnaReader && readerRef?.add
+      ? { reader: opts.ghunnaReader.reader, rid, ms: waslRefSites.map((o) => Math.round(o.ms)) }
+      : undefined;
   /**
    * الطبقةُ الطيفيّة (حين لا تحضر المحاذاةُ على الحروف) تقرأ الحالةَ المشتركة كذلك:
    * ما بعده حدٌّ غيرُ محسوم يُمتنع عنه، والإدغامُ بغنّةٍ يتوقّف على الحدّ قبله.
@@ -1176,6 +1186,7 @@ export async function runAlignment(input: AlignInput, opts: AlignOpts, hooks: Al
         : coach.summary,
     passed: abstained ? false : coach.passed,
     instant: !!opts.fast,
+    ghunnaMemo,
   };
 }
 

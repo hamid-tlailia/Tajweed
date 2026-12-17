@@ -393,6 +393,11 @@ export function timingVerdictAllowed(textCheck: TextCheck, _textUnavailable?: bo
 }
 
 export interface AlignmentResult {
+  /**
+   * غنّاتُ الوصل من هذا التسجيل تُحفظ في مخزن القارئ الذي أُخذت لقطتُه
+   * (`commitReaderGhunna` في الخيط الرئيس). أزمنةٌ وبصمةٌ لا صوت.
+   */
+  ghunnaMemo?: import('./ghunna-selfref').GhunnaMemo;
   targetKey: string;
   targetLabel: string;
   engine: EngineId;
