@@ -274,7 +274,11 @@ async function judgeLetters(
       words: req.words,
       taf: req.rules?.taf,
     });
-    const flags = emph.kept;
+    /**
+     * **لا يبقى حكمٌ صامت** (أمرُ صاحب المستودع ١٧/١٢ ٢٠:١٦): ما امتُنع عنه عند الحدّ
+     * غير المحسوم لا يُرمى، بل يُعرض بصورة الوصل شرطًا («إن وصلتَ هنا…») كهرمانيًّا.
+     */
+    const flags = [...emph.kept, ...emph.abstained.map((f) => ({ ...f, undecided: true, sure: false }))];
     const emphasisAbstained = emph.abstained.length || undefined;
     let emphasis: EmphasisMeasure[] | undefined;
     /**

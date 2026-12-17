@@ -112,6 +112,34 @@ export function judgeGhunnaSelfRef(site: {
   return { kind: 'ok', sr, median: med, refs: refs.length };
 }
 
+/**
+ * **قلّةُ المراجع: مرجعُ المتقنين بسرعة القارئ** (أمرُ صاحب المستودع ١٧/١٢ ٢٠:١٦،
+ * «لا يبقى حكمٌ صامت»: «قلّةُ المراجع: يُحكم بالحارس، وبمرجع المتقنين بسرعة القارئ»).
+ *
+ * كان الموضعُ يُترك «لم يُقَس» إن لم تجتمع ثلاثُ غنّاتٍ موصولةٍ من القارئ نفسه.
+ * والمرجعُ الآن وسيطُ غنّات المتقنين **على المسطرة «أ»** (ضعفُ متوسّط الحركات
+ * القصيرة في التسجيل نفسه)، فالمسطرةُ هي سرعةُ القارئ: زمنُ الغنّة ÷ مسطرته ÷ وسيطِ
+ * المتقنين عليها، ويُنبَّه بالحدّ نفسه ٠٫٤٩٧ (لا حدَّ جديد).
+ *
+ * ووسائطُ الخمسة على المسطرة «أ» (docs/validation/pooled-ruler-2026-12-16/REPORT.md §١٤،
+ * مكتوبةٌ قبل هذا): الشريم ٥٫٩٤٣، ماهر ٧٫٢٨٧، الحصريّ ٨٫٤٤٩، عبد الباسط ٩٫٥٥٧،
+ * العفاسي ١١٫٠٧٨. ويُؤخذ **أدناها** (الشريم، أسرعُ الخمسة): أرفقُها بالقارئ، فلا يُتّهم
+ * إلّا من قصُرت غنّتُه عن نصف غنّة أسرع المتقنين بمسطرته. فالتنبيهُ عند ٢٫٩٥٤ على المسطرة.
+ */
+export const MASTERS_MEDIAN_A = 5.943;
+
+export type MastersVerdict =
+  | { kind: 'flag'; rm: number; ra: number }
+  | { kind: 'ok'; rm: number; ra: number }
+  | { kind: 'none' };
+
+export function judgeGhunnaMasters(site: { ms: number; rulerAMs?: number }): MastersVerdict {
+  if (!okMs(site.ms) || !okMs(site.rulerAMs)) return { kind: 'none' };
+  const ra = site.ms / site.rulerAMs;
+  const rm = ra / MASTERS_MEDIAN_A;
+  return rm <= SELFREF_CUT ? { kind: 'flag', rm, ra } : { kind: 'ok', rm, ra };
+}
+
 /* ───────────────────────── مخزنُ الجلسة، لكلّ قارئ ───────────────────────── */
 
 interface Entry {
