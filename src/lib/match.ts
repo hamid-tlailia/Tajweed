@@ -24,6 +24,7 @@ import {
   collapseSpelledLetters,
   mergeDetachedConjunctions,
   mergeMaddSplits,
+  normalizeRasm,
 } from './rasm';
 import { normalizeArabic } from './tajweed';
 
@@ -403,7 +404,7 @@ export function scoreTranscriptMatch(pred: string, target: string): TranscriptSc
    *   • المدُّ يجعل المحرّك يكتب الكلمة مرتين: «الباس الباساء»؛
    *   • الواو والفاء تنفصلان عمّا بعدهما.
    */
-  const prepared = collapseSpelledLetters(mergeMaddSplits(mergeDetachedConjunctions(arabic)), tRaw);
+  const prepared = collapseSpelledLetters(mergeMaddSplits(mergeDetachedConjunctions(arabic), new Set(tRaw.map((w) => normalizeRasm(w)).filter(Boolean))), tRaw);
   const pSplit = splitWords(prepared);
   const pAll = pSplit.norm;
   const pAllRaw = pSplit.raw;
